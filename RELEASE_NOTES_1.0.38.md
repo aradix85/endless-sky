@@ -1,10 +1,10 @@
-Endless Sky Accessible 1.0.37, for Endless Sky 0.11.4 on Windows 10 and 11.
+Endless Sky Accessible 1.0.38, for Endless Sky 0.11.4 on Windows 10 and 11.
 
 Unofficial screen reader accessibility mod. Not made or endorsed by the Endless Sky developers. Developed with AI assistance (Claude, by Anthropic).
 
 Requirements: Endless Sky 0.11.4 (free), from Steam or the official GitHub download (EndlessSky-win64-v0.11.4.zip), and a screen reader (NVDA or JAWS) or Windows speech.
 
-Install: download EndlessSky_Access_1.0.37.zip below, extract it, run Install.bat, then start "Endless Sky Accessible" from the desktop shortcut. Start with docs/GETTING_STARTED.txt.
+Install: download EndlessSky_Access_1.0.38.zip below, extract it, run Install.bat, then start "Endless Sky Accessible" from the desktop shortcut. Start with docs/GETTING_STARTED.txt.
 
 Highlights:
 - Every screen spoken, with F2 describing the screen and reading its keys one at a time.
@@ -13,6 +13,7 @@ Highlights:
 - Shipyard and outfitter: Space reads values one at a time with comparison, A reads all.
 - Warnings for jumps without a route and for low fuel; ship chatter can be muted (Control+F9).
 - Fleet formations: Shift+G speaks each formation and its shape; Control+F gives each escort's formation.
+- Map cursor (Shift+arrows), next mission stop in Control+D, and a chime plus autopilot stop at mission systems on a route.
 - Map: W plans a route through all mission destinations; Shift+Enter adds a stop; missions say when one is on the way to another.
 - Control+Shift+R lists your reputation with each known government.
 - Outfitter and shipyard maps: Left and Right list only reachable systems selling the chosen item; R sorts nearest or farthest first.
