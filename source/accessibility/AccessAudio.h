@@ -37,7 +37,9 @@ public:
 		// Aim tick: the side to turn toward to line up the guns on the target.
 		AIM,
 		// The guns are lined up on the target: fire.
-		ON_TARGET
+		ON_TARGET,
+		// Arrived in a system with a mission planet.
+		MISSION_STOP
 	};
 
 public:

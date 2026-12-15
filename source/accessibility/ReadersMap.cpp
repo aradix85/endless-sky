@@ -286,6 +286,11 @@ namespace {
 				"Left and Right arrows choose a destination: mission destinations first, then reachable "
 					"systems, nearest first",
 				"Enter plans a route to the chosen destination; then close the map and press the jump key",
+				"Shift and the arrow keys move a cursor from system to system along the hyperspace links; "
+					"each system is read with its planets and links",
+				"Shift Home puts the cursor back on your system; Page Up and Page Down move it along "
+					"your planned route",
+				"Enter plans a route to the system under the cursor or chosen with Left and Right",
 				"Shift Enter adds the chosen destination as one more stop after the end of the route",
 				"W plans one route through all your mission destinations, each time to the nearest next one",
 				"Up and Down choose a trade good, such as Food or Medical; after that, Left and Right also say "
@@ -308,12 +313,36 @@ namespace {
 
 		bool PreKey(int32_t key, uint16_t mod) override
 		{
-			// Shift+Enter: add the chosen destination as one more stop on the route.
-			if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && (mod & KMOD_SHIFT)
-					&& !(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) && destinationIndex >= 0
-					&& destinationIndex < static_cast<int>(destinations.size()))
+			bool onlyShift = (mod & KMOD_SHIFT) && !(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI));
+			// The map cursor: Shift+arrows follow the hyperspace links from system
+			// to system, Shift+Home comes back to your system.
+			if(onlyShift && (key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_UP || key == SDLK_DOWN))
 			{
-				Say(AddStop(destinations[static_cast<size_t>(destinationIndex)].first));
+				Say(MoveCursor(key));
+				return true;
+			}
+			if(onlyShift && key == SDLK_HOME)
+			{
+				cursor = Player().GetSystem();
+				focusCursor = true;
+				AccessInspector::SetSelectedSystem(map, cursor);
+				Say("Cursor on your system. " + CursorInfo());
+				return true;
+			}
+			// Page Up and Page Down move the cursor along the planned route.
+			if(!(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI | KMOD_SHIFT)) && (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN))
+			{
+				Say(StepRoute(key == SDLK_PAGEDOWN ? 1 : -1));
+				return true;
+			}
+			// Shift+Enter: add the chosen system as one more stop on the route.
+			if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && onlyShift)
+			{
+				const System *chosen = ChosenSystem();
+				if(chosen)
+					Say(AddStop(chosen));
+				else
+					Say("First choose a system with Left and Right, or with the cursor.");
 				return true;
 			}
 			if(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI | KMOD_SHIFT))
@@ -335,6 +364,7 @@ namespace {
 			}
 			if(key == SDLK_LEFT || key == SDLK_RIGHT)
 			{
+				focusCursor = false;
 				// In the outfitter and shipyard maps the list follows the chosen item.
 				if(IsSalesMap() && SalesItemPointer() != builtFor)
 				{
@@ -369,10 +399,9 @@ namespace {
 					+ to_string(count) + ".");
 				return true;
 			}
-			if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && destinationIndex >= 0
-					&& destinationIndex < static_cast<int>(destinations.size()))
+			if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && ChosenSystem())
 			{
-				const System *system = destinations[static_cast<size_t>(destinationIndex)].first;
+				const System *system = ChosenSystem();
 				AccessInspector::SetSelectedSystem(map, system);
 				AccessInspector::Select(map, system);
 				stops.assign(1, system);
@@ -538,6 +567,114 @@ namespace {
 
 		// Mission destinations first, then reachable known systems by distance;
 		// or, sorted by price, the known markets of the chosen trade good.
+		// The system Enter acts on: the cursor's if it moved last, otherwise the
+		// destination chosen with Left and Right.
+		const System *ChosenSystem()
+		{
+			if(focusCursor && cursor)
+				return cursor;
+			if(destinationIndex >= 0 && destinationIndex < static_cast<int>(destinations.size()))
+				return destinations[static_cast<size_t>(destinationIndex)].first;
+			return nullptr;
+		}
+
+		// The system under the cursor, its planets, its links and its place on
+		// the route.
+		string CursorInfo()
+		{
+			if(!cursor)
+				return string();
+			PlayerInfo &player = Player();
+			string text = SystemInfo(map, cursor, true);
+			const vector<const System *> &plan = player.TravelPlan();
+			auto it = find(plan.begin(), plan.end(), cursor);
+			if(it != plan.end())
+			{
+				// The plan runs from the end of the route back to the next jump.
+				int step = static_cast<int>(plan.end() - it);
+				text += " On your route, jump " + to_string(step) + " of " + to_string(plan.size()) + ".";
+			}
+			vector<string> links;
+			for(const System *link : cursor->Links())
+				if(player.HasSeen(*link))
+					links.push_back(SystemName(link) + " " + AccessFormat::CompassDirection(link->Position()
+						- cursor->Position()));
+			if(!links.empty())
+				text += " Links: " + AccessFormat::List(links) + ".";
+			else
+				text += " No known hyperspace links.";
+			return text;
+		}
+
+		string MoveCursor(int32_t key)
+		{
+			PlayerInfo &player = Player();
+			if(!cursor)
+			{
+				cursor = AccessInspector::SelectedSystem(map);
+				if(!cursor)
+					cursor = player.GetSystem();
+			}
+			if(!cursor)
+				return "No system.";
+			// Screen directions: up is north, y grows downward.
+			Point want = key == SDLK_UP ? Point(0., -1.) : key == SDLK_DOWN ? Point(0., 1.)
+				: key == SDLK_LEFT ? Point(-1., 0.) : Point(1., 0.);
+			const char *name = key == SDLK_UP ? "north" : key == SDLK_DOWN ? "south"
+				: key == SDLK_LEFT ? "west" : "east";
+			const System *best = nullptr;
+			double bestScore = -2.;
+			for(const System *link : cursor->Links())
+			{
+				if(!player.HasSeen(*link))
+					continue;
+				Point delta = link->Position() - cursor->Position();
+				if(!delta)
+					continue;
+				double score = delta.Unit().Dot(want);
+				// Within about 70 degrees of the arrow's direction.
+				if(score > .34 && score > bestScore)
+				{
+					best = link;
+					bestScore = score;
+				}
+			}
+			focusCursor = true;
+			if(!best)
+				return "No hyperspace link to the " + string(name) + " of " + SystemName(cursor) + ". "
+					+ CursorInfo();
+			cursor = best;
+			AccessInspector::SetSelectedSystem(map, cursor);
+			return CursorInfo();
+		}
+
+		string StepRoute(int direction)
+		{
+			const vector<const System *> &plan = Player().TravelPlan();
+			if(plan.empty())
+				return "No route planned.";
+			// Route order, from the next jump to the end.
+			vector<const System *> route(plan.rbegin(), plan.rend());
+			auto it = cursor ? find(route.begin(), route.end(), cursor) : route.end();
+			int index = it == route.end() ? (direction > 0 ? 0 : static_cast<int>(route.size()) - 1)
+				: static_cast<int>(it - route.begin()) + direction;
+			string edge;
+			if(index < 0)
+			{
+				index = 0;
+				edge = "Start of the route. ";
+			}
+			else if(index >= static_cast<int>(route.size()))
+			{
+				index = static_cast<int>(route.size()) - 1;
+				edge = "End of the route. ";
+			}
+			cursor = route[static_cast<size_t>(index)];
+			focusCursor = true;
+			AccessInspector::SetSelectedSystem(map, cursor);
+			return edge + CursorInfo();
+		}
+
 		// The stops of the planned route, in order, and the route itself.
 		string StopsText()
 		{
@@ -977,6 +1114,9 @@ namespace {
 		const void *builtFor = nullptr;
 		// The stops of the route planned here, in order.
 		vector<const System *> stops;
+		// The map cursor, moved along hyperspace links or the route.
+		const System *cursor = nullptr;
+		bool focusCursor = false;
 	};
 
 

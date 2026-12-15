@@ -46,6 +46,7 @@ enum class AccessAction : int {
 	TOGGLE_ESCORT,
 	CLEAR_ESCORTS,
 	REPUTATIONS,
+	TOGGLE_MISSION_STOP,
 	// Information commands.
 	LOCATION,
 	STATUS,

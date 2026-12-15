@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.38 (2026-12-15)
+
+- Galaxy map cursor: Shift+arrows move from system to system along the hyperspace links
+  in that direction, reading each system with its planets, route position and links;
+  Shift+Home goes back to your system; Page Up / Page Down follow your planned route.
+  Enter and Shift+Enter work on the system under the cursor.
+- Control+D and the arrival hints name the next mission stop on your route and how many
+  jumps away it is.
+- Mission stops on a route: arriving in a system with one of your mission planets plays
+  a chime at once and stops the jump autopilot, so the ship waits there; the hint says
+  L to land or J to go on. Control+Shift+P turns the stopping off (the chime stays).
+
 ## 1.0.37 (2026-12-07)
 
 - Missions and routes: mission destinations on the map are listed nearest first, and

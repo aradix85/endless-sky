@@ -103,6 +103,59 @@ namespace {
 		}
 	}
 
+	// The mission planets (destinations and stopovers still to visit) in a system.
+	vector<const Planet *> MissionPlanetsIn(PlayerInfo &player, const System *system)
+	{
+		vector<const Planet *> result;
+		for(const Mission &mission : player.Missions())
+		{
+			if(!mission.IsVisible())
+				continue;
+			if(mission.Destination() && mission.Destination()->IsInSystem(system)
+					&& find(result.begin(), result.end(), mission.Destination()) == result.end())
+				result.push_back(mission.Destination());
+			for(const Planet *planet : mission.Stopovers())
+				if(!mission.VisitedStopovers().contains(planet) && planet->IsInSystem(system)
+						&& find(result.begin(), result.end(), planet) == result.end())
+					result.push_back(planet);
+		}
+		return result;
+	}
+
+	string PlanetNames(const vector<const Planet *> &planets)
+	{
+		vector<string> names;
+		for(const Planet *planet : planets)
+			names.push_back(planet->DisplayName());
+		return AccessFormat::List(names);
+	}
+
+	// The first system along the route with a mission planet or waypoint:
+	// "next mission stop: Relic in Sirius, in 18 jumps".
+	string NextMissionStop(PlayerInfo &player)
+	{
+		const vector<const System *> &plan = player.TravelPlan();
+		int jumps = 0;
+		for(auto it = plan.rbegin(); it != plan.rend(); ++it)
+		{
+			++jumps;
+			const System *system = *it;
+			string where = player.KnowsName(*system) ? system->DisplayName() : string("an unexplored system");
+			vector<const Planet *> planets = MissionPlanetsIn(player, system);
+			bool waypoint = false;
+			for(const Mission &mission : player.Missions())
+				if(mission.IsVisible() && mission.Waypoints().contains(system)
+						&& !mission.VisitedWaypoints().contains(system))
+					waypoint = true;
+			if(planets.empty() && !waypoint)
+				continue;
+			string text = "next mission stop: " + (planets.empty() ? "waypoint " + where
+				: PlanetNames(planets) + " in " + where);
+			return text + (jumps == 1 ? ", the next jump" : ", in " + to_string(jumps) + " jumps");
+		}
+		return string();
+	}
+
 	// "Route to Sol: 2 of 5 jumps done, 3 left".
 	string RouteProgress(PlayerInfo &player)
 	{
@@ -118,9 +171,16 @@ namespace {
 				+ to_string(left) + " left";
 		else
 			text += ", " + AccessFormat::Plural(left, "jump");
+		string stop = NextMissionStop(player);
+		if(!stop.empty())
+			text += ", " + stop;
 		return text;
 	}
 	bool motionAnnouncements = true;
+	bool stopAtMissions = true;
+	// Set on arriving at a mission stop where the autopilot was stopped; read
+	// by the arrival hint.
+	bool missionStopHere = false;
 	// Motion monitor state.
 	string lastCompass;
 	bool wasTurning = false;
@@ -953,6 +1013,20 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 	if(arrived)
 	{
 		hintFrames = 150;
+		missionStopHere = false;
+		// A mission planet here: a chime at once, like a GPS, and with a route
+		// that goes on, stop the autopilot so the ship does not jump past it.
+		// The arrival hint, a moment later, says what to do.
+		if(!MissionPlanetsIn(player, player.GetSystem()).empty())
+		{
+			AccessAudio::Play(AccessAudio::Cue::MISSION_STOP, 0., 1.);
+			if(!player.TravelPlan().empty() && stopAtMissions)
+			{
+				AccessInspector::GetAI(engine).DisengageAutopilot(false);
+				missionStopHere = true;
+			}
+			hintFrames = 60;
+		}
 		// Give the player time to listen and decide what to do here.
 		bool &paused = AccessInspector::TimePaused(engine);
 		if(arrivalPause && !paused)
@@ -963,7 +1037,10 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 		}
 	}
 	else if(tookOff)
+	{
 		hintFrames = 90;
+		missionStopHere = false;
+	}
 	if(flagship != lastFlagship || player.GetSystem() != lastSystem)
 	{
 		bool newShip = flagship != lastFlagship;
@@ -1237,6 +1314,20 @@ bool AccessFlight::ArrivalPause()
 
 
 
+void AccessFlight::SetStopAtMissions(bool on)
+{
+	stopAtMissions = on;
+}
+
+
+
+bool AccessFlight::StopAtMissions()
+{
+	return stopAtMissions;
+}
+
+
+
 void AccessFlight::SetAimCues(bool on)
 {
 	aimCues = on;
@@ -1380,10 +1471,12 @@ string AccessFlight::NextStepHint()
 			fuel = " Fuel for 1 jump only: land on an inhabited planet to refuel.";
 	}
 	if(!here.empty())
-		return (plan.empty() ? "End of your route. " : RouteProgress(player) + ". ") + "Your mission destination "
+		return (missionStopHere ? "Mission stop: the autopilot stopped here. " : string())
+			+ (plan.empty() ? "End of your route. " : RouteProgress(player) + ". ") + "Your mission destination "
 			+ AccessFormat::List(here) + " is in this system. Press "
 			+ keyName(Command::LAND, "the land key") + " once: the autopilot flies there and lands."
-			+ (plan.empty() ? " Do not press " + keyName(Command::JUMP, "the jump key") + " here." : string())
+			+ (plan.empty() ? " Do not press " + keyName(Command::JUMP, "the jump key") + " here."
+				: " After that, or to skip it, " + keyName(Command::JUMP, "the jump key") + " goes on with the route.")
 			+ fuel;
 	if(!plan.empty())
 	{
@@ -1470,8 +1563,9 @@ string AccessFlight::Destination()
 	string hint = NextStepHint();
 	// The hint starts with the route progress already given above.
 	string progress = RouteProgress(player) + ". ";
-	if(!plan.empty() && hint.compare(0, progress.size(), progress) == 0)
-		hint.erase(0, progress.size());
+	size_t found = plan.empty() ? string::npos : hint.find(progress);
+	if(found != string::npos)
+		hint.erase(found, progress.size());
 	if(parts.empty())
 		return hint.empty() ? "No destination. Open the map to plan a route, or select a landing target." : hint;
 	return AccessFormat::List(parts) + "." + (hint.empty() ? string() : " " + hint);

@@ -56,7 +56,7 @@ using namespace std;
 
 namespace {
 	// Keep in step with the release number in accessibility/docs/CHANGELOG.md.
-	constexpr const char *ACCESS_VERSION = "1.0.37";
+	constexpr const char *ACCESS_VERSION = "1.0.38";
 }
 
 namespace {
@@ -138,6 +138,8 @@ namespace {
 				shipChatter = node.Value(1) != 0.;
 			else if(key == "arrival pause")
 				AccessFlight::SetArrivalPause(node.Value(1) != 0.);
+			else if(key == "stop at mission systems")
+				AccessFlight::SetStopAtMissions(node.Value(1) != 0.);
 			else if(key == "aim cues")
 				AccessFlight::SetAimCues(node.Value(1) != 0.);
 			else if(key == "motion announcements")
@@ -726,6 +728,7 @@ namespace {
 			case AccessAction::TOGGLE_ARRIVAL_PAUSE:
 			case AccessAction::TOGGLE_MOTION:
 			case AccessAction::TOGGLE_AIM:
+			case AccessAction::TOGGLE_MISSION_STOP:
 				return false;
 			default:
 				return true;
@@ -807,6 +810,15 @@ namespace {
 				AccessSpeech::Say(AccessFlight::ArrivalPause()
 					? "Pause on arrival on: the game pauses in each new system. Press P to continue."
 					: "Pause on arrival off.", SpeechPriority::REQUESTED);
+				AccessContext::SaveSettings();
+				return;
+			case AccessAction::TOGGLE_MISSION_STOP:
+				AccessFlight::SetStopAtMissions(!AccessFlight::StopAtMissions());
+				AccessSpeech::Say(AccessFlight::StopAtMissions()
+					? "Stop at mission systems on: on a route, the autopilot stops in each system with a mission "
+						"planet, with a chime."
+					: "Stop at mission systems off: the chime still plays, but the autopilot goes on.",
+					SpeechPriority::REQUESTED);
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_AIM:
@@ -1001,6 +1013,7 @@ void AccessContext::SaveSettings()
 	out.Write("arrival pause", AccessFlight::ArrivalPause() ? 1 : 0);
 	out.Write("motion announcements", AccessFlight::MotionAnnouncements() ? 1 : 0);
 	out.Write("aim cues", AccessFlight::AimCues() ? 1 : 0);
+	out.Write("stop at mission systems", AccessFlight::StopAtMissions() ? 1 : 0);
 	out.Write("sapi fallback", AccessSpeech::UseSapiFallback() ? 1 : 0);
 	out.WriteComment("Speech engine: -1 = automatic; otherwise the Universal Speech engine number.");
 	out.Write("speech engine", AccessSpeech::ForcedEngine());
@@ -1013,6 +1026,7 @@ void Accessibility::SetTestMode()
 {
 	AccessFlight::SetArrivalPause(false);
 	AccessFlight::SetMotionAnnouncements(false);
+	AccessFlight::SetStopAtMissions(false);
 }
 
 

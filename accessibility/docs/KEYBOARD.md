@@ -1,4 +1,4 @@
-# Endless Sky Accessible 1.0.37 - keyboard reference
+# Endless Sky Accessible 1.0.38 - keyboard reference
 
 This reference lists the game's own keys (unchanged) and the extra accessibility keys.
 All game keys are the defaults of Endless Sky 0.11.4. If you have changed a key in
@@ -33,6 +33,11 @@ configuration folder (see TROUBLESHOOTING.md).
 - Control+P: pause on arrival on or off. When on (the default), the game pauses each time
   you arrive in a new system; P continues.
 - Control+F9: ship chatter on or off (messages from other ships; they stay in the message log).
+- Control+Shift+P: stop at mission systems on or off (on by default). On a route, when
+  you arrive in a system with one of your mission planets, a three-note chime plays at
+  once and the jump autopilot stops, so the ship does not jump past it. The arrival
+  hint then says "Mission stop" and what to do: L to land, or J to go on with the route.
+  Off: the chime still plays but the autopilot goes on.
 - Control+Shift+O: motion announcements on or off. When on (the default), the compass
   direction is spoken while you turn with Left, Right or Down, the exact heading when you
   let go, "Full speed" when the ship reaches its top speed and "Stopped" when it stops.
@@ -57,7 +62,8 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   friendly (highest first), then neutral. It lists the governments of every system you
   have seen on the map and of the planets in them. Works landed and in space.
 - Control+D: destination: landing target, planned route with your progress ("Route to
-  Sol: 2 of 5 jumps done, 3 left"), next jump and its direction, fuel needed for the
+  Sol: 2 of 5 jumps done, 3 left") and the next mission stop on it ("next mission stop:
+  Relic in Sirius, in 4 jumps"), next jump and its direction, fuel needed for the
   rest of the route. Works for any route planned on the map, with or without missions.
   On arrival in each system the progress is spoken too, and "End of your route" when
   you reach the last system.
@@ -231,6 +237,13 @@ not available there.
   After that, Left and Right also say its price in each system you know, to find where
   to buy cheap and sell high. (With a planet card selected, Up / Down move between the
   planets instead.)
+- Map cursor (mod keys): Shift+Left / Right / Up / Down move a cursor from system to
+  system along the hyperspace links, in that direction (Up is north). Each system is
+  read with its government, prices, planets and their services, its place on your
+  route, and its links with their directions. Shift+Home puts the cursor back on your
+  system. Page Up / Page Down move it along your planned route. Enter plans a route to
+  the system under the cursor; Shift+Enter adds it as one more stop. Left / Right go
+  back to the destination list.
 - Mission destinations come first in the Left / Right list, nearest first. One that
   lies on the way to another mission's system says so ("on the way to Sirius").
 - Shift+Enter (mod key): add the chosen destination as one more stop after the end of

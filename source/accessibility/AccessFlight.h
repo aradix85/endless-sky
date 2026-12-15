@@ -50,6 +50,9 @@ public:
 	static void SetMotionAnnouncements(bool on);
 	// Combat aim tones toward an enemy target.
 	static void SetAimCues(bool on);
+	// Stop the jump autopilot on arriving in a system with a mission planet.
+	static void SetStopAtMissions(bool on);
+	static bool StopAtMissions();
 	static bool AimCues();
 	static bool MotionAnnouncements();
 	// "Speed 120 of 300" style phrase, with "full speed" or "stopped".
