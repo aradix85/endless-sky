@@ -30,15 +30,18 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../DataFile.h"
 #include "../DataNode.h"
 #include "../DataWriter.h"
+#include "../DistanceMap.h"
 #include "../Engine.h"
 #include "../Files.h"
 #include "../GameData.h"
 #include "../Government.h"
 #include "../MainPanel.h"
+#include "../Outfit.h"
 #include "../Panel.h"
 #include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../SDL.h"
+#include "../Ship.h"
 #include "../StellarObject.h"
 #include "../System.h"
 #include "../UI.h"
@@ -56,7 +59,7 @@ using namespace std;
 
 namespace {
 	// Keep in step with the release number in accessibility/docs/CHANGELOG.md.
-	constexpr const char *ACCESS_VERSION = "1.0.38";
+	constexpr const char *ACCESS_VERSION = "1.0.39";
 }
 
 namespace {
@@ -338,6 +341,101 @@ namespace {
 		return text + " " + AccessKeys::KeyName(AccessAction::REVIEW_NEXT) + " reads them one by one.";
 	}
 
+	// Outfits stored on planets and ships parked or left elsewhere, nearest
+	// first, loaded into the review list.
+	string StorageReport()
+	{
+		PlayerInfo &player = AccessContext::Player();
+		if(!player.IsLoaded())
+			return "No pilot loaded.";
+		const System *here = player.GetSystem();
+		DistanceMap distance(player, here);
+		auto where = [&](const Planet *planet, const System *system)
+		{
+			string text = planet ? planet->DisplayName() : string();
+			if(!system && planet)
+				system = planet->GetSystem();
+			if(system)
+			{
+				string name = player.KnowsName(*system) ? system->DisplayName() : string("an unexplored system");
+				text += (text.empty() ? "" : ", ") + name;
+				if(system == here)
+					text += ", here";
+				else if(distance.HasRoute(*system))
+					text += ", " + AccessFormat::Plural(distance.Days(*system), "jump");
+			}
+			return text;
+		};
+		auto jumps = [&](const System *system)
+		{
+			return !system ? 99999 : system == here ? 0 : distance.HasRoute(*system) ? distance.Days(*system) : 9999;
+		};
+
+		vector<ReviewGroup> groups;
+		// Stored outfits and goods, one group per planet.
+		vector<pair<int, ReviewGroup>> planets;
+		int outfitCount = 0;
+		for(const auto &[planet, hold] : player.PlanetaryStorage())
+		{
+			if(!planet || hold.IsEmpty())
+				continue;
+			ReviewGroup group{"Stored on " + where(planet, nullptr), {}};
+			for(const auto &[outfit, count] : hold.Outfits())
+				if(count > 0)
+				{
+					group.items.emplace_back(to_string(count) + " " + (count == 1 ? outfit->DisplayName()
+						: outfit->PluralName()));
+					outfitCount += count;
+				}
+			for(const auto &[commodity, tons] : hold.Commodities())
+				if(tons > 0)
+					group.items.emplace_back(AccessFormat::Plural(tons, "ton") + " of " + commodity);
+			if(!group.items.empty())
+				planets.emplace_back(jumps(planet->GetSystem()), std::move(group));
+		}
+		stable_sort(planets.begin(), planets.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+
+		// Ships not flying with you: parked, or left in another system.
+		vector<pair<int, string>> ships;
+		for(const shared_ptr<Ship> &ship : player.Ships())
+		{
+			if(ship->IsDestroyed() || ship.get() == player.Flagship())
+				continue;
+			bool away = ship->GetSystem() != here;
+			if(!ship->IsParked() && !away)
+				continue;
+			string line = ship->GivenName() + ", " + ship->DisplayModelName() + ", "
+				+ (ship->IsParked() ? "parked " : "waiting ") + "at " + where(ship->GetPlanet(), ship->GetSystem());
+			ships.emplace_back(jumps(ship->GetSystem()), line);
+		}
+		stable_sort(ships.begin(), ships.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+
+		if(planets.empty() && ships.empty())
+			return "Nothing in storage, and no ships parked or left elsewhere.";
+		if(!ships.empty())
+		{
+			ReviewGroup group{"Parked and waiting ships", {}};
+			for(const auto &it : ships)
+				group.items.push_back(it.second);
+			groups.push_back(std::move(group));
+		}
+		// Name the nearest planet before the groups are moved into the review.
+		string nearest = planets.empty() ? string() : planets.front().second.name.substr(string("Stored on ").size());
+		for(auto &it : planets)
+			groups.push_back(std::move(it.second));
+		AccessContext::LoadReview("Storage", std::move(groups));
+
+		string text = "Storage: ";
+		if(planets.empty())
+			text += "no stored outfits";
+		else
+			text += AccessFormat::Plural(outfitCount, "outfit") + " stored on "
+				+ AccessFormat::Plural(static_cast<int64_t>(planets.size()), "planet") + ", nearest " + nearest;
+		text += ". " + (ships.empty() ? string("No ships parked or waiting elsewhere")
+			: AccessFormat::Plural(static_cast<int64_t>(ships.size()), "ship") + " parked or waiting elsewhere");
+		return text + ". " + AccessKeys::KeyName(AccessAction::REVIEW_NEXT) + " reads them one by one.";
+	}
+
 	string ContextHelp(int step)
 	{
 		Panel *top = AccessContext::TopPanel();
@@ -435,7 +533,7 @@ namespace {
 		reviewItem = max(0, min(static_cast<int>(group.items.size()) - 1, reviewItem));
 		string text = group.items[static_cast<size_t>(reviewItem)].Text();
 		if(withGroupName)
-			text = group.name + ", " + to_string(group.items.size()) + " items. " + text;
+			text = group.name + ", " + AccessFormat::Plural(static_cast<int64_t>(group.items.size()), "item") + ". " + text;
 		AccessSpeech::Say(text, SpeechPriority::REQUESTED);
 	}
 
@@ -700,6 +798,9 @@ namespace {
 				break;
 			case AccessAction::REPUTATIONS:
 				AccessSpeech::Say(Reputations(), SpeechPriority::REQUESTED);
+				break;
+			case AccessAction::STORAGE:
+				AccessSpeech::Say(StorageReport(), SpeechPriority::REQUESTED);
 				break;
 			case AccessAction::KEY_REFERENCE:
 				AccessContext::LoadReview("Key reference", KeyReference());

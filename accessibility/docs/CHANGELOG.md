@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.39 (2026-12-21)
+
+- Control+Shift+S: your storage. Outfits stored on each planet and ships parked or
+  left waiting in other systems, nearest first with how many jumps away, in the review
+  list. Works landed and in space.
+- Review lists say "1 item" instead of "1 items".
+
 ## 1.0.38 (2026-12-15)
 
 - Galaxy map cursor: Shift+arrows move from system to system along the hyperspace links

@@ -1,4 +1,4 @@
-# Endless Sky Accessible 1.0.38 - keyboard reference
+# Endless Sky Accessible 1.0.39 - keyboard reference
 
 This reference lists the game's own keys (unchanged) and the extra accessibility keys.
 All game keys are the defaults of Endless Sky 0.11.4. If you have changed a key in
@@ -56,6 +56,12 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   shields and hull, and every value the game's own target display shows (crew, energy,
   fuel, heat and weapon ranges only if you have the scanners the game requires),
   closing speed, whether it is in your weapons range, and whether it can be boarded.
+- Control+Shift+S: storage. Says how many outfits you have stored and on how many
+  planets (nearest first), and how many ships are parked or waiting in other systems.
+  Control+Down then reads the parked and waiting ships (name, model, where, how many
+  jumps away), then each planet's stored outfits, nearest planet first. Works landed and
+  in space. In the outfitter map (M, then O), choosing an outfit also names the planets
+  where you have it in storage; in the shipyard map (S), where you have one parked.
 - Control+Shift+R: reputations. Says how many governments are hostile, friendly and
   neutral to you, and loads the list into the review: Control+Down reads each
   government with its reputation number, hostile ones first (lowest first), then
