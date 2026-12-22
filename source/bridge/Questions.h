@@ -27,6 +27,9 @@ class UI;
 // files. Nothing here changes anything.
 class Questions {
 public:
+	// The text as one token of a data file, which cannot hold a line break, nor
+	// both kinds of quotes.
+	static std::string Token(std::string text);
 	// The panels from the bottom of the stack to the top, each with everything
 	// that was drawn on it in the last frame:
 	//   text <text> <x> <y> <brightness>

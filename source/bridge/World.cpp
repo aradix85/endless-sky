@@ -15,6 +15,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "World.h"
 
+#include "Questions.h"
+
 #include "../ConditionSet.h"
 #include "../DataWriter.h"
 #include "../Fleet.h"
@@ -74,7 +76,7 @@ namespace {
 			return;
 		out.WriteToken(key);
 		for(const string &name : names)
-			out.WriteToken(name);
+			out.WriteToken(Questions::Token(name));
 		out.Write();
 	}
 
@@ -111,9 +113,9 @@ string World::Describe(const PlayerInfo &player)
 	{
 		if(!system.IsValid())
 			continue;
-		out.Write("system", name);
+		out.Write("system", Questions::Token(name));
 		out.BeginChild();
-		out.Write("display name", system.DisplayName());
+		out.Write("display name", Questions::Token(system.DisplayName()));
 		out.Write("pos", system.Position().X(), system.Position().Y());
 		if(system.GetGovernment())
 			out.Write("government", system.GetGovernment()->TrueName());
@@ -142,9 +144,9 @@ string World::Describe(const PlayerInfo &player)
 
 	for(const auto &[name, mission] : GameData::Missions())
 	{
-		out.Write("mission", name);
+		out.Write("mission", Questions::Token(name));
 		out.BeginChild();
-		out.Write("display name", mission.DisplayName());
+		out.Write("display name", Questions::Token(mission.DisplayName()));
 		for(const auto &[location, place] : PLACES)
 			Flag(out, mission.IsAtLocation(location), place);
 		Conditions(out, "to offer", mission.toOffer);
@@ -166,9 +168,9 @@ string World::Describe(const PlayerInfo &player)
 
 void World::Describe(DataWriter &out, const Planet &planet, const System &system)
 {
-	out.Write("planet", planet.TrueName());
+	out.Write("planet", Questions::Token(planet.TrueName()));
 	out.BeginChild();
-	out.Write("display name", planet.DisplayName());
+	out.Write("display name", Questions::Token(planet.DisplayName()));
 	out.Write("noun", planet.Noun());
 	if(const Wormhole *wormhole = planet.GetWormhole())
 	{

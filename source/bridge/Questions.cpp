@@ -42,14 +42,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 using namespace std;
 
-namespace {
-	// A token of a data file cannot hold a line break, nor both kinds of quotes.
-	string Token(string text)
-	{
-		ranges::replace_if(text, [](unsigned char c) { return c < ' '; }, ' ');
-		ranges::replace(text, '`', '\'');
-		return text;
-	}
+string Questions::Token(string text)
+{
+	ranges::replace_if(text, [](unsigned char c) { return c < ' '; }, ' ');
+	ranges::replace(text, '`', '\'');
+	return text;
 }
 
 
@@ -62,9 +59,9 @@ string Questions::Screen(const UI &ui)
 		out.Write("panel", panel->AccessibilityId());
 		out.BeginChild();
 		for(const AccessCapture::Item &item : AccessCapture::Raw(panel.get()))
-			out.Write("text", Token(item.text), item.x, item.y, item.brightness);
+			out.Write("text", Questions::Token(item.text), item.x, item.y, item.brightness);
 		for(const AccessCapture::Item &item : AccessCapture::Buttons(panel.get()))
-			out.Write("button", Token(item.text), Token(string(1, item.key)), item.isActive ? 1 : 0);
+			out.Write("button", Questions::Token(item.text), Questions::Token(string(1, item.key)), item.isActive ? 1 : 0);
 		for(const auto &[name, value] : AccessCapture::Bars(panel.get()))
 			out.Write("bar", name, value);
 		out.EndChild();
@@ -78,7 +75,7 @@ namespace {
 	// Start a node for something in space; its properties follow as children.
 	void Begin(DataWriter &out, const string &kind, const string &name, const Point &position)
 	{
-		out.Write(kind, Token(name), position.X(), position.Y());
+		out.Write(kind, Questions::Token(name), position.X(), position.Y());
 		out.BeginChild();
 	}
 
