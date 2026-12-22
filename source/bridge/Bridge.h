@@ -26,6 +26,8 @@ class UI;
 // The first line of a request says what is wanted:
 //   alive              what is loaded
 //   screen             every panel, with all text, buttons and bars drawn on it
+//   near               everything in the system the player is in
+//   world              every system, planet and mission in the game
 //   value <condition>  one of the game's own conditions
 //   do                 the lines after it are a test, in the language of the
 //                      game's integration tests; the answer comes at its end

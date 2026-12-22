@@ -50,6 +50,8 @@ target_sources(EndlessSkyLib PRIVATE
 	bridge/Channel.h
 	bridge/Questions.cpp
 	bridge/Questions.h
+	bridge/World.cpp
+	bridge/World.h
 	AI.cpp
 	AI.h
 	Account.cpp

@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Channel.h"
 #include "Questions.h"
+#include "World.h"
 
 #include "../Command.h"
 #include "../DataFile.h"
@@ -133,7 +134,7 @@ namespace {
 		}
 	}
 
-	string Answer(const Request &request, PlayerInfo &player, UI &ui)
+	string Answer(const Request &request, PlayerInfo &player, UI &ui, const Engine *engine)
 	{
 		size_t space = request.kind.find(' ');
 		string kind = request.kind.substr(0, space);
@@ -142,6 +143,10 @@ namespace {
 			return "ok "s + (!GameData::IsLoaded() ? "loading" : player.IsLoaded() ? "playing" : "no pilot");
 		if(kind == "screen")
 			return "ok\n" + Questions::Screen(ui);
+		if(kind == "near" && engine)
+			return "ok\n" + Questions::Near(player, *engine);
+		if(kind == "world" && GameData::IsLoaded())
+			return "ok\n" + World::Describe(player);
 		if(kind == "value")
 			return "ok " + to_string(as_const(player).Conditions().Get(argument));
 		if(kind == "quit")
@@ -151,7 +156,7 @@ namespace {
 			SDL_PushEvent(&event);
 			return "ok";
 		}
-		return "error: unknown request " + kind;
+		return "error: cannot answer " + kind + " now";
 	}
 }
 
@@ -188,7 +193,8 @@ void Bridge::Step(PlayerInfo &player, UI &menuPanels, UI &gamePanels)
 	if(request && request->kind == "do")
 		Begin(request, player);
 	else if(request)
-		request->answer.set_value(Answer(*request, player, menuPanels.IsEmpty() ? gamePanels : menuPanels));
+		request->answer.set_value(Answer(*request, player, menuPanels.IsEmpty() ? gamePanels : menuPanels,
+			engine));
 	if(action)
 		Continue(player, menuPanels, engine);
 }

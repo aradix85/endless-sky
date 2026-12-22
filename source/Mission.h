@@ -320,4 +320,6 @@ private:
 	// Track which `on enter` and `on land` MissionActions have triggered.
 	std::set<const MissionAction *> didEnter;
 	std::set<const MissionAction *> didLand;
+
+	friend class World;
 };

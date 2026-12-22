@@ -17,6 +17,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <string>
 
+class Engine;
+class PlayerInfo;
 class UI;
 
 
@@ -31,4 +33,8 @@ public:
 	//   button <label> <key> <whether it works>
 	//   bar <name> <fraction>
 	static std::string Screen(const UI &ui);
+	// Everything in the player's system with its place, seen or not:
+	//   self, object, ship, asteroid, flotsam, exit <name> <x> <y>
+	// with what is true of it as children. North is up, so y grows to the south.
+	static std::string Near(const PlayerInfo &player, const Engine &engine);
 };
