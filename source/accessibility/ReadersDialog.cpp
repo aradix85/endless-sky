@@ -46,7 +46,7 @@ namespace {
 			// Deleting a pilot asks to type the pilot's exact name, which is
 			// hard to get right by ear (capitals, a stray space). Fill it in;
 			// OK still has to be chosen, and Escape cancels.
-			string message = AccessInspector::Message(dialog);
+			string message = Message();
 			static const string DELETE_PILOT = "delete the selected pilot, \"";
 			size_t start = message.find(DELETE_PILOT);
 			if(start != string::npos && AccessInspector::AcceptsInput(dialog))
@@ -75,7 +75,7 @@ namespace {
 
 		string Summary() override
 		{
-			return AccessInspector::Message(dialog) + " " + Controls();
+			return Message() + " " + Controls();
 		}
 
 		vector<string> Keys() override
@@ -164,7 +164,7 @@ namespace {
 		void BuildReview(vector<ReviewGroup> &groups) override
 		{
 			ReviewGroup text{"Dialog text", {}};
-			for(const string &paragraph : AccessText::Paragraphs(AccessInspector::Message(dialog)))
+			for(const string &paragraph : AccessText::Paragraphs(Message()))
 				text.items.emplace_back(paragraph);
 			if(AccessInspector::AcceptsInput(dialog))
 				text.items.emplace_back([this]()
@@ -187,6 +187,12 @@ namespace {
 			groups.push_back(std::move(buttons));
 		}
 
+	protected:
+		virtual string Message()
+		{
+			return AccessInspector::Message(dialog);
+		}
+
 	private:
 		bool IsOnStack()
 		{
@@ -202,7 +208,8 @@ namespace {
 				name = AccessInspector::CancelText(dialog);
 			else
 				name = AccessInspector::ThirdText(dialog);
-			if(index == 1 && AccessInspector::IsOkDisabled(dialog))
+			if((index == 1 && AccessInspector::IsOkDisabled(dialog))
+					|| (index == 3 && AccessInspector::IsThirdDisabled(dialog)))
 				name += ", unavailable";
 			return name.empty() ? "OK" : name;
 		}
@@ -235,6 +242,63 @@ namespace {
 		string before;
 		int lastActive = 1;
 		AccessTextField field;
+	};
+
+
+
+	// A dialog that offers a list to choose from with the game's own arrow keys.
+	class ListDialogReader : public DialogReader {
+	public:
+		ListDialogReader(Panel &panel) : DialogReader(panel), list(static_cast<ListDialogPanel &>(panel)) {}
+
+		vector<string> Keys() override
+		{
+			vector<string> keys = DialogReader::Keys();
+			keys.insert(keys.begin(), "Up and Down arrows choose from the list");
+			return keys;
+		}
+
+		void PostKey(int32_t key, uint16_t mod) override
+		{
+			if(key == SDLK_UP || key == SDLK_DOWN)
+				Say(Option(AccessInspector::ListIndex(list)));
+			else
+				DialogReader::PostKey(key, mod);
+		}
+
+		void BuildReview(vector<ReviewGroup> &groups) override
+		{
+			ReviewGroup options{"List", {}};
+			int count = static_cast<int>(AccessInspector::ListOptions(list).size());
+			for(int i = 0; i < count; ++i)
+				options.items.emplace_back(Option(i), [this, i, count]()
+				{
+					for(int guard = count; AccessInspector::ListIndex(list) != i && guard; --guard)
+						AccessContext::PressKey(SDLK_DOWN);
+					return AccessInspector::ListIndex(list) == i;
+				});
+			groups.push_back(std::move(options));
+			DialogReader::BuildReview(groups);
+		}
+
+	protected:
+		string Message() override
+		{
+			return AccessInspector::ListTitle(list) + " " + Option(AccessInspector::ListIndex(list)) + ".";
+		}
+
+	private:
+		string Option(int index) const
+		{
+			const vector<string> &options = AccessInspector::ListOptions(list);
+			if(index < 0 || index >= static_cast<int>(options.size()))
+				return string();
+			return options[static_cast<size_t>(index)] + ", " + to_string(index + 1) + " of "
+				+ to_string(options.size());
+		}
+
+	private:
+		ListDialogPanel &list;
 	};
 
 
@@ -388,7 +452,7 @@ namespace {
 			vector<string> list = AccessInspector::Choices(conversation);
 			for(size_t i = 0; i < list.size(); ++i)
 				choices.items.emplace_back([this, i]() { return ChoiceText(static_cast<int>(i)); },
-					[this, i]() { return AccessContext::PressKey(static_cast<int32_t>('1' + i)); });
+					[i]() { return AccessContext::PressKey(static_cast<int32_t>('1' + i)); });
 			groups.push_back(std::move(choices));
 		}
 
@@ -528,6 +592,8 @@ unique_ptr<AccessReader> CreateDialogReader(Panel &panel, const string &id)
 {
 	if(id == "DialogPanel" || id == "ShipNameDialogPanel" || id == "OptionalInputDialogPanel")
 		return make_unique<DialogReader>(panel);
+	if(id == "ListDialogPanel")
+		return make_unique<ListDialogReader>(panel);
 	if(id == "ConversationPanel")
 		return make_unique<ConversationReader>(panel);
 	if(id == "HailPanel")

@@ -27,6 +27,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../HiringPanel.h"
 #include "../ItemInfoDisplay.h"
 #include "../LoadPanel.h"
+#include "../ListDialogPanel.h"
 #include "../LogbookPanel.h"
 #include "../MainPanel.h"
 #include "../MapDetailPanel.h"
@@ -192,6 +193,10 @@ public:
 	static const std::string &ThirdText(const DialogPanel &p) { return p.buttonThree.buttonLabel; }
 	static char ThirdKey(const DialogPanel &p) { return static_cast<char>(p.buttonThree.buttonKey); }
 	static bool IsOkDisabled(const DialogPanel &p) { return p.isOkDisabled; }
+	static bool IsThirdDisabled(const DialogPanel &p) { return p.isButtonThreeDisabled; }
+	static const std::string &ListTitle(const ListDialogPanel &p) { return p.title; }
+	static const std::vector<std::string> &ListOptions(const ListDialogPanel &p) { return p.options; }
+	static int ListIndex(const ListDialogPanel &p) { return p.inputIndex; }
 	static bool IsMission(const DialogPanel &p) { return p.isMission; }
 	static bool CanCancel(const DialogPanel &p) { return p.canCancel; }
 	static bool HasSystem(const DialogPanel &p) { return p.system && p.player; }

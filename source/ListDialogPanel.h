@@ -93,6 +93,8 @@ private:
 	std::vector<ClickZone<std::string>> optionZones;
 	std::unique_ptr<RenderBuffer> listClip;
 	ScrollVar<double> listScroll;
+
+	ES_ACCESSIBLE_PANEL(ListDialogPanel)
 };
 
 
