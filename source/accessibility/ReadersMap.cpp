@@ -523,7 +523,7 @@ namespace {
 			groups.push_back(std::move(missions));
 
 			// Alphabetical list.
-			sort(known.begin(), known.end(), [&player](const System *a, const System *b)
+			sort(known.begin(), known.end(), [](const System *a, const System *b)
 			{
 				return SystemName(a) < SystemName(b);
 			});

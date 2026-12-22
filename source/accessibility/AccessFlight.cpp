@@ -209,7 +209,6 @@ namespace {
 	int attackTimer = 0;
 	int missileTimer = 0;
 	set<const Ship *> knownAttackers;
-	int step = 0;
 
 	// Secondary weapons and pause state.
 	set<const Outfit *> lastSecondary;
@@ -995,7 +994,6 @@ namespace {
 
 void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isActive)
 {
-	++step;
 	PlayerInfo &player = Player();
 	Ship *flagship = player.Flagship();
 	if(!player.IsLoaded() || !flagship || player.IsDead())
