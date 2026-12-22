@@ -155,7 +155,8 @@ string DataWriter::Quote(const string &text)
 	bool hasQuote = ranges::any_of(text, [](char c) { return (c == '"'); });
 	bool hasBacktick = ranges::any_of(text, [](char c) { return (c == '`'); });
 	// If the token is an empty string, it needs to be wrapped in quotes as if it had a space.
-	hasSpace |= text.empty();
+	// So does one that would be read as a comment.
+	hasSpace |= text.empty() || text.starts_with('#');
 
 	if(hasQuote)
 		return '`' + text + '`';
