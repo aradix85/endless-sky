@@ -1993,6 +1993,9 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 		ship.SetTargetAsteroid(targetAsteroid);
 		// Escorts should chase the player-targeted asteroid.
 		MoveToAttack(ship, command, *targetAsteroid, firingCommands);
+		// Escorts fire at it in AI::Step. The flagship only fires at ships by itself.
+		if(isFlagship && Preferences::GetAutoFire() != Preferences::AutoFire::OFF)
+			AutoFire(ship, firingCommands, *targetAsteroid);
 	}
 	else if(shipOrders.Has(Orders::Types::HARVEST))
 	{
