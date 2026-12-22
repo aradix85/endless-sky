@@ -20,7 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "BookEntry.h"
 #include "ClickZone.h"
-#include "OrderedMap.h"
+#include "data_structures/OrderedMap.h"
 #include "PlayerInfo.h"
 
 #include <string>
@@ -104,8 +104,6 @@ private:
 
 	std::vector<ClickZone<Selection>> selectionZones;
 	std::vector<ClickZone<const BookEntry *>> logZones;
-
-	Point hoverPoint;
 
 	// Current scroll:
 	double categoryScroll = 0.;

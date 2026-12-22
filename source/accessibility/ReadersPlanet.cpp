@@ -460,7 +460,7 @@ namespace {
 	private:
 		static string Describe(const Mortgage &mortgage)
 		{
-			return mortgage.Type() + ", principal " + AccessFormat::Credits(mortgage.Principal()) + ", interest "
+			return mortgage.GetTypeString() + ", principal " + AccessFormat::Credits(mortgage.Principal()) + ", interest "
 				+ mortgage.Interest() + ", " + AccessFormat::Plural(mortgage.Term(), "day") + " left, payment "
 				+ AccessFormat::Credits(mortgage.Payment()) + " per day";
 		}

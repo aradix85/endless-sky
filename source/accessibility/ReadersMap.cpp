@@ -196,7 +196,7 @@ namespace {
 			const System *from = player.GetSystem();
 			for(auto it = plan.rbegin(); it != plan.rend(); ++it)
 			{
-				needed += flagship->JumpNavigation().GetCheapestJumpType(from, *it).second;
+				needed += flagship->JumpNavigation().GetCheapestJump(from, *it).fuelCost;
 				from = *it;
 			}
 			text += ", needs " + AccessFormat::Integer(needed) + " fuel, you have " + AccessFormat::Integer(fuel);

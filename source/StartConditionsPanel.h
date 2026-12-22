@@ -25,7 +25,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Information.h"
 #include "Point.h"
 #include "Rectangle.h"
-#include "text/WrappedText.h"
 
 #include <vector>
 
@@ -80,7 +79,6 @@ private:
 	Information info;
 
 	bool hasHover = false;
-	Point hoverPoint;
 
 	double entriesScroll = 0.;
 

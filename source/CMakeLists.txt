@@ -61,14 +61,14 @@ target_sources(EndlessSkyLib PRIVATE
 	AsteroidField.h
 	BankPanel.cpp
 	BankPanel.h
-	Bitset.cpp
-	Bitset.h
 	BoardingPanel.cpp
 	BoardingPanel.h
 	Body.cpp
 	Body.h
 	Camera.cpp
 	Camera.h
+	CapacityList.cpp
+	CapacityList.h
 	CaptureOdds.cpp
 	CaptureOdds.h
 	Caret.cpp
@@ -88,6 +88,8 @@ target_sources(EndlessSkyLib PRIVATE
 	Color.h
 	Command.cpp
 	Command.h
+	ConditionAlias.cpp
+	ConditionAlias.h
 	ConditionAssignments.cpp
 	ConditionAssignments.h
 	ConditionEntry.cpp
@@ -123,8 +125,6 @@ target_sources(EndlessSkyLib PRIVATE
 	DialogPanel.h
 	DialogSettings.cpp
 	DialogSettings.h
-	Dictionary.cpp
-	Dictionary.h
 	DistanceCalculationSettings.h
 	DistanceCalculationSettings.cpp
 	DistanceMap.cpp
@@ -149,8 +149,6 @@ target_sources(EndlessSkyLib PRIVATE
 	EsUuid.h
 	EscortDisplay.cpp
 	EscortDisplay.h
-	ExclusiveItem.h
-	FighterHitHelper.h
 	Files.cpp
 	Files.h
 	FireCommand.cpp
@@ -159,6 +157,8 @@ target_sources(EndlessSkyLib PRIVATE
 	Fleet.h
 	FleetCargo.cpp
 	FleetCargo.h
+	FleetPlacement.cpp
+	FleetPlacement.h
 	Flotsam.cpp
 	Flotsam.h
 	FormationPattern.cpp
@@ -196,6 +196,7 @@ target_sources(EndlessSkyLib PRIVATE
 	Hazard.h
 	HiringPanel.cpp
 	HiringPanel.h
+	HitHelper.h
 	InfoPanelState.cpp
 	InfoPanelState.h
 	Information.cpp
@@ -205,6 +206,8 @@ target_sources(EndlessSkyLib PRIVATE
 	ItemInfoDisplay.cpp
 	ItemInfoDisplay.h
 	JumpType.h
+	ListDialogPanel.cpp
+	ListDialogPanel.h
 	Logger.cpp
 	Logger.h
 	LoadingCircle.cpp
@@ -264,7 +267,8 @@ target_sources(EndlessSkyLib PRIVATE
 	News.h
 	OptionalInputDialogPanel.cpp
 	OptionalInputDialogPanel.h
-	OrderedMap.h
+	Orbit.cpp
+	Orbit.h
 	Outfit.cpp
 	Outfit.h
 	OutfitInfoDisplay.cpp
@@ -338,7 +342,8 @@ target_sources(EndlessSkyLib PRIVATE
 	ScrollArea.h
 	ScrollVar.h
 	SDL.h
-	Set.h
+	Setting.cpp
+	Setting.h
 	Ship.cpp
 	Ship.h
 	Shop.h
@@ -370,8 +375,6 @@ target_sources(EndlessSkyLib PRIVATE
 	StellarObject.h
 	StellarObjectSpriteData.cpp
 	StellarObjectSpriteData.h
-	StringInterner.cpp
-	StringInterner.h
 	Swizzle.cpp
 	Swizzle.h
 	System.cpp
@@ -403,7 +406,6 @@ target_sources(EndlessSkyLib PRIVATE
 	Weapon.h
 	Weather.cpp
 	Weather.h
-	WeightedList.h
 	Wormhole.cpp
 	Wormhole.h
 	WormholeStrategy.h
@@ -441,6 +443,16 @@ target_sources(EndlessSkyLib PRIVATE
 	comparators/ByName.h
 	comparators/BySeriesAndIndex.h
 	comparators/ByUUID.h
+	data_structures/Bitset.cpp
+	data_structures/Bitset.h
+	data_structures/Dictionary.cpp
+	data_structures/Dictionary.h
+	data_structures/ExclusiveItem.h
+	data_structures/OrderedMap.h
+	data_structures/Set.h
+	data_structures/StringInterner.cpp
+	data_structures/StringInterner.h
+	data_structures/WeightedList.h
 	orders/OrderSet.cpp
 	orders/OrderSet.h
 	orders/OrderSingle.cpp

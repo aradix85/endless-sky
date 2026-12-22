@@ -1543,7 +1543,7 @@ string AccessFlight::Destination()
 			const System *from = player.GetSystem();
 			for(auto it = plan.rbegin(); it != plan.rend(); ++it)
 			{
-				needed += flagship->JumpNavigation().GetCheapestJumpType(from, *it).second;
+				needed += flagship->JumpNavigation().GetCheapestJump(from, *it).fuelCost;
 				from = *it;
 			}
 			route += ". Fuel needed " + AccessFormat::Integer(needed) + ", you have " + AccessFormat::Integer(fuel);
@@ -1692,13 +1692,8 @@ string AccessFlight::Fleet()
 	if(!selected.empty())
 		text += " Selected for orders: " + ShipNames(selected) + ".";
 	// Escort orders currently configured.
-	vector<string> settings;
-	if(Preferences::Has("Escorts expend ammo"))
-		settings.push_back(Preferences::Has("Escorts use ammo frugally") ? "escorts use ammo frugally"
-			: "escorts use ammo freely");
-	else
-		settings.push_back("escorts do not use ammo");
-	text += " " + AccessFormat::Sentence(AccessFormat::List(settings)) + ".";
+	text += " " + Preferences::DisplayName(Preferences::ESCORT_AMMO_USAGE) + ": "
+		+ Preferences::DisplayValue(Preferences::ESCORT_AMMO_USAGE).first + ".";
 	return text;
 }
 
@@ -1873,7 +1868,7 @@ string AccessFlight::Weapons()
 		parts.push_back("turret range " + AccessFormat::Integer(turret));
 	parts.push_back("energy " + Fraction(flagship->EnergyFraction()));
 	parts.push_back("heat " + Fraction(flagship->HeatFraction()) + (flagship->IsOverheated() ? ", overheated" : ""));
-	parts.push_back(Preferences::Has("Turrets focus fire") ? "turrets focus fire" : "turrets fire opportunistically");
+	parts.push_back(Preferences::Has(Preferences::TURRETS_FOCUS_FIRE) ? "turrets focus fire" : "turrets fire opportunistically");
 	return AccessFormat::List(parts) + ".";
 }
 

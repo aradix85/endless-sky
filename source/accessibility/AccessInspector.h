@@ -354,15 +354,7 @@ public:
 		return Rectangle();
 	}
 	static int SettingsPage(const PreferencesPanel &p) { return p.currentSettingsPage; }
-	static void HandleSetting(PreferencesPanel &p, const std::string &name)
-	{
-		for(const auto &zone : p.prefZones)
-			if(zone.Value() == name)
-			{
-				p.HandleSettingsString(name, zone.Center());
-				return;
-			}
-	}
+
 
 	// Player info panel.
 	static const InfoPanelState &InfoState(const PlayerInfoPanel &p) { return p.panelState; }
