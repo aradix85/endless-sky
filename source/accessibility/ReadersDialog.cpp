@@ -44,8 +44,8 @@ namespace {
 		void OnOpen() override
 		{
 			// Deleting a pilot asks to type the pilot's exact name, which is
-			// hard to get right by ear (capitals, a stray space). Fill it in;
-			// OK still has to be chosen, and Escape cancels.
+			// hard to get right by ear (capitals, a stray space). Fill it in,
+			// and start on Cancel: that name was there to stop a careless Enter.
 			string message = Message();
 			static const string DELETE_PILOT = "delete the selected pilot, \"";
 			size_t start = message.find(DELETE_PILOT);
@@ -57,9 +57,9 @@ namespace {
 				{
 					string name = message.substr(start, end - start);
 					AccessInspector::SetInput(dialog, name);
+					AccessInspector::SetActiveButton(dialog, 2);
 					Say("Delete pilot " + name + " and all their saved games? This cannot be undone. "
-						"The name is already filled in. Press Enter to delete, or Escape to cancel.",
-						SpeechPriority::FOCUS);
+						+ Controls(), SpeechPriority::FOCUS);
 					lastActive = AccessInspector::ActiveButton(dialog);
 					return;
 				}

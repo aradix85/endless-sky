@@ -185,6 +185,7 @@ public:
 		p.input = value;
 		p.isOkDisabled = !p.ValidateInput();
 	}
+	static void SetActiveButton(DialogPanel &p, int button) { p.activeButton = button; }
 	static bool AcceptsInput(const DialogPanel &p) { return p.AcceptsInput(); }
 	static int ActiveButton(const DialogPanel &p) { return p.activeButton; }
 	static int NumButtons(const DialogPanel &p) { return p.numButtons; }
