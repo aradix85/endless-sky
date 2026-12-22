@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 22 December 2026
 
+- **tool**: The bridge is one object now, with nothing loose around it, and answers as before. Four calls that the compiler warns about are
+  replaced, so that every warning can be an error.
 - **mod** f47a3ccf: Deadlines were a day too kind, failed missions still counted as destinations, a job was accepted without its name, and
   cargo in flight was always 0. All four are right now.
 - **game** bf850462: The player's own ship fires at the asteroid it is ordered to mine; only escorts did.

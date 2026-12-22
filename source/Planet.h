@@ -233,5 +233,5 @@ private:
 	Wormhole *wormhole = nullptr;
 	std::vector<const System *> systems;
 
-	friend class World;
+	friend class BridgeWorld;
 };

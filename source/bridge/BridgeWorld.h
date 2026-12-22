@@ -1,4 +1,4 @@
-/* World.h
+/* BridgeWorld.h
 Copyright (c) 2026 by aradix85
 
 Endless Sky is free software: you can redistribute it and/or modify it under the
@@ -15,9 +15,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include <map>
 #include <string>
 
 class DataWriter;
+class Fleet;
+class Mission;
 class Planet;
 class PlayerInfo;
 class System;
@@ -26,7 +29,7 @@ class System;
 
 // The whole world as the game holds it now, plugins included, in the format of
 // its own data files. It knows everything, also what the player does not.
-class World {
+class BridgeWorld {
 public:
 	// Every system with its exits, dangers, prices, planets and people, and every
 	// mission with where it can start.
@@ -34,5 +37,8 @@ public:
 
 
 private:
+	static void Describe(DataWriter &out, const System &system, const PlayerInfo &player,
+		const std::map<const Fleet *, std::string> &fleets);
 	static void Describe(DataWriter &out, const Planet &planet, const System &system);
+	static void Describe(DataWriter &out, const Mission &mission);
 };

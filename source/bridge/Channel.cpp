@@ -19,74 +19,130 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else
-#include <arpa/inet.h>
+#include <csignal>
+#include <netdb.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
 
+#include <array>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #include <utility>
 
 using namespace std;
 
 namespace {
+	// After this the asker is told that the outcome is unknown.
+	constexpr auto PATIENCE = chrono::seconds(120);
+	// What is read at once.
+	constexpr size_t PART = 4096;
+
 #ifdef _WIN32
 	using Socket = SOCKET;
 	void Close(Socket socket) { closesocket(socket); }
 #else
 	using Socket = int;
-	constexpr Socket INVALID_SOCKET = -1;
 	void Close(Socket socket) { close(socket); }
 #endif
 
 	string Receive(Socket from)
 	{
 		string text;
-		char part[4096];
-		for(int got; (got = recv(from, part, sizeof(part), 0)) > 0; )
-			text.append(part, got);
-		return text;
+		array<char, PART> part{};
+		while(true)
+		{
+			const int got = recv(from, part.data(), part.size(), 0);
+			if(got <= 0)
+				return text;
+			text.append(part.data(), got);
+		}
 	}
 
-	void Send(Socket to, const string &text)
+	void Send(Socket to, string_view text)
 	{
-		for(size_t sent = 0; sent < text.size(); )
+		while(!text.empty())
 		{
-			int went = send(to, text.data() + sent, static_cast<int>(text.size() - sent), 0);
+			const int went = send(to, text.data(), static_cast<int>(text.size()), 0);
 			if(went <= 0)
 				return;
-			sent += went;
+			text.remove_prefix(went);
 		}
+	}
+
+	Socket Listen(const string &port)
+	{
+#ifdef _WIN32
+		WSADATA data;
+		if(WSAStartup(MAKEWORD(2, 2), &data))
+			throw runtime_error("bridge: no network");
+#else
+		// To answer who has gone already would stop the game.
+		signal(SIGPIPE, SIG_IGN);
+#endif
+		addrinfo wanted{};
+		wanted.ai_family = AF_INET;
+		wanted.ai_socktype = SOCK_STREAM;
+		addrinfo *here = nullptr;
+		if(getaddrinfo("127.0.0.1", port.c_str(), &wanted, &here))
+			throw runtime_error("bridge: " + port + " is no port");
+		const Socket door = socket(here->ai_family, here->ai_socktype, here->ai_protocol);
+		const bool isOpen = !::bind(door, here->ai_addr, static_cast<int>(here->ai_addrlen)) && !listen(door, SOMAXCONN);
+		freeaddrinfo(here);
+		if(!isOpen)
+			throw runtime_error("bridge: port " + port + " is taken");
+		return door;
 	}
 }
 
 
 
-void Channel::Open(unsigned short port, function<string(const string &)> answer)
+shared_ptr<Channel> Channel::Open(const string &port)
 {
-#ifdef _WIN32
-	WSADATA data;
-	if(WSAStartup(MAKEWORD(2, 2), &data))
-		throw runtime_error("bridge: no network");
-#endif
-	Socket door = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-	sockaddr_in here{};
-	here.sin_family = AF_INET;
-	here.sin_port = htons(port);
-	here.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-	if(::bind(door, reinterpret_cast<sockaddr *>(&here), sizeof(here)) || listen(door, 4))
-		throw runtime_error("bridge: port " + to_string(port) + " is taken");
-
-	thread([door, answer = std::move(answer)]
+	auto channel = make_shared<Channel>();
+	thread([door = Listen(port), channel]
 	{
 		while(true)
 		{
-			Socket session = accept(door, nullptr, nullptr);
-			if(session == INVALID_SOCKET)
-				continue;
-			Send(session, answer(Receive(session)));
+			const Socket session = accept(door, nullptr, nullptr);
+			Send(session, channel->Ask(Receive(session)));
 			Close(session);
 		}
 	}).detach();
+	return channel;
+}
+
+
+
+unique_ptr<Channel::Request> Channel::Take()
+{
+	const scoped_lock lock(handover);
+	return std::move(waiting);
+}
+
+
+
+string Channel::Ask(const string &text)
+{
+	auto request = make_unique<Request>();
+	const size_t end = text.find('\n');
+	request->kind = text.substr(0, end);
+	if(end != string::npos)
+		request->body = text.substr(end + 1);
+	request->arrived = chrono::steady_clock::now();
+	future<string> answer = request->answer.get_future();
+	{
+		const scoped_lock lock(handover);
+		waiting = std::move(request);
+	}
+	if(answer.wait_for(PATIENCE) != future_status::ready)
+		return "unknown: the game has not answered";
+	try {
+		return answer.get();
+	}
+	catch(const future_error &)
+	{
+		return "unknown: the game has closed";
+	}
 }

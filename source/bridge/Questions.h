@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <string>
 
+class DataWriter;
 class Engine;
 class PlayerInfo;
 class UI;
@@ -30,6 +31,8 @@ public:
 	// The text as one token of a data file, which cannot hold a line break, nor
 	// both kinds of quotes.
 	static std::string Token(std::string text);
+	// A line with only this name, if it is so.
+	static void Flag(DataWriter &out, bool isSet, const std::string &name);
 	// The panels from the bottom of the stack to the top, each with everything
 	// that was drawn on it in the last frame:
 	//   text <text> <x> <y> <brightness>

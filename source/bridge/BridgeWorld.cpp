@@ -1,4 +1,4 @@
-/* World.cpp
+/* BridgeWorld.cpp
 Copyright (c) 2026 by aradix85
 
 Endless Sky is free software: you can redistribute it and/or modify it under the
@@ -13,9 +13,7 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "World.h"
-
-#include "Questions.h"
+#include "BridgeWorld.h"
 
 #include "../ConditionSet.h"
 #include "../DataWriter.h"
@@ -28,6 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../Port.h"
+#include "Questions.h"
 #include "../Shop.h"
 #include "../StellarObject.h"
 #include "../System.h"
@@ -63,12 +62,6 @@ namespace {
 		{Port::ServicesType::OffersMissions, "missions"},
 	};
 
-	void Flag(DataWriter &out, bool isSet, const string &name)
-	{
-		if(isSet)
-			out.Write(name);
-	}
-
 	// One line with a key and all the names, if there are any.
 	void List(DataWriter &out, const string &key, const set<string> &names)
 	{
@@ -88,6 +81,15 @@ namespace {
 		return names;
 	}
 
+	template<class Type>
+	set<string> Names(const set<const Shop<Type> *> &shops)
+	{
+		set<string> names;
+		for(const Shop<Type> *shop : shops)
+			names.insert(shop->Name());
+		return names;
+	}
+
 	void Conditions(DataWriter &out, const string &key, const ConditionSet &conditions)
 	{
 		if(conditions.IsEmpty())
@@ -101,72 +103,57 @@ namespace {
 
 
 
-string World::Describe(const PlayerInfo &player)
+string BridgeWorld::Describe(const PlayerInfo &player)
 {
 	DataWriter out;
-
-	map<const Fleet *, string> fleetNames;
+	map<const Fleet *, string> fleets;
 	for(const auto &[name, fleet] : GameData::Fleets())
-		fleetNames[&fleet] = name;
-
+		fleets[&fleet] = name;
 	for(const auto &[name, system] : GameData::Systems())
-	{
-		if(!system.IsValid())
-			continue;
-		out.Write("system", Questions::Token(name));
-		out.BeginChild();
-		out.Write("display name", Questions::Token(system.DisplayName()));
-		out.Write("pos", system.Position().X(), system.Position().Y());
-		if(system.GetGovernment())
-			out.Write("government", system.GetGovernment()->TrueName());
-		Flag(out, system.Hidden(), "hidden");
-		Flag(out, system.Shrouded(), "shrouded");
-		Flag(out, system.Inaccessible(), "inaccessible");
-		Flag(out, player.HasSeen(system), "seen");
-		Flag(out, player.HasVisited(system), "visited");
-		List(out, "attributes", system.Attributes());
-		List(out, "link", Names(system.Links()));
-		List(out, "jump", Names(system.JumpNeighbors(System::DEFAULT_NEIGHBOR_DISTANCE)));
-		out.Write("danger", system.Danger());
-		for(const RandomEvent<Fleet> &fleet : system.Fleets())
-			out.Write("fleet", fleetNames[fleet.Get()], fleet.Period());
-		for(const auto &[person, details] : GameData::Persons())
-			if(int frequency = details.Frequency(&system))
-				out.Write("person", person, frequency);
-		if(system.HasTrade())
-			for(const Trade::Commodity &commodity : GameData::Commodities())
-				out.Write("trade", commodity.name, system.Trade(commodity.name));
-		for(const StellarObject &object : system.Objects())
-			if(object.HasValidPlanet())
-				Describe(out, *object.GetPlanet(), system);
-		out.EndChild();
-	}
-
+		if(system.IsValid())
+			Describe(out, system, player, fleets);
 	for(const auto &[name, mission] : GameData::Missions())
-	{
-		out.Write("mission", Questions::Token(name));
-		out.BeginChild();
-		out.Write("display name", Questions::Token(mission.DisplayName()));
-		for(const auto &[location, place] : PLACES)
-			Flag(out, mission.IsAtLocation(location), place);
-		Conditions(out, "to offer", mission.toOffer);
-		// What is offered in space or needs a ship has no planet to start on.
-		set<string> planets;
-		if(mission.source)
-			planets.insert(mission.source->TrueName());
-		else if(!mission.sourceFilter.IsEmpty())
-			for(const auto &[planetName, planet] : GameData::Planets())
-				if(planet.IsValid() && mission.sourceFilter.Matches(&planet))
-					planets.insert(planetName);
-		List(out, "source", planets);
-		out.EndChild();
-	}
+		Describe(out, mission);
 	return out.SaveToString();
 }
 
 
 
-void World::Describe(DataWriter &out, const Planet &planet, const System &system)
+void BridgeWorld::Describe(DataWriter &out, const System &system, const PlayerInfo &player,
+	const map<const Fleet *, string> &fleets)
+{
+	out.Write("system", Questions::Token(system.TrueName()));
+	out.BeginChild();
+	out.Write("display name", Questions::Token(system.DisplayName()));
+	out.Write("pos", system.Position().X(), system.Position().Y());
+	if(system.GetGovernment())
+		out.Write("government", system.GetGovernment()->TrueName());
+	Questions::Flag(out, system.Hidden(), "hidden");
+	Questions::Flag(out, system.Shrouded(), "shrouded");
+	Questions::Flag(out, system.Inaccessible(), "inaccessible");
+	Questions::Flag(out, player.HasSeen(system), "seen");
+	Questions::Flag(out, player.HasVisited(system), "visited");
+	List(out, "attributes", system.Attributes());
+	List(out, "link", Names(system.Links()));
+	List(out, "jump", Names(system.JumpNeighbors(System::DEFAULT_NEIGHBOR_DISTANCE)));
+	out.Write("danger", system.Danger());
+	for(const RandomEvent<Fleet> &fleet : system.Fleets())
+		out.Write("fleet", fleets.at(fleet.Get()), fleet.Period());
+	for(const auto &[name, person] : GameData::Persons())
+		if(int frequency = person.Frequency(&system))
+			out.Write("person", name, frequency);
+	if(system.HasTrade())
+		for(const Trade::Commodity &commodity : GameData::Commodities())
+			out.Write("trade", commodity.name, system.Trade(commodity.name));
+	for(const StellarObject &object : system.Objects())
+		if(object.HasValidPlanet())
+			Describe(out, *object.GetPlanet(), system);
+	out.EndChild();
+}
+
+
+
+void BridgeWorld::Describe(DataWriter &out, const Planet &planet, const System &system)
 {
 	out.Write("planet", Questions::Token(planet.TrueName()));
 	out.BeginChild();
@@ -175,14 +162,14 @@ void World::Describe(DataWriter &out, const Planet &planet, const System &system
 	if(const Wormhole *wormhole = planet.GetWormhole())
 	{
 		out.Write("wormhole", wormhole->WormholeDestination(system).TrueName());
-		Flag(out, wormhole->IsMappable(), "mappable");
+		Questions::Flag(out, wormhole->IsMappable(), "mappable");
 	}
 	if(planet.GetGovernment())
 		out.Write("government", planet.GetGovernment()->TrueName());
-	Flag(out, planet.IsInhabited(), "inhabited");
+	Questions::Flag(out, planet.IsInhabited(), "inhabited");
 	List(out, "attributes", planet.Attributes());
 	List(out, "requires", planet.RequiredAttributes());
-	if(planet.RequiredReputation())
+	if(planet.RequiredReputation() != 0.)
 		out.Write("required reputation", planet.RequiredReputation());
 	Conditions(out, "to land", planet.toLand);
 	Conditions(out, "to know", planet.toKnow);
@@ -193,13 +180,29 @@ void World::Describe(DataWriter &out, const Planet &planet, const System &system
 	if(planet.GetPort().CanRecharge(Port::RechargeType::Fuel))
 		services.insert("fuel");
 	List(out, "services", services);
-	set<string> shops;
-	for(const Shop<Ship> *shop : planet.Shipyards())
-		shops.insert(shop->Name());
-	List(out, "shipyard", shops);
-	shops.clear();
-	for(const Shop<Outfit> *shop : planet.Outfitters())
-		shops.insert(shop->Name());
-	List(out, "outfitter", shops);
+	List(out, "shipyard", Names(planet.Shipyards()));
+	List(out, "outfitter", Names(planet.Outfitters()));
+	out.EndChild();
+}
+
+
+
+void BridgeWorld::Describe(DataWriter &out, const Mission &mission)
+{
+	out.Write("mission", Questions::Token(mission.TrueName()));
+	out.BeginChild();
+	out.Write("display name", Questions::Token(mission.DisplayName()));
+	for(const auto &[location, place] : PLACES)
+		Questions::Flag(out, mission.IsAtLocation(location), place);
+	Conditions(out, "to offer", mission.toOffer);
+	// What is offered in space or needs a ship has no planet to start on.
+	set<string> planets;
+	if(mission.source)
+		planets.insert(mission.source->TrueName());
+	else if(!mission.sourceFilter.IsEmpty())
+		for(const auto &[name, planet] : GameData::Planets())
+			if(planet.IsValid() && mission.sourceFilter.Matches(&planet))
+				planets.insert(name);
+	List(out, "source", planets);
 	out.EndChild();
 }

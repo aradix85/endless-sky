@@ -321,5 +321,5 @@ private:
 	std::set<const MissionAction *> didEnter;
 	std::set<const MissionAction *> didLand;
 
-	friend class World;
+	friend class BridgeWorld;
 };

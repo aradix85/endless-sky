@@ -15,6 +15,14 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include "Channel.h"
+#include "../test/Test.h"
+#include "../test/TestContext.h"
+
+#include <memory>
+#include <string>
+
+class Engine;
 class PlayerInfo;
 class UI;
 
@@ -35,7 +43,32 @@ class UI;
 // The first word of the answer is "ok", "error", "refused" or "unknown".
 class Bridge {
 public:
+	Bridge(PlayerInfo &player, UI &menuPanels, UI &gamePanels);
 	// Handle what was asked. To be called every frame, on the main thread, once
 	// the panels have been stepped.
-	static void Step(PlayerInfo &player, UI &menuPanels, UI &gamePanels);
+	void Step();
+
+
+private:
+	std::string Answer(const Channel::Request &request, const Engine *engine) const;
+	// An action takes many frames: it begins, continues, and is finished with
+	// its answer.
+	void Begin(std::unique_ptr<Channel::Request> request);
+	void Continue(Engine *engine);
+	void Finish(const std::string &answer);
+
+
+private:
+	PlayerInfo &player;
+	UI &menuPanels;
+	UI &gamePanels;
+
+	std::shared_ptr<Channel> channel;
+
+	// The action being carried out.
+	std::unique_ptr<Channel::Request> action;
+	Test test;
+	TestContext context;
+	// Frames until its next step.
+	int pause = 0;
 };

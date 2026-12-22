@@ -15,12 +15,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessSpeech.h"
 
+#include "../SDL.h"
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstdio>
-#include <cstdlib>
 #include <deque>
 #include <fstream>
 #include <iostream>
@@ -212,6 +213,8 @@ namespace {
 		}
 	}
 
+	const bool TO_STDOUT = SDL_getenv("ES_ACCESS_STDOUT");
+
 	// Output one utterance through the active backend. Runs on the worker.
 	void Output(const Utterance &u)
 	{
@@ -224,8 +227,7 @@ namespace {
 				brailleDisplay(wide.c_str());
 		}
 #endif
-		static const bool toStdout = getenv("ES_ACCESS_STDOUT") != nullptr;
-		if(toStdout)
+		if(TO_STDOUT)
 			cout << "SPEECH " << PriorityTag(u.priority) << (u.interrupt ? " (interrupt) " : " ") << u.text << endl;
 	}
 
@@ -248,7 +250,7 @@ namespace {
 #else
 		{
 			lock_guard<mutex> lock(queueMutex);
-			engineName = getenv("ES_ACCESS_STDOUT") ? "standard output" : "log file only";
+			engineName = TO_STDOUT ? "standard output" : "log file only";
 		}
 #endif
 		while(true)

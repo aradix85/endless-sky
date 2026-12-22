@@ -317,6 +317,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	Accessibility::Init(player, menuPanels, gamePanels);
 	if(!testToRunName.empty())
 		Accessibility::SetTestMode();
+	Bridge bridge(player, menuPanels, gamePanels);
 
 	// Record statistics about the player's play session.
 	Statistics stats(player);
@@ -510,7 +511,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			// Tell all the panels to step forward, then draw them.
 			((!isDebugPaused && menuPanels.IsEmpty()) ? gamePanels : menuPanels).StepAll();
 			Accessibility::Step(isFastForward);
-			Bridge::Step(player, menuPanels, gamePanels);
+			bridge.Step();
 
 			// Caps lock slows the frame rate in debug mode.
 			// Slowing eases in and out over a couple of frames.

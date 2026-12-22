@@ -48,8 +48,8 @@ namespace {
 
 	LONG WINAPI Filter(EXCEPTION_POINTERS *info)
 	{
-		FILE *file = _wfopen(reportPath, L"w");
-		if(file)
+		FILE *file = nullptr;
+		if(!_wfopen_s(&file, reportPath, L"w"))
 		{
 			fprintf(file, "Endless Sky Accessible crash report\n");
 			fprintf(file, "Screen: %s\n", screenName);
@@ -99,7 +99,7 @@ namespace {
 void AccessCrash::Install(const std::filesystem::path &reportFile)
 {
 	std::wstring path = reportFile.wstring();
-	wcsncpy(reportPath, path.c_str(), sizeof(reportPath) / sizeof(reportPath[0]) - 1);
+	wcsncpy_s(reportPath, path.c_str(), _TRUNCATE);
 	previousFilter = SetUnhandledExceptionFilter(Filter);
 }
 

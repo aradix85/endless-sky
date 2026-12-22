@@ -15,7 +15,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include <functional>
+#include <chrono>
+#include <future>
+#include <memory>
+#include <mutex>
 #include <string>
 
 
@@ -24,7 +27,30 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // request: the other side sends it, closes its sending half, and gets one answer.
 class Channel {
 public:
-	// Listen on the given port of this machine only, on a thread of its own.
-	// The answer function is called on that thread, for one request at a time.
-	static void Open(unsigned short port, std::function<std::string(const std::string &)> answer);
+	class Request {
+	public:
+		// The first line, and what comes after it.
+		std::string kind;
+		std::string body;
+		std::chrono::steady_clock::time_point arrived;
+		std::promise<std::string> answer;
+	};
+
+
+public:
+	// Listen on this port of this machine only, on a thread of its own. The
+	// thread goes on as long as the game, so it has a share in the channel.
+	static std::shared_ptr<Channel> Open(const std::string &port);
+	// What was asked since the last time, or nothing.
+	std::unique_ptr<Request> Take();
+
+
+private:
+	// Leave a request for the game, and wait for its answer.
+	std::string Ask(const std::string &text);
+
+
+private:
+	std::mutex handover;
+	std::unique_ptr<Request> waiting;
 };
