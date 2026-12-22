@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <utility>
 
 using namespace std;
@@ -34,6 +35,9 @@ namespace {
 	vector<PanelRecord> building;
 	vector<PanelRecord> completed;
 	const Panel *current = nullptr;
+	// The text in each of the game's render buffers, and the one being filled.
+	map<const void *, vector<AccessCapture::Item>> buffers;
+	vector<AccessCapture::Item> *filling = nullptr;
 	int suppressed = 0;
 	bool inFrame = false;
 
@@ -63,6 +67,14 @@ namespace {
 	bool IsBlank(const string &text)
 	{
 		return all_of(text.begin(), text.end(), [](char c) { return c == ' ' || c == '\t' || c == '\n'; });
+	}
+
+	// Do not record the same text at the same place twice in a frame.
+	void Add(vector<AccessCapture::Item> &texts, const AccessCapture::Item &item)
+	{
+		if(none_of(texts.begin(), texts.end(), [&item](const AccessCapture::Item &it) {
+				return it.text == item.text && fabs(it.x - item.x) < .5 && fabs(it.y - item.y) < .5; }))
+			texts.push_back(item);
 	}
 }
 
@@ -98,8 +110,8 @@ void AccessCapture::Text(const string &text, double x, double y, const Color &co
 {
 	if(suppressed || IsBlank(text))
 		return;
-	PanelRecord *record = Record();
-	if(!record)
+	PanelRecord *record = filling ? nullptr : Record();
+	if(!filling && !record)
 		return;
 	const float *c = color.Get();
 	Item item;
@@ -108,11 +120,7 @@ void AccessCapture::Text(const string &text, double x, double y, const Color &co
 	item.y = y;
 	// The alpha of a colour says how it blends; most of the game's texts have none.
 	item.brightness = (c[0] + c[1] + c[2]) / 3.;
-	// Do not record the same text at the same place twice in a frame.
-	for(const Item &it : record->texts)
-		if(it.text == text && fabs(it.x - x) < .5 && fabs(it.y - y) < .5)
-			return;
-	record->texts.push_back(std::move(item));
+	Add(filling ? *filling : record->texts, item);
 }
 
 
@@ -151,6 +159,38 @@ void AccessCapture::Suppress(bool suppress)
 	suppressed += suppress ? 1 : -1;
 	if(suppressed < 0)
 		suppressed = 0;
+}
+
+
+
+void AccessCapture::FillBuffer(const void *buffer)
+{
+	filling = buffer ? &buffers[buffer] : nullptr;
+	if(filling)
+		filling->clear();
+}
+
+
+
+void AccessCapture::DrawBuffer(const void *buffer, double x, double y)
+{
+	PanelRecord *record = Record();
+	const auto it = buffers.find(buffer);
+	if(!record || it == buffers.end())
+		return;
+	for(Item item : it->second)
+	{
+		item.x += x;
+		item.y += y;
+		Add(record->texts, item);
+	}
+}
+
+
+
+void AccessCapture::ForgetBuffer(const void *buffer)
+{
+	buffers.erase(buffer);
 }
 
 

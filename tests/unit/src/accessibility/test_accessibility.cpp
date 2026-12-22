@@ -167,6 +167,40 @@ TEST_CASE( "Captured screen text is grouped into lines", "[accessibility][captur
 	CHECK( AccessCapture::Buttons(panel).size() == 1 );
 	CHECK( AccessCapture::Panels().size() == 1 );
 }
+
+TEST_CASE( "Text in a buffer is on the screen for as long as the buffer is drawn", "[accessibility][capture]" ) {
+	const Panel *panel = reinterpret_cast<const Panel *>(0x1000);
+	const int buffer = 0;
+	Color white(1.f, 1.f);
+	const auto Frame = [&](bool fill, bool draw) {
+		AccessCapture::BeginFrame();
+		AccessCapture::SetPanel(panel);
+		AccessCapture::Text("Title", 0., 0., white);
+		if(fill)
+		{
+			AccessCapture::FillBuffer(&buffer);
+			AccessCapture::Text("Row", -40., 10., white);
+			AccessCapture::FillBuffer(nullptr);
+		}
+		if(draw)
+			AccessCapture::DrawBuffer(&buffer, 100., 200.);
+		AccessCapture::EndFrame();
+		return AccessCapture::Lines(panel);
+	};
+	// The game fills the buffer once and then only draws it; the place is that on the screen.
+	Frame(true, true);
+	std::vector<AccessCapture::Item> lines = Frame(false, true);
+	REQUIRE( lines.size() == 2 );
+	CHECK( lines[1].text == "Row" );
+	CHECK( lines[1].x == 60. );
+	CHECK( lines[1].y == 210. );
+	// Filled again: once, not twice.
+	CHECK( Frame(true, true).size() == 2 );
+	// Filled but not drawn: not on the screen.
+	CHECK( Frame(true, false).size() == 1 );
+	AccessCapture::ForgetBuffer(&buffer);
+	CHECK( Frame(false, true).size() == 1 );
+}
 // #endregion unit tests
 
 

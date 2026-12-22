@@ -60,6 +60,12 @@ public:
 	static void Bar(const std::string &name, double value);
 	// Suppress text capture (used while a truncated string is drawn).
 	static void Suppress(bool suppress);
+	// The game draws scrolling text into a buffer, and only when that text changes; the buffer itself
+	// is drawn every frame. What is drawn from now on belongs to this buffer, until nullptr.
+	static void FillBuffer(const void *buffer);
+	// The buffer is drawn with its centre here: so is everything in it.
+	static void DrawBuffer(const void *buffer, double x, double y);
+	static void ForgetBuffer(const void *buffer);
 
 	// Items captured for the given panel in the last completed frame, in
 	// reading order (top to bottom, left to right), merged into lines.
