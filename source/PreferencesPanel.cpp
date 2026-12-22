@@ -258,8 +258,9 @@ bool PreferencesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comma
 	{
 		if(page == 'c' && !zones[latest].Value().Has(Command::MENU))
 			Command::SetKey(zones[latest].Value(), 0);
-		else if(page == 's' && !hoverItem.empty())
-			Preferences::Reset(hoverItem);
+		// Accessibility fix: a setting chosen with the arrow keys can be reset too.
+		else if(page == 's')
+			Preferences::Reset(hoverItem.empty() ? selectedItem : hoverItem);
 	}
 	else if(key == 'e' && page == 'c')
 		SelectProfile();
@@ -1121,6 +1122,7 @@ void PreferencesPanel::HandleUp()
 	{
 	case 's':
 		selectedItem = prefZones.at(selected).Value();
+		hoverItem.clear();
 		break;
 	case 'p':
 		// Accessibility fix: with no plugins installed there is nothing to select.
@@ -1148,6 +1150,7 @@ void PreferencesPanel::HandleDown()
 	case 's':
 		selected = min(selected + 1, static_cast<int>(prefZones.size() - 1));
 		selectedItem = prefZones.at(selected).Value();
+		hoverItem.clear();
 		break;
 	case 'p':
 		// Accessibility fix: with no plugins installed there is nothing to select.
