@@ -147,7 +147,7 @@ void ListDialogPanel::Draw()
 			// Add selectionListBox.Center() for absolute coordinates.
 			// Generate list of Click zones.
 			AddZone({selectionListBox.Center() + zoneBounds.Center(), zoneBounds.Dimensions()},
-					[&]()
+					[this, &display, index]()
 					{
 						input = display;
 						inputIndex = index;

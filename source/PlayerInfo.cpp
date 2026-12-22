@@ -605,7 +605,7 @@ void PlayerInfo::Load(const filesystem::path &path, const shared_ptr<PilotProfil
 	if(originalLastName.empty())
 		originalLastName = lastName;
 	// If no fleet capacity attributes were loaded, then use the default from the active gamerules.
-	if(!maxEscortCrew.has_value())
+	if(!maxEscortCount.has_value())
 		maxEscortCount = pilot->GetGamerules().GetDefaultMaxEscortCount();
 	if(!maxEscortCrew.has_value())
 		maxEscortCrew = pilot->GetGamerules().GetDefaultMaxEscortCrew();

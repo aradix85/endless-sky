@@ -43,6 +43,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "UI.h"
 
 #include <array>
+#include <functional>
 #include <iterator>
 #include <ranges>
 
@@ -293,7 +294,7 @@ bool ConversationPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comm
 		// reserved by the game for differentiating between main saves and snapshot saves.
 		size_t maxSaveLength = Files::MaxFilenameLength(Files::Saves());
 		auto NameCharFilter = [](char ch) -> bool { return Files::IsValidCharacter(ch) && ch != '~'; };
-		if(Clipboard::KeyDown(name, key, mod, maxSaveLength, NameCharFilter))
+		if(Clipboard::KeyDown(name, key, mod, maxSaveLength, not_fn(NameCharFilter)))
 		{
 			// Input handled by Clipboard.
 		}
