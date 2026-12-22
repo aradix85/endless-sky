@@ -1,0 +1,288 @@
+opened
+	panel MainPanel
+		text Rutilicus 834 -533 0.5
+		text "Thu, 25 Nov 3013" 786 -513 0.5
+		text "4.880M credits" 794 -493 0.5
+		text "Landed on:" -695 -538 0.5
+		text "New Boston" -680 -518 0.5
+		text "no target" -866 -163 0.75
+		sprite ui/status 690 -550 220 450
+		sprite ui/radar -910 -550 256 256
+		sprite ui/navigation -710 -550 180 60
+		sprite ui/target -910 -310 150 150
+		bar shields 1
+		bar hull 1
+		bar "disabled hull" 0.366
+		bar fuel 1
+		bar energy 1
+		bar heat 0.20580512
+		bar overheat 0
+		bar "overheat blink" 0
+		bar "target shields" 0
+		bar "target hull" 0
+		bar "target disabled hull" 0
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.20248569
+		bar "fuel high" 1
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.12851732
+		bar "fuel high" 1
+	panel PlanetPanel
+		text _Trading -400 81 0.75
+		text "_Job Board" -400 136 0.75
+		text "Player _Info" -400 191 0.75
+		text _Bank -400 246 0.75
+		text Space_port -400 301 0.75
+		text _Shipyard 332 81 0.75
+		text _Outfitter 329 136 0.75
+		text "_Hire Crew" 323 191 0.75
+		text _Depart 345 301 0.75
+		button _Trading t 1 -400 81 60 18
+		button "_Job Board" j 1 -400 136 80 18
+		button "Player _Info" i 1 -400 191 81 18
+		button _Bank b 1 -400 246 39 18
+		button Space_port p 1 -400 301 83 18
+		button _Shipyard s 1 332 81 68 18
+		button _Outfitter o 1 329 136 71 18
+		button "_Hire Crew" h 1 323 191 77 18
+		button _Depart d 1 345 301 55 18
+		sprite land/water2 -360 -320 720 360
+		sprite "ui/planet dialog" -380 -340 760 680
+		sprite "ui/planet dialog button" -420 60 160 60
+		sprite "ui/planet dialog button" -420 115 160 60
+		sprite "ui/planet dialog button" -420 170 160 60
+		sprite "ui/planet dialog button" -420 225 160 60
+		sprite "ui/planet dialog button" -420 280 160 60
+		sprite "ui/planet dialog button" 260 60 160 60
+		sprite "ui/planet dialog button" 260 115 160 60
+		sprite "ui/planet dialog button" 260 170 160 60
+		sprite "ui/planet dialog button" 260 280 160 60
+	panel TradingPanel
+		text Food -230 105 0.5
+		text 307 -110 105 0.5
+		text (medium) -70 105 0.5
+		text [buy] 60 105 0.5
+		text [sell] 120 105 0.5
+		text Clothing -230 125 0.75
+		text 182 -110 125 0.75
+		text -5 10 125 0.75
+		text "(very low)" -70 125 0.75
+		text [buy] 60 125 0.75
+		text [sell] 120 125 0.75
+		text 1 180 125 0.75
+		text Metal -230 145 0.5
+		text 471 -110 145 0.5
+		text 4 10 145 0.5
+		text (high) -70 145 0.5
+		text [buy] 60 145 0.5
+		text [sell] 120 145 0.5
+		text 1 180 145 0.75
+		text Plastic -230 165 0.5
+		text 422 -110 165 0.5
+		text (high) -70 165 0.5
+		text [buy] 60 165 0.5
+		text [sell] 120 165 0.5
+		text Equipment -230 185 0.5
+		text 538 -110 185 0.5
+		text (medium) -70 185 0.5
+		text [buy] 60 185 0.5
+		text [sell] 120 185 0.5
+		text Medical -230 205 0.5
+		text 619 -110 205 0.5
+		text (low) -70 205 0.5
+		text [buy] 60 205 0.5
+		text [sell] 120 205 0.5
+		text Industrial -230 225 0.5
+		text 784 -110 225 0.5
+		text (high) -70 225 0.5
+		text [buy] 60 225 0.5
+		text [sell] 120 225 0.5
+		text Electronics -230 245 0.5
+		text 827 -110 245 0.5
+		text (high) -70 245 0.5
+		text [buy] 60 245 0.5
+		text [sell] 120 245 0.5
+		text "Heavy Metals" -230 265 0.5
+		text 933 -110 265 0.5
+		text (medium) -70 265 0.5
+		text [buy] 60 265 0.5
+		text [sell] 120 265 0.5
+		text "Luxury Goods" -230 285 0.5
+		text 1143 -110 285 0.5
+		text (low) -70 285 0.5
+		text [buy] 60 285 0.5
+		text [sell] 120 285 0.5
+		text Commodity -230 80 0.75
+		text Price -110 80 0.75
+		text Profit 10 80 0.75
+		text "x 1" 60 80 0.5
+		text "x 1" 120 80 0.5
+		text "In Hold" 180 80 0.75
+		text "38 tons of mission cargo." -230 310 0.5
+		text free: 125 310 0.75
+		text 45 180 310 0.75
+		text "__B_uy All" 97 347 0.75
+		text "__S_ell All" 177 347 0.75
+		text "Sto_re Outfits" -34 347 0.25
+		text "Sell __Mi_nables" -133 347 0.25
+		text "Sell __Out_fits" -228 347 0.25
+		area -240 123 480 20
+		area -240 94.5 480 1
+		button "__B_uy All" u 1 96.5 347 47 16
+		button "__S_ell All" e 1 176.5 347 47 16
+		button "Sto_re Outfits" r 0 -33.5 347 87 16
+		button "Sell __Mi_nables" n 0 -133 347 86 16
+		button "Sell __Out_fits" f 0 -228 347 76 16
+		sprite "ui/dialog cancel" 75 330 90 50
+		sprite "ui/dialog cancel" 155 330 90 50
+		sprite "ui/wide button" -45 330 110 50
+		sprite "ui/wide button" -145 330 110 50
+		sprite "ui/wide button" -245 330 110 50
+down
+	panel MainPanel
+		text Rutilicus 834 -533 0.5
+		text "Thu, 25 Nov 3013" 786 -513 0.5
+		text "4.880M credits" 794 -493 0.5
+		text "Landed on:" -695 -538 0.5
+		text "New Boston" -680 -518 0.5
+		text "no target" -866 -163 0.75
+		sprite ui/status 690 -550 220 450
+		sprite ui/radar -910 -550 256 256
+		sprite ui/navigation -710 -550 180 60
+		sprite ui/target -910 -310 150 150
+		bar shields 1
+		bar hull 1
+		bar "disabled hull" 0.366
+		bar fuel 1
+		bar energy 1
+		bar heat 0.20580512
+		bar overheat 0
+		bar "overheat blink" 0
+		bar "target shields" 0
+		bar "target hull" 0
+		bar "target disabled hull" 0
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.20248569
+		bar "fuel high" 1
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.12851732
+		bar "fuel high" 1
+	panel PlanetPanel
+		text _Trading -400 81 0.75
+		text "_Job Board" -400 136 0.75
+		text "Player _Info" -400 191 0.75
+		text _Bank -400 246 0.75
+		text Space_port -400 301 0.75
+		text _Shipyard 332 81 0.75
+		text _Outfitter 329 136 0.75
+		text "_Hire Crew" 323 191 0.75
+		text _Depart 345 301 0.75
+		button _Trading t 1 -400 81 60 18
+		button "_Job Board" j 1 -400 136 80 18
+		button "Player _Info" i 1 -400 191 81 18
+		button _Bank b 1 -400 246 39 18
+		button Space_port p 1 -400 301 83 18
+		button _Shipyard s 1 332 81 68 18
+		button _Outfitter o 1 329 136 71 18
+		button "_Hire Crew" h 1 323 191 77 18
+		button _Depart d 1 345 301 55 18
+		sprite land/water2 -360 -320 720 360
+		sprite "ui/planet dialog" -380 -340 760 680
+		sprite "ui/planet dialog button" -420 60 160 60
+		sprite "ui/planet dialog button" -420 115 160 60
+		sprite "ui/planet dialog button" -420 170 160 60
+		sprite "ui/planet dialog button" -420 225 160 60
+		sprite "ui/planet dialog button" -420 280 160 60
+		sprite "ui/planet dialog button" 260 60 160 60
+		sprite "ui/planet dialog button" 260 115 160 60
+		sprite "ui/planet dialog button" 260 170 160 60
+		sprite "ui/planet dialog button" 260 280 160 60
+	panel TradingPanel
+		text Food -230 105 0.5
+		text 307 -110 105 0.5
+		text (medium) -70 105 0.5
+		text [buy] 60 105 0.5
+		text [sell] 120 105 0.5
+		text Clothing -230 125 0.5
+		text 182 -110 125 0.5
+		text -5 10 125 0.5
+		text "(very low)" -70 125 0.5
+		text [buy] 60 125 0.5
+		text [sell] 120 125 0.5
+		text 1 180 125 0.75
+		text Metal -230 145 0.75
+		text 471 -110 145 0.75
+		text 4 10 145 0.75
+		text (high) -70 145 0.75
+		text [buy] 60 145 0.75
+		text [sell] 120 145 0.75
+		text 1 180 145 0.75
+		text Plastic -230 165 0.5
+		text 422 -110 165 0.5
+		text (high) -70 165 0.5
+		text [buy] 60 165 0.5
+		text [sell] 120 165 0.5
+		text Equipment -230 185 0.5
+		text 538 -110 185 0.5
+		text (medium) -70 185 0.5
+		text [buy] 60 185 0.5
+		text [sell] 120 185 0.5
+		text Medical -230 205 0.5
+		text 619 -110 205 0.5
+		text (low) -70 205 0.5
+		text [buy] 60 205 0.5
+		text [sell] 120 205 0.5
+		text Industrial -230 225 0.5
+		text 784 -110 225 0.5
+		text (high) -70 225 0.5
+		text [buy] 60 225 0.5
+		text [sell] 120 225 0.5
+		text Electronics -230 245 0.5
+		text 827 -110 245 0.5
+		text (high) -70 245 0.5
+		text [buy] 60 245 0.5
+		text [sell] 120 245 0.5
+		text "Heavy Metals" -230 265 0.5
+		text 933 -110 265 0.5
+		text (medium) -70 265 0.5
+		text [buy] 60 265 0.5
+		text [sell] 120 265 0.5
+		text "Luxury Goods" -230 285 0.5
+		text 1143 -110 285 0.5
+		text (low) -70 285 0.5
+		text [buy] 60 285 0.5
+		text [sell] 120 285 0.5
+		text Commodity -230 80 0.75
+		text Price -110 80 0.75
+		text Profit 10 80 0.75
+		text "x 1" 60 80 0.5
+		text "x 1" 120 80 0.5
+		text "In Hold" 180 80 0.75
+		text "38 tons of mission cargo." -230 310 0.5
+		text free: 125 310 0.75
+		text 45 180 310 0.75
+		text "__B_uy All" 97 347 0.75
+		text "__S_ell All" 177 347 0.75
+		text "Sto_re Outfits" -34 347 0.25
+		text "Sell __Mi_nables" -133 347 0.25
+		text "Sell __Out_fits" -228 347 0.25
+		area -240 143 480 20
+		area -240 94.5 480 1
+		button "__B_uy All" u 1 96.5 347 47 16
+		button "__S_ell All" e 1 176.5 347 47 16
+		button "Sto_re Outfits" r 0 -33.5 347 87 16
+		button "Sell __Mi_nables" n 0 -133 347 86 16
+		button "Sell __Out_fits" f 0 -228 347 76 16
+		sprite "ui/dialog cancel" 75 330 90 50
+		sprite "ui/dialog cancel" 155 330 90 50
+		sprite "ui/wide button" -45 330 110 50
+		sprite "ui/wide button" -145 330 110 50
+		sprite "ui/wide button" -245 330 110 50

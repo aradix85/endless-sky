@@ -18,7 +18,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessReaders.h"
 
-#include "AccessCapture.h"
 #include "AccessContext.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"

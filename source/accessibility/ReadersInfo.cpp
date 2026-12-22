@@ -18,7 +18,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessReaders.h"
 
-#include "AccessCapture.h"
 #include "AccessContext.h"
 #include "AccessFlight.h"
 #include "AccessFormat.h"
@@ -132,14 +131,14 @@ namespace {
 			groups.push_back(std::move(ships));
 			// The screen draws the pilot column beside the fleet table, so its
 			// lines mix both. Keep only the pilot column, left of the table.
-			vector<AccessCapture::Item> raw = AccessCapture::Raw(&panel);
+			const vector<Picture::Text> raw = AccessText::Drawn(panel).texts;
 			double tableLeft = numeric_limits<double>::max();
-			for(const AccessCapture::Item &item : raw)
+			for(const Picture::Text &item : raw)
 				if(item.text == "ship")
 					tableLeft = min(tableLeft, item.x);
-			map<long, vector<const AccessCapture::Item *>> rows;
-			for(const AccessCapture::Item &item : raw)
-				if(item.x < tableLeft - 5. && !item.text.empty())
+			map<long, vector<const Picture::Text *>> rows;
+			for(const Picture::Text &item : raw)
+				if(item.x < tableLeft - 5.)
 					rows[lround(item.y)].push_back(&item);
 			ReviewGroup pilot{"Pilot", {}};
 			set<string> seen;
@@ -147,7 +146,7 @@ namespace {
 			{
 				sort(items.begin(), items.end(), [](const auto *a, const auto *b) { return a->x < b->x; });
 				string line;
-				for(const AccessCapture::Item *item : items)
+				for(const Picture::Text *item : items)
 				{
 					if(line.empty())
 						line = item->text;

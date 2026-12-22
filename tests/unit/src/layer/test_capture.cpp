@@ -1,0 +1,199 @@
+/* test_capture.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "es-test.hpp"
+
+// Include only the tested class's header.
+#include "../../../../source/layer/Capture.h"
+
+// ... and any system includes needed for the test file.
+#include "../../../../source/Color.h"
+#include "../../../../source/Point.h"
+#include "../../../../source/Rectangle.h"
+
+#include <string>
+
+namespace { // test namespace
+
+// #region mock data
+// Panels and buffers are only told apart, never looked into.
+const int ONE = 1;
+const int TWO = 2;
+const auto *const PANEL = reinterpret_cast<const Panel *>(&ONE);
+const auto *const OTHER = reinterpret_cast<const Panel *>(&TWO);
+const auto *const BUFFER = reinterpret_cast<const RenderBuffer *>(&ONE);
+
+// The game draws a text without keeping anything of it.
+void Write(Capture &capture, const std::string &text, const Point &corner = Point())
+{
+	const auto whole = capture.Text(text, corner, Color(.5f, .25f, 0.f));
+}
+
+void Frame(Capture &capture)
+{
+	capture.Begin();
+	capture.On(PANEL);
+}
+
+void Fill(Capture &capture, const std::string &text)
+{
+	const Rectangle place(Point(-40., 10.), Point(2., 2.));
+	capture.Into(BUFFER);
+	Write(capture, text, place.Center());
+	capture.Area(place);
+	capture.Button("Go", 'g', true, place);
+	capture.Sprite("ui/box", place);
+	capture.Bar("fuel", 1.);
+	capture.Into(nullptr);
+}
+// #endregion mock data
+
+
+
+// #region unit tests
+TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
+	Capture capture;
+	CHECK( capture.Of(PANEL) == nullptr );
+	Write(capture, "before any panel");
+	capture.Begin();
+	capture.On(PANEL);
+	Write(capture, "Food", Point(100., 50.));
+	Write(capture, "");
+	capture.Bar("fuel", .25);
+	capture.On(OTHER);
+	Write(capture, "Title");
+	Write(capture, "Title");
+	capture.On(nullptr);
+	Write(capture, "after the last panel");
+
+	const Picture *picture = capture.Of(PANEL);
+	REQUIRE( picture );
+	REQUIRE( picture->texts.size() == 1 );
+	CHECK( picture->texts[0].text == "Food" );
+	CHECK( picture->texts[0].x == 100. );
+	CHECK( picture->texts[0].y == 50. );
+	CHECK( picture->texts[0].brightness == .5 );
+	REQUIRE( picture->bars.size() == 1 );
+	CHECK( picture->bars[0].name == "fuel" );
+	CHECK( picture->bars[0].value == .25 );
+	CHECK( capture.Of(OTHER)->texts.size() == 2 );
+
+	capture.Begin();
+	capture.On(OTHER);
+	CHECK( capture.Of(PANEL) == nullptr );
+	CHECK( capture.Of(OTHER)->texts.empty() );
+}
+
+TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][capture]" ) {
+	Capture capture;
+	capture.On(PANEL);
+	{
+		const auto paragraph = capture.Text("The whole paragraph", Point(), Color(1.f));
+		Write(capture, "The");
+		{
+			const auto word = capture.Text("paragraph", Point(), Color(1.f));
+			Write(capture, "para...");
+		}
+		Write(capture, "whole");
+	}
+	Write(capture, "Next");
+	REQUIRE( capture.Of(PANEL)->texts.size() == 2 );
+	CHECK( capture.Of(PANEL)->texts[0].text == "The whole paragraph" );
+	CHECK( capture.Of(PANEL)->texts[1].text == "Next" );
+}
+
+TEST_CASE( "A text stands where the font draws it, without its shadow", "[layer][capture]" ) {
+	Capture capture;
+	capture.On(PANEL);
+	{
+		const auto shadow = capture.Text("No route", Point(1., 59.), Color(0.f));
+	}
+	Write(capture, "No route", Point(.4, -57.5));
+	REQUIRE( capture.Of(PANEL)->texts.size() == 1 );
+	CHECK( capture.Of(PANEL)->texts[0].x == 0. );
+	CHECK( capture.Of(PANEL)->texts[0].y == -58. );
+}
+
+TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[layer][capture]" ) {
+	const Rectangle place(Point(10., 20.), Point(6., 4.));
+	Capture capture;
+	capture.On(PANEL);
+	capture.Area(place);
+	capture.Button("Buy", 'b', false, place);
+	capture.Button("", 'l', true, place);
+	capture.Sprite("ui/ship selected", place);
+
+	const Picture &picture = *capture.Of(PANEL);
+	REQUIRE( picture.areas.size() == 1 );
+	CHECK( picture.areas[0].x == 7. );
+	CHECK( picture.areas[0].y == 18. );
+	CHECK( picture.areas[0].width == 6. );
+	CHECK( picture.areas[0].height == 4. );
+	REQUIRE( picture.buttons.size() == 1 );
+	CHECK( picture.buttons[0].label == "Buy" );
+	CHECK( picture.buttons[0].key == 'b' );
+	CHECK_FALSE( picture.buttons[0].isActive );
+	CHECK( picture.buttons[0].x == 7. );
+	REQUIRE( picture.sprites.size() == 1 );
+	CHECK( picture.sprites[0].name == "ui/ship selected" );
+	CHECK( picture.sprites[0].y == 18. );
+}
+
+TEST_CASE( "What is in a buffer stands on the panel where the buffer is drawn", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Fill(capture, "Row");
+	capture.Buffer(BUFFER, Point(100., 200.));
+
+	const Picture &picture = *capture.Of(PANEL);
+	REQUIRE( picture.texts.size() == 1 );
+	CHECK( picture.texts[0].text == "Row" );
+	CHECK( picture.texts[0].x == 60. );
+	CHECK( picture.texts[0].y == 210. );
+	REQUIRE( picture.areas.size() == 1 );
+	CHECK( picture.areas[0].x == 59. );
+	REQUIRE( picture.buttons.size() == 1 );
+	CHECK( picture.buttons[0].y == 209. );
+	REQUIRE( picture.sprites.size() == 1 );
+	CHECK( picture.sprites[0].x == 59. );
+	CHECK( picture.bars.size() == 1 );
+}
+
+TEST_CASE( "A buffer is on the panel for as long as it is drawn", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Fill(capture, "Row");
+	CHECK( capture.Of(PANEL)->texts.empty() );
+
+	// The game fills it once and then only draws it.
+	Frame(capture);
+	capture.Buffer(BUFFER, Point());
+	CHECK( capture.Of(PANEL)->texts.size() == 1 );
+
+	// Filled again: in place of what was in it.
+	Frame(capture);
+	Fill(capture, "Another row");
+	capture.Buffer(BUFFER, Point());
+	REQUIRE( capture.Of(PANEL)->texts.size() == 1 );
+	CHECK( capture.Of(PANEL)->texts[0].text == "Another row" );
+
+	Frame(capture);
+	capture.Forget(BUFFER);
+	capture.Buffer(BUFFER, Point());
+	CHECK( capture.Of(PANEL)->texts.empty() );
+}
+// #endregion unit tests
+
+} // test namespace

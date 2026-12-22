@@ -15,9 +15,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "RenderBuffer.h"
 
-#include "accessibility/AccessCapture.h"
 #include "GameData.h"
 #include "GameWindow.h"
+#include "layer/Layer.h"
 #include "Logger.h"
 #include "Screen.h"
 #include "shader/Shader.h"
@@ -179,7 +179,7 @@ RenderBuffer::RenderBuffer(const Point &dimensions)
 // Destructor. Frees the texture and render buffers.
 RenderBuffer::~RenderBuffer()
 {
-	AccessCapture::ForgetBuffer(this);
+	Layer::Get().capture.Forget(this);
 	glDeleteTextures(1, &texid);
 	if(OpenGL::GetFboSupport() == OpenGL::FeatureSupport::CORE)
 		glDeleteFramebuffers(1, &framebuffer);
@@ -219,7 +219,7 @@ RenderBuffer::RenderTargetGuard RenderBuffer::SetTarget()
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 
-	AccessCapture::FillBuffer(this);
+	Layer::Get().capture.Into(this);
 	return RenderTargetGuard(*this, size.X(), size.Y());
 }
 
@@ -228,7 +228,7 @@ RenderBuffer::RenderTargetGuard RenderBuffer::SetTarget()
 // Reset the render target and viewport to the original settings.
 void RenderBuffer::Deactivate() const
 {
-	AccessCapture::FillBuffer(nullptr);
+	Layer::Get().capture.Into(nullptr);
 	// Restore the old settings.
 	glViewport(lastViewport[0], lastViewport[1], lastViewport[2], lastViewport[3]);
 	if(OpenGL::GetFboSupport() == OpenGL::FeatureSupport::CORE)
@@ -249,7 +249,7 @@ void RenderBuffer::Draw(const Point &position)
 // Draw the contents of this buffer at the specified position.
 void RenderBuffer::Draw(const Point &position, const Point &clipSize, const Point &srcPosition)
 {
-	AccessCapture::DrawBuffer(this, position.X() - srcPosition.X(), position.Y() - srcPosition.Y());
+	Layer::Get().capture.Buffer(this, position - srcPosition);
 	glUseProgram(shader->Object());
 	if(OpenGL::HasVaoSupport())
 		glBindVertexArray(vao);

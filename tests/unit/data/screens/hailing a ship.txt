@@ -1,0 +1,102 @@
+opened
+	panel MainPanel
+		text "New Boston" 31 -192 0.3775
+		text (Republic) 45 -173 0.3775
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.89800006
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.89800006
+		text "You receive 750 credits salary." -790 493 0.89800006
+		text Rutilicus 834 -533 0.5
+		text "Fri, 26 Nov 3013" 794 -513 0.5
+		text "4.878M credits" 795 -493 0.5
+		text Navigation: -695 -538 0.5
+		text "no destination" -680 -518 0.5
+		text "Sheets of the Katana" -903 -163 0.75
+		text Freighter -865 -143 0.5
+		text Pirate -855 -123 0.5
+		sprite ui/status 690 -550 220 450
+		sprite ui/radar -910 -550 256 256
+		sprite ui/navigation -710 -550 180 60
+		sprite ui/target -910 -310 150 150
+		sprite "ui/faction left" -867 -121 12 12
+		sprite "ui/faction right" -815 -121 12 12
+		bar shields 1
+		bar hull 1
+		bar "disabled hull" 0.366
+		bar fuel 1
+		bar energy 1
+		bar heat 0.20033158
+		bar overheat 0
+		bar "overheat blink" 0
+		bar "target shields" 0
+		bar "target hull" 0.15
+		bar "target disabled hull" 0.15
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.18905188
+		bar "fuel high" 1
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.11815684
+		bar "fuel high" 1
+	panel HailPanel
+		text `Pirate ship "Sheets of the Katana":` -50 -73 0.75
+		text _Done 232 107 0.75
+		text "Ask For _Help" -61 107 0.25
+		text "Move, you... ship!" -50 -50 0.5
+		area -910 -550 1820 1100
+		button _Done d 1 232 107 36 16
+		button "Ask For _Help" h 0 -60.5 107 81 16
+		sprite "ui/hail panel" -300 -140 600 280
+down
+	panel MainPanel
+		text "New Boston" 31 -192 0.3775
+		text (Republic) 45 -173 0.3775
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.88400006
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.88400006
+		text "You receive 750 credits salary." -790 493 0.88400006
+		text Rutilicus 834 -533 0.5
+		text "Fri, 26 Nov 3013" 794 -513 0.5
+		text "4.878M credits" 795 -493 0.5
+		text Navigation: -695 -538 0.5
+		text "no destination" -680 -518 0.5
+		text "Sheets of the Katana" -903 -163 0.75
+		text Freighter -865 -143 0.5
+		text Pirate -855 -123 0.5
+		sprite ui/status 690 -550 220 450
+		sprite ui/radar -910 -550 256 256
+		sprite ui/navigation -710 -550 180 60
+		sprite ui/target -910 -310 150 150
+		sprite "ui/faction left" -867 -121 12 12
+		sprite "ui/faction right" -815 -121 12 12
+		bar shields 1
+		bar hull 1
+		bar "disabled hull" 0.366
+		bar fuel 1
+		bar energy 1
+		bar heat 0.20033158
+		bar overheat 0
+		bar "overheat blink" 0
+		bar "target shields" 0
+		bar "target hull" 0.15
+		bar "target disabled hull" 0.15
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.18905188
+		bar "fuel high" 1
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.11815684
+		bar "fuel high" 1
+	panel HailPanel
+		text `Pirate ship "Sheets of the Katana":` -50 -73 0.75
+		text _Done 232 107 0.75
+		text "Ask For _Help" -61 107 0.25
+		text "Move, you... ship!" -50 -50 0.5
+		area -910 -550 1820 1100
+		button _Done d 1 232 107 36 16
+		button "Ask For _Help" h 0 -60.5 107 81 16
+		sprite "ui/hail panel" -300 -140 600 280

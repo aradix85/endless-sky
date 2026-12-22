@@ -34,9 +34,11 @@ public:
 	// A line with only this name, if it is so.
 	static void Flag(DataWriter &out, bool isSet, const std::string &name);
 	// The panels from the bottom of the stack to the top, each with everything
-	// that was drawn on it in the last frame:
+	// that was drawn on it in the last frame, as in Picture:
 	//   text <text> <x> <y> <brightness>
-	//   button <label> <key> <whether it works>
+	//   area <x> <y> <width> <height>
+	//   button <label> <key> <whether it works> <x> <y> <width> <height>
+	//   sprite <name> <x> <y> <width> <height>
 	//   bar <name> <fraction>
 	static std::string Screen(const UI &ui);
 	// Everything in the player's system with its place, seen or not:

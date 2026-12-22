@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessReaders.h"
 
-#include "AccessCapture.h"
 #include "AccessContext.h"
 #include "AccessFlight.h"
 #include "AccessFormat.h"
@@ -23,6 +22,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessSpeech.h"
 
 #include "../Command.h"
+#include "../layer/Layer.h"
+#include "../layer/Read.h"
 #include "../Panel.h"
 #include "../Rectangle.h"
 #include "../PlayerInfo.h"
@@ -31,11 +32,19 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../System.h"
 
 #include <algorithm>
-#include <cmath>
 
 using namespace std;
 
 namespace {
+	string Joined(const vector<Picture::Text> &row)
+	{
+		string result;
+		for(const Picture::Text &text : row)
+			result += (result.empty() ? "" : ", ") + text.text;
+		return result;
+	}
+
+
 	// Readers for screens without dedicated support: the generic screen text.
 	class GenericReader : public AccessReader {
 	public:
@@ -65,19 +74,19 @@ namespace {
 			// The loading screen says nothing new; the welcome text covers it.
 			if(id == "GameLoadingPanel")
 				return;
-			vector<AccessCapture::Item> lines = AccessCapture::Lines(&panel);
+			const vector<string> lines = AccessText::Lines(panel);
 			string text = Title();
 			for(size_t i = 0; i < lines.size() && i < 6; ++i)
-				text += ". " + lines[i].text;
+				text += ". " + lines[i];
 			Say(text);
 		}
 
 		string Summary() override
 		{
-			vector<AccessCapture::Item> lines = AccessCapture::Lines(&panel);
+			const vector<string> lines = AccessText::Lines(panel);
 			string text;
 			for(size_t i = 0; i < lines.size() && i < 10; ++i)
-				text += lines[i].text + ". ";
+				text += lines[i] + ". ";
 			return text;
 		}
 	};
@@ -178,20 +187,23 @@ unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 
 
 
-string AccessText::LineAt(const Panel &panel, double y, double tolerance)
+Picture AccessText::Drawn(const Panel &panel)
 {
-	string best;
-	double bestDistance = tolerance;
-	for(const AccessCapture::Item &item : AccessCapture::Lines(&panel))
-	{
-		double distance = fabs(item.y - y);
-		if(distance <= bestDistance)
-		{
-			bestDistance = distance;
-			best = item.text;
-		}
-	}
-	return best;
+	const Picture *picture = Layer::Get().capture.Of(&panel);
+	return picture ? *picture : Picture();
+}
+
+
+
+vector<string> AccessText::Lines(const Panel &panel)
+{
+	Picture picture = Drawn(panel);
+	erase_if(picture.texts, [&picture](const Picture::Text &text)
+		{ return ranges::count(picture.buttons, text.text, &Picture::Button::label); });
+	vector<string> lines;
+	for(const vector<Picture::Text> &row : Read::Rows(picture.texts))
+		lines.push_back(Joined(row));
+	return lines;
 }
 
 
@@ -200,18 +212,14 @@ string AccessText::TextIn(const Panel &panel, const Rectangle &area)
 {
 	if(area.Width() <= 0. || area.Height() <= 0.)
 		return string();
-	vector<AccessCapture::Item> items;
-	for(const AccessCapture::Item &item : AccessCapture::Raw(&panel))
+	vector<Picture::Text> items;
+	for(const Picture::Text &item : Drawn(panel).texts)
 		if(item.x >= area.Left() - 2. && item.x <= area.Right() && item.y >= area.Top() - 6.
 				&& item.y <= area.Bottom())
 			items.push_back(item);
-	sort(items.begin(), items.end(), [](const AccessCapture::Item &a, const AccessCapture::Item &b)
-	{
-		return fabs(a.y - b.y) > 6. ? a.y < b.y : a.x < b.x;
-	});
 	string result;
-	for(const AccessCapture::Item &item : items)
-		result += (result.empty() ? "" : ", ") + item.text;
+	for(const vector<Picture::Text> &row : Read::Rows(items))
+		result += (result.empty() ? "" : ", ") + Joined(row);
 	return result;
 }
 

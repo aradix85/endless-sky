@@ -66,7 +66,6 @@ No gameplay code (physics, AI, combat, economy, missions, saving) was changed.
 - AccessSpeech.h/.cpp: speech manager (Universal Speech on a worker thread, priorities,
   history, log).
 - AccessKeys.h/.cpp: accessibility key bindings, conflict detection, chord reservation.
-- AccessCapture.h/.cpp: screen text and button capture per panel.
 - AccessAudio.h/.cpp: synthesised OpenAL beacon and cues.
 - AccessFlight.h/.cpp: flight monitor, information commands, radar review lists.
 - AccessFormat.h/.cpp: bearings, distances, numbers and lists for speech.

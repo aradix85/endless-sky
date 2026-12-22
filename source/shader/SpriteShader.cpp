@@ -16,6 +16,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "SpriteShader.h"
 
 #include "../GameData.h"
+#include "../layer/Layer.h"
+#include "../Rectangle.h"
 #include "../Screen.h"
 #include "Shader.h"
 #include "../image/Sprite.h"
@@ -109,6 +111,8 @@ void SpriteShader::Draw(const Sprite *sprite, const Point &position,
 	if(!sprite)
 		return;
 
+	Layer::Get().capture.Sprite(sprite->Name(),
+		Rectangle(position, zoom * Point(sprite->Width(), sprite->Height())));
 	Bind();
 	Add(Prepare(sprite, position, zoom, swizzle, frame, unit));
 	Unbind();

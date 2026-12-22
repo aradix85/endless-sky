@@ -542,7 +542,7 @@ namespace {
 			groups.push_back(std::move(all));
 
 			// Screen details of the selected system (prices, planets).
-			AddScreenText(groups, true);
+			AddScreenText(groups);
 		}
 
 	private:

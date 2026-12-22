@@ -29,6 +29,8 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/data_structures/test_weightedList.cpp
 	unit/src/helpers/datanode-factory.cpp
 	unit/src/helpers/logger-output.cpp
+	unit/src/layer/test_capture.cpp
+	unit/src/layer/test_read.cpp
 	unit/src/test_account.cpp
 	unit/src/test_angle.cpp
 	unit/src/test_categoryList.cpp

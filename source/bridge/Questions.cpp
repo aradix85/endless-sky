@@ -15,13 +15,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Questions.h"
 
-#include "../accessibility/AccessCapture.h"
 #include "../accessibility/AccessInspector.h"
 #include "../AsteroidField.h"
 #include "../DataWriter.h"
 #include "../Engine.h"
 #include "../Flotsam.h"
 #include "../Government.h"
+#include "../layer/Layer.h"
 #include "../Minable.h"
 #include "../Outfit.h"
 #include "../Panel.h"
@@ -43,6 +43,21 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+	void Drawn(DataWriter &out, const Picture &picture)
+	{
+		for(const Picture::Text &it : picture.texts)
+			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness);
+		for(const Picture::Area &it : picture.areas)
+			out.Write("area", it.x, it.y, it.width, it.height);
+		for(const Picture::Button &it : picture.buttons)
+			out.Write("button", Questions::Token(it.label), Questions::Token(string(1, it.key)), it.isActive ? 1 : 0,
+				it.x, it.y, it.width, it.height);
+		for(const Picture::Sprite &it : picture.sprites)
+			out.Write("sprite", it.name, it.x, it.y, it.width, it.height);
+		for(const Picture::Bar &it : picture.bars)
+			out.Write("bar", it.name, it.value);
+	}
+
 	// Start a node for something in space; its properties follow as children.
 	void Begin(DataWriter &out, const string &kind, const string &name, const Point &position)
 	{
@@ -159,12 +174,8 @@ string Questions::Screen(const UI &ui)
 	{
 		out.Write("panel", panel->AccessibilityId());
 		out.BeginChild();
-		for(const AccessCapture::Item &item : AccessCapture::Raw(panel.get()))
-			out.Write("text", Token(item.text), item.x, item.y, item.brightness);
-		for(const AccessCapture::Item &item : AccessCapture::Buttons(panel.get()))
-			out.Write("button", Token(item.text), Token(string(1, item.key)), item.isActive ? 1 : 0);
-		for(const auto &[name, value] : AccessCapture::Bars(panel.get()))
-			out.Write("bar", name, value);
+		if(const Picture *picture = Layer::Get().capture.Of(panel.get()))
+			Drawn(out, *picture);
 		out.EndChild();
 	}
 	return out.SaveToString();

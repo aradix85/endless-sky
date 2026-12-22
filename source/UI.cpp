@@ -15,10 +15,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "UI.h"
 
-#include "accessibility/AccessCapture.h"
-
 #include "audio/Audio.h"
 #include "Command.h"
+#include "layer/Layer.h"
 #include "Panel.h"
 #include "Screen.h"
 
@@ -155,16 +154,16 @@ void UI::DrawAll()
 		if((*--it)->IsFullScreen())
 			break;
 
-	AccessCapture::BeginFrame();
+	Layer::Get().capture.Begin();
 	for( ; it != stack.end(); ++it)
 	{
 		// Panels that are about to be popped shouldn't get drawn.
 		if(ranges::count(toPop, it->get()))
 			continue;
-		AccessCapture::SetPanel(it->get());
+		Layer::Get().capture.On(it->get());
 		(*it)->DoDraw();
 	}
-	AccessCapture::EndFrame();
+	Layer::Get().capture.On(nullptr);
 }
 
 

@@ -16,10 +16,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "AccessReader.h"
+#include "../layer/Picture.h"
 
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 class Panel;
 class Rectangle;
@@ -37,8 +39,10 @@ std::unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const std::string &
 
 // Shared helpers for readers.
 namespace AccessText {
-	// The captured line of screen text closest to the given y coordinate.
-	std::string LineAt(const Panel &panel, double y, double tolerance = 8.);
+	// What was drawn last on this panel; nothing if it was not drawn.
+	Picture Drawn(const Panel &panel);
+	// Its texts row by row, without those of the buttons.
+	std::vector<std::string> Lines(const Panel &panel);
 	// The captured text inside the given screen area, left to right.
 	std::string TextIn(const Panel &panel, const Rectangle &area);
 	// Lines of a long text, split at paragraph breaks.

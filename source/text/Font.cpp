@@ -15,14 +15,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Font.h"
 
-#include "../accessibility/AccessCapture.h"
-
 #include "Alignment.h"
 #include "../Color.h"
 #include "DisplayText.h"
 #include "../GameData.h"
 #include "../image/ImageBuffer.h"
 #include "../image/ImageFileData.h"
+#include "../layer/Layer.h"
 #include "../Point.h"
 #include "../Preferences.h"
 #include "../Screen.h"
@@ -101,9 +100,6 @@ void Font::DrawAliased(const DisplayText &text, double x, double y, const Color 
 {
 	int width = -1;
 	const string truncText = TruncateText(text, width);
-	// Accessibility: record the full text, not the visually truncated copy.
-	AccessCapture::Text(text.GetText(), x, y, color);
-	AccessCapture::Suppress(true);
 	const auto &layout = text.GetLayout();
 	if(width >= 0)
 	{
@@ -112,8 +108,8 @@ void Font::DrawAliased(const DisplayText &text, double x, double y, const Color 
 		else if(layout.align == Alignment::RIGHT)
 			x += layout.width - width;
 	}
+	const auto whole = Layer::Get().capture.Text(text.GetText(), Point(x, y), color);
 	DrawAliased(truncText, x, y, color);
-	AccessCapture::Suppress(false);
 }
 
 
@@ -127,7 +123,7 @@ void Font::Draw(const string &str, const Point &point, const Color &color) const
 
 void Font::DrawAliased(const string &str, double x, double y, const Color &color) const
 {
-	AccessCapture::Text(str, x, y, color);
+	const auto whole = Layer::Get().capture.Text(str, Point(x, y), color);
 	glUseProgram(shader->Object());
 	glBindTexture(GL_TEXTURE_2D, texture);
 	if(OpenGL::HasVaoSupport())

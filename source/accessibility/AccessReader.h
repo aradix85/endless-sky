@@ -106,7 +106,7 @@ protected:
 	// Send a key to the active UI exactly as if it had been pressed.
 	static bool PressKey(int32_t key, uint16_t mod = 0);
 	// Add the default screen text and button groups for the given panel.
-	void AddScreenText(std::vector<ReviewGroup> &groups, bool includeButtons = true) const;
+	void AddScreenText(std::vector<ReviewGroup> &groups) const;
 	// The interface buttons captured for this panel, as "Label, key X" strings.
 	std::vector<std::string> ButtonKeys() const;
 	// Run a callback after the given number of frames (for values that are

@@ -8,7 +8,9 @@ the help of an AI assistant.
 
 ## 22 December 2026
 
-- **game**: A name that begins with #, such as a ship called "#1", was gone after saving and loading. It stays now.
+- **mod**: What the game draws is caught by a part of our own, with filled areas and pictures, for the one reader that is to come. In the
+  review list two lists that stand beside each other no longer run into one item, and a text with a shadow is there once.
+- **game** 4fafb514: A name that begins with #, such as a ship called "#1", was gone after saving and loading. It stays now.
 - **tool** 4c424243: The bridge is one object now, with nothing loose around it, and answers as before. Four calls that the compiler warns about are
   replaced, so that every warning can be an error.
 - **mod** f47a3ccf: Deadlines were a day too kind, failed missions still counted as destinations, a job was accepted without its name, and

@@ -15,8 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Interface.h"
 
-#include "accessibility/AccessCapture.h"
-
 #include "Angle.h"
 #include "DataNode.h"
 #include "text/DisplayText.h"
@@ -25,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/FontSet.h"
 #include "GameData.h"
 #include "Information.h"
+#include "layer/Layer.h"
 #include "text/Layout.h"
 #include "shader/LineShader.h"
 #include "shader/OutlineShader.h"
@@ -343,7 +342,6 @@ void Interface::Element::Draw(const Information &info, Panel *panel) const
 	// message explaining why the button is inactive.
 	if(panel)
 		Place(box, panel);
-	CaptureForAccessibility(box, info, state);
 
 	// Figure out how the element should be aligned within its bounding box.
 	Point nativeDimensions = NativeDimensions(info, state);
@@ -598,16 +596,6 @@ void Interface::TextElement::Place(const Rectangle &bounds, Panel *panel) const
 
 
 
-void Interface::TextElement::CaptureForAccessibility(const Rectangle &bounds, const Information &info,
-	int state) const
-{
-	if(buttonKey)
-		AccessCapture::Button(GetString(info), buttonKey, state != Element::INACTIVE,
-			bounds.Left(), bounds.Top(), bounds.Width(), bounds.Height());
-}
-
-
-
 // Fill in any undefined state colors.
 void Interface::TextElement::FinishLoadingColors()
 {
@@ -676,6 +664,8 @@ void Interface::BasicTextElement::Draw(const Rectangle &rect, const Information 
 	if(!color[state])
 		return;
 
+	if(buttonKey)
+		Layer::Get().capture.Button(GetString(info), buttonKey, state != Element::INACTIVE, rect);
 	const auto layout = Layout(static_cast<int>(rect.Width()), truncate);
 	FontSet::Get(fontSize).Draw({GetString(info), layout}, rect.TopLeft(), *color[state]);
 }
@@ -742,6 +732,8 @@ Point Interface::WrappedTextElement::NativeDimensions(const Information &info, i
 // Draw this element in the given rectangle.
 void Interface::WrappedTextElement::Draw(const Rectangle &rect, const Information &info, int state) const
 {
+	if(buttonKey)
+		Layer::Get().capture.Button(GetString(info), buttonKey, state != Element::INACTIVE, rect);
 	// The text has already been wrapped in NativeDimensions called by Element::Draw.
 	text.Draw(rect.TopLeft(), *color[state]);
 }
@@ -802,6 +794,7 @@ void Interface::BarElement::Draw(const Rectangle &rect, const Information &info,
 {
 	// Get the current settings for this bar or ring.
 	double value = info.BarValue(name);
+	Layer::Get().capture.Bar(name, value);
 	double segments = info.BarSegments(name);
 	if(segments <= 1.)
 		segments = 0.;
@@ -855,14 +848,6 @@ void Interface::BarElement::Draw(const Rectangle &rect, const Information &info,
 			LineShader::DrawGradient(from, to, tWidth, nFromColor, nToColor);
 		}
 	}
-}
-
-
-
-void Interface::BarElement::CaptureForAccessibility(const Rectangle &bounds, const Information &info,
-	int state) const
-{
-	AccessCapture::Bar(name, info.BarValue(name));
 }
 
 

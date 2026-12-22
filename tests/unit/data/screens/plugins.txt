@@ -1,0 +1,70 @@
+opened
+	panel MenuPanel
+	panel ""
+	panel PreferencesPanel
+		text _Controls -329 -238 0.5
+		text _Settings -328 -198 0.5
+		text _Plugins -324 -158 0.75
+		text _Audio -320 -118 0.5
+		text "_Open Plugins" -238 202 0.75
+		text "Installed Plugins:" -225 -236 0.75
+		text "_Back to Menu..." 147 202 0.75
+		text "Trial plugin" -230 -214 0.75
+		text "Version: 1.2 A plugin that does nothing, to have one on the screen. " 10 -234 0.5
+		area -230 -222 220 1
+		area 275.25 -214.5 10.5 235
+		area -230 -216 220 20
+		button _Controls c 1 -328.5 -238 57 16
+		button _Settings s 1 -328 -198 56 16
+		button _Plugins p 1 -324 -158 48 16
+		button _Audio a 1 -319.5 -118 39 16
+		button "_Open Plugins" o 1 -238 202 86 16
+		button "_Back to Menu..." b 1 146.5 202 97 16
+		sprite _menu/g5 -44 -324 88 88
+		sprite _menu/forest2 -95 185 190 190
+		sprite _menu/oberon 110 150 60 60
+		sprite _menu/compass -160 -160 320 320
+		sprite _menu/title -150 -220 300 40
+		sprite "ui/settings four buttons" -445 -275 216 190
+		sprite "ui/settings audio bar" 255 -275 60 386
+		sprite "ui/settings base panel" -274 -275 546 510
+		sprite "ui/very wide button" -274 185 160 50
+		sprite "ui/audio none" 271 25 20 20
+		sprite ui/checked -250 -216 20 20
+		sprite "Trial plugin" 130 -244 0 0
+		bar volume 0.125
+down
+	panel MenuPanel
+	panel ""
+	panel PreferencesPanel
+		text _Controls -329 -238 0.5
+		text _Settings -328 -198 0.5
+		text _Plugins -324 -158 0.75
+		text _Audio -320 -118 0.5
+		text "_Open Plugins" -238 202 0.75
+		text "Installed Plugins:" -225 -236 0.75
+		text "_Back to Menu..." 147 202 0.75
+		text "Trial plugin" -230 -214 0.75
+		text "Version: 1.2 A plugin that does nothing, to have one on the screen. " 10 -234 0.5
+		area -230 -222 220 1
+		area 275.25 -214.5 10.5 235
+		area -230 -216 220 20
+		button _Controls c 1 -328.5 -238 57 16
+		button _Settings s 1 -328 -198 56 16
+		button _Plugins p 1 -324 -158 48 16
+		button _Audio a 1 -319.5 -118 39 16
+		button "_Open Plugins" o 1 -238 202 86 16
+		button "_Back to Menu..." b 1 146.5 202 97 16
+		sprite _menu/g5 -44 -324 88 88
+		sprite _menu/forest2 -95 185 190 190
+		sprite _menu/oberon 110 150 60 60
+		sprite _menu/compass -160 -160 320 320
+		sprite _menu/title -150 -220 300 40
+		sprite "ui/settings four buttons" -445 -275 216 190
+		sprite "ui/settings audio bar" 255 -275 60 386
+		sprite "ui/settings base panel" -274 -275 546 510
+		sprite "ui/very wide button" -274 185 160 50
+		sprite "ui/audio none" 271 25 20 20
+		sprite ui/checked -250 -216 20 20
+		sprite "Trial plugin" 130 -244 0 0
+		bar volume 0.125

@@ -16,7 +16,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Accessibility.h"
 
 #include "AccessAudio.h"
-#include "AccessCapture.h"
 #include "AccessContext.h"
 #include "AccessCrash.h"
 #include "AccessFlight.h"
@@ -24,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessInspector.h"
 #include "AccessKeys.h"
 #include "AccessReader.h"
+#include "AccessReaders.h"
 #include "AccessSpeech.h"
 
 #include "../Command.h"
@@ -35,6 +35,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Files.h"
 #include "../GameData.h"
 #include "../Government.h"
+#include "../layer/Layer.h"
 #include "../MainPanel.h"
 #include "../Outfit.h"
 #include "../Panel.h"
@@ -1330,9 +1331,7 @@ void Accessibility::Step(bool isFastForward)
 	}
 	if(pendingOpen && pendingOpen == top)
 	{
-		const vector<const Panel *> drawn = AccessCapture::Panels();
-		bool wasDrawn = find(drawn.begin(), drawn.end(), top) != drawn.end();
-		if(wasDrawn || ++pendingOpenFrames > 3)
+		if(Layer::Get().capture.Of(top) || ++pendingOpenFrames > 3)
 		{
 			AccessReader *reader = ReaderFor(top);
 			pendingOpen = nullptr;
@@ -1594,13 +1593,13 @@ bool AccessReader::NavigateButtons(int32_t key)
 			&& key != SDLK_KP_ENTER)
 		return false;
 	// Buttons in reading order, without duplicates.
-	vector<AccessCapture::Item> buttons;
-	for(const AccessCapture::Item &item : AccessCapture::Buttons(&panel))
+	vector<Picture::Button> buttons;
+	for(const Picture::Button &item : AccessText::Drawn(panel).buttons)
 	{
 		bool duplicate = false;
-		for(const AccessCapture::Item &other : buttons)
-			duplicate |= (other.text == item.text && other.key == item.key);
-		if(!duplicate && item.key)
+		for(const Picture::Button &other : buttons)
+			duplicate |= (other.label == item.label && other.key == item.key);
+		if(!duplicate)
 			buttons.push_back(item);
 	}
 	// The buttons stay in the order the screen's interface definition lists
@@ -1615,11 +1614,11 @@ bool AccessReader::NavigateButtons(int32_t key)
 			Say("Use the Up and Down arrows to choose an option first.");
 			return true;
 		}
-		const AccessCapture::Item &button = buttons[static_cast<size_t>(buttonIndex)];
+		const Picture::Button &button = buttons[static_cast<size_t>(buttonIndex)];
 		if(!button.isActive)
 		{
 			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
-			Say(button.text + " is unavailable right now.");
+			Say(button.label + " is unavailable right now.");
 			return true;
 		}
 		// Press the button's own key, exactly as if it had been typed.
@@ -1637,8 +1636,8 @@ bool AccessReader::NavigateButtons(int32_t key)
 		buttonIndex = max(0, min(count - 1, buttonIndex + (key == SDLK_DOWN ? 1 : -1)));
 	if(previous == buttonIndex)
 		AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
-	const AccessCapture::Item &button = buttons[static_cast<size_t>(buttonIndex)];
-	Say(ButtonLabel(buttonIndex, count, button.text, button.key, button.isActive));
+	const Picture::Button &button = buttons[static_cast<size_t>(buttonIndex)];
+	Say(ButtonLabel(buttonIndex, count, button.label, button.key, button.isActive));
 	return true;
 }
 
@@ -1665,33 +1664,29 @@ bool AccessReader::PressKey(int32_t key, uint16_t mod)
 
 
 
-void AccessReader::AddScreenText(vector<ReviewGroup> &groups, bool includeButtons) const
+void AccessReader::AddScreenText(vector<ReviewGroup> &groups) const
 {
 	ReviewGroup text;
 	text.name = "Screen text";
 	ReviewGroup buttons;
 	buttons.name = "Buttons";
-	for(const AccessCapture::Item &item : AccessCapture::Lines(&panel))
+	for(const string &line : AccessText::Lines(panel))
+		text.items.emplace_back(line);
+	for(const Picture::Button &item : AccessText::Drawn(panel).buttons)
 	{
-		if(item.isButton && includeButtons)
+		char key = item.key;
+		bool active = item.isActive;
+		string label = item.label + (active ? "" : ", unavailable")
+			+ ", key " + string(1, static_cast<char>(toupper(static_cast<unsigned char>(key))));
+		buttons.items.emplace_back(label, [key, active]()
 		{
-			char key = item.key;
-			bool active = item.isActive;
-			string label = item.text + (active ? "" : ", unavailable");
-			if(key)
-				label += ", key " + string(1, static_cast<char>(toupper(static_cast<unsigned char>(key))));
-			buttons.items.emplace_back(label, [key, active]()
+			if(!active)
 			{
-				if(!active)
-				{
-					AccessSpeech::Say("That button is unavailable right now.", SpeechPriority::REQUESTED);
-					return false;
-				}
-				return key ? AccessContext::PressKey(key) : false;
-			});
-		}
-		else if(!item.isButton)
-			text.items.emplace_back(item.text);
+				AccessSpeech::Say("That button is unavailable right now.", SpeechPriority::REQUESTED);
+				return false;
+			}
+			return AccessContext::PressKey(key);
+		});
 	}
 	if(!text.items.empty())
 		groups.push_back(std::move(text));
@@ -1705,13 +1700,13 @@ vector<string> AccessReader::ButtonKeys() const
 {
 	vector<string> result;
 	vector<string> seen;
-	for(const AccessCapture::Item &item : AccessCapture::Buttons(&panel))
+	for(const Picture::Button &item : AccessText::Drawn(panel).buttons)
 	{
-		if(!item.key || find(seen.begin(), seen.end(), item.text) != seen.end())
+		if(find(seen.begin(), seen.end(), item.label) != seen.end())
 			continue;
-		seen.push_back(item.text);
+		seen.push_back(item.label);
 		string line = string(1, static_cast<char>(toupper(static_cast<unsigned char>(item.key)))) + " "
-			+ item.text;
+			+ item.label;
 		if(!item.isActive)
 			line += " (unavailable)";
 		result.push_back(line);

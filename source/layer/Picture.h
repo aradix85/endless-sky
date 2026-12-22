@@ -1,0 +1,66 @@
+/* Picture.h
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#pragma once
+
+#include <string>
+#include <vector>
+
+
+
+// What is drawn on one screen, as plain data: Capture fills it, Read reads it. All of it stands in the order in which
+// it was drawn, and its place is that of its top left corner.
+struct Picture {
+	struct Text {
+		// In whole points, as the font draws it.
+		double x = 0.;
+		double y = 0.;
+		// From 0 to 1. What is chosen or can be used is often only brighter than the rest.
+		double brightness = 0.;
+		std::string text;
+	};
+
+	// Filled with a colour. The chosen row of a list has one behind it, and that may be a black one.
+	struct Area {
+		double x = 0.;
+		double y = 0.;
+		double width = 0.;
+		double height = 0.;
+	};
+
+	// Its place is that of its label, which is one of the texts as well.
+	struct Button : Area {
+		std::string label;
+		char key = '\0';
+		bool isActive = true;
+	};
+
+	struct Sprite : Area {
+		std::string name;
+	};
+
+	// A bar or a ring, and how full it is: from 0 to 1.
+	struct Bar {
+		std::string name;
+		double value = 0.;
+	};
+
+
+	std::vector<Text> texts;
+	std::vector<Area> areas;
+	std::vector<Button> buttons;
+	std::vector<Sprite> sprites;
+	std::vector<Bar> bars;
+};

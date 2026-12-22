@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "es-test.hpp"
 
-#include "../../../../source/accessibility/AccessCapture.h"
 #include "../../../../source/accessibility/AccessFlight.h"
 #include "../../../../source/accessibility/AccessFormat.h"
 #include "../../../../source/accessibility/AccessMissionHelper.h"
@@ -23,7 +22,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/SDL.h"
 #include "../../../../source/accessibility/AccessSpeech.h"
 #include "../../../../source/Angle.h"
-#include "../../../../source/Color.h"
 #include "../../../../source/Point.h"
 
 #include <string>
@@ -146,70 +144,6 @@ TEST_CASE( "Paragraph splitting", "[accessibility][text]" ) {
 	CHECK( paragraphs[0] == "First." );
 	CHECK( paragraphs[1] == "Second line" );
 	CHECK( paragraphs[2] == "Third" );
-}
-
-TEST_CASE( "Captured screen text is grouped into lines", "[accessibility][capture]" ) {
-	// A fake panel pointer is only used as a key; it is never dereferenced.
-	const Panel *panel = reinterpret_cast<const Panel *>(0x1000);
-	Color white(1.f, 1.f);
-	AccessCapture::BeginFrame();
-	AccessCapture::SetPanel(panel);
-	AccessCapture::Text("Food", 100., 50., white);
-	AccessCapture::Text("335", 200., 51., white);
-	AccessCapture::Text("Title", 100., 10., white);
-	AccessCapture::Button("Buy", 'b', true, 300., 48., 50., 20.);
-	AccessCapture::Text("Buy", 305., 50., white);
-	// Suppressed text is ignored.
-	AccessCapture::Suppress(true);
-	AccessCapture::Text("hidden", 0., 0., white);
-	AccessCapture::Suppress(false);
-	AccessCapture::SetPanel(nullptr);
-	AccessCapture::Text("outside any panel", 0., 0., white);
-	AccessCapture::EndFrame();
-
-	std::vector<AccessCapture::Item> lines = AccessCapture::Lines(panel);
-	REQUIRE( lines.size() == 3 );
-	CHECK( lines[0].text == "Title" );
-	CHECK( lines[1].text == "Food, 335" );
-	CHECK( lines[2].text == "Buy" );
-	CHECK( lines[2].isButton );
-	CHECK( lines[2].key == 'b' );
-	CHECK( AccessCapture::Buttons(panel).size() == 1 );
-	CHECK( AccessCapture::Panels().size() == 1 );
-}
-
-TEST_CASE( "Text in a buffer is on the screen for as long as the buffer is drawn", "[accessibility][capture]" ) {
-	const Panel *panel = reinterpret_cast<const Panel *>(0x1000);
-	const int buffer = 0;
-	Color white(1.f, 1.f);
-	const auto Frame = [&](bool fill, bool draw) {
-		AccessCapture::BeginFrame();
-		AccessCapture::SetPanel(panel);
-		AccessCapture::Text("Title", 0., 0., white);
-		if(fill)
-		{
-			AccessCapture::FillBuffer(&buffer);
-			AccessCapture::Text("Row", -40., 10., white);
-			AccessCapture::FillBuffer(nullptr);
-		}
-		if(draw)
-			AccessCapture::DrawBuffer(&buffer, 100., 200.);
-		AccessCapture::EndFrame();
-		return AccessCapture::Lines(panel);
-	};
-	// The game fills the buffer once and then only draws it; the place is that on the screen.
-	Frame(true, true);
-	std::vector<AccessCapture::Item> lines = Frame(false, true);
-	REQUIRE( lines.size() == 2 );
-	CHECK( lines[1].text == "Row" );
-	CHECK( lines[1].x == 60. );
-	CHECK( lines[1].y == 210. );
-	// Filled again: once, not twice.
-	CHECK( Frame(true, true).size() == 2 );
-	// Filled but not drawn: not on the screen.
-	CHECK( Frame(true, false).size() == 1 );
-	AccessCapture::ForgetBuffer(&buffer);
-	CHECK( Frame(false, true).size() == 1 );
 }
 // #endregion unit tests
 

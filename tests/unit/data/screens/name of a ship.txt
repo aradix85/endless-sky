@@ -1,0 +1,452 @@
+opened
+	panel MainPanel
+	panel PlanetPanel
+	panel ShipyardPanel
+		text Shuttle -809 -502 0.75
+		text Transport -880 -540 0.75
+		text "Star Barge" -818 -174 0.75
+		text "Light Freighter" -880 -212 0.75
+		text Sparrow -811 154 0.75
+		text Interceptor -880 116 0.75
+		text "Your Ships:" 746 -540 0.75
+		text "Calico Doubt" 738 -406 0.75
+		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5
+		text model: 665 163 0.5
+		text "Star Barge" 827 163 0.75
+		text category: 665 183 0.5
+		text "Light Freighter" 800 183 0.75
+		text "This ship will sell for:" 665 213 0.75
+		text "empty hull (99%):" 665 233 0.5
+		text 188,864 844 233 0.75
+		text "  + outfits:" 665 253 0.5
+		text 144,868 843 253 0.75
+		text "cost (99%):" 665 283 0.5
+		text 333,732 847 283 0.75
+		text "shields (charge):" 665 313 0.5
+		text "600 (12/s)" 829 313 0.75
+		text hull: 665 333 0.5
+		text 1,000 861 333 0.75
+		text "disabled at:" 665 353 0.5
+		text 366 870 353 0.75
+		text "mass with no cargo:" 665 373 0.5
+		text "183 tons" 841 373 0.75
+		text "cargo space:" 665 393 0.5
+		text "50 tons" 846 393 0.75
+		text "required crew / bunks:" 665 413 0.5
+		text "1 / 3" 868 413 0.75
+		text "fuel capacity:" 665 433 0.5
+		text 300 870 433 0.75
+		text "movement (full - no cargo):" 665 463 0.75
+		text "max speed:" 665 483 0.5
+		text 369.4 859 483 0.75
+		text acceleration: 665 503 0.5
+		text "209.27 - 266.45" 799 503 0.75
+		text turning: 665 523 0.5
+		text "74.16 - 94.42" 816 523 0.75
+		text "outfit space free:" 665 553 0.5
+		text "27 / 130" 845 553 0.75
+		text "    weapon capacity:" 665 573 0.5
+		text "20 / 20" 848 573 0.75
+		text "    engine capacity:" 665 593 0.5
+		text "12 / 40" 851 593 0.75
+		text "gun ports free:" 665 613 0.5
+		text "0 / 0" 864 613 0.75
+		text "turret mounts free:" 665 633 0.5
+		text "1 / 1" 870 633 0.75
+		text energy 769 663 0.5
+		text heat 864 663 0.5
+		text idle: 665 683 0.5
+		text 114 794 683 0.75
+		text 174 872 683 0.75
+		text thrusting: 665 703 0.5
+		text -36 794 703 0.75
+		text 54 877 703 0.75
+		text turning: 665 723 0.5
+		text -18 796 723 0.75
+		text 36 878 723 0.75
+		text firing: 665 743 0.5
+		text 0 805 743 0.75
+		text 0 885 743 0.75
+		text "charging shields:" 665 763 0.5
+		text -12 796 763 0.75
+		text 0 885 763 0.75
+		text "net change:" 665 783 0.5
+		text 48 797 783 0.75
+		text 264 868 783 0.75
+		text capacity: 665 803 0.5
+		text 4,000 778 803 0.75
+		text 845.46 850 803 0.75
+		text Systems: 665 853 0.75
+		text "D14-RN Shield Generator" 665 873 0.5
+		text 1 888 873 0.75
+		text Hyperdrive 665 893 0.5
+		text 1 888 893 0.75
+		text Power: 665 923 0.75
+		text "LP036a Battery Pack" 665 943 0.5
+		text 1 888 943 0.75
+		text "nGVF-BB Fuel Cell" 665 963 0.5
+		text 1 888 963 0.75
+		text Engines: 665 993 0.75
+		text "X1200 Ion Steering" 665 1013 0.5
+		text 1 888 1013 0.75
+		text "X1700 Ion Thruster" 665 1033 0.5
+		text 1 888 1033 0.75
+		text `Although Betelgeuse Shipyards produces other ship models as well, the majority of their profits come from sales of the Shuttle. This versatile ship serves equally well as a passenger transport or a cargo courier. It also happens to be the cheapest ship you can buy which is capable of hyperspace travel.  Shuttles are not designed to withstand combat of any sort, but they are fast and maneuverable enough to get out of harm's way if attacked by a larger, slower ship. Although they are typically unarmed, they have enough space for one weapon, which is the origin of the popular phrase, "as useless as a blaster cannon on a shuttlecraft." ` 385 -258 0.5
+		text model: 385 173 0.5
+		text Shuttle 565 173 0.75
+		text category: 385 193 0.5
+		text Transport 551 193 0.75
+		text cost: 385 213 0.5
+		text 338,000 564 213 0.75
+		text "shields (charge):" 385 243 0.5
+		text "500 (12/s)" 550 243 0.75
+		text hull: 385 263 0.5
+		text 600 589 263 0.75
+		text "disabled at:" 385 283 0.5
+		text 244 588 283 0.75
+		text "mass with no cargo:" 385 303 0.5
+		text "192 tons" 560 303 0.75
+		text "cargo space:" 385 323 0.5
+		text "20 tons" 565 323 0.75
+		text "required crew / bunks:" 385 343 0.5
+		text "1 / 6" 587 343 0.75
+		text "fuel capacity:" 385 363 0.5
+		text 400 589 363 0.75
+		text "movement (full - no cargo):" 385 393 0.75
+		text "max speed:" 385 413 0.5
+		text 802.5 579 413 0.75
+		text acceleration: 385 433 0.5
+		text "408.82 - 451.4" 529 433 0.75
+		text turning: 385 453 0.5
+		text "156.22 - 172.5" 533 453 0.75
+		text "outfit space free:" 385 483 0.5
+		text "8 / 120" 571 483 0.75
+		text "    weapon capacity:" 385 503 0.5
+		text "10 / 10" 574 503 0.75
+		text "    engine capacity:" 385 523 0.5
+		text "13 / 60" 572 523 0.75
+		text "gun ports free:" 385 543 0.5
+		text "1 / 1" 590 543 0.75
+		text "turret mounts free:" 385 563 0.5
+		text "0 / 0" 584 563 0.75
+		text energy 489 593 0.5
+		text heat 584 593 0.5
+		text idle: 385 613 0.5
+		text 72 518 613 0.75
+		text 114 594 613 0.75
+		text thrusting: 385 633 0.5
+		text -66 513 633 0.75
+		text 102 592 633 0.75
+		text turning: 385 653 0.5
+		text -36 514 653 0.75
+		text 66 597 653 0.75
+		text firing: 385 673 0.5
+		text 0 525 673 0.75
+		text 0 605 673 0.75
+		text "charging shields:" 385 693 0.5
+		text -12 516 693 0.75
+		text 0 605 693 0.75
+		text "net change:" 385 713 0.5
+		text -42 513 713 0.75
+		text 282 589 713 0.75
+		text capacity: 385 733 0.5
+		text 4,000 498 733 0.75
+		text 887.04 570 733 0.75
+		text Systems: 385 783 0.75
+		text "D14-RN Shield Generator" 385 803 0.5
+		text 1 608 803 0.75
+		text Hyperdrive 385 823 0.5
+		text 1 608 823 0.75
+		text Power: 385 853 0.75
+		text "LP036a Battery Pack" 385 873 0.5
+		text 1 608 873 0.75
+		text "nGVF-AA Fuel Cell" 385 893 0.5
+		text 1 608 893 0.75
+		text Engines: 385 923 0.75
+		text "X2200 Ion Steering" 385 943 0.5
+		text 1 608 943 0.75
+		text "X2700 Ion Thruster" 385 963 0.5
+		text 1 608 963 0.75
+		text Shuttle 480 -540 0.75
+		text "You have:" 665 402 0.5
+		text "4.880M credits" 804 402 0.75
+		text _Buy 685 438 0.75
+		text _Sell 767 438 0.75
+		text _Rewire 837 438 0.25
+		text "Sell H_ull" 751 477 0.75
+		text _Leave 841 516 0.75
+		text Quantity: 665 517 0.5
+		text 1 732 517 0.75
+		area 655.5 -550 255 1100
+		area 654.5 -550 1 1100
+		area 829.7 -459.3 6 6
+		area 830.7 -458.3 4 4
+		area 665 275.5 230 1
+		area 354.5 -550 1 1100
+		area 355.5 -550 299 1100
+		area 655 392 255 158
+		area 655.5 391.5 255 1
+		area 663.5 432 73 30
+		area 745.5 432 73 30
+		area 827.5 432 73 30
+		area 745.5 471 73 30
+		area 827.5 510 73 30
+		area 732 515 86 20
+		sprite "ui/shipyard selected" -909 -512 250 250
+		sprite thumbnail/shuttle -849 -442 130 130
+		sprite ui/expanded -905 -540 20 20
+		sprite "ui/shipyard unselected" -909 -184 250 250
+		sprite "thumbnail/star barge" -849 -114 130 130
+		sprite ui/expanded -905 -212 20 20
+		sprite "ui/shipyard unselected" -909 144 250 250
+		sprite thumbnail/sparrow -859 219 150 120
+		sprite ui/expanded -905 116 20 20
+		sprite "ui/icon selected" 657 -508 60 60
+		sprite "ui/icon unselected" 719 -508 60 60
+		sprite "ui/icon unselected" 781 -508 60 60
+		sprite "ui/icon unselected" 843 -508 60 60
+		sprite "ui/shipyard selected" 655 -416 250 250
+		sprite "thumbnail/star barge" 715 -346 130 130
+		sprite "ui/shipyard selected" 380 -520 250 250
+		sprite ship/shuttle 480 -430 50 70
+		sprite "ui/find unselected" 317 517 26 26
+		sprite "ui/sort descending" 802.16667 519.16667 11.666666 11.666666
+	panel ShipNameDialogPanel
+		text Buy 77 57 0.75
+		text Cancel -13 57 0.5
+		text Random -106 57 0.5
+		text "Enter a name for your brand new Shuttle! (Or leave it blank to use a randomly chosen name.)" -115 -70 0.5
+		area -910 -550 1820 1100
+		area -115 10 230 20
+		area -108.5 12 1 16
+		sprite "ui/dialog top" -145 -90 290 50
+		sprite "ui/dialog middle" -145 -40 290 40
+		sprite "ui/dialog bottom" -145 0 290 90
+		sprite "ui/dialog cancel" -35 40 90 50
+		sprite "ui/wide button" -135 40 110 50
+down
+	panel MainPanel
+	panel PlanetPanel
+	panel ShipyardPanel
+		text Shuttle -809 -502 0.75
+		text Transport -880 -540 0.75
+		text "Star Barge" -818 -174 0.75
+		text "Light Freighter" -880 -212 0.75
+		text Sparrow -811 154 0.75
+		text Interceptor -880 116 0.75
+		text "Your Ships:" 746 -540 0.75
+		text "Calico Doubt" 738 -406 0.75
+		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5
+		text model: 665 163 0.5
+		text "Star Barge" 827 163 0.75
+		text category: 665 183 0.5
+		text "Light Freighter" 800 183 0.75
+		text "This ship will sell for:" 665 213 0.75
+		text "empty hull (99%):" 665 233 0.5
+		text 188,864 844 233 0.75
+		text "  + outfits:" 665 253 0.5
+		text 144,868 843 253 0.75
+		text "cost (99%):" 665 283 0.5
+		text 333,732 847 283 0.75
+		text "shields (charge):" 665 313 0.5
+		text "600 (12/s)" 829 313 0.75
+		text hull: 665 333 0.5
+		text 1,000 861 333 0.75
+		text "disabled at:" 665 353 0.5
+		text 366 870 353 0.75
+		text "mass with no cargo:" 665 373 0.5
+		text "183 tons" 841 373 0.75
+		text "cargo space:" 665 393 0.5
+		text "50 tons" 846 393 0.75
+		text "required crew / bunks:" 665 413 0.5
+		text "1 / 3" 868 413 0.75
+		text "fuel capacity:" 665 433 0.5
+		text 300 870 433 0.75
+		text "movement (full - no cargo):" 665 463 0.75
+		text "max speed:" 665 483 0.5
+		text 369.4 859 483 0.75
+		text acceleration: 665 503 0.5
+		text "209.27 - 266.45" 799 503 0.75
+		text turning: 665 523 0.5
+		text "74.16 - 94.42" 816 523 0.75
+		text "outfit space free:" 665 553 0.5
+		text "27 / 130" 845 553 0.75
+		text "    weapon capacity:" 665 573 0.5
+		text "20 / 20" 848 573 0.75
+		text "    engine capacity:" 665 593 0.5
+		text "12 / 40" 851 593 0.75
+		text "gun ports free:" 665 613 0.5
+		text "0 / 0" 864 613 0.75
+		text "turret mounts free:" 665 633 0.5
+		text "1 / 1" 870 633 0.75
+		text energy 769 663 0.5
+		text heat 864 663 0.5
+		text idle: 665 683 0.5
+		text 114 794 683 0.75
+		text 174 872 683 0.75
+		text thrusting: 665 703 0.5
+		text -36 794 703 0.75
+		text 54 877 703 0.75
+		text turning: 665 723 0.5
+		text -18 796 723 0.75
+		text 36 878 723 0.75
+		text firing: 665 743 0.5
+		text 0 805 743 0.75
+		text 0 885 743 0.75
+		text "charging shields:" 665 763 0.5
+		text -12 796 763 0.75
+		text 0 885 763 0.75
+		text "net change:" 665 783 0.5
+		text 48 797 783 0.75
+		text 264 868 783 0.75
+		text capacity: 665 803 0.5
+		text 4,000 778 803 0.75
+		text 845.46 850 803 0.75
+		text Systems: 665 853 0.75
+		text "D14-RN Shield Generator" 665 873 0.5
+		text 1 888 873 0.75
+		text Hyperdrive 665 893 0.5
+		text 1 888 893 0.75
+		text Power: 665 923 0.75
+		text "LP036a Battery Pack" 665 943 0.5
+		text 1 888 943 0.75
+		text "nGVF-BB Fuel Cell" 665 963 0.5
+		text 1 888 963 0.75
+		text Engines: 665 993 0.75
+		text "X1200 Ion Steering" 665 1013 0.5
+		text 1 888 1013 0.75
+		text "X1700 Ion Thruster" 665 1033 0.5
+		text 1 888 1033 0.75
+		text `Although Betelgeuse Shipyards produces other ship models as well, the majority of their profits come from sales of the Shuttle. This versatile ship serves equally well as a passenger transport or a cargo courier. It also happens to be the cheapest ship you can buy which is capable of hyperspace travel.  Shuttles are not designed to withstand combat of any sort, but they are fast and maneuverable enough to get out of harm's way if attacked by a larger, slower ship. Although they are typically unarmed, they have enough space for one weapon, which is the origin of the popular phrase, "as useless as a blaster cannon on a shuttlecraft." ` 385 -258 0.5
+		text model: 385 173 0.5
+		text Shuttle 565 173 0.75
+		text category: 385 193 0.5
+		text Transport 551 193 0.75
+		text cost: 385 213 0.5
+		text 338,000 564 213 0.75
+		text "shields (charge):" 385 243 0.5
+		text "500 (12/s)" 550 243 0.75
+		text hull: 385 263 0.5
+		text 600 589 263 0.75
+		text "disabled at:" 385 283 0.5
+		text 244 588 283 0.75
+		text "mass with no cargo:" 385 303 0.5
+		text "192 tons" 560 303 0.75
+		text "cargo space:" 385 323 0.5
+		text "20 tons" 565 323 0.75
+		text "required crew / bunks:" 385 343 0.5
+		text "1 / 6" 587 343 0.75
+		text "fuel capacity:" 385 363 0.5
+		text 400 589 363 0.75
+		text "movement (full - no cargo):" 385 393 0.75
+		text "max speed:" 385 413 0.5
+		text 802.5 579 413 0.75
+		text acceleration: 385 433 0.5
+		text "408.82 - 451.4" 529 433 0.75
+		text turning: 385 453 0.5
+		text "156.22 - 172.5" 533 453 0.75
+		text "outfit space free:" 385 483 0.5
+		text "8 / 120" 571 483 0.75
+		text "    weapon capacity:" 385 503 0.5
+		text "10 / 10" 574 503 0.75
+		text "    engine capacity:" 385 523 0.5
+		text "13 / 60" 572 523 0.75
+		text "gun ports free:" 385 543 0.5
+		text "1 / 1" 590 543 0.75
+		text "turret mounts free:" 385 563 0.5
+		text "0 / 0" 584 563 0.75
+		text energy 489 593 0.5
+		text heat 584 593 0.5
+		text idle: 385 613 0.5
+		text 72 518 613 0.75
+		text 114 594 613 0.75
+		text thrusting: 385 633 0.5
+		text -66 513 633 0.75
+		text 102 592 633 0.75
+		text turning: 385 653 0.5
+		text -36 514 653 0.75
+		text 66 597 653 0.75
+		text firing: 385 673 0.5
+		text 0 525 673 0.75
+		text 0 605 673 0.75
+		text "charging shields:" 385 693 0.5
+		text -12 516 693 0.75
+		text 0 605 693 0.75
+		text "net change:" 385 713 0.5
+		text -42 513 713 0.75
+		text 282 589 713 0.75
+		text capacity: 385 733 0.5
+		text 4,000 498 733 0.75
+		text 887.04 570 733 0.75
+		text Systems: 385 783 0.75
+		text "D14-RN Shield Generator" 385 803 0.5
+		text 1 608 803 0.75
+		text Hyperdrive 385 823 0.5
+		text 1 608 823 0.75
+		text Power: 385 853 0.75
+		text "LP036a Battery Pack" 385 873 0.5
+		text 1 608 873 0.75
+		text "nGVF-AA Fuel Cell" 385 893 0.5
+		text 1 608 893 0.75
+		text Engines: 385 923 0.75
+		text "X2200 Ion Steering" 385 943 0.5
+		text 1 608 943 0.75
+		text "X2700 Ion Thruster" 385 963 0.5
+		text 1 608 963 0.75
+		text Shuttle 480 -540 0.75
+		text "You have:" 665 402 0.5
+		text "4.880M credits" 804 402 0.75
+		text _Buy 685 438 0.75
+		text _Sell 767 438 0.75
+		text _Rewire 837 438 0.25
+		text "Sell H_ull" 751 477 0.75
+		text _Leave 841 516 0.75
+		text Quantity: 665 517 0.5
+		text 1 732 517 0.75
+		area 655.5 -550 255 1100
+		area 654.5 -550 1 1100
+		area 829.7 -459.3 6 6
+		area 830.7 -458.3 4 4
+		area 665 275.5 230 1
+		area 354.5 -550 1 1100
+		area 355.5 -550 299 1100
+		area 655 392 255 158
+		area 655.5 391.5 255 1
+		area 663.5 432 73 30
+		area 745.5 432 73 30
+		area 827.5 432 73 30
+		area 745.5 471 73 30
+		area 827.5 510 73 30
+		area 732 515 86 20
+		sprite "ui/shipyard selected" -909 -512 250 250
+		sprite thumbnail/shuttle -849 -442 130 130
+		sprite ui/expanded -905 -540 20 20
+		sprite "ui/shipyard unselected" -909 -184 250 250
+		sprite "thumbnail/star barge" -849 -114 130 130
+		sprite ui/expanded -905 -212 20 20
+		sprite "ui/shipyard unselected" -909 144 250 250
+		sprite thumbnail/sparrow -859 219 150 120
+		sprite ui/expanded -905 116 20 20
+		sprite "ui/icon selected" 657 -508 60 60
+		sprite "ui/icon unselected" 719 -508 60 60
+		sprite "ui/icon unselected" 781 -508 60 60
+		sprite "ui/icon unselected" 843 -508 60 60
+		sprite "ui/shipyard selected" 655 -416 250 250
+		sprite "thumbnail/star barge" 715 -346 130 130
+		sprite "ui/shipyard selected" 380 -520 250 250
+		sprite ship/shuttle 480 -430 50 70
+		sprite "ui/find unselected" 317 517 26 26
+		sprite "ui/sort descending" 802.16667 519.16667 11.666666 11.666666
+	panel ShipNameDialogPanel
+		text Buy 77 57 0.75
+		text Cancel -13 57 0.5
+		text Random -106 57 0.5
+		text "Enter a name for your brand new Shuttle! (Or leave it blank to use a randomly chosen name.)" -115 -70 0.5
+		area -910 -550 1820 1100
+		area -115 10 230 20
+		area -108.5 12 1 16
+		sprite "ui/dialog top" -145 -90 290 50
+		sprite "ui/dialog middle" -145 -40 290 40
+		sprite "ui/dialog bottom" -145 0 290 90
+		sprite "ui/dialog cancel" -35 40 90 50
+		sprite "ui/wide button" -135 40 110 50

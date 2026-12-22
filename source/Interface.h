@@ -112,8 +112,6 @@ private:
 		// Add any click handlers needed for this element. This will only be
 		// called if the element is visible and active.
 		virtual void Place(const Rectangle &bounds, Panel *panel) const;
-		// Accessibility: report buttons to the accessibility layer.
-		virtual void CaptureForAccessibility(const Rectangle &bounds, const Information &info, int state) const {}
 
 	protected:
 		AnchoredPoint from;
@@ -165,8 +163,6 @@ private:
 		// Add any click handlers needed for this element. This will only be
 		// called if the element is visible and active.
 		virtual void Place(const Rectangle &bounds, Panel *panel) const override;
-		virtual void CaptureForAccessibility(const Rectangle &bounds, const Information &info,
-			int state) const override;
 
 		// Fill in any undefined state colors.
 		void FinishLoadingColors();
@@ -228,8 +224,6 @@ private:
 		virtual bool ParseLine(const DataNode &node) override;
 		// Draw this element in the given rectangle.
 		virtual void Draw(const Rectangle &rect, const Information &info, int state) const override;
-		virtual void CaptureForAccessibility(const Rectangle &bounds, const Information &info,
-			int state) const override;
 
 	private:
 		std::string name;

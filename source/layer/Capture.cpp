@@ -1,0 +1,160 @@
+/* Capture.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "Capture.h"
+
+#include "../Color.h"
+#include "../Point.h"
+#include "../Rectangle.h"
+
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+
+using namespace std;
+
+namespace {
+	template<class Part>
+	void Add(vector<Part> &to, const vector<Part> &from, const Point &offset)
+	{
+		for(Part part : from)
+		{
+			part.x += offset.X();
+			part.y += offset.Y();
+			to.push_back(std::move(part));
+		}
+	}
+
+	Picture::Area Place(const Rectangle &area)
+	{
+		return {area.Left(), area.Top(), area.Width(), area.Height()};
+	}
+}
+
+
+
+Capture::Whole::Whole(int &depth)
+	: depth(depth)
+{
+	++depth;
+}
+
+
+
+Capture::Whole::~Whole()
+{
+	--depth;
+}
+
+
+
+void Capture::Begin()
+{
+	pictures.clear();
+	On(nullptr);
+}
+
+
+
+void Capture::On(const Panel *panel)
+{
+	pictures.emplace_back(panel, Picture());
+}
+
+
+
+void Capture::Into(const RenderBuffer *buffer)
+{
+	filling = buffer ? &buffers[buffer] : nullptr;
+	if(filling)
+		*filling = Picture();
+}
+
+
+
+void Capture::Buffer(const RenderBuffer *buffer, const Point &center)
+{
+	const Picture &from = buffers[buffer];
+	Picture &to = Current();
+	Add(to.texts, from.texts, center);
+	Add(to.areas, from.areas, center);
+	Add(to.buttons, from.buttons, center);
+	Add(to.sprites, from.sprites, center);
+	to.bars.insert(to.bars.end(), from.bars.begin(), from.bars.end());
+}
+
+
+
+void Capture::Forget(const RenderBuffer *buffer)
+{
+	buffers.erase(buffer);
+}
+
+
+
+Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color)
+{
+	const float *red = color.Get();
+	const float brightness = max({*red, *next(red), *next(red, 2)});
+	// The game also draws what is empty, such as the name of a system that the player does not know; and what is black
+	// is the shadow of the same text that comes over it.
+	if(!depth && !text.empty() && brightness > 0.f)
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text});
+	return Whole(depth);
+}
+
+
+
+void Capture::Area(const Rectangle &area)
+{
+	Current().areas.push_back(Place(area));
+}
+
+
+
+void Capture::Button(const string &label, char key, bool isActive, const Rectangle &area)
+{
+	if(!label.empty())
+		Current().buttons.push_back({Place(area), label, key, isActive});
+}
+
+
+
+void Capture::Sprite(const string &name, const Rectangle &area)
+{
+	Current().sprites.push_back({Place(area), name});
+}
+
+
+
+void Capture::Bar(const string &name, double value)
+{
+	Current().bars.push_back({name, value});
+}
+
+
+
+const Picture *Capture::Of(const Panel *panel) const
+{
+	const auto it = ranges::find(pictures, panel, &pair<const Panel *, Picture>::first);
+	return it == pictures.end() ? nullptr : &it->second;
+}
+
+
+
+Picture &Capture::Current()
+{
+	return filling ? *filling : pictures.back().second;
+}

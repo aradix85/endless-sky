@@ -1,0 +1,242 @@
+opened
+	panel MainPanel
+		text "New Boston" 679 -388 0.056709949
+		text (Republic) 693 -369 0.056709949
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.57300001
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.57300001
+		text "You receive 750 credits salary." -790 493 0.57300001
+		text Rutilicus 834 -533 0.5
+		text "Fri, 26 Nov 3013" 794 -513 0.5
+		text "4.878M credits" 795 -493 0.5
+		text Navigation: -695 -538 0.5
+		text "no destination" -680 -518 0.5
+		text "no target" -866 -163 0.75
+		sprite ui/status 690 -550 220 450
+		sprite ui/radar -910 -550 256 256
+		sprite ui/navigation -710 -550 180 60
+		sprite ui/target -910 -310 150 150
+		bar shields 1
+		bar hull 1
+		bar "disabled hull" 0.366
+		bar fuel 1
+		bar energy 1
+		bar heat 0.21105082
+		bar overheat 0
+		bar "overheat blink" 0
+		bar "target shields" 0
+		bar "target hull" 0
+		bar "target disabled hull" 0
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.21243942
+		bar "fuel high" 1
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.12928855
+		bar "fuel high" 1
+	panel BoardingPanel
+		text "Blaster Turret" -306 -168 0.75
+		text 50,000 -104 -168 0.75
+		text "2 x 15" -26 -168 0.75
+		text "Heavy Anti-Missile Turret" -306 -148 0.5
+		text 37,500 -102 -148 0.5
+		text 30 -7 -148 0.5
+		text Electronics -306 -128 0.5
+		text 110,564 -107 -128 0.5
+		text "131 x 1" -28 -128 0.5
+		text "Scram Drive" -306 -108 0.5
+		text 22,500 -104 -108 0.5
+		text 30 -7 -108 0.5
+		text Medical -306 -88 0.5
+		text 11,419 -96 -88 0.5
+		text "19 x 1" -24 -88 0.5
+		text "nGVF-DD Fuel Cell" -306 -68 0.25
+		text 29,500 -104 -68 0.25
+		text 60 -8 -68 0.25
+		text "D14-RN Shield Generator" -306 -48 0.5
+		text 5,000 -96 -48 0.5
+		text 15 -4 -48 0.5
+		text "X2200 Ion Steering" -306 -28 0.5
+		text 5,250 -95 -28 0.5
+		text 20 -8 -28 0.5
+		text "X2700 Ion Thruster" -306 -8 0.5
+		text 6,500 -96 -8 0.5
+		text 27 -7 -8 0.5
+		text "X1100 Ion Reverse Thruster" -306 12 0.5
+		text 3,000 -96 12 0.5
+		text 16 -5 12 0.5
+		text "LP072a Battery Pack" -306 32 0.5
+		text 3,500 -95 32 0.5
+		text 20 -8 32 0.5
+		text item -320 -197 0.5
+		text value -96 -197 0.5
+		text size -18 -197 0.5
+		text "cargo space free:" -320 67 0.5
+		text 45 -7 67 0.75
+		text crew 157 -120 0.5
+		text attack 218 -120 0.5
+		text defense 275 -120 0.5
+		text "your ship:" 50 -100 0.5
+		text 1 183 -100 0.75
+		text 1.0 242 -100 0.75
+		text 2.0 309 -100 0.75
+		text "enemy ship:" 50 -80 0.5
+		text 6 180 -80 0.75
+		text 6.0 239 -80 0.75
+		text 12.0 304 -80 0.75
+		text "capture odds (attacking):" 50 -50 0.5
+		text 0.0% 297 -50 0.75
+		text "expected casualties:" 50 -30 0.5
+		text 0.0 309 -30 0.75
+		text "survival odds (defending):" 50 0 0.5
+		text 0.4% 297 0 0.75
+		text "expected casualties:" 50 20 0.5
+		text 0.9 309 20 0.75
+		text _Take -251 107 0.75
+		text _Done -173 107 0.75
+		text "Attempt _Capture" -96 107 0.25
+		text _Attack 98 177 0.25
+		text __Defend 185 177 0.25
+		area -910 -550 1820 1100
+		area -330 -180 350 240
+		area -330 -170 350 20
+		button _Take t 1 -251 107 32 16
+		button _Done d 1 -173 107 36 16
+		button "Attempt _Capture" c 0 -95.5 107 111 16
+		button _Attack a 0 97.5 177 45 16
+		button __Defend D 0 185 177 50 16
+		sprite ui/installed -326 -170 20 20
+		sprite ui/installed -326 -150 20 20
+		sprite "ui/in cargo" -326 -130 20 20
+		sprite ui/installed -326 -110 20 20
+		sprite "ui/in cargo" -326 -90 20 20
+		sprite ui/installed -326 -70 20 20
+		sprite ui/installed -326 -50 20 20
+		sprite ui/installed -326 -30 20 20
+		sprite ui/installed -326 -10 20 20
+		sprite ui/installed -326 10 20 20
+		sprite ui/installed -326 30 20 20
+		sprite "ui/boarding dialog" -350 -210 700 420
+down
+	panel MainPanel
+		text "New Boston" 679 -388 0.056709949
+		text (Republic) 693 -369 0.056709949
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.56
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.56
+		text "You receive 750 credits salary." -790 493 0.56
+		text Rutilicus 834 -533 0.5
+		text "Fri, 26 Nov 3013" 794 -513 0.5
+		text "4.878M credits" 795 -493 0.5
+		text Navigation: -695 -538 0.5
+		text "no destination" -680 -518 0.5
+		text "no target" -866 -163 0.75
+		sprite ui/status 690 -550 220 450
+		sprite ui/radar -910 -550 256 256
+		sprite ui/navigation -710 -550 180 60
+		sprite ui/target -910 -310 150 150
+		bar shields 1
+		bar hull 1
+		bar "disabled hull" 0.366
+		bar fuel 1
+		bar energy 1
+		bar heat 0.21105082
+		bar overheat 0
+		bar "overheat blink" 0
+		bar "target shields" 0
+		bar "target hull" 0
+		bar "target disabled hull" 0
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.21243942
+		bar "fuel high" 1
+		bar "shields high" 1
+		bar "hull high" 1
+		bar "energy high" 1
+		bar "heat high" 0.12928855
+		bar "fuel high" 1
+	panel BoardingPanel
+		text "Blaster Turret" -306 -168 0.5
+		text 50,000 -104 -168 0.5
+		text "2 x 15" -26 -168 0.5
+		text "Heavy Anti-Missile Turret" -306 -148 0.75
+		text 37,500 -102 -148 0.75
+		text 30 -7 -148 0.75
+		text Electronics -306 -128 0.5
+		text 110,564 -107 -128 0.5
+		text "131 x 1" -28 -128 0.5
+		text "Scram Drive" -306 -108 0.5
+		text 22,500 -104 -108 0.5
+		text 30 -7 -108 0.5
+		text Medical -306 -88 0.5
+		text 11,419 -96 -88 0.5
+		text "19 x 1" -24 -88 0.5
+		text "nGVF-DD Fuel Cell" -306 -68 0.25
+		text 29,500 -104 -68 0.25
+		text 60 -8 -68 0.25
+		text "D14-RN Shield Generator" -306 -48 0.5
+		text 5,000 -96 -48 0.5
+		text 15 -4 -48 0.5
+		text "X2200 Ion Steering" -306 -28 0.5
+		text 5,250 -95 -28 0.5
+		text 20 -8 -28 0.5
+		text "X2700 Ion Thruster" -306 -8 0.5
+		text 6,500 -96 -8 0.5
+		text 27 -7 -8 0.5
+		text "X1100 Ion Reverse Thruster" -306 12 0.5
+		text 3,000 -96 12 0.5
+		text 16 -5 12 0.5
+		text "LP072a Battery Pack" -306 32 0.5
+		text 3,500 -95 32 0.5
+		text 20 -8 32 0.5
+		text item -320 -197 0.5
+		text value -96 -197 0.5
+		text size -18 -197 0.5
+		text "cargo space free:" -320 67 0.5
+		text 45 -7 67 0.75
+		text crew 157 -120 0.5
+		text attack 218 -120 0.5
+		text defense 275 -120 0.5
+		text "your ship:" 50 -100 0.5
+		text 1 183 -100 0.75
+		text 1.0 242 -100 0.75
+		text 2.0 309 -100 0.75
+		text "enemy ship:" 50 -80 0.5
+		text 6 180 -80 0.75
+		text 6.0 239 -80 0.75
+		text 12.0 304 -80 0.75
+		text "capture odds (attacking):" 50 -50 0.5
+		text 0.0% 297 -50 0.75
+		text "expected casualties:" 50 -30 0.5
+		text 0.0 309 -30 0.75
+		text "survival odds (defending):" 50 0 0.5
+		text 0.4% 297 0 0.75
+		text "expected casualties:" 50 20 0.5
+		text 0.9 309 20 0.75
+		text _Take -251 107 0.75
+		text _Done -173 107 0.75
+		text "Attempt _Capture" -96 107 0.25
+		text _Attack 98 177 0.25
+		text __Defend 185 177 0.25
+		area -910 -550 1820 1100
+		area -330 -180 350 240
+		area -330 -150 350 20
+		button _Take t 1 -251 107 32 16
+		button _Done d 1 -173 107 36 16
+		button "Attempt _Capture" c 0 -95.5 107 111 16
+		button _Attack a 0 97.5 177 45 16
+		button __Defend D 0 185 177 50 16
+		sprite ui/installed -326 -170 20 20
+		sprite ui/installed -326 -150 20 20
+		sprite "ui/in cargo" -326 -130 20 20
+		sprite ui/installed -326 -110 20 20
+		sprite "ui/in cargo" -326 -90 20 20
+		sprite ui/installed -326 -70 20 20
+		sprite ui/installed -326 -50 20 20
+		sprite ui/installed -326 -30 20 20
+		sprite ui/installed -326 -10 20 20
+		sprite ui/installed -326 10 20 20
+		sprite ui/installed -326 30 20 20
+		sprite "ui/boarding dialog" -350 -210 700 420

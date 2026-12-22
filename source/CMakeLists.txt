@@ -16,8 +16,6 @@ endif()
 target_sources(EndlessSkyLib PRIVATE
 	accessibility/AccessAudio.cpp
 	accessibility/AccessAudio.h
-	accessibility/AccessCapture.cpp
-	accessibility/AccessCapture.h
 	accessibility/AccessContext.h
 	accessibility/AccessCrash.cpp
 	accessibility/AccessCrash.h
@@ -52,6 +50,13 @@ target_sources(EndlessSkyLib PRIVATE
 	bridge/Channel.h
 	bridge/Questions.cpp
 	bridge/Questions.h
+	layer/Capture.cpp
+	layer/Capture.h
+	layer/Layer.cpp
+	layer/Layer.h
+	layer/Picture.h
+	layer/Read.cpp
+	layer/Read.h
 	AI.cpp
 	AI.h
 	Account.cpp
