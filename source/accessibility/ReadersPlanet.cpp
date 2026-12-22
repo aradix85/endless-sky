@@ -215,7 +215,7 @@ namespace {
 		{
 			vector<string> keys = {"Up and Down arrows choose a commodity",
 				"Plus, Enter or Space buy one ton; Minus, Backspace or Delete sell one ton",
-				"Hold Shift for 5, Control for 20, Alt for 500 at a time",
+				"Hold Shift for 5 at a time or Alt for 500; Control for 20 with Plus and Minus",
 				"U or Shift B buy all you can", "E or Shift S sell all commodities"};
 			if(AccessInspector::CanSellOutfits(trading))
 				keys.push_back("F or Shift O sell the outfits in your cargo hold");
@@ -224,13 +224,6 @@ namespace {
 				keys.push_back("R move outfits from cargo to storage");
 			keys.push_back("M map, other planet keys switch services");
 			return keys;
-		}
-
-		vector<int32_t> CtrlKeysUsedByGame() override
-		{
-			// Control multiplies the quantity bought or sold by 20.
-			return {SDLK_RETURN, SDLK_SPACE, SDLK_EQUALS, SDLK_PLUS, SDLK_KP_PLUS, SDLK_MINUS, SDLK_KP_MINUS,
-				SDLK_BACKSPACE, SDLK_DELETE};
 		}
 
 		bool PreKey(int32_t key, uint16_t mod) override
@@ -516,13 +509,7 @@ namespace {
 		vector<string> Keys() override
 		{
 			return {"H, Plus, Enter or Space hire one crew member", "F, Minus, Backspace or Delete fire one",
-				"Hold Shift, Control or Alt for more at a time"};
-		}
-
-		vector<int32_t> CtrlKeysUsedByGame() override
-		{
-			return {'h', 'f', SDLK_RETURN, SDLK_SPACE, SDLK_EQUALS, SDLK_PLUS, SDLK_KP_PLUS, SDLK_MINUS,
-				SDLK_KP_MINUS, SDLK_BACKSPACE, SDLK_DELETE};
+				"Hold Shift for 5 at a time or Alt for 500; Control for 20 with Plus and Minus"};
 		}
 
 		void PostKey(int32_t key, uint16_t mod) override

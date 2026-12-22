@@ -116,18 +116,19 @@ presses never reach the game. Use whichever set works with your screen reader.
 - Control+Enter or F9: activate the item: the same as clicking it with the mouse (for
   example select a ship or planet as target, plan a route to a system, choose a
   commodity, select a shop item, press a button). The action happens when you
-  release Control, so that the game does not see Control as "buy 20".
+  release Control, so that the game does not see Control as "buy 20". It acts on the
+  item you have just read: after any other key, or once it has been activated, read
+  the item again first (Control+Space).
 
 In flight, while Control is held, the keys used by these chords (for example Up or L)
 do not act as flight controls, so Control+L never makes you land.
 
 ### Where the game itself uses Control
 
-In trading and hiring, Control plus Enter, Space, plus, minus, Backspace or Delete
-buys, sells, hires or fires 20 at a time, exactly as in the original game. In the
-shipyard and outfitter, Control plus B, S, R, U, I or C acts on 20 items. On those
-screens these Control keys go to the game and the matching accessibility command is
-not available there.
+The commands of the accessibility layer mean the same on every screen, so Control+S
+in a shop says the status of your ship and sells nothing. Where the layer has no
+command, the game keeps its own "20 at a time": Control plus plus, minus, Backspace or
+Delete in trading and hiring, and Control plus U, I or C in the shops.
 
 ## 2. Game keys (unchanged originals)
 
@@ -185,7 +186,7 @@ not available there.
 - Up / Down: choose a commodity (announced with price, price level, amount held,
   profit per ton and how many you can afford).
 - Plus, Enter or Space: buy one ton. Minus, Backspace or Delete: sell one ton.
-  Shift x5, Control x20, Alt x500.
+  Shift x5, Alt x500, Control with Plus or Minus x20.
 - U or Shift+B: buy as much as possible. E or Shift+S: sell all commodities.
 - F or Shift+O: sell outfits in cargo. N or Shift+M: sell minerals. R: store outfits.
 
@@ -339,9 +340,11 @@ not available there.
   original game Up and Down only changed the speed of the scrolling credits.)
 - Load and save: Left pilots, Right saved games, Up / Down choose, L load,
   N new pilot, A add snapshot, D delete pilot, Shift+R delete snapshot, B back.
+  Deleting a pilot starts on Cancel; Tab goes to OK. The name is filled in for you.
 - New pilot: Up / Down choose a scenario, Enter start, G gamerules, B back.
 - Preferences: C controls, S settings, P plugins, A audio. Up / Down choose,
-  Enter changes (on Controls, then press the new key), X or Delete clears a key,
+  Enter changes (on Controls, then press the new key), X or Delete clears a key
+  or puts a setting back to its default,
   N / R change page, B back.
 - Plugins page: opening it says how many plugins are installed and enabled. Up / Down
   read each plugin's name, version and state (enabled, disabled, or a change waiting

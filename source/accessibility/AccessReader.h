@@ -91,9 +91,6 @@ public:
 	// a key to bind in the controls settings); unmodified accessibility keys
 	// are then passed to the game.
 	virtual bool WantsRawKeys();
-	// Keys that this screen uses together with Ctrl (for example "buy 20 at
-	// a time"). Ctrl plus these keys is left to the game.
-	virtual std::vector<int32_t> CtrlKeysUsedByGame();
 
 	Panel &GetPanel() const;
 	// Set by the manager once OnOpen() has been called.

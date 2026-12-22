@@ -121,19 +121,12 @@ namespace {
 				keys.push_back("B buys the selected ship");
 				keys.push_back("S sells the selected ships of yours, R or U sells them but keeps their outfits in storage");
 			}
-			keys.push_back("Shift, Control and Alt multiply the quantity by 5, 20 and 500");
+			keys.push_back("Hold Shift for 5 at a time or Alt for 500");
 			keys.push_back("Digits select escort groups; K parks or unparks escorts");
 			keys.push_back("Control plus Left arrow goes to the review list Details of the selection, with the full "
 				"specifications");
 			keys.push_back("L, D or Escape leaves");
 			return keys;
-		}
-
-		vector<int32_t> CtrlKeysUsedByGame() override
-		{
-			// Control multiplies the quantity by 20; Control plus a digit
-			// stores an escort group.
-			return {'b', 's', 'r', 'u', 'i', 'c'};
 		}
 
 		bool PreKey(int32_t key, uint16_t mod) override

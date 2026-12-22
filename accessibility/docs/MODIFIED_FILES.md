@@ -28,7 +28,10 @@ source/endless-sky-accessibility-1.0.16.patch.
 - source/ConversationPanel.h: accessor for a paragraph's text.
 - source/BookEntry.h: friend AccessInspector, to read the text of logbook entries.
 - source/PreferencesPanel.cpp: Up, Down and Enter on the plugins page no longer crash
-  or create an empty entry when no plugins are installed (a bug in the base game).
+  or create an empty entry when no plugins are installed (a bug in the base game); X
+  resets the setting chosen with the arrow keys, not only the one under the mouse.
+- source/RenderBuffer.cpp: reports what is drawn into it and where it is shown, so that
+  scrolling text is captured for as long as it is visible.
 
 ## Panel identification (the game is built without RTTI)
 
@@ -40,7 +43,7 @@ source/endless-sky-accessibility-1.0.16.patch.
   HiringPanel, SpaceportPanel, ShopPanel, ShipyardPanel, OutfitterPanel, MissionPanel,
   MapPanel, MapDetailPanel, MapShipyardPanel, MapOutfitterPanel, MapSalesPanel,
   PlayerInfoPanel, ShipInfoPanel, LogbookPanel, MessageLogPanel, BoardingPanel,
-  HailPanel, GamerulesPanel, GameLoadingPanel.
+  HailPanel, GamerulesPanel, GameLoadingPanel, ListDialogPanel.
 - friend AccessInspector in: Engine.h, AI.h, ItemInfoDisplay.h, ShipInfoDisplay.h,
   OutfitInfoDisplay.h.
 

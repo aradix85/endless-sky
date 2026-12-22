@@ -1,0 +1,138 @@
+# Copyright (c) 2026 by aradix85
+#
+# Endless Sky is free software: you can redistribute it and/or modify it under the
+# terms of the GNU General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+# PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program. If not, see <https://www.gnu.org/licenses/>.
+
+# What the keys of the accessibility layer must never do by accident.
+
+
+test-data "Accessibility Two Questions Mission"
+	category mission
+	contents
+		mission "TEST: ACCESSIBILITY TWO QUESTIONS"
+			priority
+			source "Ruin"
+			to offer
+				has "TEST: ACCESSIBILITY TWO QUESTIONS"
+			on offer
+				conversation
+					`"The first question?"`
+					choice
+						`	"Yes."`
+						`	"No."`
+					`"The second question?"`
+					choice
+						`	"Yes."`
+							decline
+						`	"No."`
+							accept
+			on accept
+				set "succeed test"
+			on decline
+				set "failed test"
+
+
+test "Accessibility - Choosing twice answers one question"
+	status active
+	description "A response is chosen in the review list. The same key again must not answer the next question, which was not read."
+	sequence
+		inject "Accessibility Two Questions Mission"
+		inject "Conversation Conditions Test Save"
+		call "Load First Savegame"
+		apply
+			"TEST: ACCESSIBILITY TWO QUESTIONS" = 1
+		call "Trigger Ruin Spaceport Mission"
+		input
+			key "home"
+				control
+		input
+			key "right"
+				control
+		input
+			key "return"
+				control
+		input
+			key "return"
+				control
+		# The second question is still open: answer it with "No."
+		input
+			key "down"
+		input
+			key "return"
+		call "Depart"
+		call "Test Conditions"
+		assert
+			"succeed test" == 1
+
+
+test "Accessibility - Choosing in the list does not trade"
+	status active
+	description "The key that chooses in the review list must not buy the good that is selected on the screen."
+	sequence
+		inject "Fighters and Carriers and Escorts Save"
+		call "Load First Savegame"
+		apply
+			"test: credits" = credits
+		input
+			key "t"
+		input
+			key "down"
+		input
+			key "home"
+				control
+		input
+			key "down"
+				control
+		input
+			key "return"
+				control
+		input
+			key "space"
+				control
+		assert
+			credits == "test: credits"
+
+
+test "Accessibility - The status key does not sell"
+	status active
+	description "Control with S says the status of the ship on every screen, so in a shop it must not sell."
+	sequence
+		inject "Fighters and Carriers and Escorts Save"
+		call "Load First Savegame"
+		input
+			key "s"
+		input
+			key "s"
+				control
+		input
+			key "return"
+		input
+			key "l"
+		call "Depart"
+		assert
+			"ships: Fighter" == 2
+
+
+test "Accessibility - One Enter does not delete a pilot"
+	status active
+	description "The name to confirm is filled in for the player, so the dialog has to start on Cancel."
+	sequence
+		inject "Conversation Conditions Test Save"
+		input
+			key "l"
+		input
+			key "d"
+		input
+			key "return"
+		input
+			key "l"
+		assert
+			"name: Bobbi Bughunter" == 1

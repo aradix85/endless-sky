@@ -93,6 +93,9 @@ namespace {
 	bool reviewIsCustom = false;
 	int reviewGroup = 0;
 	int reviewItem = -1;
+	// Whether the item was the last thing the player asked for. After any other key, or once it has been
+	// activated, the list may no longer be about what is on the screen.
+	bool reviewIsFresh = false;
 	chrono::steady_clock::time_point reviewTime;
 
 	// Commands waiting until it is safe to read the engine and until the
@@ -535,6 +538,7 @@ namespace {
 		if(withGroupName)
 			text = group.name + ", " + AccessFormat::Plural(static_cast<int64_t>(group.items.size()), "item") + ". " + text;
 		AccessSpeech::Say(text, SpeechPriority::REQUESTED);
+		reviewIsFresh = true;
 	}
 
 	void RebuildReview(bool force)
@@ -650,6 +654,7 @@ namespace {
 				if(item.activate)
 					text += ". Press " + AccessKeys::KeyName(AccessAction::REVIEW_ACTIVATE) + " to activate";
 				AccessSpeech::Say(text, SpeechPriority::REQUESTED);
+				reviewIsFresh = true;
 				return;
 			}
 			default:
@@ -662,10 +667,9 @@ namespace {
 
 	void ActivateReviewItem()
 	{
-		if(reviewPanel != AccessContext::TopPanel() || reviewOwner.lock().get() != reviewPanel)
+		if(!reviewIsFresh || reviewPanel != AccessContext::TopPanel() || reviewOwner.lock().get() != reviewPanel)
 		{
-			AccessSpeech::Say("The screen has changed. Review it again before activating.", SpeechPriority::REQUESTED);
-			review.clear();
+			AccessSpeech::Say("Read the item in the review list again first.", SpeechPriority::REQUESTED);
 			return;
 		}
 		if(review.empty() || reviewGroup >= static_cast<int>(review.size()))
@@ -685,6 +689,7 @@ namespace {
 			AccessSpeech::Say("This item cannot be activated.", SpeechPriority::REQUESTED);
 			return;
 		}
+		reviewIsFresh = false;
 		if(!item.activate())
 			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
 	}
@@ -1077,6 +1082,7 @@ void AccessContext::LoadReview(const string &title, vector<ReviewGroup> groups)
 	reviewIsCustom = true;
 	reviewGroup = 0;
 	reviewItem = -1;
+	reviewIsFresh = false;
 }
 
 
@@ -1246,12 +1252,6 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 		AccessReader *top = ReaderFor(AccessContext::TopPanel());
 		if(top && top->WantsRawKeys() && !(mod & (KMOD_CTRL | KMOD_ALT)))
 			action = AccessAction::NONE;
-		if(top && (mod & KMOD_CTRL))
-		{
-			vector<int32_t> used = top->CtrlKeysUsedByGame();
-			if(find(used.begin(), used.end(), key) != used.end())
-				action = AccessAction::NONE;
-		}
 	}
 	if(action != AccessAction::NONE)
 	{
@@ -1268,6 +1268,10 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 		HandleAction(action);
 		return true;
 	}
+
+	const bool isModifier = key >= SDLK_LCTRL && key <= SDLK_RGUI;
+	if(!isModifier)
+		reviewIsFresh = false;
 
 	AccessReader *reader = ReaderFor(AccessContext::TopPanel());
 	if(reader && reader->PreKey(key, mod))
@@ -1531,13 +1535,6 @@ bool AccessReader::KeepReview() const
 bool AccessReader::WantsRawKeys()
 {
 	return false;
-}
-
-
-
-vector<int32_t> AccessReader::CtrlKeysUsedByGame()
-{
-	return {};
 }
 
 
