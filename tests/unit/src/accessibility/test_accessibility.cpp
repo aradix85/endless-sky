@@ -88,6 +88,16 @@ TEST_CASE( "Number formatting for speech", "[accessibility][format]" ) {
 	CHECK( AccessFormat::Plural(2, "body", "bodies") == "2 bodies" );
 }
 
+TEST_CASE( "A deadline says whether the trip is in time", "[accessibility][format]" ) {
+	CHECK( AccessFormat::Deadline("22 Nov", 3) == "deadline 22 Nov, in 3 days" );
+	CHECK( AccessFormat::Deadline("22 Nov", 3, 3) == "deadline 22 Nov, in 3 days, the trip takes about 3 days" );
+	// Jumping takes the ship to the next day: on the day itself only what is here can be reached.
+	CHECK( AccessFormat::Deadline("22 Nov", 0, 0) == "deadline 22 Nov, today, the trip takes about 0 days" );
+	CHECK( AccessFormat::Deadline("22 Nov", 0, 1)
+		== "deadline 22 Nov, today, the trip takes about 1 day, too late to make it" );
+	CHECK( AccessFormat::Deadline("22 Nov", -1) == "deadline 22 Nov, passed" );
+}
+
 TEST_CASE( "Lists and sentences", "[accessibility][format]" ) {
 	CHECK( AccessFormat::List({}) == "" );
 	CHECK( AccessFormat::List({"a"}) == "a" );

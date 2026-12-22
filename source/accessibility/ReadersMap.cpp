@@ -39,6 +39,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <algorithm>
 #include <set>
+#include <utility>
 
 using namespace std;
 
@@ -127,7 +128,7 @@ namespace {
 		// Missions involving this system.
 		int missions = 0;
 		for(const Mission &mission : player.Missions())
-			if(mission.IsVisible() && ((mission.Destination() && mission.Destination()->IsInSystem(system))
+			if(AccessFlight::IsOpen(mission) && ((mission.Destination() && mission.Destination()->IsInSystem(system))
 					|| mission.Waypoints().contains(system)))
 				++missions;
 		if(missions)
@@ -217,7 +218,7 @@ namespace {
 		PlayerInfo &player = AccessContext::Player();
 		for(const Mission &mission : player.Missions())
 		{
-			if(!mission.IsVisible())
+			if(!AccessFlight::IsOpen(mission))
 				continue;
 			vector<const System *> systems;
 			if(mission.Destination() && mission.Destination()->GetSystem())
@@ -405,10 +406,17 @@ namespace {
 				AccessInspector::SetSelectedSystem(map, system);
 				AccessInspector::Select(map, system);
 				stops.assign(1, system);
-				Later(1, [this]()
+				Later(1, [this, system]()
 				{
-					if(Player().TravelPlan().empty())
-						Say(NoRouteHelp(AccessInspector::SelectedSystem(map)));
+					// The game leaves the old route as it was when it finds none, and on a map
+					// that is only for looking.
+					const vector<const System *> &plan = Player().TravelPlan();
+					if(system == Player().GetSystem())
+						Say(RouteInfo());
+					else if(!AccessInspector::Distances(map).HasRoute(*system))
+						Say(NoRouteHelp(system));
+					else if(plan.empty() || plan.front() != system)
+						Say("No route can be planned on this map. " + RouteInfo());
 					else
 						Say(RouteInfo() + (Player().GetPlanet()
 							? " Now close the map with " + CloseKey() + ", press D to take off, then press "
@@ -505,7 +513,7 @@ namespace {
 			set<const System *> added;
 			for(const Mission &mission : player.Missions())
 			{
-				if(!mission.IsVisible())
+				if(!AccessFlight::IsOpen(mission))
 					continue;
 				vector<const System *> systems;
 				if(mission.Destination() && mission.Destination()->GetSystem())
@@ -1140,7 +1148,7 @@ namespace {
 
 		void OnReturn() override
 		{
-			Say("Missions. " + Current(), SpeechPriority::FOCUS);
+			Say("Missions. " + News() + Current(), SpeechPriority::FOCUS);
 		}
 
 		string Summary() override
@@ -1156,12 +1164,24 @@ namespace {
 				"Control plus Down arrow lists all jobs and missions; Control plus Space reads one in full"};
 		}
 
+		bool PreKey(int32_t key, uint16_t mod) override
+		{
+			const auto &available = AccessInspector::Available(missions);
+			auto it = AccessInspector::AvailableIt(missions);
+			if(key == 'a' && !(mod & KMOD_SHIFT) && it != available.end())
+			{
+				asked = it->DisplayName();
+				before = available.size();
+			}
+			return false;
+		}
+
 		void PostKey(int32_t key, uint16_t mod) override
 		{
 			if(key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT || key == SDLK_RIGHT)
 				Say(Current());
 			else if(key == 'a' && !(mod & KMOD_SHIFT))
-				Later(1, [this]() { Say(Space() + " " + Current()); });
+				Later(1, [this]() { Say(News() + Space() + " " + Current()); });
 		}
 
 		void BuildReview(vector<ReviewGroup> &groups) override
@@ -1192,8 +1212,19 @@ namespace {
 		}
 
 	private:
+		// The job that was just accepted: the game goes on to the next one by itself.
+		string News()
+		{
+			if(asked.empty() || AccessInspector::Available(missions).size() >= before)
+				return string();
+			return "Accepted: " + exchange(asked, string()) + ". ";
+		}
+
 		string Space()
 		{
+			// In flight there is nothing to accept, and the ships carry the cargo themselves.
+			if(!Player().GetPlanet())
+				return string();
 			return AccessFormat::Integer(Player().Cargo().Free()) + " tons of cargo space and "
 				+ AccessFormat::Plural(Player().Cargo().BunksFree(), "bunk") + " free.";
 		}
@@ -1250,6 +1281,8 @@ namespace {
 
 	private:
 		MissionPanel &missions;
+		string asked;
+		size_t before = 0;
 	};
 }
 

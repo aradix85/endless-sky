@@ -76,6 +76,9 @@ public:
 	static std::string Weapons();
 	static std::string Motion();
 	static std::string ToggleBeacon();
+	// Whether a mission still leads somewhere. A failed one stays in the list,
+	// but is no reason to go to its destination.
+	static bool IsOpen(const Mission &mission);
 	static std::string MissionSummary(const Mission &mission, bool accepted = true);
 	// The mission's destination compared with the other active missions ("on the
 	// way to Sol, for your mission ..."), or an empty string.

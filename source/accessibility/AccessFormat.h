@@ -48,6 +48,9 @@ namespace AccessFormat {
 	std::string List(const std::vector<std::string> &items);
 	// "1 ton" / "3 tons".
 	std::string Plural(int64_t count, const std::string &singular, const std::string &plural = "");
+	// "deadline Mon, 22 Nov 3013, in 3 days, the trip takes about 2 days". The
+	// deadline day itself still counts. Without a known way there: no trip.
+	std::string Deadline(const std::string &date, int days, int trip = -1);
 	// Describe a velocity relative to the ship's facing: "moving forward",
 	// "drifting left", "stationary".
 	std::string Motion(const Angle &facing, const Point &velocity, double speedPerSecond);

@@ -109,7 +109,7 @@ namespace {
 		vector<const Planet *> result;
 		for(const Mission &mission : player.Missions())
 		{
-			if(!mission.IsVisible())
+			if(!AccessFlight::IsOpen(mission))
 				continue;
 			if(mission.Destination() && mission.Destination()->IsInSystem(system)
 					&& find(result.begin(), result.end(), mission.Destination()) == result.end())
@@ -144,7 +144,7 @@ namespace {
 			vector<const Planet *> planets = MissionPlanetsIn(player, system);
 			bool waypoint = false;
 			for(const Mission &mission : player.Missions())
-				if(mission.IsVisible() && mission.Waypoints().contains(system)
+				if(AccessFlight::IsOpen(mission) && mission.Waypoints().contains(system)
 						&& !mission.VisitedWaypoints().contains(system))
 					waypoint = true;
 			if(planets.empty() && !waypoint)
@@ -1432,31 +1432,7 @@ string AccessFlight::NextStepHint()
 	{
 		return command.HasBinding() ? AccessFormat::FriendlyKey(command.KeyName()) : fallback;
 	};
-	// Mission planets in this system.
-	vector<string> here;
-	set<const Planet *> added;
-	bool missionsElsewhere = false;
-	for(const Mission &mission : player.Missions())
-	{
-		if(!mission.IsVisible())
-			continue;
-		vector<const Planet *> planets;
-		if(mission.Destination())
-			planets.push_back(mission.Destination());
-		for(const Planet *planet : mission.Stopovers())
-			if(!mission.VisitedStopovers().contains(planet))
-				planets.push_back(planet);
-		for(const Planet *planet : planets)
-		{
-			if(planet->IsInSystem(system))
-			{
-				if(added.insert(planet).second)
-					here.push_back(planet->DisplayName());
-			}
-			else
-				missionsElsewhere = true;
-		}
-	}
+	const vector<const Planet *> here = MissionPlanetsIn(player, system);
 	const vector<const System *> &plan = player.TravelPlan();
 	const Ship *flagship = player.Flagship();
 	string fuel;
@@ -1469,13 +1445,19 @@ string AccessFlight::NextStepHint()
 			fuel = " Fuel for 1 jump only: land on an inhabited planet to refuel.";
 	}
 	if(!here.empty())
+	{
+		// The land key goes to the planet that is the target already, which can be another one.
+		const StellarObject *target = flagship ? flagship->GetTargetStellar() : nullptr;
+		const bool isTarget = target && find(here.begin(), here.end(), target->GetPlanet()) != here.end();
 		return (missionStopHere ? "Mission stop: the autopilot stopped here. " : string())
 			+ (plan.empty() ? "End of your route. " : RouteProgress(player) + ". ") + "Your mission destination "
-			+ AccessFormat::List(here) + " is in this system. Press "
-			+ keyName(Command::LAND, "the land key") + " once: the autopilot flies there and lands."
+			+ PlanetNames(here) + (here.size() == 1 ? " is" : " are") + " in this system. Press "
+			+ keyName(Command::LAND, "the land key") + (isTarget ? " once: the autopilot flies to "
+				+ target->DisplayName() + " and lands." : " until you hear that name: the autopilot flies there and lands.")
 			+ (plan.empty() ? " Do not press " + keyName(Command::JUMP, "the jump key") + " here."
 				: " After that, or to skip it, " + keyName(Command::JUMP, "the jump key") + " goes on with the route.")
 			+ fuel;
+	}
 	if(!plan.empty())
 	{
 		const System *next = plan.back();
@@ -1500,7 +1482,7 @@ string AccessFlight::NextStepHint()
 	}
 	if(!fuel.empty())
 		return fuel.substr(1);
-	if(missionsElsewhere)
+	if(ranges::any_of(player.Missions(), IsOpen))
 		return "No route planned. Press " + keyName(Command::MAP, "the map key")
 			+ " for the map, then Left and Right arrows to choose your mission destination and Enter to plan the route.";
 	return string();
@@ -1791,28 +1773,46 @@ string AccessFlight::Cargo()
 	PlayerInfo &player = Player();
 	if(!player.IsLoaded())
 		return "No pilot is loaded.";
-	const CargoHold &cargo = player.Cargo();
+	// On land everything is in one hold; in flight each ship carries its own.
+	vector<const CargoHold *> holds;
+	if(player.GetPlanet())
+		holds.push_back(&player.Cargo());
+	else
+		for(const shared_ptr<Ship> &ship : player.Ships())
+			if(!ship->IsParked() && !ship->IsDestroyed())
+				holds.push_back(&ship->Cargo());
+	int used = 0, size = 0, free = 0, passengers = 0, bunks = 0;
+	map<string, int> tons, pieces;
+	for(const CargoHold *hold : holds)
+	{
+		used += hold->Used();
+		size += hold->Size();
+		free += hold->Free();
+		passengers += hold->Passengers();
+		bunks += hold->BunksFree();
+		for(const auto &[name, amount] : hold->Commodities())
+			tons[name] += amount;
+		for(const auto &[mission, amount] : hold->MissionCargo())
+			tons[mission->Cargo()] += amount;
+		for(const auto &[outfit, amount] : hold->Outfits())
+			pieces[outfit->DisplayName()] += amount;
+	}
+	vector<string> items;
+	for(const auto &[name, amount] : tons)
+		if(amount)
+			items.push_back(AccessFormat::Plural(amount, "ton") + " of " + name);
+	for(const auto &[name, amount] : pieces)
+		if(amount)
+			items.push_back(to_string(amount) + " " + name);
 	vector<string> parts;
 	parts.push_back(AccessFormat::Credits(player.Accounts().Credits()));
-	parts.push_back("cargo " + AccessFormat::Integer(cargo.Used()) + " of " + AccessFormat::Integer(cargo.Size())
-		+ " tons used, " + AccessFormat::Integer(cargo.Free()) + " free");
-	vector<string> items;
-	for(const auto &it : cargo.Commodities())
-		if(it.second)
-			items.push_back(AccessFormat::Plural(it.second, "ton") + " of " + it.first);
-	for(const auto &it : cargo.Outfits())
-		if(it.second)
-			items.push_back(to_string(it.second) + " " + it.first->DisplayName());
-	for(const auto &it : cargo.MissionCargo())
-		if(it.second)
-			items.push_back(AccessFormat::Plural(it.second, "ton") + " of mission cargo");
+	parts.push_back("cargo " + AccessFormat::Integer(used) + " of " + AccessFormat::Integer(size) + " tons used, "
+		+ AccessFormat::Integer(free) + " free");
 	if(!items.empty())
 		parts.push_back("carrying " + AccessFormat::List(items));
-	if(cargo.Passengers())
-		parts.push_back(AccessFormat::Plural(cargo.Passengers(), "passenger") + ", "
-			+ AccessFormat::Plural(cargo.BunksFree(), "bunk") + " free");
-	else
-		parts.push_back(AccessFormat::Plural(cargo.BunksFree(), "bunk") + " free");
+	if(passengers)
+		parts.push_back(AccessFormat::Plural(passengers, "passenger"));
+	parts.push_back(AccessFormat::Plural(bunks, "bunk") + " free");
 	return AccessFormat::List(parts) + ".";
 }
 
@@ -1946,7 +1946,7 @@ string AccessFlight::RouteRelation(const Mission &mission)
 	set<const System *> said;
 	for(const Mission &other : player.Missions())
 	{
-		if(&other == &mission || !other.IsVisible() || !other.Destination())
+		if(&other == &mission || !IsOpen(other) || !other.Destination())
 			continue;
 		const System *system = other.Destination()->GetSystem();
 		if(!system || system == here || !said.insert(system).second || phrases.size() >= 2)
@@ -1962,6 +1962,13 @@ string AccessFlight::RouteRelation(const Mission &mission)
 		}
 	}
 	return AccessFormat::List(phrases);
+}
+
+
+
+bool AccessFlight::IsOpen(const Mission &mission)
+{
+	return mission.IsVisible() && !mission.IsFailed();
 }
 
 
@@ -2005,16 +2012,13 @@ string AccessFlight::MissionSummary(const Mission &mission, bool accepted)
 		}
 	if(mission.Deadline())
 	{
-		// Days left, counted the way the game does (the deadline day itself
-		// still counts).
-		int days = mission.Deadline() - player.GetDate() + 1;
-		string text = "deadline " + mission.Deadline().ToString() + ", " + AccessFormat::Plural(max(days, 0), "day")
-			+ " left";
+		int trip = -1;
 		// Rough travel time: stopovers first (each takes a day for landing),
 		// nearest first, then the destination, as the game estimates it.
-		if(destination && distance.HasRoute(*destination))
+		// Taking off takes a day too.
+		if(!mission.IsFailed() && destination && distance.HasRoute(*destination))
 		{
-			int travel = 0;
+			int travel = player.GetPlanet() ? 1 : 0;
 			bool known = true;
 			const System *from = here;
 			set<const System *> toVisit;
@@ -2044,15 +2048,11 @@ string AccessFlight::MissionSummary(const Mission &mission, bool accepted)
 			{
 				DistanceMap last(player, from);
 				if(last.HasRoute(*destination))
-				{
-					travel += last.Days(*destination);
-					text += ", the trip takes about " + AccessFormat::Plural(travel, "day");
-					if(travel > days)
-						text += ", too late to make it";
-				}
+					trip = travel + last.Days(*destination);
 			}
 		}
-		parts.push_back(text);
+		parts.push_back(AccessFormat::Deadline(mission.Deadline().ToString(),
+			mission.Deadline() - player.GetDate(), trip));
 	}
 	if(mission.CargoSize())
 		parts.push_back(AccessFormat::Plural(mission.CargoSize(), "ton") + " of " + mission.Cargo());
@@ -2071,7 +2071,7 @@ string AccessFlight::MissionSummary(const Mission &mission, bool accepted)
 		int bestJumps = -1;
 		for(const Mission &other : player.Missions())
 		{
-			if(!other.IsVisible() || !other.Destination() || !other.Destination()->GetSystem())
+			if(!IsOpen(other) || !other.Destination() || !other.Destination()->GetSystem())
 				continue;
 			const System *target = other.Destination()->GetSystem();
 			if(target == destination)

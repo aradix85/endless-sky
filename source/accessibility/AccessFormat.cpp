@@ -146,6 +146,16 @@ string AccessFormat::Plural(int64_t count, const string &singular, const string 
 
 
 
+string AccessFormat::Deadline(const string &date, int days, int trip)
+{
+	string text = "deadline " + date + (days < 0 ? ", passed" : !days ? ", today" : ", in " + Plural(days, "day"));
+	if(trip >= 0)
+		text += ", the trip takes about " + Plural(trip, "day") + (trip > days ? ", too late to make it" : "");
+	return text;
+}
+
+
+
 string AccessFormat::Motion(const Angle &facing, const Point &velocity, double speedPerSecond)
 {
 	if(speedPerSecond < 1.)
