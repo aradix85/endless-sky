@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "accessibility/Accessibility.h"
 #include "audio/Audio.h"
+#include "bridge/Bridge.h"
 #include "Command.h"
 #include "Conversation.h"
 #include "CustomEvents.h"
@@ -509,6 +510,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			// Tell all the panels to step forward, then draw them.
 			((!isDebugPaused && menuPanels.IsEmpty()) ? gamePanels : menuPanels).StepAll();
 			Accessibility::Step(isFastForward);
+			Bridge::Step(player, menuPanels, gamePanels);
 
 			// Caps lock slows the frame rate in debug mode.
 			// Slowing eases in and out over a couple of frames.

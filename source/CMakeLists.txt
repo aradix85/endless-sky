@@ -44,6 +44,12 @@ target_sources(EndlessSkyLib PRIVATE
 	accessibility/ReadersMenu.cpp
 	accessibility/ReadersPlanet.cpp
 	accessibility/ReadersShop.cpp
+	bridge/Bridge.cpp
+	bridge/Bridge.h
+	bridge/Channel.cpp
+	bridge/Channel.h
+	bridge/Questions.cpp
+	bridge/Questions.h
 	AI.cpp
 	AI.h
 	Account.cpp

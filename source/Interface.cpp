@@ -859,6 +859,14 @@ void Interface::BarElement::Draw(const Rectangle &rect, const Information &info,
 
 
 
+void Interface::BarElement::CaptureForAccessibility(const Rectangle &bounds, const Information &info,
+	int state) const
+{
+	AccessCapture::Bar(name, info.BarValue(name));
+}
+
+
+
 // Members of the PointerElement class:
 
 // Constructor.

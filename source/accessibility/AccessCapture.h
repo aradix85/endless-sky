@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 
 class Color;
@@ -56,6 +57,7 @@ public:
 	static void Text(const std::string &text, double x, double y, const Color &color);
 	static void Button(const std::string &label, char key, bool active, double x, double y,
 		double width, double height);
+	static void Bar(const std::string &name, double value);
 	// Suppress text capture (used while a truncated string is drawn).
 	static void Suppress(bool suppress);
 
@@ -66,6 +68,8 @@ public:
 	static std::vector<Item> Raw(const Panel *panel);
 	// Buttons for the given panel.
 	static std::vector<Item> Buttons(const Panel *panel);
+	// Bars and rings for the given panel, by name, with how full they are.
+	static std::vector<std::pair<std::string, double>> Bars(const Panel *panel);
 	// All panels that drew something last frame, bottom to top.
 	static std::vector<const Panel *> Panels();
 };

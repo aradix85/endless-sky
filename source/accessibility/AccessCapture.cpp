@@ -28,6 +28,7 @@ namespace {
 		const Panel *panel = nullptr;
 		vector<AccessCapture::Item> texts;
 		vector<AccessCapture::Item> buttons;
+		vector<pair<string, double>> bars;
 	};
 
 	vector<PanelRecord> building;
@@ -46,7 +47,7 @@ namespace {
 			for(PanelRecord &record : building)
 				if(record.panel == current)
 					return &record;
-			building.push_back(PanelRecord{current, {}, {}});
+			building.push_back(PanelRecord{current, {}, {}, {}});
 		}
 		return &building.back();
 	}
@@ -105,7 +106,8 @@ void AccessCapture::Text(const string &text, double x, double y, const Color &co
 	item.text = text;
 	item.x = x;
 	item.y = y;
-	item.brightness = (c[0] + c[1] + c[2]) / 3. * (c[3] > 0. ? 1. : 0.);
+	// The alpha of a colour says how it blends; most of the game's texts have none.
+	item.brightness = (c[0] + c[1] + c[2]) / 3.;
 	// Do not record the same text at the same place twice in a frame.
 	for(const Item &it : record->texts)
 		if(it.text == text && fabs(it.x - x) < .5 && fabs(it.y - y) < .5)
@@ -135,6 +137,15 @@ void AccessCapture::Button(const string &label, char key, bool active, double x,
 
 
 
+void AccessCapture::Bar(const string &name, double value)
+{
+	PanelRecord *record = Record();
+	if(record)
+		record->bars.emplace_back(name, value);
+}
+
+
+
 void AccessCapture::Suppress(bool suppress)
 {
 	suppressed += suppress ? 1 : -1;
@@ -156,6 +167,14 @@ vector<AccessCapture::Item> AccessCapture::Buttons(const Panel *panel)
 {
 	const PanelRecord *record = Find(panel);
 	return record ? record->buttons : vector<Item>();
+}
+
+
+
+vector<pair<string, double>> AccessCapture::Bars(const Panel *panel)
+{
+	const PanelRecord *record = Find(panel);
+	return record ? record->bars : vector<pair<string, double>>();
 }
 
 

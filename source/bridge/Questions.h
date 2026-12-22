@@ -1,0 +1,34 @@
+/* Questions.h
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#pragma once
+
+#include <string>
+
+class UI;
+
+
+
+// What the bridge can tell about the game, in the format of the game's own data
+// files. Nothing here changes anything.
+class Questions {
+public:
+	// The panels from the bottom of the stack to the top, each with everything
+	// that was drawn on it in the last frame:
+	//   text <text> <x> <y> <brightness>
+	//   button <label> <key> <whether it works>
+	//   bar <name> <fraction>
+	static std::string Screen(const UI &ui);
+};

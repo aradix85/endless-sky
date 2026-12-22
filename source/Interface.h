@@ -228,6 +228,8 @@ private:
 		virtual bool ParseLine(const DataNode &node) override;
 		// Draw this element in the given rectangle.
 		virtual void Draw(const Rectangle &rect, const Information &info, int state) const override;
+		virtual void CaptureForAccessibility(const Rectangle &bounds, const Information &info,
+			int state) const override;
 
 	private:
 		std::string name;
