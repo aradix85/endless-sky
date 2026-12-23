@@ -276,6 +276,17 @@ TEST_CASE( "Of what a key changes only that is said", "[layer][reader]" ) {
 	CHECK( Answered(reader, none, Goods("Food", "307", "", "free: 48")) == "free: 48" );
 }
 
+TEST_CASE( "What is added to a row is said with it, also when the same key changes the rest", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	const Picture both = Goods("Jump", "", "K, used twice");
+	Shown(reader, both);
+	Read now(Goods("Jump", "", "K"), Words);
+	now.AddToRow("waiting");
+	CHECK( Answered(reader, Read(both, Words), now) == "Jump, waiting, K" );
+	CHECK( Answered(reader, now, Read(both, Words)) == "Jump, K, used twice" );
+}
+
 TEST_CASE( "A key that changes nothing is said to do nothing, once", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");

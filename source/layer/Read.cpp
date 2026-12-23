@@ -643,6 +643,14 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 
 
 
+void Read::AddToRow(const string &text)
+{
+	row = Together({row, text});
+	values.insert(values.begin(), {text, 0, true, text, place});
+}
+
+
+
 span<const Read::Thing> Read::Things() const
 {
 	if(!button.empty())

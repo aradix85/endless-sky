@@ -212,7 +212,7 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 	if(optional<Read> now = isRead ? Now(capture, panel.get()) : nullopt)
 	{
 		if(isWaiting)
-			now->row = Words("layer: waiting", {{"<row>", now->row}});
+			now->AddToRow(Words("layer: waiting", {}));
 		Say(readers[screen].Step(*now));
 	}
 	voice.Step();

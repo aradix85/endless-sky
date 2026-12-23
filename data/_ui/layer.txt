@@ -172,8 +172,9 @@ message "layer: shift"
 message "layer: bar"
 	text "<name>, <percent> percent"
 
+# Behind a command that gets another key.
 message "layer: waiting"
-	text "<row>, waiting for the new one"
+	text "waiting for the new one"
 
 message "bar: volume"
 	text "Master volume"

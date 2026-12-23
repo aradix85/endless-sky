@@ -77,6 +77,8 @@ public:
 
 	// Under it lie the others: the player sees them as well, and presses their buttons.
 	Read(const Picture &picture, const Words &words, const std::vector<const Picture *> &under = {});
+	// Something is so of the chosen row that is not drawn there.
+	void AddToRow(const std::string &text);
 	// The bars, or where there are none the buttons; but nothing where the game goes through them itself, in a dialog.
 	std::span<const Thing> Things() const;
 
