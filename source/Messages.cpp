@@ -46,6 +46,7 @@ void Messages::Add(const Message &message)
 		return;
 	string text = message.Text();
 
+	lock_guard<mutex> lock(incomingMutex);
 	if(category->AllowsLogDuplicates() || logged.empty() || text != logged.front().first)
 	{
 		logged.emplace_front(text, category);
@@ -55,7 +56,6 @@ void Messages::Add(const Message &message)
 
 	if(category->LogOnly())
 		return;
-	lock_guard<mutex> lock(incomingMutex);
 	// Accessibility: speak displayed messages (thread safe), so not one that is there already and would be ignored below.
 	if(category->MainDuplicatesStrategy() != Message::Category::DuplicatesStrategy::KEEP_OLD
 			|| (ranges::find(recent, text, &Entry::message) == recent.end()

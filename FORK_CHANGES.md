@@ -8,7 +8,8 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **mod**: Speech and braille go through NVDA's own client, which comes with the game; other screen readers and SAPI are no longer supported. A key
+- **game**: A message from the engine and one from a key at the same moment could crash the game, for both wrote the message log. Now they wait for each other.
+- **mod** 6f480879: Speech and braille go through NVDA's own client, which comes with the game; other screen readers and SAPI are no longer supported. A key
   stops what is being said and nothing else does, so the salary at take-off and the description of a spaceport are no longer cut off, and warnings
   reach the braille display. Control+Page Up repeats the last text, then those before it; Control+R and Control+F12 are gone, and do what R and F12 do.
 
