@@ -209,11 +209,10 @@ namespace {
 	int missileTimer = 0;
 	set<const Ship *> knownAttackers;
 
-	// Secondary weapons and pause state.
+	// Secondary weapons.
 	set<const Outfit *> lastSecondary;
 	map<const Outfit *, int> lastAmmo;
 	bool secondaryKnown = false;
-	bool wasPaused = false;
 
 	// Beacon.
 	bool beaconOn = false;
@@ -785,7 +784,7 @@ namespace {
 		return "Secondary weapon: " + AccessFormat::List(names);
 	}
 
-	void MonitorWeapons(const Engine &engine, Ship &flagship)
+	void MonitorWeapons(Ship &flagship)
 	{
 		const set<const Outfit *> &selected = Player().SelectedSecondaryWeapons();
 		if(secondaryKnown && selected != lastSecondary)
@@ -805,11 +804,6 @@ namespace {
 			lastAmmo[weapon->Ammo()] = count;
 		}
 		secondaryKnown = true;
-
-		bool paused = engine.IsPaused();
-		if(paused != wasPaused)
-			AccessContext::Say(paused ? "Paused." : "Resumed.");
-		wasPaused = paused;
 	}
 
 	void UpdateBeacon(Ship &flagship)
@@ -1073,7 +1067,7 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 	}
 
 	AnnounceTargets(*flagship);
-	MonitorWeapons(engine, *flagship);
+	MonitorWeapons(*flagship);
 	MonitorCondition(*flagship);
 	MonitorThreats(engine, *flagship);
 	MonitorRange(*flagship);

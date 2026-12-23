@@ -49,7 +49,8 @@ public:
 	// Speak through this from now on. Without it there is only the log.
 	void Through(const std::optional<Nvda> &client);
 
-	// This may be called while the engine calculates, on its thread. The rest is for the main thread.
+	// This may be called while the engine calculates, on its thread. The rest is for the main thread. Nothing to say is
+	// silence.
 	void Say(const std::string &text);
 	// To be called every frame: only then what waits is said.
 	void Step();

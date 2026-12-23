@@ -104,7 +104,6 @@ namespace {
 	deque<AccessAction> pendingActions;
 	bool pendingActivate = false;
 
-	bool lastFastForward = false;
 	// 0 = minimal, 1 = normal, 2 = verbose. Read on the engine's thread too, when the game shows a message.
 	atomic<int> verbosity = 1;
 	bool audioCues = true;
@@ -1100,9 +1099,7 @@ vector<string> AccessContext::RecentMessages()
 
 void AccessContext::Say(const string &text)
 {
-	const string clean = AccessFormat::Clean(text);
-	if(!clean.empty())
-		Layer::Get().voice.Say(clean);
+	Layer::Get().voice.Say(AccessFormat::Clean(text));
 }
 
 
@@ -1340,14 +1337,9 @@ void Accessibility::Step(bool isFastForward)
 		}
 	}
 
-	if(isFastForward != lastFastForward)
-	{
-		lastFastForward = isFastForward;
-		AccessContext::Say(isFastForward ? "Fast forward on." : "Fast forward off.");
-	}
-
 	RunPending();
-	Layer::Get().voice.Step();
+	const Engine *engine = AccessContext::GetEngine();
+	Layer::Get().Step(engine && engine->IsPaused(), isFastForward);
 }
 
 

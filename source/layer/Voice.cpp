@@ -73,6 +73,8 @@ void Voice::Through(const optional<Nvda> &client)
 
 void Voice::Say(const string &text)
 {
+	if(text.empty())
+		return;
 	const scoped_lock lock(waitingMutex);
 	waiting.push_back(text);
 }

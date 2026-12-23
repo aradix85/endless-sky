@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Capture.h"
+#include "Events.h"
 #include "Voice.h"
 
 
@@ -27,9 +28,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class Layer {
 public:
 	static Layer &Get();
+	// To be called every frame, once the panels have been stepped.
+	void Step(bool isPaused, bool isFastForward);
 
 
 public:
 	Capture capture;
+	Events events;
 	Voice voice;
 };

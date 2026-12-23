@@ -1,0 +1,47 @@
+/* Events.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "Events.h"
+
+#include "../GameData.h"
+#include "../Message.h"
+
+using namespace std;
+
+namespace {
+	// One of our own, by its name in data/_ui/layer.txt.
+	string Sentence(const string &name)
+	{
+		return GameData::Messages().Get(name)->Text();
+	}
+}
+
+
+
+vector<string> Events::Step(bool isPausedNow, bool isFastForwardNow)
+{
+	// Until then the sentences are still being read, on another thread.
+	if(!GameData::IsLoaded())
+		return {};
+
+	vector<string> texts;
+	if(isPausedNow != isPaused)
+		texts.push_back(Sentence(isPausedNow ? "layer: paused" : "layer: resumed"));
+	if(isFastForwardNow != isFastForward)
+		texts.push_back(Sentence(isFastForwardNow ? "layer: fast forward on" : "layer: fast forward off"));
+	isPaused = isPausedNow;
+	isFastForward = isFastForwardNow;
+	return texts;
+}

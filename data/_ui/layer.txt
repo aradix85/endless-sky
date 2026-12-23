@@ -1,0 +1,31 @@
+# Copyright (c) 2026 by aradix85
+#
+# Endless Sky is free software: you can redistribute it and/or modify it under the
+# terms of the GNU General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+# PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program. If not, see <https://www.gnu.org/licenses/>.
+
+# Everything that the layer for the screen reader says in words of its own. A plugin can translate it: it gives the
+# message with the same name another text, and an empty one is not said.
+#
+# What stands between < and > is filled in. The name of a command, as the screen for the controls has it, becomes its key.
+
+
+
+message "layer: paused"
+	text "Paused."
+
+message "layer: resumed"
+	text "Resumed."
+
+message "layer: fast forward on"
+	text "Fast forward on."
+
+message "layer: fast forward off"
+	text "Fast forward off."

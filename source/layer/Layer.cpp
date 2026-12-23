@@ -15,10 +15,23 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
+#include <string>
+
+using namespace std;
+
 
 
 Layer &Layer::Get()
 {
 	static Layer layer;
 	return layer;
+}
+
+
+
+void Layer::Step(bool isPaused, bool isFastForward)
+{
+	for(const string &text : events.Step(isPaused, isFastForward))
+		voice.Say(text);
+	voice.Step();
 }

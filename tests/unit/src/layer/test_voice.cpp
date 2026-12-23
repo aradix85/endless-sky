@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <regex>
 #include <string>
 #include <thread>
@@ -99,8 +100,7 @@ TEST_CASE( "A text is said once a frame has passed, the same in speech and in br
 	CHECK( Taken().empty() );
 	voice.Step();
 	CHECK( Taken() == Calls{L"speech: Shields at half", L"braille: Shields at half"} );
-	voice.Step();
-	CHECK( Taken().empty() );
+	CHECK( Said(voice, {""}).empty() );
 }
 
 TEST_CASE( "What comes together is spoken apart, and stands on the braille display together", "[layer][voice]" ) {
@@ -202,7 +202,8 @@ TEST_CASE( "Every letter arrives, and a sign for what is none", "[layer][voice]"
 }
 
 TEST_CASE( "The log has every key and text, also when nobody hears it", "[layer][voice]" ) {
-	const std::filesystem::path folder = std::filesystem::temp_directory_path() / "endless sky test_voice";
+	const std::filesystem::path folder = std::filesystem::temp_directory_path()
+		/ ("endless sky test_voice " + std::to_string(std::random_device()()));
 	std::filesystem::create_directory(folder);
 	{
 		Voice voice;

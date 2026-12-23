@@ -50,6 +50,8 @@ target_sources(EndlessSkyLib PRIVATE
 	bridge/Questions.h
 	layer/Capture.cpp
 	layer/Capture.h
+	layer/Events.cpp
+	layer/Events.h
 	layer/Layer.cpp
 	layer/Layer.h
 	layer/Picture.h
