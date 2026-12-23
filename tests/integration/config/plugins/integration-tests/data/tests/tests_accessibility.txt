@@ -181,3 +181,31 @@ test "Accessibility - A bracket in a dialog is typed"
 			key "l"
 		assert
 			"name: Bobbi Bughunter" == 1
+
+
+test "Accessibility - Shift with D disowns a ship"
+	status active
+	description "The game asked for a capital, which no key sends. Without Shift the same key closes the screen."
+	sequence
+		inject "Fighters and Carriers and Escorts Save"
+		call "Load First Savegame"
+		apply
+			"test: ships" = "total ships"
+		input
+			key "i"
+		# At a first visit a help window opens.
+		input
+			key "return"
+		input
+			key "down"
+		input
+			key "down"
+		input
+			key "return"
+		input
+			key "d"
+				shift
+		input
+			key "return"
+		assert
+			"total ships" == "test: ships" - 1

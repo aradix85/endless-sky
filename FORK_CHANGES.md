@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
+- **game**: Shift+R removes a saved game and Shift+D disowns a ship, as their buttons do; only the mouse could.
 - **mod**: The help of each screen (F2) is laid beside what the game does. It names the brackets, says that C on the map calls off where the escorts
   were sent, that R in the shipyard rewires a locked ship, and names some keys it left out.
 - **mod**: How to stop the ship, and how to call off a jump without a route, is said with the keys that are set. It still named the arrows, which

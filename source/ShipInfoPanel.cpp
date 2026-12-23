@@ -155,7 +155,7 @@ bool ShipInfoPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command,
 {
 	bool control = (mod & (KMOD_CTRL | KMOD_GUI));
 	bool shift = (mod & KMOD_SHIFT);
-	if(key == 'd' || key == SDLK_ESCAPE || (key == 'w' && control))
+	if((key == 'd' && !shift) || key == SDLK_ESCAPE || (key == 'w' && control))
 		GetUI().Pop(this);
 	else if(command.Has(Command::HELP))
 		DoHelp("ship info", true);
@@ -187,7 +187,7 @@ bool ShipInfoPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command,
 		if(shipIt->get() != player.Flagship() || (*shipIt)->IsParked())
 			player.ParkShip(shipIt->get(), !(*shipIt)->IsParked());
 	}
-	else if(panelState.CanEdit() && key == 'D')
+	else if(panelState.CanEdit() && (key == 'D' || (key == 'd' && shift)))
 	{
 		if(shipIt->get() != player.Flagship())
 		{

@@ -284,7 +284,7 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			"Enter a name for this snapshot, or use the most recent save's date:",
 			FileDate(lastSave)));
 	}
-	else if(key == 'R' && !selectedFile.empty() && !selectedPilot->IsLocked())
+	else if((key == 'R' || (key == 'r' && (mod & KMOD_SHIFT))) && !selectedFile.empty() && !selectedPilot->IsLocked())
 	{
 		sound = UI::UISound::NONE;
 		string fileName = selectedFile.substr(selectedFile.rfind('/') + 1);
