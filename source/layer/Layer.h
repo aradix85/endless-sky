@@ -17,9 +17,17 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Capture.h"
 #include "Events.h"
+#include "Reader.h"
 #include "Voice.h"
 
 #include "../SDL.h"
+
+#include <map>
+#include <memory>
+#include <string>
+
+class Panel;
+class UI;
 
 
 
@@ -39,14 +47,29 @@ public:
 
 public:
 	static Layer &Get();
-	// A key was pressed, or goes on being held. Whether it was for the layer: then the game does not get it.
-	bool Press(SDL_Keycode key, bool isHeld, Place place);
-	// To be called every frame, once the panels have been stepped.
-	void Step(bool isPaused, bool isFastForward);
+	// Whether the layer reads this screen. The old layer reads the others.
+	static bool Reads(const Panel &panel);
+
+	// A key was pressed on this screen, or goes on being held; what it does in a list of ours is done to all panels.
+	// Whether it was for the layer: then the game does not get it.
+	bool Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel, UI &ui);
+	// The same key on a screen where the game has no list: it goes through the bars or the buttons, and uses them.
+	bool Walk(SDL_Keycode key, const Panel *panel, UI &ui);
+	// To be called every frame, once the panels have been stepped. The screen is the one that gets the keys, and it may be
+	// waiting for a key that it takes over.
+	void Step(const std::shared_ptr<const Panel> &panel, bool isWaiting, bool isPaused, bool isFastForward);
+	// The player was in another program: say the screen as if it opened.
+	void Return();
+
+	// Say this once it is its turn. It may be called on any thread.
+	void Say(const std::string &text);
 
 
 public:
 	Capture capture;
 	Events events;
 	Voice voice;
+	// Each keeps the place of the player on its screen, for the time that another one lies over it.
+	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
+	std::weak_ptr<const Panel> screen;
 };

@@ -24,7 +24,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../layer/Layer.h"
 #include "../layer/Read.h"
 #include "../Panel.h"
-#include "../Rectangle.h"
 #include "../PlayerInfo.h"
 #include "../Ship.h"
 #include "../SDL.h"
@@ -203,23 +202,6 @@ vector<string> AccessText::Lines(const Panel &panel)
 	for(const vector<Picture::Text> &row : Read::Rows(picture.texts))
 		lines.push_back(Joined(row));
 	return lines;
-}
-
-
-
-string AccessText::TextIn(const Panel &panel, const Rectangle &area)
-{
-	if(area.Width() <= 0. || area.Height() <= 0.)
-		return string();
-	vector<Picture::Text> items;
-	for(const Picture::Text &item : Drawn(panel).texts)
-		if(item.x >= area.Left() - 2. && item.x <= area.Right() && item.y >= area.Top() - 6.
-				&& item.y <= area.Bottom())
-			items.push_back(item);
-	string result;
-	for(const vector<Picture::Text> &row : Read::Rows(items))
-		result += (result.empty() ? "" : ", ") + Joined(row);
-	return result;
 }
 
 

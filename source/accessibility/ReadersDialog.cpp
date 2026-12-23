@@ -186,13 +186,12 @@ namespace {
 			groups.push_back(std::move(buttons));
 		}
 
-	protected:
-		virtual string Message()
+	private:
+		string Message()
 		{
 			return AccessInspector::Message(dialog);
 		}
 
-	private:
 		bool IsOnStack()
 		{
 			return AccessContext::TopPanel() == &panel;
@@ -241,63 +240,6 @@ namespace {
 		string before;
 		int lastActive = 1;
 		AccessTextField field;
-	};
-
-
-
-	// A dialog that offers a list to choose from with the game's own arrow keys.
-	class ListDialogReader : public DialogReader {
-	public:
-		ListDialogReader(Panel &panel) : DialogReader(panel), list(static_cast<ListDialogPanel &>(panel)) {}
-
-		vector<string> Keys() override
-		{
-			vector<string> keys = DialogReader::Keys();
-			keys.insert(keys.begin(), "Up and Down arrows choose from the list");
-			return keys;
-		}
-
-		void PostKey(int32_t key, uint16_t mod) override
-		{
-			if(key == SDLK_UP || key == SDLK_DOWN)
-				Say(Option(AccessInspector::ListIndex(list)));
-			else
-				DialogReader::PostKey(key, mod);
-		}
-
-		void BuildReview(vector<ReviewGroup> &groups) override
-		{
-			ReviewGroup options{"List", {}};
-			int count = static_cast<int>(AccessInspector::ListOptions(list).size());
-			for(int i = 0; i < count; ++i)
-				options.items.emplace_back(Option(i), [this, i, count]()
-				{
-					for(int guard = count; AccessInspector::ListIndex(list) != i && guard; --guard)
-						AccessContext::PressKey(SDLK_DOWN);
-					return AccessInspector::ListIndex(list) == i;
-				});
-			groups.push_back(std::move(options));
-			DialogReader::BuildReview(groups);
-		}
-
-	protected:
-		string Message() override
-		{
-			return AccessInspector::ListTitle(list) + " " + Option(AccessInspector::ListIndex(list)) + ".";
-		}
-
-	private:
-		string Option(int index) const
-		{
-			const vector<string> &options = AccessInspector::ListOptions(list);
-			if(index < 0 || index >= static_cast<int>(options.size()))
-				return string();
-			return options[static_cast<size_t>(index)] + ", " + to_string(index + 1) + " of "
-				+ to_string(options.size());
-		}
-
-	private:
-		ListDialogPanel &list;
 	};
 
 
@@ -591,8 +533,6 @@ unique_ptr<AccessReader> CreateDialogReader(Panel &panel, const string &id)
 {
 	if(id == "DialogPanel" || id == "ShipNameDialogPanel" || id == "OptionalInputDialogPanel")
 		return make_unique<DialogReader>(panel);
-	if(id == "ListDialogPanel")
-		return make_unique<ListDialogReader>(panel);
 	if(id == "ConversationPanel")
 		return make_unique<ConversationReader>(panel);
 	if(id == "HailPanel")

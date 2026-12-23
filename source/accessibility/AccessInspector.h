@@ -22,12 +22,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../ConversationPanel.h"
 #include "../DialogPanel.h"
 #include "../Engine.h"
-#include "../GamerulesPanel.h"
 #include "../HailPanel.h"
 #include "../HiringPanel.h"
 #include "../ItemInfoDisplay.h"
 #include "../LoadPanel.h"
-#include "../ListDialogPanel.h"
 #include "../LogbookPanel.h"
 #include "../MainPanel.h"
 #include "../MapDetailPanel.h"
@@ -44,7 +42,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Panel.h"
 #include "../PlanetPanel.h"
 #include "../PlayerInfoPanel.h"
-#include "../PreferencesPanel.h"
 #include "../ShipInfoDisplay.h"
 #include "../ShipInfoPanel.h"
 #include "../ShipyardPanel.h"
@@ -195,9 +192,6 @@ public:
 	static char ThirdKey(const DialogPanel &p) { return static_cast<char>(p.buttonThree.buttonKey); }
 	static bool IsOkDisabled(const DialogPanel &p) { return p.isOkDisabled; }
 	static bool IsThirdDisabled(const DialogPanel &p) { return p.isButtonThreeDisabled; }
-	static const std::string &ListTitle(const ListDialogPanel &p) { return p.title; }
-	static const std::vector<std::string> &ListOptions(const ListDialogPanel &p) { return p.options; }
-	static int ListIndex(const ListDialogPanel &p) { return p.inputIndex; }
 	static bool IsMission(const DialogPanel &p) { return p.isMission; }
 	static bool CanCancel(const DialogPanel &p) { return p.canCancel; }
 	static bool HasSystem(const DialogPanel &p) { return p.system && p.player; }
@@ -319,49 +313,6 @@ public:
 	}
 	static int PlunderCount(const BoardingPanel &p) { return static_cast<int>(p.plunder.size()); }
 
-	// Preferences.
-	static char PreferencesPage(const PreferencesPanel &p) { return p.page; }
-	static int PreferencesSelected(const PreferencesPanel &p) { return p.selected; }
-	static int PreferencesEditing(const PreferencesPanel &p) { return p.editing; }
-	static const std::string &PreferencesSelectedItem(const PreferencesPanel &p) { return p.selectedItem; }
-	static const std::string &PreferencesSelectedPlugin(const PreferencesPanel &p) { return p.selectedPlugin; }
-	static std::vector<Command> ControlZones(const PreferencesPanel &p)
-	{
-		std::vector<Command> result;
-		for(const auto &zone : p.zones)
-			result.push_back(zone.Value());
-		return result;
-	}
-	static std::vector<std::string> SettingZones(const PreferencesPanel &p)
-	{
-		std::vector<std::string> result;
-		for(const auto &zone : p.prefZones)
-			result.push_back(zone.Value());
-		return result;
-	}
-	static std::vector<std::string> PluginZones(const PreferencesPanel &p)
-	{
-		std::vector<std::string> result;
-		for(const auto &zone : p.pluginZones)
-			result.push_back(zone.Value());
-		return result;
-	}
-	static int ControlsPage(const PreferencesPanel &p) { return p.currentControlsPage; }
-	// Screen area of the selected entry on the current preferences page.
-	static Rectangle PreferencesRow(const PreferencesPanel &p, int index)
-	{
-		size_t i = static_cast<size_t>(index);
-		if(p.page == 'c' && i < p.zones.size())
-			return p.zones[i];
-		if(p.page == 's' && i < p.prefZones.size())
-			return p.prefZones[i];
-		if(p.page == 'p' && i < p.pluginZones.size())
-			return p.pluginZones[i];
-		return Rectangle();
-	}
-	static int SettingsPage(const PreferencesPanel &p) { return p.currentSettingsPage; }
-
-
 	// Player info panel.
 	static const InfoPanelState &InfoState(const PlayerInfoPanel &p) { return p.panelState; }
 
@@ -400,33 +351,6 @@ public:
 			result.emplace_back(entry.heading, text);
 		}
 		return result;
-	}
-
-	// Gamerules.
-	static char GamerulesPage(const GamerulesPanel &p) { return p.page; }
-	static int GamerulesSelected(const GamerulesPanel &p) { return p.selectedIndex; }
-	static const std::string &GamerulesSelectedItem(const GamerulesPanel &p) { return p.selectedItem; }
-	static std::vector<std::string> GameruleZones(const GamerulesPanel &p)
-	{
-		std::vector<std::string> result;
-		for(const auto &zone : p.gameruleZones)
-			result.push_back(zone.Value());
-		return result;
-	}
-	static const std::string &SelectedPreset(const GamerulesPanel &p) { return p.selectedPreset; }
-	static int GamerulesPageNumber(const GamerulesPanel &p) { return p.currentGamerulesPage; }
-	static Rectangle GamerulesRow(const GamerulesPanel &p, int index)
-	{
-		size_t i = static_cast<size_t>(index);
-		if(p.page == 'g' && i < p.gameruleZones.size())
-			return p.gameruleZones[i];
-		if(p.page == 'p' && i < p.presetZones.size())
-			return p.presetZones[i];
-		return Rectangle();
-	}
-	static size_t GamerulesRowCount(const GamerulesPanel &p)
-	{
-		return p.page == 'g' ? p.gameruleZones.size() : p.presetZones.size();
 	}
 
 	static const std::string &Empty() { static const std::string empty; return empty; }

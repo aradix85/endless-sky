@@ -99,7 +99,7 @@ void FillShader::Fill(const Point &center, const Point &size, const Color &color
 	if(!shader || !shader->Object())
 		throw runtime_error("FillShader: Draw() called before Init().");
 
-	Layer::Get().capture.Area(Rectangle(center, size));
+	Layer::Get().capture.Area(Rectangle(center, size), color);
 	glUseProgram(shader->Object());
 	if(OpenGL::HasVaoSupport())
 		glBindVertexArray(vao);

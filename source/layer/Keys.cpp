@@ -23,7 +23,7 @@ using namespace std;
 namespace {
 	vector<Command> All()
 	{
-		return {Command::READ_BACK, Command::READ_FORWARD};
+		return {Command::READ_BACK, Command::READ_FORWARD, Command::WHERE};
 	}
 }
 
@@ -51,4 +51,25 @@ bool Keys::IsAside(SDL_Keycode key)
 {
 	return (key >= SDLK_LCTRL && key <= SDLK_RGUI)
 		|| key == SDLK_MUTE || key == SDLK_VOLUMEUP || key == SDLK_VOLUMEDOWN;
+}
+
+
+
+Keys::Way Keys::WayOf(SDL_Keycode key)
+{
+	switch(key)
+	{
+	case SDLK_UP:
+		return Way::UP;
+	case SDLK_DOWN:
+		return Way::DOWN;
+	case SDLK_LEFT:
+		return Way::LEFT;
+	case SDLK_RIGHT:
+		return Way::RIGHT;
+	case SDLK_RETURN:
+		return Way::ENTER;
+	default:
+		return Way::NONE;
+	}
 }

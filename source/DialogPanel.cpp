@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Font.h"
 #include "text/FontSet.h"
 #include "GameData.h"
+#include "layer/Layer.h"
 #include "MapDetailPanel.h"
 #include "PlayerInfo.h"
 #include "Point.h"
@@ -238,6 +239,8 @@ void DialogPanel::Draw()
 	Point labelPos(
 		okPos.X() - .5 * font.Width(okText),
 		okPos.Y() - .5 * font.Height());
+	Capture &capture = Layer::Get().capture;
+	capture.Button(okText, '\0', !isOkDisabled, Rectangle::FromCorner(labelPos, Point()), activeButton == 1);
 	font.Draw(okText, labelPos, isOkDisabled ? inactive : (activeButton == 1 ? bright : dim));
 	if(canCancel)
 	{
@@ -246,6 +249,7 @@ void DialogPanel::Draw()
 		labelPos = {
 				cancelPos.X() - .5 * font.Width(cancelText),
 				cancelPos.Y() - .5 * font.Height()};
+		capture.Button(cancelText, '\0', true, Rectangle::FromCorner(labelPos, Point()), activeButton == 2);
 		font.Draw(cancelText, labelPos, activeButton == 2 ? bright : dim);
 
 		if(numButtons == 3)
@@ -257,6 +261,8 @@ void DialogPanel::Draw()
 			labelPos = {
 				thirdPos.X() - .5 * font.Width(buttonThree.buttonLabel),
 				thirdPos.Y() - .5 * font.Height()};
+			capture.Button(buttonThree.buttonLabel, '\0', !isButtonThreeDisabled,
+				Rectangle::FromCorner(labelPos, Point()), activeButton == 3);
 			font.Draw(buttonThree.buttonLabel, labelPos,
 				isButtonThreeDisabled ? inactive : (activeButton == 3 ? bright : dim));
 		}

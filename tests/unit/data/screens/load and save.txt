@@ -1,27 +1,27 @@
 opened
 	panel MenuPanel
-		text "_Enter Ship" 402 147 0.75
-		text "_Manage Pilots..." 250 147 0.75
-		text _Quit -300 147 0.75
-		text _Preferences... -465 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		button "_Enter Ship" e 1 401.5 147 67 16
-		button "_Manage Pilots..." m 1 250 147 100 16
-		button _Quit q 1 -300 147 30 16
-		button _Preferences... p 1 -464.5 147 89 16
+		text "_Enter Ship" 402 147 0.75 0 1
+		text "_Manage Pilots..." 250 147 0.75 0 1
+		text _Quit -300 147 0.75 0 1
+		text _Preferences... -465 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		button "_Enter Ship" e 1 401.5 147 67 16 0
+		button "_Manage Pilots..." m 1 250 147 100 16 0
+		button _Quit q 1 -300 147 30 16 0
+		button _Preferences... p 1 -464.5 147 89 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -31,38 +31,38 @@ opened
 		sprite "_menu/side panel" 230 -200 260 400
 	panel ""
 	panel LoadPanel
-		text "_New Pilot" -451 147 0.75
-		text _Delete -308 147 0.75
-		text "_Open Saves" -474 187 0.75
-		text "_Add Snapshot" -106 147 0.75
-		text __Remove 49 147 0.25
-		text "_Back to Menu" 256 147 0.75
-		text "_Load Game" 400 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		text "Rich Test" -470 -157 0.69999999
-		text "Rich Test" -110 -157 0.69999999
-		area -475 -159 230 20
-		area -115 -158.95 230 19.9
-		button "_New Pilot" n 1 -451 147 62 16
-		button _Delete d 1 -308 147 46 16
-		button "_Open Saves" o 1 -473.5 187 77 16
-		button "_Add Snapshot" a 1 -105.5 147 91 16
-		button __Remove R 0 49 147 52 16
-		button "_Back to Menu" b 1 256 147 88 16
-		button "_Load Game" l 1 400 147 70 16
+		text "_New Pilot" -451 147 0.75 0 1
+		text _Delete -308 147 0.75 0 1
+		text "_Open Saves" -474 187 0.75 0 1
+		text "_Add Snapshot" -106 147 0.75 0 1
+		text __Remove 49 147 0.25 0 1
+		text "_Back to Menu" 256 147 0.75 0 1
+		text "_Load Game" 400 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		text "Rich Test" -470 -157 0.69999999 0 1
+		text "Rich Test" -110 -157 0.69999999 0 1
+		area -475 -159 230 20 ""
+		area -115 -158.95 230 19.9 ""
+		button "_New Pilot" n 1 -451 147 62 16 0
+		button _Delete d 1 -308 147 46 16 0
+		button "_Open Saves" o 1 -473.5 187 77 16 0
+		button "_Add Snapshot" a 1 -105.5 147 91 16 0
+		button __Remove R 0 49 147 52 16 0
+		button "_Back to Menu" b 1 256 147 88 16 0
+		button "_Load Game" l 1 400 147 70 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -74,28 +74,28 @@ opened
 		sprite "ui/wide button" -490 170 110 50
 down
 	panel MenuPanel
-		text "_Enter Ship" 402 147 0.75
-		text "_Manage Pilots..." 250 147 0.75
-		text _Quit -300 147 0.75
-		text _Preferences... -465 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		button "_Enter Ship" e 1 401.5 147 67 16
-		button "_Manage Pilots..." m 1 250 147 100 16
-		button _Quit q 1 -300 147 30 16
-		button _Preferences... p 1 -464.5 147 89 16
+		text "_Enter Ship" 402 147 0.75 0 1
+		text "_Manage Pilots..." 250 147 0.75 0 1
+		text _Quit -300 147 0.75 0 1
+		text _Preferences... -465 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		button "_Enter Ship" e 1 401.5 147 67 16 0
+		button "_Manage Pilots..." m 1 250 147 100 16 0
+		button _Quit q 1 -300 147 30 16 0
+		button _Preferences... p 1 -464.5 147 89 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -105,38 +105,38 @@ down
 		sprite "_menu/side panel" 230 -200 260 400
 	panel ""
 	panel LoadPanel
-		text "_New Pilot" -451 147 0.75
-		text _Delete -308 147 0.75
-		text "_Open Saves" -474 187 0.75
-		text "_Add Snapshot" -106 147 0.75
-		text __Remove 49 147 0.25
-		text "_Back to Menu" 256 147 0.75
-		text "_Load Game" 400 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		text "Rich Test" -470 -157 0.69999999
-		text "Rich Test" -110 -157 0.69999999
-		area -475 -159 230 20
-		area -115 -158.95 230 19.9
-		button "_New Pilot" n 1 -451 147 62 16
-		button _Delete d 1 -308 147 46 16
-		button "_Open Saves" o 1 -473.5 187 77 16
-		button "_Add Snapshot" a 1 -105.5 147 91 16
-		button __Remove R 0 49 147 52 16
-		button "_Back to Menu" b 1 256 147 88 16
-		button "_Load Game" l 1 400 147 70 16
+		text "_New Pilot" -451 147 0.75 0 1
+		text _Delete -308 147 0.75 0 1
+		text "_Open Saves" -474 187 0.75 0 1
+		text "_Add Snapshot" -106 147 0.75 0 1
+		text __Remove 49 147 0.25 0 1
+		text "_Back to Menu" 256 147 0.75 0 1
+		text "_Load Game" 400 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		text "Rich Test" -470 -157 0.69999999 0 1
+		text "Rich Test" -110 -157 0.69999999 0 1
+		area -475 -159 230 20 ""
+		area -115 -158.95 230 19.9 ""
+		button "_New Pilot" n 1 -451 147 62 16 0
+		button _Delete d 1 -308 147 46 16 0
+		button "_Open Saves" o 1 -473.5 187 77 16 0
+		button "_Add Snapshot" a 1 -105.5 147 91 16 0
+		button __Remove R 0 49 147 52 16 0
+		button "_Back to Menu" b 1 256 147 88 16 0
+		button "_Load Game" l 1 400 147 70 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60

@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Picture.h"
+#include "../Point.h"
 
 #include <map>
 #include <string>
@@ -24,7 +25,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 class Color;
 class Panel;
-class Point;
 class Rectangle;
 class RenderBuffer;
 
@@ -57,15 +57,15 @@ public:
 	// The game draws what scrolls into a buffer, and only when it changes; the buffer itself is drawn every frame.
 	// What is drawn from now on is in this buffer, in place of what was in it; until nullptr.
 	void Into(const RenderBuffer *buffer);
-	// The centre of the buffer is drawn here, and with it all that is in it.
-	void Buffer(const RenderBuffer *buffer, const Point &center);
+	// All that is in the buffer is drawn here: the part that fits, with this point of the buffer in the middle.
+	void Buffer(const RenderBuffer *buffer, const Rectangle &shown, const Point &middle = Point());
 	void Forget(const RenderBuffer *buffer);
 
-	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color);
-	void Area(const Rectangle &area);
-	void Button(const std::string &label, char key, bool isActive, const Rectangle &area);
+	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color, bool isWrapped = false);
+	void Area(const Rectangle &area, const Color &color);
+	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
 	void Sprite(const std::string &name, const Rectangle &area);
-	void Bar(const std::string &name, double value);
+	void Bar(const std::string &name, double value, const Rectangle &area);
 
 	// Nothing if this panel was not drawn.
 	const Picture *Of(const Panel *panel) const;

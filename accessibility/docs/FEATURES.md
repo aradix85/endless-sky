@@ -25,6 +25,7 @@ idle, so it can safely read ship positions.
 - Opening a screen announces its name, what is selected and its options with their keys
   (taken from the game's interface definitions, so they match exactly what is drawn).
 - F2 describes the screen; each further press reads one of its keys, Shift+F2 goes back.
+  In the preferences and the gamerules the semicolon says it all at once.
 - The review cursor lists the screen's items; the default for any screen is the text the
   game draws (from the game's text renderer, not OCR) plus its buttons, so even screens
   without a dedicated reader can be read and their buttons pressed.

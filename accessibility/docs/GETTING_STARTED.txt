@@ -98,8 +98,8 @@ These work at any time while flying:
   Control+M  your missions
   [ (left bracket)  repeat the last announcement; again for the one before it
 
-On any screen, F2 describes the screen; press F2 again to hear its keys one
-at a time, and Shift+F2 to go back.
+F2 describes the screen; press F2 again to hear its keys one at a time, and
+Shift+F2 to go back. In the preferences and the gamerules the semicolon does it.
 
 
 Only press J when there is a route. Without one, the game jumps to whatever

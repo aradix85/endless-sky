@@ -189,7 +189,7 @@ namespace {
 		if(!panel)
 			return nullptr;
 		AccessReader *existing = LiveReader(panel);
-		if(existing)
+		if(existing || Layer::Reads(*panel))
 			return existing;
 		shared_ptr<Panel> shared = FindShared(panel);
 		if(!shared)
@@ -449,8 +449,6 @@ namespace {
 				helpKeys.push_back(AccessFormat::FriendlyKey(Command::READ_BACK.KeyName()) + " repeats what was said, and "
 					+ "then what came before it; " + AccessFormat::FriendlyKey(Command::READ_FORWARD.KeyName())
 					+ " goes forward again");
-			helpKeys.push_back(AccessKeys::KeyName(AccessAction::KEY_REFERENCE)
-				+ " loads every key, including the accessibility and game keys, into the review list");
 			helpIndex = -1;
 			if(step > 0 || !restart)
 				return HelpSummary(reader);
@@ -472,53 +470,6 @@ namespace {
 		}
 		return AccessFormat::TrimPeriod(helpKeys[helpIndex]) + ". " + to_string(helpIndex + 1) + " of "
 			+ to_string(count) + ".";
-	}
-
-	vector<ReviewGroup> KeyReference()
-	{
-		vector<ReviewGroup> groups;
-		AccessReader *reader = ReaderFor(AccessContext::TopPanel());
-		if(reader)
-		{
-			ReviewGroup screen;
-			screen.name = "Keys for " + reader->Title();
-			for(const string &line : reader->Keys())
-				screen.items.emplace_back(line);
-			if(!screen.items.empty())
-				groups.push_back(std::move(screen));
-		}
-
-		ReviewGroup access;
-		access.name = "Accessibility keys";
-		for(const AccessKeys::Info &info : AccessKeys::All())
-			access.items.emplace_back(string(info.description) + ": " + AccessKeys::KeyName(info.action));
-		groups.push_back(std::move(access));
-
-		// The game's own commands, with the keys currently bound to them.
-		static const vector<Command> COMMANDS = {
-			Command::FORWARD, Command::LEFT, Command::RIGHT, Command::BACK, Command::AUTOSTEER,
-			Command::AFTERBURNER, Command::PRIMARY, Command::SECONDARY, Command::SELECT, Command::TURRET_TRACKING,
-			Command::LAND, Command::BOARD, Command::HAIL, Command::SCAN, Command::JUMP, Command::FLEET_JUMP,
-			Command::TARGET, Command::NEAREST, Command::NEAREST_ASTEROID, Command::DEPLOY, Command::CLOAK,
-			Command::MAP, Command::INFO, Command::MESSAGE_LOG, Command::FULLSCREEN, Command::FASTFORWARD,
-			Command::HELP, Command::PAUSE, Command::MENU, Command::FIGHT, Command::HOLD_FIRE, Command::GATHER,
-			Command::HOLD_POSITION, Command::AMMO, Command::HARVEST, Command::SCAN_ORDER, Command::READ_BACK,
-			Command::READ_FORWARD};
-		ReviewGroup game;
-		game.name = "Game keys (from your keyboard settings)";
-		for(const Command &command : COMMANDS)
-		{
-			string name = command.HasBinding() ? AccessFormat::FriendlyKey(command.KeyName()) : "unassigned";
-			game.items.emplace_back(command.Description() + ": " + name);
-		}
-		game.items.emplace_back("Stop your ship: Shift plus " + AccessFormat::FriendlyKey(Command::BACK.KeyName()));
-		game.items.emplace_back("Fleet jump: Shift plus " + AccessFormat::FriendlyKey(Command::JUMP.KeyName()));
-		game.items.emplace_back("Escort groups: Shift plus N targets an escort, Control plus Shift plus N adds it to the "
-			"selection, Control plus a digit saves the selection as a group, the digit selects the group, "
-			"Shift plus a digit adds a group to the selection");
-		game.items.emplace_back("Zoom: plus and minus");
-		groups.push_back(std::move(game));
-		return groups;
 	}
 
 	void SpeakReviewItem(bool withGroupName)
@@ -809,13 +760,6 @@ namespace {
 			case AccessAction::STORAGE:
 				AccessContext::Say(StorageReport());
 				break;
-			case AccessAction::KEY_REFERENCE:
-				AccessContext::LoadReview("Key reference", KeyReference());
-				AccessContext::Say("Key reference loaded into the review cursor. Use "
-					+ AccessKeys::KeyName(AccessAction::REVIEW_NEXT) + " and "
-					+ AccessKeys::KeyName(AccessAction::REVIEW_PREVIOUS) + " to read it, and "
-					+ AccessKeys::KeyName(AccessAction::REVIEW_NEXT_GROUP) + " to change section.");
-				break;
 			default:
 				break;
 		}
@@ -952,6 +896,7 @@ namespace {
 		if(reader)
 			text += ", " + reader->Title();
 		AccessContext::Say(text);
+		Layer::Get().Return();
 	}
 }
 
@@ -1097,7 +1042,7 @@ vector<string> AccessContext::RecentMessages()
 
 void AccessContext::Say(const string &text)
 {
-	Layer::Get().voice.Say(AccessFormat::Clean(text));
+	Layer::Get().Say(AccessFormat::Clean(text));
 }
 
 
@@ -1148,7 +1093,7 @@ void Accessibility::Init(PlayerInfo &playerInfo, UI &menuPanels, UI &gamePanels)
 
 	// The mod's version, so players and bug reports can tell which one runs.
 	AccessContext::Say("Endless Sky with accessibility " + string(ACCESS_VERSION) + ". Loading. Press "
-		+ AccessKeys::KeyName(AccessAction::CONTEXT_HELP) + " at any time for help.");
+		+ AccessKeys::KeyName(AccessAction::CONTEXT_HELP) + " for help.");
 	for(const string &conflict : AccessKeys::Conflicts())
 		AccessContext::Say(conflict);
 }
@@ -1204,7 +1149,9 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	int32_t key = event.key.keysym.sym;
 	uint16_t mod = event.key.keysym.mod;
 #endif
-	keyPanel = AccessContext::TopPanel();
+	Panel *top = AccessContext::TopPanel();
+	UI &ui = AccessContext::ActiveUI();
+	keyPanel = top;
 
 	// Every key press goes into the speech log (not spoken), with the screen it
 	// went to and who handled it, so a bug report shows what happened.
@@ -1218,29 +1165,26 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 		if(mod & KMOD_ALT)
 			name += "Alt+";
 		name += SDL_GetKeyName(key);
-		Panel *top = AccessContext::TopPanel();
 		Layer::Get().voice.Key(name + " (code " + to_string(key) + ", modifiers " + to_string(mod) + ") on "
 			+ (top ? top->AccessibilityId() : "no screen") + ": " + result);
 	};
 
 	AccessAction action = AccessKeys::Match(key, mod);
-	{
-		AccessReader *top = ReaderFor(AccessContext::TopPanel());
-		if(top && top->WantsRawKeys() && !(mod & (KMOD_CTRL | KMOD_ALT)))
-			action = AccessAction::NONE;
-	}
+	// A key that a command is set to, and the help of a screen that the new layer reads.
+	const bool isHelp = action == AccessAction::CONTEXT_HELP || action == AccessAction::CONTEXT_HELP_PREVIOUS;
+	if((ui.CaptureAllKeyboardInput() && !(mod & (KMOD_CTRL | KMOD_ALT))) || (isHelp && top && Layer::Reads(*top)))
+		action = AccessAction::NONE;
 	// Holding a key repeats only the review cursor movements; every other
 	// command runs once per press.
 	bool isMovement = action == AccessAction::REVIEW_NEXT || action == AccessAction::REVIEW_PREVIOUS;
 	if(action != AccessAction::NONE && event.key.repeat && !isMovement)
 		return true;
 
-	const UI &ui = AccessContext::ActiveUI();
 	const shared_ptr<Panel> panel = ui.Top();
 	Layer::Place place = AccessContext::InFlight() ? Layer::Place::FLIGHT : Layer::Place::SCREEN;
 	if(ui.CaptureAllKeyboardInput() || (panel && panel->AcceptsInput()))
 		place = Layer::Place::FIELD;
-	if(Layer::Get().Press(key, event.key.repeat, place))
+	if(Layer::Get().Press(key, event.key.repeat, place, top, ui))
 		return true;
 
 	if(action != AccessAction::NONE)
@@ -1257,7 +1201,7 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	if(!Keys::IsAside(key))
 		reviewIsFresh = false;
 
-	AccessReader *reader = ReaderFor(AccessContext::TopPanel());
+	AccessReader *reader = ReaderFor(top);
 	if(reader && reader->PreKey(key, mod))
 	{
 		if(!event.key.repeat)
@@ -1302,7 +1246,7 @@ void Accessibility::Step(bool isFastForward)
 		if(top)
 		{
 			ReaderFor(top);
-			// Leaving a custom review list (the key reference) on screen change.
+			// Leaving a custom review list on screen change.
 			if(reviewIsCustom && reviewPanel != top)
 				reviewIsCustom = false;
 			pendingOpen = top;
@@ -1312,7 +1256,9 @@ void Accessibility::Step(bool isFastForward)
 		else
 			pendingOpen = nullptr;
 	}
-	if(pendingOpen && pendingOpen == top)
+	if(top && Layer::Reads(*top))
+		pendingOpen = nullptr;
+	else if(pendingOpen && pendingOpen == top)
 	{
 		if(Layer::Get().capture.Of(top) || ++pendingOpenFrames > 3)
 		{
@@ -1337,7 +1283,8 @@ void Accessibility::Step(bool isFastForward)
 
 	RunPending();
 	const Engine *engine = AccessContext::GetEngine();
-	Layer::Get().Step(engine && engine->IsPaused(), isFastForward);
+	Layer::Get().Step(FindShared(top), AccessContext::ActiveUI().CaptureAllKeyboardInput(), engine && engine->IsPaused(),
+		isFastForward);
 }
 
 
@@ -1495,13 +1442,6 @@ bool AccessReader::KeepReview() const
 
 
 
-bool AccessReader::WantsRawKeys()
-{
-	return false;
-}
-
-
-
 Panel &AccessReader::GetPanel() const
 {
 	return panel;
@@ -1537,72 +1477,9 @@ void AccessReader::Later(int frames, function<void()> callback)
 
 
 
-string AccessReader::ButtonLabel(int index, int count, const string &text, char key, bool active) const
-{
-	string label = text;
-	while(label.size() > 3 && label.ends_with("..."))
-		label.resize(label.size() - 3);
-	if(!active)
-		label += ", unavailable";
-	if(key)
-		label += ", " + string(1, static_cast<char>(toupper(static_cast<unsigned char>(key))));
-	return label + ", " + to_string(index + 1) + " of " + to_string(count);
-}
-
-
-
 bool AccessReader::NavigateButtons(int32_t key)
 {
-	if(key != SDLK_UP && key != SDLK_DOWN && key != SDLK_HOME && key != SDLK_END && key != SDLK_RETURN
-			&& key != SDLK_KP_ENTER)
-		return false;
-	// Buttons in reading order, without duplicates.
-	vector<Picture::Button> buttons;
-	for(const Picture::Button &item : AccessText::Drawn(panel).buttons)
-	{
-		bool duplicate = false;
-		for(const Picture::Button &other : buttons)
-			duplicate |= (other.label == item.label && other.key == item.key);
-		if(!duplicate)
-			buttons.push_back(item);
-	}
-	// The buttons stay in the order the screen's interface definition lists
-	// them, which is the order the game designers intended.
-	if(buttons.empty())
-		return false;
-	int count = static_cast<int>(buttons.size());
-	if(key == SDLK_RETURN || key == SDLK_KP_ENTER)
-	{
-		if(buttonIndex < 0 || buttonIndex >= count)
-		{
-			Say("Use the Up and Down arrows to choose an option first.");
-			return true;
-		}
-		const Picture::Button &button = buttons[static_cast<size_t>(buttonIndex)];
-		if(!button.isActive)
-		{
-			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
-			Say(button.label + " is unavailable right now.");
-			return true;
-		}
-		// Press the button's own key, exactly as if it had been typed.
-		AccessContext::PressKey(static_cast<unsigned char>(button.key));
-		return true;
-	}
-	int previous = buttonIndex;
-	if(key == SDLK_HOME)
-		buttonIndex = 0;
-	else if(key == SDLK_END)
-		buttonIndex = count - 1;
-	else if(buttonIndex < 0 || buttonIndex >= count)
-		buttonIndex = key == SDLK_DOWN ? 0 : count - 1;
-	else
-		buttonIndex = max(0, min(count - 1, buttonIndex + (key == SDLK_DOWN ? 1 : -1)));
-	if(previous == buttonIndex)
-		AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
-	const Picture::Button &button = buttons[static_cast<size_t>(buttonIndex)];
-	Say(ButtonLabel(buttonIndex, count, button.label, button.key, button.isActive));
-	return true;
+	return Layer::Get().Walk(key, &panel, AccessContext::ActiveUI());
 }
 
 

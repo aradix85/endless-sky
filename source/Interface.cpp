@@ -664,8 +664,10 @@ void Interface::BasicTextElement::Draw(const Rectangle &rect, const Information 
 	if(!color[state])
 		return;
 
+	// Under the mouse a button lights up, but not that of the page that is open.
 	if(buttonKey)
-		Layer::Get().capture.Button(GetString(info), buttonKey, state != Element::INACTIVE, rect);
+		Layer::Get().capture.Button(GetString(info), buttonKey, state != Element::INACTIVE, rect,
+			color[Element::HOVER] == color[Element::ACTIVE]);
 	const auto layout = Layout(static_cast<int>(rect.Width()), truncate);
 	FontSet::Get(fontSize).Draw({GetString(info), layout}, rect.TopLeft(), *color[state]);
 }
@@ -794,7 +796,7 @@ void Interface::BarElement::Draw(const Rectangle &rect, const Information &info,
 {
 	// Get the current settings for this bar or ring.
 	double value = info.BarValue(name);
-	Layer::Get().capture.Bar(name, value);
+	Layer::Get().capture.Bar(name, value, rect);
 	double segments = info.BarSegments(name);
 	if(segments <= 1.)
 		segments = 0.;

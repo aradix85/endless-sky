@@ -52,10 +52,10 @@ void Fill(Capture &capture, const std::string &text)
 	const Rectangle place(Point(-40., 10.), Point(2., 2.));
 	capture.Into(BUFFER);
 	Write(capture, text, place.Center());
-	capture.Area(place);
+	capture.Area(place, Color(1.f));
 	capture.Button("Go", 'g', true, place);
 	capture.Sprite("ui/box", place);
-	capture.Bar("fuel", 1.);
+	capture.Bar("fuel", 1., place);
 	capture.Into(nullptr);
 }
 // #endregion mock data
@@ -71,7 +71,7 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	capture.On(PANEL);
 	Write(capture, "Food", Point(100., 50.));
 	Write(capture, "");
-	capture.Bar("fuel", .25);
+	capture.Bar("fuel", .25, Rectangle(Point(10., 20.), Point(6., 4.)));
 	capture.On(OTHER);
 	Write(capture, "Title");
 	Write(capture, "Title");
@@ -88,6 +88,8 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	REQUIRE( picture->bars.size() == 1 );
 	CHECK( picture->bars[0].name == "fuel" );
 	CHECK( picture->bars[0].value == .25 );
+	CHECK( picture->bars[0].x == 7. );
+	CHECK( picture->bars[0].height == 4. );
 	CHECK( capture.Of(OTHER)->texts.size() == 2 );
 
 	capture.Begin();
@@ -100,7 +102,7 @@ TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][captur
 	Capture capture;
 	capture.On(PANEL);
 	{
-		const auto paragraph = capture.Text("The whole paragraph", Point(), Color(1.f));
+		const auto paragraph = capture.Text("The whole paragraph", Point(), Color(1.f), true);
 		Write(capture, "The");
 		{
 			const auto word = capture.Text("paragraph", Point(), Color(1.f));
@@ -111,7 +113,9 @@ TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][captur
 	Write(capture, "Next");
 	REQUIRE( capture.Of(PANEL)->texts.size() == 2 );
 	CHECK( capture.Of(PANEL)->texts[0].text == "The whole paragraph" );
+	CHECK( capture.Of(PANEL)->texts[0].isWrapped );
 	CHECK( capture.Of(PANEL)->texts[1].text == "Next" );
+	CHECK_FALSE( capture.Of(PANEL)->texts[1].isWrapped );
 }
 
 TEST_CASE( "A text stands where the font draws it, without its shadow", "[layer][capture]" ) {
@@ -130,8 +134,11 @@ TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[l
 	const Rectangle place(Point(10., 20.), Point(6., 4.));
 	Capture capture;
 	capture.On(PANEL);
-	capture.Area(place);
+	Color color(1.f);
+	color.SetTrueName("warning");
+	capture.Area(place, color);
 	capture.Button("Buy", 'b', false, place);
+	capture.Button("Cancel", '\0', true, place, true);
 	capture.Button("", 'l', true, place);
 	capture.Sprite("ui/ship selected", place);
 
@@ -141,10 +148,13 @@ TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[l
 	CHECK( picture.areas[0].y == 18. );
 	CHECK( picture.areas[0].width == 6. );
 	CHECK( picture.areas[0].height == 4. );
-	REQUIRE( picture.buttons.size() == 1 );
+	CHECK( picture.areas[0].color == "warning" );
+	REQUIRE( picture.buttons.size() == 2 );
 	CHECK( picture.buttons[0].label == "Buy" );
 	CHECK( picture.buttons[0].key == 'b' );
 	CHECK_FALSE( picture.buttons[0].isActive );
+	CHECK_FALSE( picture.buttons[0].isChosen );
+	CHECK( picture.buttons[1].isChosen );
 	CHECK( picture.buttons[0].x == 7. );
 	REQUIRE( picture.sprites.size() == 1 );
 	CHECK( picture.sprites[0].name == "ui/ship selected" );
@@ -155,7 +165,7 @@ TEST_CASE( "What is in a buffer stands on the panel where the buffer is drawn", 
 	Capture capture;
 	Frame(capture);
 	Fill(capture, "Row");
-	capture.Buffer(BUFFER, Point(100., 200.));
+	capture.Buffer(BUFFER, Rectangle(Point(100., 200.), Point(100., 100.)));
 
 	const Picture &picture = *capture.Of(PANEL);
 	REQUIRE( picture.texts.size() == 1 );
@@ -168,7 +178,23 @@ TEST_CASE( "What is in a buffer stands on the panel where the buffer is drawn", 
 	CHECK( picture.buttons[0].y == 209. );
 	REQUIRE( picture.sprites.size() == 1 );
 	CHECK( picture.sprites[0].x == 59. );
-	CHECK( picture.bars.size() == 1 );
+	REQUIRE( picture.bars.size() == 1 );
+	CHECK( picture.bars[0].y == 209. );
+}
+
+TEST_CASE( "What a list has scrolled past is there, but not in sight", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Fill(capture, "Row");
+	// The row is ten points under the middle of the buffer, and only what is at most five from this point is shown.
+	capture.Buffer(BUFFER, Rectangle(Point(100., 200.), Point(100., 10.)), Point(0., 8.));
+	capture.Buffer(BUFFER, Rectangle(Point(100., 200.), Point(100., 10.)));
+	const Picture &picture = *capture.Of(PANEL);
+	REQUIRE( picture.texts.size() == 2 );
+	CHECK( picture.texts[0].y == 202. );
+	CHECK( picture.texts[0].isInSight );
+	CHECK( picture.texts[1].y == 210. );
+	CHECK_FALSE( picture.texts[1].isInSight );
 }
 
 TEST_CASE( "A buffer is on the panel for as long as it is drawn", "[layer][capture]" ) {
@@ -179,19 +205,19 @@ TEST_CASE( "A buffer is on the panel for as long as it is drawn", "[layer][captu
 
 	// The game fills it once and then only draws it.
 	Frame(capture);
-	capture.Buffer(BUFFER, Point());
+	capture.Buffer(BUFFER, Rectangle(Point(), Point(100., 100.)));
 	CHECK( capture.Of(PANEL)->texts.size() == 1 );
 
 	// Filled again: in place of what was in it.
 	Frame(capture);
 	Fill(capture, "Another row");
-	capture.Buffer(BUFFER, Point());
+	capture.Buffer(BUFFER, Rectangle(Point(), Point(100., 100.)));
 	REQUIRE( capture.Of(PANEL)->texts.size() == 1 );
 	CHECK( capture.Of(PANEL)->texts[0].text == "Another row" );
 
 	Frame(capture);
 	capture.Forget(BUFFER);
-	capture.Buffer(BUFFER, Point());
+	capture.Buffer(BUFFER, Rectangle(Point(), Point(100., 100.)));
 	CHECK( capture.Of(PANEL)->texts.empty() );
 }
 // #endregion unit tests

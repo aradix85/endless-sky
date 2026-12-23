@@ -13,8 +13,7 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Readers for the main menu, pilot loading, new pilot scenarios, preferences
-// and gamerules.
+// Readers for the main menu, pilot loading and new pilot scenarios.
 
 #include "AccessReaders.h"
 
@@ -23,23 +22,15 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessInspector.h"
 
 #include "../Account.h"
-#include "../Command.h"
 #include "../Information.h"
 #include "../Planet.h"
 #include "../PilotProfile.h"
 #include "../PlayerInfo.h"
-#include "../Plugin.h"
-#include "../PluginManager.h"
 #include "../SavedGame.h"
 #include "../Ship.h"
 #include "../SDL.h"
 #include "../StartConditions.h"
 #include "../System.h"
-#include "../audio/Audio.h"
-#include "../audio/SoundCategory.h"
-#include "../text/Format.h"
-
-#include <cmath>
 
 using namespace std;
 
@@ -260,245 +251,6 @@ namespace {
 	private:
 		StartConditionsPanel &start;
 	};
-
-
-
-	class PreferencesReader : public AccessReader {
-	public:
-		PreferencesReader(Panel &panel) : AccessReader(panel), prefs(static_cast<PreferencesPanel &>(panel)) {}
-
-		string Title() override { return "Preferences"; }
-
-		string Summary() override
-		{
-			return PageName() + ". " + Current();
-		}
-
-		vector<string> Keys() override
-		{
-			return {"C controls, S settings, P plugins, A audio pages",
-				"Up and Down arrows choose an entry", "Enter changes it; on the controls page Enter waits for the new key",
-				"X or Delete clears a key binding or puts a setting back to its default",
-				"E on the controls page chooses a set of keys", "N or Page Up and R or Page Down change page",
-				"On the audio page, Left and Right arrows change the selected volume",
-				"O on the plugins page opens the folder for plugins",
-				"B or Escape go back"};
-		}
-
-		bool WantsRawKeys() override
-		{
-			return AccessInspector::PreferencesEditing(prefs) >= 0;
-		}
-
-		bool PreKey(int32_t key, uint16_t mod) override
-		{
-			// The audio page has only mouse-operated volume bars in the game;
-			// give them keyboard control with the same effect as a click.
-			if(AccessInspector::PreferencesPage(prefs) != 'a')
-				return false;
-			static const vector<pair<string, SoundCategory>> BARS = {
-				{"Master volume", SoundCategory::MASTER}, {"Music", SoundCategory::MUSIC},
-				{"Interface", SoundCategory::UI}, {"Anti-missile", SoundCategory::ANTI_MISSILE},
-				{"Weapons", SoundCategory::WEAPON}, {"Engines", SoundCategory::ENGINE},
-				{"Afterburner", SoundCategory::AFTERBURNER}, {"Jump", SoundCategory::JUMP},
-				{"Explosions", SoundCategory::EXPLOSION}, {"Scanning", SoundCategory::SCAN},
-				{"Environment", SoundCategory::ENVIRONMENT}, {"Alerts", SoundCategory::ALERT}};
-			int count = static_cast<int>(BARS.size());
-			if(key == SDLK_UP || key == SDLK_DOWN)
-				audioIndex = (audioIndex + (key == SDLK_DOWN ? 1 : -1) + count) % count;
-			else if(key == SDLK_LEFT || key == SDLK_RIGHT)
-			{
-				SoundCategory category = BARS[static_cast<size_t>(audioIndex)].second;
-				double volume = Audio::Volume(category) + (key == SDLK_RIGHT ? .1 : -.1);
-				volume = round(max(0., min(1., volume)) * 10.) / 10.;
-				Audio::SetVolume(volume, category);
-				Audio::Play(Audio::Get("warder"), category);
-			}
-			else
-				return false;
-			const auto &bar = BARS[static_cast<size_t>(audioIndex)];
-			Say(bar.first + ", " + AccessFormat::Percent(Audio::Volume(bar.second)));
-			return true;
-		}
-
-		void PostKey(int32_t key, uint16_t mod) override
-		{
-			char page = AccessInspector::PreferencesPage(prefs);
-			if(page == 'a')
-			{
-				if(key == 'a')
-					Say("Audio. Up and Down choose a volume, Left and Right change it.");
-				return;
-			}
-			bool pageChange = key == 'c' || key == 's' || key == 'p' || key == 'n' || key == 'r'
-				|| key == SDLK_PAGEUP || key == SDLK_PAGEDOWN;
-			if(wasEditing)
-			{
-				wasEditing = false;
-				Later(1, [this]() { Say("Bound. " + Current()); });
-				return;
-			}
-			if(AccessInspector::PreferencesEditing(prefs) >= 0)
-			{
-				wasEditing = true;
-				Say("Press the new key for " + Current());
-				return;
-			}
-			if(pageChange)
-				Later(2, [this]() { Say(PageName() + ". " + Current()); });
-			else if(key == SDLK_UP || key == SDLK_DOWN)
-				Later(1, [this]() { Say(Current()); });
-			else if(key == SDLK_RETURN || key == 'x' || key == SDLK_DELETE)
-				Later(2, [this]() { Say(Current()); });
-		}
-
-		void BuildReview(vector<ReviewGroup> &groups) override
-		{
-			if(AccessInspector::PreferencesPage(prefs) == 'p')
-			{
-				ReviewGroup plugins{"Installed plugins", {}};
-				for(const auto &it : PluginManager::Get())
-					if(it.second.IsValid())
-						plugins.items.emplace_back(PluginLine(it.second.name));
-				if(plugins.items.empty())
-					plugins.items.emplace_back("No plugins installed.");
-				groups.push_back(std::move(plugins));
-			}
-			AddScreenText(groups);
-		}
-
-	private:
-		// A plugin's name, version and whether it is on, including a change
-		// that waits for the game to restart.
-		static string PluginLine(const string &name)
-		{
-			const Plugin *plugin = PluginManager::Get().Find(name);
-			if(!plugin)
-				return name;
-			string text = plugin->name;
-			text += plugin->version.empty() ? ", no version number given" : ", version " + plugin->version;
-			if(plugin->enabled && plugin->currentState)
-				text += ", enabled";
-			else if(plugin->enabled)
-				text += ", enabled now, will be disabled when you restart the game";
-			else if(plugin->currentState)
-				text += ", disabled now, will be enabled when you restart the game";
-			else
-				text += ", disabled";
-			return text;
-		}
-
-		static string PluginCount()
-		{
-			int installed = 0;
-			int enabled = 0;
-			for(const auto &it : PluginManager::Get())
-				if(it.second.IsValid())
-				{
-					++installed;
-					enabled += it.second.enabled;
-				}
-			if(!installed)
-				return "no plugins installed";
-			return AccessFormat::Plural(installed, "plugin") + " installed, " + to_string(enabled) + " enabled";
-		}
-
-		string PageName()
-		{
-			switch(AccessInspector::PreferencesPage(prefs))
-			{
-				case 'c': return "Controls page " + to_string(AccessInspector::ControlsPage(prefs) + 1);
-				case 's': return "Settings page " + to_string(AccessInspector::SettingsPage(prefs) + 1);
-				case 'p': return "Plugins, " + PluginCount();
-				case 'a': return "Audio";
-				default: return "Preferences";
-			}
-		}
-
-		string Current()
-		{
-			int selected = AccessInspector::PreferencesSelected(prefs);
-			char page = AccessInspector::PreferencesPage(prefs);
-			if(page == 'c')
-			{
-				vector<Command> commands = AccessInspector::ControlZones(prefs);
-				if(selected < 0 || selected >= static_cast<int>(commands.size()))
-					return string();
-				const Command &command = commands[static_cast<size_t>(selected)];
-				string text = command.Description() + ": " + (command.HasBinding()
-					? AccessFormat::FriendlyKey(command.KeyName()) : "unassigned");
-				if(command.HasConflict())
-					text += ", conflicts with another command";
-				return text;
-			}
-			// Read the row as it is displayed (label and current value).
-			string line = AccessText::TextIn(panel, AccessInspector::PreferencesRow(prefs, selected));
-			if(page == 'p')
-			{
-				string name = AccessInspector::PreferencesSelectedPlugin(prefs);
-				if(name.empty())
-					return line.empty() ? string("No plugin selected") : line;
-				return PluginLine(name) + ". Enter turns it on or off";
-			}
-			return line.empty() ? AccessInspector::PreferencesSelectedItem(prefs) : line;
-		}
-
-	private:
-		PreferencesPanel &prefs;
-		bool wasEditing = false;
-		int audioIndex = 0;
-	};
-
-
-
-	class GamerulesReader : public AccessReader {
-	public:
-		GamerulesReader(Panel &panel) : AccessReader(panel), rules(static_cast<GamerulesPanel &>(panel)) {}
-
-		string Title() override { return "Gamerules"; }
-
-		string Summary() override
-		{
-			return PageName() + ". " + Current();
-		}
-
-		vector<string> Keys() override
-		{
-			return {"G rules page, P presets page", "Up and Down arrows choose", "Enter changes or selects",
-				"X or Delete resets a rule", "N or Page Up and R or Page Down change page", "B or Escape go back"};
-		}
-
-		void PostKey(int32_t key, uint16_t mod) override
-		{
-			if(key == 'g' || key == 'p' || key == 'n' || key == 'r' || key == SDLK_PAGEUP || key == SDLK_PAGEDOWN)
-				Later(2, [this]() { Say(PageName() + ". " + Current()); });
-			else if(key == SDLK_UP || key == SDLK_DOWN)
-				Later(1, [this]() { Say(Current()); });
-			else if(key == SDLK_RETURN || key == 'x' || key == SDLK_DELETE)
-				Later(2, [this]() { Say(Current()); });
-		}
-
-	private:
-		string PageName()
-		{
-			if(AccessInspector::GamerulesPage(rules) == 'p')
-				return "Presets";
-			return "Rules page " + to_string(AccessInspector::GamerulesPageNumber(rules) + 1);
-		}
-
-		string Current()
-		{
-			int selected = AccessInspector::GamerulesSelected(rules);
-			string line = AccessText::TextIn(panel, AccessInspector::GamerulesRow(rules, selected));
-			if(line.empty())
-				line = AccessInspector::GamerulesPage(rules) == 'p' ? AccessInspector::SelectedPreset(rules)
-					: AccessInspector::GamerulesSelectedItem(rules);
-			return line;
-		}
-
-	private:
-		GamerulesPanel &rules;
-	};
 }
 
 
@@ -511,9 +263,5 @@ unique_ptr<AccessReader> CreateMenuReader(Panel &panel, const string &id)
 		return make_unique<LoadReader>(panel);
 	if(id == "StartConditionsPanel")
 		return make_unique<StartReader>(panel);
-	if(id == "PreferencesPanel")
-		return make_unique<PreferencesReader>(panel);
-	if(id == "GamerulesPanel")
-		return make_unique<GamerulesReader>(panel);
 	return nullptr;
 }

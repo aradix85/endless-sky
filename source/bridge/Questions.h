@@ -35,11 +35,11 @@ public:
 	static void Flag(DataWriter &out, bool isSet, const std::string &name);
 	// The panels from the bottom of the stack to the top, each with everything
 	// that was drawn on it in the last frame, as in Picture:
-	//   text <text> <x> <y> <brightness>
-	//   area <x> <y> <width> <height>
-	//   button <label> <key> <whether it works> <x> <y> <width> <height>
+	//   text <text> <x> <y> <brightness> <whether it is wrapped> <whether it is in sight>
+	//   area <x> <y> <width> <height> <name of its colour>
+	//   button <label> <key> <whether it works> <x> <y> <width> <height> <whether it is chosen>
 	//   sprite <name> <x> <y> <width> <height>
-	//   bar <name> <fraction>
+	//   bar <name> <fraction> <x> <y> <width> <height>
 	static std::string Screen(const UI &ui);
 	// Everything in the player's system with its place, seen or not:
 	//   self, object, ship, asteroid, flotsam, exit <name> <x> <y>

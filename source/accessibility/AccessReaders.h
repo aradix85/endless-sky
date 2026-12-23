@@ -24,7 +24,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <vector>
 
 class Panel;
-class Rectangle;
 
 
 
@@ -43,8 +42,6 @@ namespace AccessText {
 	Picture Drawn(const Panel &panel);
 	// Its texts row by row, without those of the buttons.
 	std::vector<std::string> Lines(const Panel &panel);
-	// The captured text inside the given screen area, left to right.
-	std::string TextIn(const Panel &panel, const Rectangle &area);
 	// Lines of a long text, split at paragraph breaks.
 	std::vector<std::string> Paragraphs(const std::string &text);
 	// True if the key is one that types text.

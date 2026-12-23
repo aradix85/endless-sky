@@ -82,6 +82,7 @@ public:
 	// Accessibility: what the layer for a screen reader does.
 	static const Command READ_BACK;
 	static const Command READ_FORWARD;
+	static const Command WHERE;
 	// This command is given in combination with JUMP or LAND and tells a ship
 	// not to jump or land yet even if it is in position to do so. It can be
 	// given from the AI when a ship is waiting for its parent. It can also be

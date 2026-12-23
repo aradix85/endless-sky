@@ -17,14 +17,60 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Picture.h"
 
+#include <functional>
+#include <map>
+#include <string>
 #include <vector>
 
 
 
-// Makes of a picture what a reader goes through.
+// What a picture says to somebody who goes through it by ear.
 class Read {
+public:
+	// Words of ours, by their name in the data file and with these places filled in; nothing if it has none.
+	using Words = std::function<std::string(const std::string &name, const std::map<std::string, std::string> &places)>;
+
+	// What the arrows go through on a screen where the game has no list for them.
+	struct Thing {
+		// This stays the same when the text changes, or when another one comes before it.
+		std::string name;
+		std::string text;
+		// None for a bar.
+		char key = '\0';
+		// How full a bar is, and where it stands.
+		double value = 0.;
+		Picture::Place place = {};
+	};
+
+
 public:
 	// The texts as they stand on the screen: from top to bottom the rows, in each from left to right. The game draws
 	// what belongs to one row at exactly the same height; what differs a little stands in another list beside it.
 	static std::vector<std::vector<Picture::Text>> Rows(std::vector<Picture::Text> texts);
+	// A sign that stands by itself, or alone between quotes, becomes its name: a screen reader leaves most of them out.
+	static std::string Named(std::string text, const Words &words);
+	// One text of all that is not empty.
+	static std::string Sentences(const std::vector<std::string> &parts);
+
+	Read(const Picture &picture, const Words &words);
+	// The bars, or where there are none the buttons.
+	const std::vector<Thing> &Things() const;
+
+
+public:
+	// The page of the screen that the player is on, if it has pages.
+	std::string page;
+	// What stands over the list that the chosen row is in, and the names of its other columns.
+	std::string title;
+	std::vector<std::string> columns;
+	// The row that is chosen, or nothing.
+	std::string row;
+	// The button that is chosen in a dialog, or nothing.
+	std::string button;
+	std::vector<Thing> bars;
+	std::vector<Thing> buttons;
+	// What there is to read through.
+	std::string prose;
+	// Every text that is not in the chosen row.
+	std::vector<Picture::Text> around;
 };

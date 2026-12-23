@@ -32,7 +32,6 @@ enum class AccessAction : int {
 	// Speech and help.
 	CONTEXT_HELP,
 	CONTEXT_HELP_PREVIOUS,
-	KEY_REFERENCE,
 	VERBOSITY,
 	TOGGLE_CUES,
 	TOGGLE_CHATTER,

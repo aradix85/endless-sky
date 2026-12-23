@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "GameWindow.h"
 #include "layer/Layer.h"
+#include "Rectangle.h"
 #include "Logger.h"
 #include "Screen.h"
 #include "shader/Shader.h"
@@ -249,7 +250,7 @@ void RenderBuffer::Draw(const Point &position)
 // Draw the contents of this buffer at the specified position.
 void RenderBuffer::Draw(const Point &position, const Point &clipSize, const Point &srcPosition)
 {
-	Layer::Get().capture.Buffer(this, position - srcPosition);
+	Layer::Get().capture.Buffer(this, Rectangle(position, clipSize), srcPosition);
 	glUseProgram(shader->Object());
 	if(OpenGL::HasVaoSupport())
 		glBindVertexArray(vao);

@@ -574,6 +574,7 @@ void PreferencesPanel::DrawControls()
 		Command::PERFORMANCE_DISPLAY,
 		Command::NONE,
 		Command::NONE,
+		Command::WHERE,
 		Command::READ_BACK,
 		Command::READ_FORWARD
 	};

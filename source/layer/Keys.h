@@ -25,10 +25,23 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // player can change it like any other.
 class Keys {
 public:
+	// What a key does in a list. The game walks its own lists with these keys whatever the profile is, so ours as well.
+	enum class Way {
+		NONE,
+		UP,
+		DOWN,
+		LEFT,
+		RIGHT,
+		ENTER
+	};
+
+
+public:
 	// The one of ours that has this key, or nothing.
 	static Command Ours(SDL_Keycode key);
 	// Whether the profile that is in use has a key for each of ours.
 	static bool AreAllSet();
 	// Whether a key does nothing by itself: it is held with another one, or changes the volume.
 	static bool IsAside(SDL_Keycode key);
+	static Way WayOf(SDL_Keycode key);
 };

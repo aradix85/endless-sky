@@ -3,8 +3,8 @@
 This reference lists the game's own keys (unchanged) and the extra accessibility keys.
 All game keys are the defaults of Endless Sky 0.11.4. If you have changed a key in
 Preferences, Controls, the game uses your key, and the accessibility layer announces
-your key, not the default. In the game, press Control+F2 at any time to load this list,
-with your current bindings, into the review cursor.
+your key, not the default. Preferences, Controls lists the game's keys, with your current
+bindings, and the keys that this mod made commands of the game.
 
 No key needs a numeric keypad.
 
@@ -12,8 +12,8 @@ No key needs a numeric keypad.
 
 These work on every screen unless noted. None of them replaces a game function.
 They can be changed in the file "accessibility keys.txt" in your Endless Sky
-configuration folder (see TROUBLESHOOTING.md). The two brackets are commands of the game:
-change them in Preferences, Controls.
+configuration folder (see TROUBLESHOOTING.md). The two brackets and the semicolon are
+commands of the game: change them in Preferences, Controls.
 
 ### Speech and help
 
@@ -21,8 +21,8 @@ change them in Preferences, Controls.
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- Control+F2: load the complete key reference (screen, accessibility and game keys)
-  into the review cursor.
+- ; (semicolon): in the preferences, the gamerules and the list of controls profiles, in
+  place of F2: the screen, what is chosen, and what you can do there.
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
@@ -130,7 +130,7 @@ Delete in trading and hiring, and Control plus U, I or C in the shops.
 
 These are the keys of the controls profile "Classic (Arrow Keys)". Unless you chose a
 profile yourself you have "Screen reader (WASD)", where W, A, S and D steer and F12 is
-fast forward: Control+F2 lists its keys. Preferences, Controls, E chooses another.
+fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Flight
 
@@ -176,7 +176,7 @@ fast forward: Control+F2 lists its keys. Preferences, Controls, E chooses anothe
 ### Planet
 
 - Up / Down arrows (added): move through the planet's options; Enter selects the
-  option. Home and End go to the first and last option.
+  option.
 - T trading, J job board, B bank, P spaceport, S shipyard, O outfitter,
   H hire crew, I player info, M map, D depart. (Only services that exist on
   the planet are offered; F2 tells you which.)
@@ -334,8 +334,8 @@ fast forward: Control+F2 lists its keys. Preferences, Controls, E chooses anothe
 
 ### Main menu, load panel, new pilot, preferences
 
-- Main menu: Up / Down arrows (added) move through the options and Enter selects one;
-  Home and End go to the first and last. The letter keys also work: E enter ship,
+- Main menu: Up / Down arrows (added) move through the options and Enter selects one.
+  The letter keys also work: E enter ship,
   N new pilot, L or M load and save, P preferences, G gamerules, Q quit. (In the
   original game Up and Down only changed the speed of the scrolling credits.)
 - Load and save: Left pilots, Right saved games, Up / Down choose, L load,
@@ -346,8 +346,7 @@ fast forward: Control+F2 lists its keys. Preferences, Controls, E chooses anothe
   Enter changes (on Controls, then press the new key), X or Delete clears a key
   or puts a setting back to its default,
   N / R change page, B back.
-- Plugins page: opening it says how many plugins are installed and enabled. Up / Down
-  read each plugin's name, version and state (enabled, disabled, or a change waiting
-  for a restart). Enter turns the selected plugin on or off; the game applies it the
-  next time it starts. Control+Down lists all installed plugins with their state.
+- Plugins page: Up / Down read each plugin's name and whether it is on; the semicolon
+  adds its version and description. Enter turns the selected plugin on or off; the game
+  applies it the next time it starts, and says so.
 - Audio page (added): Up / Down choose a volume, Left / Right change it by 10 percent.

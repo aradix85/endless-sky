@@ -16,7 +16,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Capture.h"
 
 #include "../Color.h"
-#include "../Point.h"
 #include "../Rectangle.h"
 
 #include <algorithm>
@@ -37,7 +36,7 @@ namespace {
 		}
 	}
 
-	Picture::Area Place(const Rectangle &area)
+	Picture::Place Place(const Rectangle &area)
 	{
 		return {area.Left(), area.Top(), area.Width(), area.Height()};
 	}
@@ -84,15 +83,18 @@ void Capture::Into(const RenderBuffer *buffer)
 
 
 
-void Capture::Buffer(const RenderBuffer *buffer, const Point &center)
+void Capture::Buffer(const RenderBuffer *buffer, const Rectangle &shown, const Point &middle)
 {
-	const Picture &from = buffers[buffer];
+	const Point offset = shown.Center() - middle;
+	Picture from = buffers[buffer];
+	for(Picture::Text &text : from.texts)
+		text.isInSight = shown.Contains(Point(text.x, text.y) + offset);
 	Picture &to = Current();
-	Add(to.texts, from.texts, center);
-	Add(to.areas, from.areas, center);
-	Add(to.buttons, from.buttons, center);
-	Add(to.sprites, from.sprites, center);
-	to.bars.insert(to.bars.end(), from.bars.begin(), from.bars.end());
+	Add(to.texts, from.texts, offset);
+	Add(to.areas, from.areas, offset);
+	Add(to.buttons, from.buttons, offset);
+	Add(to.sprites, from.sprites, offset);
+	Add(to.bars, from.bars, offset);
 }
 
 
@@ -104,30 +106,30 @@ void Capture::Forget(const RenderBuffer *buffer)
 
 
 
-Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color)
+Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color, bool isWrapped)
 {
 	const float *red = color.Get();
 	const float brightness = max({*red, *next(red), *next(red, 2)});
 	// The game also draws what is empty, such as the name of a system that the player does not know; and what is black
 	// is the shadow of the same text that comes over it.
 	if(!depth && !text.empty() && brightness > 0.f)
-		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text});
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, isWrapped});
 	return Whole(depth);
 }
 
 
 
-void Capture::Area(const Rectangle &area)
+void Capture::Area(const Rectangle &area, const Color &color)
 {
-	Current().areas.push_back(Place(area));
+	Current().areas.push_back({Place(area), color.TrueName()});
 }
 
 
 
-void Capture::Button(const string &label, char key, bool isActive, const Rectangle &area)
+void Capture::Button(const string &label, char key, bool isActive, const Rectangle &area, bool isChosen)
 {
 	if(!label.empty())
-		Current().buttons.push_back({Place(area), label, key, isActive});
+		Current().buttons.push_back({Place(area), label, key, isActive, isChosen});
 }
 
 
@@ -139,9 +141,9 @@ void Capture::Sprite(const string &name, const Rectangle &area)
 
 
 
-void Capture::Bar(const string &name, double value)
+void Capture::Bar(const string &name, double value, const Rectangle &area)
 {
-	Current().bars.push_back({name, value});
+	Current().bars.push_back({Place(area), name, value});
 }
 
 

@@ -46,16 +46,16 @@ namespace {
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness);
+			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness, it.isWrapped ? 1 : 0, it.isInSight ? 1 : 0);
 		for(const Picture::Area &it : picture.areas)
-			out.Write("area", it.x, it.y, it.width, it.height);
+			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)
 			out.Write("button", Questions::Token(it.label), Questions::Token(string(1, it.key)), it.isActive ? 1 : 0,
-				it.x, it.y, it.width, it.height);
+				it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
 		for(const Picture::Sprite &it : picture.sprites)
 			out.Write("sprite", it.name, it.x, it.y, it.width, it.height);
 		for(const Picture::Bar &it : picture.bars)
-			out.Write("bar", it.name, it.value);
+			out.Write("bar", it.name, it.value, it.x, it.y, it.width, it.height);
 	}
 
 	// Start a node for something in space; its properties follow as children.

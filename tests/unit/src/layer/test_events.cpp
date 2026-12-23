@@ -21,13 +21,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // ... and any system includes needed for the test file.
 #include "controls.h"
 #include "../../../../source/GameData.h"
-#include "../../../../source/PlayerInfo.h"
-#include "../../../../source/image/SpriteLoadManager.h"
-#include "../../../../source/TaskQueue.h"
-#include "../../../../source/UniverseObjects.h"
+#include "universe.h"
 
-#include <filesystem>
-#include <random>
 #include <string>
 #include <vector>
 
@@ -35,21 +30,6 @@ namespace { // test namespace
 
 // #region mock data
 using Texts = std::vector<std::string>;
-
-// The sentences of the layer, loaded as the game does it; and nothing else of what it loads.
-void Load(UniverseObjects &universe)
-{
-	const std::filesystem::path folder = std::filesystem::temp_directory_path()
-		/ ("endless sky test_events " + std::to_string(std::random_device()()));
-	std::filesystem::create_directories(folder / "data");
-	std::filesystem::copy_file("../data/_ui/layer.txt", folder / "data" / "layer.txt");
-	const PlayerInfo player;
-	const std::vector<std::filesystem::path> sources = {folder};
-	TaskQueue queue;
-	SpriteLoadManager::Init(queue, {});
-	universe.Load(queue, sources, player, nullptr).wait();
-	std::filesystem::remove_all(folder);
-}
 // #endregion mock data
 
 

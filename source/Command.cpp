@@ -126,6 +126,7 @@ const Command Command::AUTOSTEER(ONE << 38, "Auto steer");
 // Accessibility: numbered from the last place down, so that the game can go on from below.
 const Command Command::READ_BACK(ONE << 63, "Repeat what was said");
 const Command Command::READ_FORWARD(ONE << 62, "Repeat what came after");
+const Command Command::WHERE(ONE << 61, "Say where you are");
 
 // These commands are not in the preferences panel, and do not have keys
 // assigned to them, but may have descriptions as needed to facilitate

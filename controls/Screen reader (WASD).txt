@@ -34,5 +34,6 @@ Pause 19
 "Fleet: Scan my target" 0
 "Fleet: Toggle ammo usage" 24
 "Auto steer" 0
+"Say where you are" 51
 "Repeat what was said" 47
 "Repeat what came after" 48

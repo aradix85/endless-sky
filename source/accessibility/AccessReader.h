@@ -85,10 +85,6 @@ public:
 	// Whether the review list should be kept between key presses (true for
 	// lists whose order is not stable, such as distance-sorted objects).
 	virtual bool KeepReview() const;
-	// True while the screen needs every key (for example while waiting for
-	// a key to bind in the controls settings); unmodified accessibility keys
-	// are then passed to the game.
-	virtual bool WantsRawKeys();
 
 	Panel &GetPanel() const;
 	// Set by the manager once OnOpen() has been called.
@@ -110,12 +106,10 @@ protected:
 	// Run a callback after the given number of frames (for values that are
 	// only updated when the screen is redrawn).
 	void Later(int frames, std::function<void()> callback);
-	// Up, Down, Home and End move through the screen's buttons and Enter presses
-	// the selected one (for screens where the game does not use these keys).
+	// Up and Down move through the screen's buttons and Enter presses the one
+	// that was read last (for screens where the game does not use these keys).
 	// Returns true if the key was used.
 	bool NavigateButtons(int32_t key);
-	// Spoken label of a button for the button navigation.
-	std::string ButtonLabel(int index, int count, const std::string &text, char key, bool active) const;
 
 
 protected:
@@ -123,7 +117,6 @@ protected:
 
 private:
 	std::vector<std::pair<int, std::function<void()>>> deferred;
-	int buttonIndex = -1;
 };
 
 

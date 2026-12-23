@@ -50,8 +50,8 @@ public:
 	// Deliver a key press to the active UI as if typed by the player.
 	static bool PressKey(int32_t key, uint16_t mod = 0);
 
-	// Replace the review cursor contents with a custom list (for example the
-	// key reference). It is discarded when the screen changes.
+	// Replace the review cursor contents with a custom list. It is discarded
+	// when the screen changes.
 	static void LoadReview(const std::string &title, std::vector<ReviewGroup> groups);
 
 	// Audio cue settings.

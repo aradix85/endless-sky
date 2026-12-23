@@ -59,6 +59,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Picture.h
 	layer/Read.cpp
 	layer/Read.h
+	layer/Reader.cpp
+	layer/Reader.h
 	layer/Voice.cpp
 	layer/Voice.h
 	AI.cpp

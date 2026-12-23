@@ -54,9 +54,9 @@ TEST_CASE( "Our controls are those of the game with ours beside them, and fast f
 		if(!game.contains(name) || game.at(name) != key)
 			other.insert(name);
 	const std::set<std::string> expected = {
-		"\"Repeat what came after\"", "\"Repeat what was said\"", "\"Toggle fast-forward\""};
+		"\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say where you are\"", "\"Toggle fast-forward\""};
 	CHECK( other == expected );
-	CHECK( ours.size() == game.size() + 2 );
+	CHECK( ours.size() == game.size() + 3 );
 }
 
 TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
@@ -66,14 +66,19 @@ TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
 	CHECK( !Command::FASTFORWARD.HasConflict() );
 }
 
+TEST_CASE( "The brackets and the semicolon are ours", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( Keys::Ours('[').Description() == "Repeat what was said" );
+	CHECK( Keys::Ours(']').Description() == "Repeat what came after" );
+	CHECK( Keys::Ours(';').Description() == "Say where you are" );
+}
+
 TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[layer][keys]" ) {
 	LoadControls(SCREEN_READER);
 	CHECK( Keys::AreAllSet() );
-	CHECK( Keys::Ours('[').Description() == "Repeat what was said" );
-	CHECK( Keys::Ours(']').Description() == "Repeat what came after" );
 	std::ostringstream texts;
 	texts << std::ifstream("../data/_ui/layer.txt").rdbuf();
-	for(const Command &command : {Keys::Ours('['), Keys::Ours(']')})
+	for(const Command &command : {Keys::Ours('['), Keys::Ours(']'), Keys::Ours(';')})
 	{
 		CHECK( !command.HasConflict() );
 		CHECK( texts.str().find("tip \"" + command.Description() + "\"") != std::string::npos );

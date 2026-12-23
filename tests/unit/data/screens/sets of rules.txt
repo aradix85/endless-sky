@@ -1,27 +1,27 @@
 opened
 	panel MenuPanel
-		text "_Enter Ship" 402 147 0.75
-		text "_Manage Pilots..." 250 147 0.75
-		text _Quit -300 147 0.75
-		text _Preferences... -465 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		button "_Enter Ship" e 1 401.5 147 67 16
-		button "_Manage Pilots..." m 1 250 147 100 16
-		button _Quit q 1 -300 147 30 16
-		button _Preferences... p 1 -464.5 147 89 16
+		text "_Enter Ship" 402 147 0.75 0 1
+		text "_Manage Pilots..." 250 147 0.75 0 1
+		text _Quit -300 147 0.75 0 1
+		text _Preferences... -465 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		button "_Enter Ship" e 1 401.5 147 67 16 0
+		button "_Manage Pilots..." m 1 250 147 100 16 0
+		button _Quit q 1 -300 147 30 16 0
+		button _Preferences... p 1 -464.5 147 89 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -29,39 +29,40 @@ opened
 		sprite _menu/title -150 -220 300 40
 		sprite "_menu/side panel" -490 -200 260 400
 		sprite "_menu/side panel" 230 -200 260 400
+	panel ""
 	panel LoadPanel
-		text "_New Pilot" -451 147 0.75
-		text _Delete -308 147 0.75
-		text "_Open Saves" -474 187 0.75
-		text "_Add Snapshot" -106 147 0.75
-		text __Remove 49 147 0.25
-		text "_Back to Menu" 256 147 0.75
-		text "_Load Game" 400 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		text "Rich Test" -470 -157 0.69999999
-		text "Rich Test" -110 -157 0.69999999
-		area -475 -159 230 20
-		area -115 -158.95 230 19.9
-		button "_New Pilot" n 1 -451 147 62 16
-		button _Delete d 1 -308 147 46 16
-		button "_Open Saves" o 1 -473.5 187 77 16
-		button "_Add Snapshot" a 1 -105.5 147 91 16
-		button __Remove R 0 49 147 52 16
-		button "_Back to Menu" b 1 256 147 88 16
-		button "_Load Game" l 1 400 147 70 16
+		text "_New Pilot" -451 147 0.75 0 1
+		text _Delete -308 147 0.75 0 1
+		text "_Open Saves" -474 187 0.75 0 1
+		text "_Add Snapshot" -106 147 0.75 0 1
+		text __Remove 49 147 0.25 0 1
+		text "_Back to Menu" 256 147 0.75 0 1
+		text "_Load Game" 400 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		text "Rich Test" -470 -157 0.69999999 0 1
+		text "Rich Test" -110 -157 0.69999999 0 1
+		area -475 -159 230 20 ""
+		area -115 -158.95 230 19.9 ""
+		button "_New Pilot" n 1 -451 147 62 16 0
+		button _Delete d 1 -308 147 46 16 0
+		button "_Open Saves" o 1 -473.5 187 77 16 0
+		button "_Add Snapshot" a 1 -105.5 147 91 16 0
+		button __Remove R 0 49 147 52 16 0
+		button "_Back to Menu" b 1 256 147 88 16 0
+		button "_Load Game" l 1 400 147 70 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -72,31 +73,31 @@ opened
 		sprite "_menu/side panel" 230 -200 260 400
 		sprite "ui/wide button" -490 170 110 50
 	panel StartConditionsPanel
-		text "_Back to Menu" -464 147 0.75
-		text "_Start Game" -321 147 0.75
-		text _Gamerules -470 187 0.75
-		text name: 250 -43 0.5
-		text "Endless Sky" 310 -43 0.75
-		text date: 250 -23 0.5
-		text "Tue, 16 Nov 3013" 310 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 310 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 310 27 0.75
-		text credits: 250 57 0.5
-		text 480,000 310 57 0.75
-		text debt: 250 77 0.5
-		text 480,000 310 77 0.75
-		text "Endless Sky" -470 -158 0.75
-		text "Deep Desire" -470 -138 0.5
-		text "Birthday Surprise" -470 -118 0.5
-		text "Escaping Squalor" -470 -98 0.5
-		text ??? -470 -78 0.5
-		text "You grew up on New Boston, an uninteresting world in the Dirt Belt. You've dreamed of owning a starship ever since your first visit to the spaceport. After years of working at a textile mill, you've saved enough credits to apply for a pilot's license from the Republic. Now you must take out a loan on your first ship...  This is the classic Endless Sky experience. You will begin in debt, and must use your new starship to pay off your mortgage. " -105 -160 0.5
-		area -475 -160 230 20
-		button "_Back to Menu" b 1 -464 147 88 16
-		button "_Start Game" s 1 -321 147 72 16
-		button _Gamerules g 1 -469.5 187 69 16
+		text "_Back to Menu" -464 147 0.75 0 1
+		text "_Start Game" -321 147 0.75 0 1
+		text _Gamerules -470 187 0.75 0 1
+		text name: 250 -43 0.5 0 1
+		text "Endless Sky" 310 -43 0.75 0 1
+		text date: 250 -23 0.5 0 1
+		text "Tue, 16 Nov 3013" 310 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 310 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 310 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 480,000 310 57 0.75 0 1
+		text debt: 250 77 0.5 0 1
+		text 480,000 310 77 0.75 0 1
+		text "Endless Sky" -470 -158 0.75 0 1
+		text "Deep Desire" -470 -138 0.5 0 1
+		text "Birthday Surprise" -470 -118 0.5 0 1
+		text "Escaping Squalor" -470 -98 0.5 0 1
+		text ??? -470 -78 0.5 0 1
+		text "You grew up on New Boston, an uninteresting world in the Dirt Belt. You've dreamed of owning a starship ever since your first visit to the spaceport. After years of working at a textile mill, you've saved enough credits to apply for a pilot's license from the Republic. Now you must take out a loan on your first ship...  This is the classic Endless Sky experience. You will begin in debt, and must use your new starship to pay off your mortgage. " -105 -160 0.5 1 1
+		area -475 -160 230 20 ""
+		button "_Back to Menu" b 1 -464 147 88 16 0
+		button "_Start Game" s 1 -321 147 72 16 0
+		button _Gamerules g 1 -469.5 187 69 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -108,20 +109,20 @@ opened
 		sprite "ui/wide button" -490 170 110 50
 		sprite "scene/new boston" 250 -160 220 110
 	panel GamerulesPanel
-		text "_Back to Menu..." 147 202 0.75
-		text _Gamerules -339 -238 0.5
-		text _Presets -330 -198 0.5
-		text "Gamerule Presets:" -225 -236 0.75
-		text "Additional info" -370 34 0.75
-		text "Click the checkbox next to a preset to activate it." -400 54 0.5
-		text Default -230 -214 0.75
-		text "The default set of gamerules around which the game is developed." 10 -234 0.5
-		area -230 -222 220 1
-		area -400 48 130 1
-		area -230 -216 220 20
-		button "_Back to Menu..." b 1 146.5 202 97 16
-		button _Gamerules g 1 -338.5 -238 69 16
-		button _Presets p 1 -329.5 -198 51 16
+		text "_Back to Menu..." 147 202 0.75 0 1
+		text _Gamerules -339 -238 0.5 0 1
+		text _Presets -330 -198 0.5 0 1
+		text "Gamerule Presets:" -225 -236 0.75 0 1
+		text "Additional info" -370 34 0.75 0 1
+		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 1
+		text Default -230 -214 0.75 0 1
+		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 1
+		area -230 -222 220 1 medium
+		area -400 48 130 1 medium
+		area -230 -216 220 20 faint
+		button "_Back to Menu..." b 1 146.5 202 97 16 0
+		button _Gamerules g 1 -338.5 -238 69 16 0
+		button _Presets p 1 -329.5 -198 51 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -133,28 +134,28 @@ opened
 		sprite "ui/radio selected" -250 -216 20 20
 down
 	panel MenuPanel
-		text "_Enter Ship" 402 147 0.75
-		text "_Manage Pilots..." 250 147 0.75
-		text _Quit -300 147 0.75
-		text _Preferences... -465 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		button "_Enter Ship" e 1 401.5 147 67 16
-		button "_Manage Pilots..." m 1 250 147 100 16
-		button _Quit q 1 -300 147 30 16
-		button _Preferences... p 1 -464.5 147 89 16
+		text "_Enter Ship" 402 147 0.75 0 1
+		text "_Manage Pilots..." 250 147 0.75 0 1
+		text _Quit -300 147 0.75 0 1
+		text _Preferences... -465 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		button "_Enter Ship" e 1 401.5 147 67 16 0
+		button "_Manage Pilots..." m 1 250 147 100 16 0
+		button _Quit q 1 -300 147 30 16 0
+		button _Preferences... p 1 -464.5 147 89 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -163,38 +164,38 @@ down
 		sprite "_menu/side panel" -490 -200 260 400
 		sprite "_menu/side panel" 230 -200 260 400
 	panel LoadPanel
-		text "_New Pilot" -451 147 0.75
-		text _Delete -308 147 0.75
-		text "_Open Saves" -474 187 0.75
-		text "_Add Snapshot" -106 147 0.75
-		text __Remove 49 147 0.25
-		text "_Back to Menu" 256 147 0.75
-		text "_Load Game" 400 147 0.75
-		text pilot: 250 -43 0.5
-		text "Rich Test" 315 -43 0.75
-		text ship: 250 -23 0.5
-		text "Calico Doubt" 315 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 315 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 315 27 0.75
-		text credits: 250 57 0.5
-		text 4.880M 315 57 0.75
-		text date: 250 77 0.5
-		text "Thu, 25 Nov 3013" 315 77 0.75
-		text playtime: 250 97 0.5
-		text 0s 315 97 0.75
-		text "Rich Test" -470 -157 0.69999999
-		text "Rich Test" -110 -157 0.69999999
-		area -475 -159 230 20
-		area -115 -158.95 230 19.9
-		button "_New Pilot" n 1 -451 147 62 16
-		button _Delete d 1 -308 147 46 16
-		button "_Open Saves" o 1 -473.5 187 77 16
-		button "_Add Snapshot" a 1 -105.5 147 91 16
-		button __Remove R 0 49 147 52 16
-		button "_Back to Menu" b 1 256 147 88 16
-		button "_Load Game" l 1 400 147 70 16
+		text "_New Pilot" -451 147 0.75 0 1
+		text _Delete -308 147 0.75 0 1
+		text "_Open Saves" -474 187 0.75 0 1
+		text "_Add Snapshot" -106 147 0.75 0 1
+		text __Remove 49 147 0.25 0 1
+		text "_Back to Menu" 256 147 0.75 0 1
+		text "_Load Game" 400 147 0.75 0 1
+		text pilot: 250 -43 0.5 0 1
+		text "Rich Test" 315 -43 0.75 0 1
+		text ship: 250 -23 0.5 0 1
+		text "Calico Doubt" 315 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 315 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 315 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 4.880M 315 57 0.75 0 1
+		text date: 250 77 0.5 0 1
+		text "Thu, 25 Nov 3013" 315 77 0.75 0 1
+		text playtime: 250 97 0.5 0 1
+		text 0s 315 97 0.75 0 1
+		text "Rich Test" -470 -157 0.69999999 0 1
+		text "Rich Test" -110 -157 0.69999999 0 1
+		area -475 -159 230 20 ""
+		area -115 -158.95 230 19.9 ""
+		button "_New Pilot" n 1 -451 147 62 16 0
+		button _Delete d 1 -308 147 46 16 0
+		button "_Open Saves" o 1 -473.5 187 77 16 0
+		button "_Add Snapshot" a 1 -105.5 147 91 16 0
+		button __Remove R 0 49 147 52 16 0
+		button "_Back to Menu" b 1 256 147 88 16 0
+		button "_Load Game" l 1 400 147 70 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -205,31 +206,31 @@ down
 		sprite "_menu/side panel" 230 -200 260 400
 		sprite "ui/wide button" -490 170 110 50
 	panel StartConditionsPanel
-		text "_Back to Menu" -464 147 0.75
-		text "_Start Game" -321 147 0.75
-		text _Gamerules -470 187 0.75
-		text name: 250 -43 0.5
-		text "Endless Sky" 310 -43 0.75
-		text date: 250 -23 0.5
-		text "Tue, 16 Nov 3013" 310 -23 0.75
-		text planet: 250 7 0.5
-		text "New Boston" 310 7 0.75
-		text system: 250 27 0.5
-		text Rutilicus 310 27 0.75
-		text credits: 250 57 0.5
-		text 480,000 310 57 0.75
-		text debt: 250 77 0.5
-		text 480,000 310 77 0.75
-		text "Endless Sky" -470 -158 0.75
-		text "Deep Desire" -470 -138 0.5
-		text "Birthday Surprise" -470 -118 0.5
-		text "Escaping Squalor" -470 -98 0.5
-		text ??? -470 -78 0.5
-		text "You grew up on New Boston, an uninteresting world in the Dirt Belt. You've dreamed of owning a starship ever since your first visit to the spaceport. After years of working at a textile mill, you've saved enough credits to apply for a pilot's license from the Republic. Now you must take out a loan on your first ship...  This is the classic Endless Sky experience. You will begin in debt, and must use your new starship to pay off your mortgage. " -105 -160 0.5
-		area -475 -160 230 20
-		button "_Back to Menu" b 1 -464 147 88 16
-		button "_Start Game" s 1 -321 147 72 16
-		button _Gamerules g 1 -469.5 187 69 16
+		text "_Back to Menu" -464 147 0.75 0 1
+		text "_Start Game" -321 147 0.75 0 1
+		text _Gamerules -470 187 0.75 0 1
+		text name: 250 -43 0.5 0 1
+		text "Endless Sky" 310 -43 0.75 0 1
+		text date: 250 -23 0.5 0 1
+		text "Tue, 16 Nov 3013" 310 -23 0.75 0 1
+		text planet: 250 7 0.5 0 1
+		text "New Boston" 310 7 0.75 0 1
+		text system: 250 27 0.5 0 1
+		text Rutilicus 310 27 0.75 0 1
+		text credits: 250 57 0.5 0 1
+		text 480,000 310 57 0.75 0 1
+		text debt: 250 77 0.5 0 1
+		text 480,000 310 77 0.75 0 1
+		text "Endless Sky" -470 -158 0.75 0 1
+		text "Deep Desire" -470 -138 0.5 0 1
+		text "Birthday Surprise" -470 -118 0.5 0 1
+		text "Escaping Squalor" -470 -98 0.5 0 1
+		text ??? -470 -78 0.5 0 1
+		text "You grew up on New Boston, an uninteresting world in the Dirt Belt. You've dreamed of owning a starship ever since your first visit to the spaceport. After years of working at a textile mill, you've saved enough credits to apply for a pilot's license from the Republic. Now you must take out a loan on your first ship...  This is the classic Endless Sky experience. You will begin in debt, and must use your new starship to pay off your mortgage. " -105 -160 0.5 1 1
+		area -475 -160 230 20 ""
+		button "_Back to Menu" b 1 -464 147 88 16 0
+		button "_Start Game" s 1 -321 147 72 16 0
+		button _Gamerules g 1 -469.5 187 69 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60
@@ -241,20 +242,20 @@ down
 		sprite "ui/wide button" -490 170 110 50
 		sprite "scene/new boston" 250 -160 220 110
 	panel GamerulesPanel
-		text "_Back to Menu..." 147 202 0.75
-		text _Gamerules -339 -238 0.5
-		text _Presets -330 -198 0.5
-		text "Gamerule Presets:" -225 -236 0.75
-		text "Additional info" -370 34 0.75
-		text "Click the checkbox next to a preset to activate it." -400 54 0.5
-		text Default -230 -214 0.75
-		text "The default set of gamerules around which the game is developed." 10 -234 0.5
-		area -230 -222 220 1
-		area -400 48 130 1
-		area -230 -216 220 20
-		button "_Back to Menu..." b 1 146.5 202 97 16
-		button _Gamerules g 1 -338.5 -238 69 16
-		button _Presets p 1 -329.5 -198 51 16
+		text "_Back to Menu..." 147 202 0.75 0 1
+		text _Gamerules -339 -238 0.5 0 1
+		text _Presets -330 -198 0.5 0 1
+		text "Gamerule Presets:" -225 -236 0.75 0 1
+		text "Additional info" -370 34 0.75 0 1
+		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 1
+		text Default -230 -214 0.75 0 1
+		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 1
+		area -230 -222 220 1 medium
+		area -400 48 130 1 medium
+		area -230 -216 220 20 faint
+		button "_Back to Menu..." b 1 146.5 202 97 16 0
+		button _Gamerules g 1 -338.5 -238 69 16 0
+		button _Presets p 1 -329.5 -198 51 16 0
 		sprite _menu/g5 -44 -324 88 88
 		sprite _menu/forest2 -95 185 190 190
 		sprite _menu/oberon 110 150 60 60

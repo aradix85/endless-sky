@@ -23,6 +23,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // What is drawn on one screen, as plain data: Capture fills it, Read reads it. All of it stands in the order in which
 // it was drawn, and its place is that of its top left corner.
 struct Picture {
+	struct Place {
+		double x = 0.;
+		double y = 0.;
+		double width = 0.;
+		double height = 0.;
+	};
+
 	struct Text {
 		// In whole points, as the font draws it.
 		double x = 0.;
@@ -30,29 +37,34 @@ struct Picture {
 		// From 0 to 1. What is chosen or can be used is often only brighter than the rest.
 		double brightness = 0.;
 		std::string text;
+		// Broken off into lines by the game: something to read through, and no part of a list.
+		bool isWrapped = false;
+		// Not if it begins where a list that scrolls does not show it.
+		bool isInSight = true;
 	};
 
-	// Filled with a colour. The chosen row of a list has one behind it, and that may be a black one.
-	struct Area {
-		double x = 0.;
-		double y = 0.;
-		double width = 0.;
-		double height = 0.;
+	// Filled with a colour, by the name that it has in the data of the game. The chosen row of a list has one behind it,
+	// and that may be a black one.
+	struct Area : Place {
+		std::string color;
 	};
 
 	// Its place is that of its label, which is one of the texts as well.
-	struct Button : Area {
+	struct Button : Place {
 		std::string label;
+		// None in a dialog: there one button is chosen, and the key that confirms presses that one.
 		char key = '\0';
 		bool isActive = true;
+		// Or, if it has a key: the player is on the page that it leads to.
+		bool isChosen = false;
 	};
 
-	struct Sprite : Area {
+	struct Sprite : Place {
 		std::string name;
 	};
 
 	// A bar or a ring, and how full it is: from 0 to 1.
-	struct Bar {
+	struct Bar : Place {
 		std::string name;
 		double value = 0.;
 	};
