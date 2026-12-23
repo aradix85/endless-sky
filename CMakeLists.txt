@@ -256,7 +256,7 @@ if(APPLE AND ES_CREATE_BUNDLE)
 	# MacOS bundles are a bit special and need every resource specified when
 	# creating the executable.
 	# NOTE: This means that a reconfigure is needed if any assets are added/removed!
-	foreach(folder "data" "images" "shaders" "sounds")
+	foreach(folder "controls" "data" "images" "shaders" "sounds")
 		file(GLOB_RECURSE RESOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${folder}/*")
 		target_sources(EndlessSky PRIVATE "${RESOURCES}")
 
@@ -283,8 +283,7 @@ if(APPLE AND ES_CREATE_BUNDLE)
 		WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
 
 	# Now do the same to standalone files.
-	foreach(file "license.txt" "controls/Classic (Arrow Keys).txt" "controls/Modern (WASD).txt"
-			"credits.txt" "copyright" "changelog" "icons/endless-sky.icns")
+	foreach(file "license.txt" "credits.txt" "copyright" "changelog" "icons/endless-sky.icns")
 		target_sources(EndlessSky PRIVATE ${file})
 		set_source_files_properties(${file} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/")
 	endforeach()
@@ -334,14 +333,13 @@ elseif(WIN32)
 	# The MinGW DLLs needed were already installed above, and vcpkg installs the library DLLs.
 
 	# Install the resource files.
+	install(DIRECTORY controls DESTINATION .)
 	install(DIRECTORY data DESTINATION .)
 	install(DIRECTORY images DESTINATION .)
 	install(DIRECTORY nvda DESTINATION .)
 	install(DIRECTORY shaders DESTINATION .)
 	install(DIRECTORY sounds DESTINATION .)
 	install(FILES credits.txt DESTINATION .)
-	install(FILES "controls/Classic (Arrow Keys).txt" DESTINATION .)
-	install(FILES "controls/Modern (WASD).txt" DESTINATION .)
 	install(FILES copyright DESTINATION .)
 	install(FILES changelog DESTINATION .)
 	install(FILES license.txt DESTINATION .)
@@ -391,13 +389,12 @@ elseif(UNIX)
 	install(FILES ${CMAKE_CURRENT_BINARY_DIR}/endless-sky.6.gz DESTINATION share/man/man6)
 
 	# Install the resource files.
+	install(DIRECTORY controls DESTINATION share/games/endless-sky)
 	install(DIRECTORY data DESTINATION share/games/endless-sky)
 	install(DIRECTORY images DESTINATION share/games/endless-sky)
 	install(DIRECTORY shaders DESTINATION share/games/endless-sky)
 	install(DIRECTORY sounds DESTINATION share/games/endless-sky)
 	install(FILES credits.txt DESTINATION share/games/endless-sky)
-	install(FILES "controls/Classic (Arrow Keys).txt" DESTINATION share/games/endless-sky)
-	install(FILES "controls/Modern (WASD).txt" DESTINATION share/games/endless-sky)
 	install(FILES copyright DESTINATION share/doc/endless-sky)
 	install(FILES changelog DESTINATION share/doc/endless-sky)
 	install(FILES license.txt DESTINATION share/doc/endless-sky)
