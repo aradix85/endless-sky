@@ -491,7 +491,7 @@ void PreferencesPanel::DrawControls()
 	if(selected != oldSelected)
 		latest = selected;
 	if(hover != oldHover)
-		latest = hover;
+		latest = hover < 0 ? selected : hover;
 
 	oldSelected = selected;
 	oldHover = hover;
@@ -835,6 +835,9 @@ void PreferencesPanel::DrawSettings()
 		// Temporarily reset the row's size so the click zone can cover the entire preference.
 		table.SetHighlight(-120, 120);
 		prefZones.emplace_back(table.GetCenterPoint(), table.GetRowSize(), setting);
+		// The page may have been left and opened again.
+		if(setting == selectedItem)
+			selected = prefZones.size() - 1;
 
 		const string &displayName = Preferences::DisplayName(setting);
 		if(setting == hoverItem)
@@ -857,8 +860,7 @@ void PreferencesPanel::DrawSettings()
 	}
 
 	// Sync the currently selected item after the preferences map has been populated.
-	if(selectedItem.empty())
-		selectedItem = prefZones.at(selected).Value();
+	selectedItem = prefZones.at(selected).Value();
 }
 
 
@@ -899,6 +901,8 @@ void PreferencesPanel::DrawPlugins()
 		pluginZones.emplace_back(pluginListBox.Center() + table.GetCenterPoint(), table.GetRowSize(), plugin.name);
 
 		bool isSelected = (plugin.name == selectedPlugin);
+		if(isSelected)
+			selected = pluginZones.size() - 1;
 		if(isSelected || plugin.name == hoverItem)
 			table.DrawHighlight(back);
 
@@ -1180,8 +1184,8 @@ void PreferencesPanel::HandleConfirm()
 	switch(page)
 	{
 	case 'c':
-		editing = selected;
-		GetUI().SetCaptureAllKeyboardInput(true);
+		// The same as a click, which warns before the key of the menu is changed.
+		Click(zones[selected].Center().X(), zones[selected].Center().Y(), MouseButton::LEFT, 1);
 		break;
 	case 's':
 		HandleSettingsString(selectedItem);

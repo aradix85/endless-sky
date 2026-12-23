@@ -8,9 +8,11 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **mod**: The one reader for all screens begins, on the preferences, the game rules and the list of controls profiles. There titles and descriptions are said now,
+- **game**: In the preferences and the game rules X works on the chosen row also before an arrow was pressed; it took the key of another command, or did
+  nothing. After coming back to a page the arrows go on from the chosen row, and Enter warns, as a click does, before the key of the menu is changed.
+- **mod** 220fe35d: The one reader for all screens begins, on the preferences, the game rules and the list of controls profiles. There titles and descriptions are said now,
   and the semicolon says where you are and what you can do, in place of F2. Control+F2 is gone, for the screen of the controls lists the keys.
-- **mod**: On the planet and in the main menu Enter presses the button that was read; when the buttons had changed it could press another. Home and End
+- **mod** 220fe35d: On the planet and in the main menu Enter presses the button that was read; when the buttons had changed it could press another. Home and End
   are gone there.
 - **game**: Shift+R removes a saved game and Shift+D disowns a ship, as their buttons do; only the mouse could.
 - **mod**: The help of each screen (F2) is laid beside what the game does. It names the brackets, says that C on the map calls off where the escorts

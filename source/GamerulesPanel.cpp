@@ -304,7 +304,7 @@ void GamerulesPanel::DrawGamerules()
 	if(selectedIndex != oldSelectedIndex)
 		latestIndex = selectedIndex;
 	if(hoverIndex != oldHoverIndex)
-		latestIndex = hoverIndex;
+		latestIndex = hoverIndex < 0 ? selectedIndex : hoverIndex;
 
 	oldSelectedIndex = selectedIndex;
 	oldHoverIndex = hoverIndex;
@@ -453,6 +453,9 @@ void GamerulesPanel::DrawGamerules()
 		// Temporarily reset the row's size so the click zone can cover the entire gamerule.
 		table.SetHighlight(-120, 120);
 		gameruleZones.emplace_back(table.GetCenterPoint(), table.GetRowSize(), rule);
+		// The page may have been left and opened again.
+		if(rule == selectedItem)
+			selectedIndex = gameruleZones.size() - 1;
 
 		const string &displayName = gamerules.DisplayName(rule);
 		if(rule == hoverItem)
@@ -473,8 +476,7 @@ void GamerulesPanel::DrawGamerules()
 	}
 
 	// Sync the currently selected item after the gamerules map has been populated.
-	if(selectedItem.empty())
-		selectedItem = gameruleZones.at(selectedIndex).Value();
+	selectedItem = gameruleZones.at(selectedIndex).Value();
 }
 
 
@@ -514,6 +516,8 @@ void GamerulesPanel::DrawPresets()
 		presetZones.emplace_back(presetListBox.Center() + table.GetCenterPoint(), table.GetRowSize(), name);
 
 		bool isSelected = (name == selectedPreset);
+		if(isSelected)
+			selectedIndex = presetZones.size() - 1;
 		if(isSelected || name == hoverItem)
 			table.DrawHighlight(back);
 
