@@ -900,8 +900,8 @@ namespace {
 		string compass = AccessFormat::CompassDirection(flagship.Facing().Unit());
 		Command keys;
 		keys.ReadKeyboard();
-		// Shift+Down is the autopilot stop, which turns the ship by itself.
-		// Shift may be let go a moment before Down, so remember the whole press.
+		// Shift with reverse is the autopilot stop, which turns the ship by itself.
+		// Shift may be let go a moment before it, so remember the whole press.
 		static bool stopPress = false;
 		if(!keys.Has(Command::BACK))
 			stopPress = false;
@@ -909,16 +909,18 @@ namespace {
 			stopPress = true;
 		bool turning = keys.Has(Command::LEFT) || keys.Has(Command::RIGHT)
 			|| (keys.Has(Command::BACK) && !stopPress);
-		// Down is not a brake: without reverse thrusters it turns the ship
+		// Reverse is not a brake: without reverse thrusters it turns the ship
 		// around. Explain that once, the first time it is used.
 		static bool backHintSaid = false;
 		if(keys.Has(Command::BACK) && !stopPress && !backHintSaid && !flagship.IsHyperspacing())
 		{
 			backHintSaid = true;
-			AccessContext::Say(flagship.Attributes().Get("reverse thrust")
-				? "Down fires your reverse thrusters, slowing you down or moving you backward."
-				: "Down does not brake: it turns your ship to face against its motion. Then Up slows you down. "
-					"Shift+Down stops the ship by itself.");
+			const string back = AccessFormat::FriendlyKey(Command::BACK.KeyName());
+			AccessContext::Say(back + (flagship.Attributes().Get("reverse thrust")
+				? " fires your reverse thrusters, slowing you down or moving you backward."
+				: " does not brake: it turns your ship to face against its motion. Then "
+					+ AccessFormat::FriendlyKey(Command::FORWARD.KeyName()) + " slows you down. Shift+" + back
+					+ " stops the ship by itself."));
 		}
 		double speed = Speed(flagship);
 		double top = flagship.MaxVelocity() * 60.;
@@ -1218,7 +1220,7 @@ string AccessFlight::Motion()
 	if(flagship->IsReversing())
 		text += " Reverse thrust.";
 	if(speed >= 2.)
-		text += " Shift+Down to stop.";
+		text += " Shift+" + AccessFormat::FriendlyKey(Command::BACK.KeyName()) + " to stop.";
 	return text;
 }
 
@@ -1404,7 +1406,8 @@ bool AccessFlight::OnGameMessage(const string &text)
 	if(name == "selected star system")
 		name = "unexplored system";
 	AccessContext::Say("Warning: no route planned. Your ship is about to jump to the " + name
-		+ " ahead of you, which is not on a route. Press an arrow key now to cancel.");
+		+ " ahead of you, which is not on a route. Press " + AccessFormat::FriendlyKey(Command::BACK.KeyName())
+		+ " now to cancel.");
 	return true;
 }
 

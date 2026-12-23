@@ -8,7 +8,9 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **mod**: The brackets repeat what was said and go forward again, in place of Control+Page Up and Control+Page Down. They are commands of the game,
+- **mod**: How to stop the ship, and how to call off a jump without a route, is said with the keys that are set. It still named the arrows, which
+  steer no more since WASD is the default.
+- **mod** d4081654: The brackets repeat what was said and go forward again, in place of Control+Page Up and Control+Page Down. They are commands of the game,
   in a controls profile of our own, "Screen reader (WASD)"; in it F12 is fast forward and Caps Lock is left to NVDA. Who never saved or chose a
   profile gets it, and who did hears that his lacks them.
 - **game** 654ee752: Once installed, the game had no key for anything and stopped when a set of keys was chosen, for the sets lay outside their folder. Now they are in it.
