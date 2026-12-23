@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // ... and any system includes needed for the test file.
 #include "screens.h"
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,18 @@ Read Buttons(const std::vector<std::string> &labels)
 	for(const std::string &label : labels)
 		picture.buttons.push_back({{}, label, label.front()});
 	return {picture, Words};
+}
+
+// A list with one row, the chosen one, and texts beside it. What is empty is not drawn.
+Picture Goods(const std::string &name, const std::string &price, const std::string &hold,
+	const std::string &beside = {}, const std::string &below = {})
+{
+	Picture picture;
+	picture.texts = {{0., 0., 1., "Commodity"}, {100., 0., 1., "Price"}, {200., 0., 1., "In Hold"}, {0., 30., 1., name},
+		{100., 30., 1., price}, {200., 30., 1., hold}, {400., 0., 1., beside}, {400., 90., 1., below}};
+	erase_if(picture.texts, [](const Picture::Text &text) { return text.text.empty(); });
+	picture.areas = {{{0., 20., 300., 1.}, "medium"}, {{0., 28., 300., 20.}, "faint"}};
+	return picture;
 }
 // #endregion mock data
 
@@ -101,6 +114,9 @@ TEST_CASE( "A row that changes is said again, with what comes up beside it", "[l
 			text = {-31., text.y, text.brightness, "Up"};
 	picture.texts.push_back({40., 157., 1., "(Unsaved control changes)"});
 	CHECK( Shown(reader, picture) == "Forward thrust, Up. (Unsaved control changes)" );
+	CHECK( Shown(reader, picture).empty() );
+	const std::vector<Read::Value> values = Read(picture, Words).values;
+	CHECK( std::ranges::count(values, "(Unsaved control changes)", &Read::Value::text) == 1 );
 }
 
 TEST_CASE( "A text that takes the place of another is not said by itself", "[layer][reader]" ) {
@@ -109,9 +125,107 @@ TEST_CASE( "A text that takes the place of another is not said by itself", "[lay
 	Picture picture = Kept("plugins", "opened");
 	Shown(reader, picture);
 	for(Picture::Text &text : picture.texts)
-		if(text.isWrapped)
+		if(text.text.starts_with("Version"))
 			text.text = "Another description.";
 	CHECK( Shown(reader, picture).empty() );
+}
+
+TEST_CASE( "What comes up with another row waits until it is asked for", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	Shown(reader, Goods("Food", "307", "1"));
+	CHECK( Shown(reader, Goods("Metal", "471", "4", "Sold here.")) == "Metal, Price 471, In Hold 4" );
+	const Read full(Goods("Metal", "471", "4", "Sold here.", "You are full."), Words);
+	CHECK( reader.Step(full) == "You are full." );
+	const std::vector<std::string> values = {"Price 471", "In Hold 4", "Sold here.", "You are full.", ""};
+	for(const std::string &value : values)
+		CHECK( reader.Value(full, true) == value );
+}
+
+TEST_CASE( "The values are walked to the end, and back to the whole row", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("Preferences");
+	Shown(reader, Kept("settings", "opened"));
+	const Read settings(Kept("settings", "opened"), Words);
+	CHECK( reader.Value(settings, false).empty() );
+	CHECK( reader.Value(settings, true) == "100" );
+	const std::string hint = "Additional info. Press 'x' over a setting to reset it to its default value.";
+	CHECK( reader.Value(settings, true) == hint );
+	CHECK( reader.Value(settings, true) == "Master volume, 13 percent" );
+	CHECK( reader.Value(settings, true).empty() );
+	CHECK( reader.Value(settings, false) == hint );
+	CHECK( reader.Value(settings, false) == "100" );
+	CHECK( reader.Value(settings, false) == "Main zoom factor, 100" );
+	CHECK( reader.Value(settings, false).empty() );
+	// The answers to the keys were all there is to say.
+	CHECK( Shown(reader, Kept("settings", "opened")).empty() );
+}
+
+TEST_CASE( "A value of the row stays for the next one, also after one that has none", "[layer][reader]" ) {
+	const Read food(Goods("Food", "307", "1"), Words);
+	Reader reader;
+	reader.Open("Trading");
+	Shown(reader, Goods("Food", "307", "1"));
+	reader.Value(food, true);
+	CHECK( reader.Value(food, true) == "In Hold 1" );
+	CHECK( Shown(reader, Goods("Metal", "471", "4")) == "Metal, In Hold 4" );
+	CHECK( Shown(reader, Goods("Water", "20", "")) == "Water" );
+	CHECK( Shown(reader, Goods("Food", "307", "1")) == "Food, In Hold 1" );
+	// What a key changes is said whole, and so is the screen when it comes back.
+	CHECK( Shown(reader, Goods("Food", "307", "2")) == "Food, Price 307, In Hold 2" );
+	reader.Open("Trading");
+	CHECK( reader.Step(Read(Goods("Food", "307", "2"), Words)) == "Trading. Commodity. Food, Price 307, In Hold 2" );
+	// Back from where there is none is the whole row again, and then nothing stays.
+	Shown(reader, Goods("Water", "20", ""));
+	CHECK( reader.Value(Read(Goods("Water", "20", ""), Words), false) == "Water, Price 20" );
+	CHECK( Shown(reader, Goods("Metal", "471", "4")) == "Metal, Price 471, In Hold 4" );
+}
+
+TEST_CASE( "What stands beside the list stays only if it is about the row", "[layer][reader]" ) {
+	const auto Last = [](Reader &reader, const Picture &picture) {
+		const Read now(picture, Words);
+		std::string text;
+		for(std::string next = reader.Value(now, true); !next.empty(); next = reader.Value(now, true))
+			text = next;
+		return text;
+	};
+	Reader reader;
+	reader.Open("");
+	Shown(reader, Goods("Food", "307", "1", "To eat."));
+	CHECK( Last(reader, Goods("Food", "307", "1", "To eat.")) == "To eat." );
+	CHECK( Shown(reader, Goods("Metal", "471", "4", "To build with.")) == "Metal, To build with." );
+	CHECK( Shown(reader, Goods("Plastic", "422", "2", "To build with.")) == "Plastic, Price 422, In Hold 2" );
+	CHECK( Shown(reader, Goods("Water", "20", "", "To drink.")) == "Water, To drink." );
+	CHECK( Shown(reader, Goods("Metal", "471", "4")) == "Metal" );
+}
+
+TEST_CASE( "On another page no value stays, and the buttons are said whole", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("Preferences");
+	Shown(reader, Kept("settings", "opened"));
+	CHECK( reader.Value(Read(Kept("settings", "opened"), Words), true) == "100" );
+	CHECK( Shown(reader, Kept("volumes", "opened")) == "Audio. Music, 100 percent" );
+	CHECK( Shown(reader, Kept("settings 2", "opened")) == "Settings. Flagship Behavior. Control ship with mouse, off" );
+	CHECK( reader.Value(Read(Kept("settings 2", "opened"), Words), false).empty() );
+
+	Reader rules;
+	rules.Open("Game rules");
+	Shown(rules, Kept("game rules", "opened"));
+	const Read page(Kept("game rules", "opened"), Words);
+	rules.Value(page, true);
+	rules.Value(page, true);
+	CHECK( Shown(rules, Kept("sets of rules", "opened")) == "Presets. Gamerule Presets: Default, in use" );
+
+	Reader menu;
+	menu.Open("");
+	Shown(menu, Kept("main menu", "opened"));
+	const Read now(Kept("main menu", "opened"), Words);
+	CHECK( menu.Value(now, true) == "pilot: Rich Test" );
+	CHECK( menu.Go(now, true) == "Manage Pilots..., M" );
+	CHECK( Shown(menu, Kept("main menu", "opened")).empty() );
+	CHECK( menu.Value(now, true) == "ship: Calico Doubt" );
+	menu.Value(now, false);
+	CHECK( menu.Value(now, false) == "Manage Pilots..., M" );
 }
 
 TEST_CASE( "Another chosen button is said", "[layer][reader]" ) {
@@ -131,9 +245,8 @@ TEST_CASE( "Where the player is, with everything that can be done there", "[laye
 	Reader reader;
 	reader.Open("Preferences");
 	Shown(reader, Kept("controls", "opened"));
-	const std::string where = "Preferences. Controls. Keyboard Navigation. Key. Forward thrust, W. Press 'x' over "
-		"controls to unbind them. Controls can share the same keybind. Controls, C. Settings, S. Plugins, P. Audio, A. "
-		"Next, N. Previous, R, unavailable. Select Profile, E. Back to Menu..., B";
+	const std::string where = "Preferences. Controls. Keyboard Navigation. Key. Forward thrust, W. Controls, C. "
+		"Settings, S. Plugins, P. Audio, A. Next, N. Previous, R, unavailable. Select Profile, E. Back to Menu..., B";
 	CHECK( reader.Where(Read(Kept("controls", "opened"), Words)) == where );
 }
 

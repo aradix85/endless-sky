@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
+- **game**: The game rules show which of their two pages is open, as the preferences do.
+- **mod**: On the screens that the one reader reads, the period and the comma go through the values one at a time: first those of what is chosen, then what else
+  stands there, such as the description of a plugin. The value stays while you go on through the list; the semicolon leaves these texts out now.
 - **game**: In the preferences and the game rules X works on the chosen row also before an arrow was pressed; it took the key of another command, or did
   nothing. After coming back to a page the arrows go on from the chosen row, and Enter warns, as a click does, before the key of the menu is changed.
 - **mod** 220fe35d: The one reader for all screens begins, on the preferences, the game rules and the list of controls profiles. There titles and descriptions are said now,

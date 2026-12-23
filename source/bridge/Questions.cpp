@@ -46,7 +46,7 @@ namespace {
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness, it.isWrapped ? 1 : 0, it.isInSight ? 1 : 0);
+			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness, it.isInSight ? 1 : 0);
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)

@@ -22,22 +22,24 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
-	bool Has(const vector<Picture::Text> &texts, const Picture::Text &place)
+	bool IsSame(const Read::Value &a, const Read::Value &b)
 	{
-		return ranges::any_of(texts, [&place](const Picture::Text &text) {
-			return text.x == place.x && text.y == place.y; });
+		return a.isInRow == b.isInRow && a.name == b.name && a.number == b.number;
 	}
 
-	// What has come where nothing stood, while everything else is still in its place: the game tells something.
-	string Appeared(const vector<Picture::Text> &before, const vector<Picture::Text> &now)
+	// Of what stands outside the row: what the second one has more, if it has all of the first.
+	string Appeared(const vector<Read::Value> &before, const vector<Read::Value> &now)
 	{
-		if(now.size() <= before.size()
-				|| !ranges::all_of(before, [&now](const Picture::Text &text) { return Has(now, text); }))
-			return {};
+		const auto Has = [](const vector<Read::Value> &values, const string &text) {
+			return ranges::any_of(values, [&text](const Read::Value &value) { return !value.isInRow && value.text == text; });
+		};
 		vector<string> texts;
-		for(const Picture::Text &text : now)
-			if(!Has(before, text))
-				texts.push_back(text.text);
+		for(const Read::Value &value : before)
+			if(!value.isInRow && !Has(now, value.text))
+				return {};
+		for(const Read::Value &value : now)
+			if(!value.isInRow && !Has(before, value.text))
+				texts.push_back(value.text);
 		return Read::Sentences(texts);
 	}
 }
@@ -58,6 +60,8 @@ string Reader::Step(const Read &now)
 	// that is not in it.
 	if(!now.row.empty() || now.page != last.page || now.title != last.title)
 		at.clear();
+	if(now.page != last.page)
+		kept.reset();
 	if(now.row.empty() && now.title.empty() && !At(now) && !now.Things().empty())
 		at = now.Things().front().name;
 	// On the first picture of another page the game may not have chosen a row yet, so only what stands there twice counts.
@@ -72,14 +76,16 @@ string Reader::Step(const Read &now)
 		parts.push_back(state.page);
 	if(isNew || state.title != said.title)
 		parts.push_back(state.title);
-	if(!parts.empty() || state.chosen != said.chosen)
-		parts.push_back(state.chosen);
+	const bool isOther = !isNew && state.thing != said.thing;
+	if(!parts.empty() || isOther || state.chosen != said.chosen)
+		parts.push_back(isOther ? Other(now) : state.chosen);
 	if(!isNew && state.button != said.button)
 		parts.push_back(state.button);
-	if(!isNew && state.page == said.page && state.title == said.title)
-		parts.push_back(Appeared(around, now.around));
+	// What comes with another row, page or title belongs to that; this the game tells by itself.
+	if(!isNew && !isOther && state.page == said.page && state.title == said.title)
+		parts.push_back(Appeared(values, now.values));
 	said = state;
-	around = now.around;
+	values = now.values;
 	isNew = false;
 	return Read::Sentences(parts);
 }
@@ -91,7 +97,6 @@ string Reader::Where(const Read &now) const
 	vector<string> parts = {name, now.page, now.title};
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(Now(now).chosen);
-	parts.push_back(now.prose);
 	for(const Read::Thing &button : now.buttons)
 		parts.push_back(button.text);
 	return Read::Sentences(parts);
@@ -126,8 +131,56 @@ const Read::Thing *Reader::At(const Read &now) const
 
 
 
+string Reader::Value(const Read &now, bool isForward)
+{
+	const auto it = Kept(now);
+	const auto end = now.values.end();
+	if(isForward)
+	{
+		const auto after = it == end ? now.values.begin() : next(it);
+		if(after == end)
+			return {};
+		kept = *after;
+	}
+	else if(!kept)
+		return {};
+	else if(it == end || it == now.values.begin())
+	{
+		kept.reset();
+		return Now(now).chosen;
+	}
+	else
+		kept = *prev(it);
+	return kept->text;
+}
+
+
+
 Reader::State Reader::Now(const Read &now) const
 {
 	const Read::Thing *thing = At(now);
-	return {now.page, now.title, !now.row.empty() || !thing ? now.row : thing->text, now.button};
+	return {now.page, now.title, !now.row.empty() || !thing ? now.row : thing->text, now.thing, now.button};
+}
+
+
+
+vector<Read::Value>::const_iterator Reader::Kept(const Read &now) const
+{
+	return ranges::find_if(now.values, [this](const Read::Value &value) { return kept && IsSame(*kept, value); });
+}
+
+
+
+string Reader::Other(const Read &now)
+{
+	if(!kept || now.row.empty())
+		return Now(now).chosen;
+	const auto it = Kept(now);
+	if(it == now.values.end())
+		return now.thing;
+	// What stands outside the row and is still the same tells nothing about it.
+	if(!it->isInRow && it->text == kept->text)
+		return now.row;
+	kept = *it;
+	return Read::Together({now.thing, it->text});
 }

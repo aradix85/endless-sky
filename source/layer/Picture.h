@@ -37,8 +37,6 @@ struct Picture {
 		// From 0 to 1. What is chosen or can be used is often only brighter than the rest.
 		double brightness = 0.;
 		std::string text;
-		// Broken off into lines by the game: something to read through, and no part of a list.
-		bool isWrapped = false;
 		// Not if it begins where a list that scrolls does not show it.
 		bool isInSight = true;
 	};

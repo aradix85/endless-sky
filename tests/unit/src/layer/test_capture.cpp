@@ -102,7 +102,7 @@ TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][captur
 	Capture capture;
 	capture.On(PANEL);
 	{
-		const auto paragraph = capture.Text("The whole paragraph", Point(), Color(1.f), true);
+		const auto paragraph = capture.Text("The whole paragraph", Point(), Color(1.f));
 		Write(capture, "The");
 		{
 			const auto word = capture.Text("paragraph", Point(), Color(1.f));
@@ -113,9 +113,7 @@ TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][captur
 	Write(capture, "Next");
 	REQUIRE( capture.Of(PANEL)->texts.size() == 2 );
 	CHECK( capture.Of(PANEL)->texts[0].text == "The whole paragraph" );
-	CHECK( capture.Of(PANEL)->texts[0].isWrapped );
 	CHECK( capture.Of(PANEL)->texts[1].text == "Next" );
-	CHECK_FALSE( capture.Of(PANEL)->texts[1].isWrapped );
 }
 
 TEST_CASE( "A text stands where the font draws it, without its shadow", "[layer][capture]" ) {

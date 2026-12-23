@@ -106,14 +106,14 @@ void Capture::Forget(const RenderBuffer *buffer)
 
 
 
-Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color, bool isWrapped)
+Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color)
 {
 	const float *red = color.Get();
 	const float brightness = max({*red, *next(red), *next(red, 2)});
 	// The game also draws what is empty, such as the name of a system that the player does not know; and what is black
 	// is the shadow of the same text that comes over it.
 	if(!depth && !text.empty() && brightness > 0.f)
-		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, isWrapped});
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text});
 	return Whole(depth);
 }
 

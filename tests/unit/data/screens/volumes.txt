@@ -2,22 +2,22 @@ opened
 	panel MenuPanel
 	panel ""
 	panel PreferencesPanel
-		text _Controls -329 -238 0.5 0 1
-		text _Settings -328 -198 0.5 0 1
-		text _Plugins -324 -158 0.5 0 1
-		text _Audio -320 -118 0.75 0 1
-		text Music -149 -236 0.75 0 1
-		text UI -137 -176 0.75 0 1
-		text Anti-Missiles -172 -116 0.75 0 1
-		text Weapons -160 -56 0.75 0 1
-		text Engines -156 4 0.75 0 1
-		text Afterburners -173 64 0.75 0 1
-		text Hyperdrives -168 124 0.75 0 1
-		text Explosions 95 -236 0.75 0 1
-		text Scans 110 -176 0.75 0 1
-		text Environment 89 -116 0.75 0 1
-		text Alerts 109 -56 0.75 0 1
-		text "_Back to Menu..." 147 202 0.75 0 1
+		text _Controls -329 -238 0.5 1
+		text _Settings -328 -198 0.5 1
+		text _Plugins -324 -158 0.5 1
+		text _Audio -320 -118 0.75 1
+		text Music -149 -236 0.75 1
+		text UI -137 -176 0.75 1
+		text Anti-Missiles -172 -116 0.75 1
+		text Weapons -160 -56 0.75 1
+		text Engines -156 4 0.75 1
+		text Afterburners -173 64 0.75 1
+		text Hyperdrives -168 124 0.75 1
+		text Explosions 95 -236 0.75 1
+		text Scans 110 -176 0.75 1
+		text Environment 89 -116 0.75 1
+		text Alerts 109 -56 0.75 1
+		text "_Back to Menu..." 147 202 0.75 1
 		area -222.5 -213.75 210 10.5 "volume bar background"
 		area -222.5 -153.75 210 10.5 "volume bar background"
 		area -222.5 -93.75 210 10.5 "volume bar background"
@@ -71,22 +71,22 @@ down
 	panel MenuPanel
 	panel ""
 	panel PreferencesPanel
-		text _Controls -329 -238 0.5 0 1
-		text _Settings -328 -198 0.5 0 1
-		text _Plugins -324 -158 0.5 0 1
-		text _Audio -320 -118 0.75 0 1
-		text Music -149 -236 0.75 0 1
-		text UI -137 -176 0.75 0 1
-		text Anti-Missiles -172 -116 0.75 0 1
-		text Weapons -160 -56 0.75 0 1
-		text Engines -156 4 0.75 0 1
-		text Afterburners -173 64 0.75 0 1
-		text Hyperdrives -168 124 0.75 0 1
-		text Explosions 95 -236 0.75 0 1
-		text Scans 110 -176 0.75 0 1
-		text Environment 89 -116 0.75 0 1
-		text Alerts 109 -56 0.75 0 1
-		text "_Back to Menu..." 147 202 0.75 0 1
+		text _Controls -329 -238 0.5 1
+		text _Settings -328 -198 0.5 1
+		text _Plugins -324 -158 0.5 1
+		text _Audio -320 -118 0.75 1
+		text Music -149 -236 0.75 1
+		text UI -137 -176 0.75 1
+		text Anti-Missiles -172 -116 0.75 1
+		text Weapons -160 -56 0.75 1
+		text Engines -156 4 0.75 1
+		text Afterburners -173 64 0.75 1
+		text Hyperdrives -168 124 0.75 1
+		text Explosions 95 -236 0.75 1
+		text Scans 110 -176 0.75 1
+		text Environment 89 -116 0.75 1
+		text Alerts 109 -56 0.75 1
+		text "_Back to Menu..." 147 202 0.75 1
 		area -222.5 -213.75 210 10.5 "volume bar background"
 		area -222.5 -153.75 210 10.5 "volume bar background"
 		area -222.5 -93.75 210 10.5 "volume bar background"

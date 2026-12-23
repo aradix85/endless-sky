@@ -1,19 +1,18 @@
 opened
 	panel MainPanel
-		text "New Boston" 34 10 0.3775 0 1
-		text (Republic) 48 29 0.3775 0 1
-		text `Pirate ship "Grey Rose": Don't hurt me! Please!` -790 531 0.97100008 1 1
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.83900005 1 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.83900005 1 1
-		text "You receive 750 credits salary." -790 474 0.83900005 1 1
-		text Rutilicus 834 -533 0.5 0 1
-		text "Fri, 26 Nov 3013" 794 -513 0.5 0 1
-		text "4.878M credits" 795 -493 0.5 0 1
-		text Navigation: -695 -538 0.5 0 1
-		text "no destination" -680 -518 0.5 0 1
-		text "Grey Rose" -868 -163 0.75 0 1
-		text Freighter -865 -143 0.5 0 1
-		text Pirate -855 -123 0.5 0 1
+		text "New Boston" 7 -167 0.3775 1
+		text (Republic) 21 -148 0.3775 1
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90100002 1
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90100002 1
+		text "You receive 750 credits salary." -790 493 0.90100002 1
+		text Rutilicus 834 -533 0.5 1
+		text "Fri, 26 Nov 3013" 794 -513 0.5 1
+		text "4.878M credits" 795 -493 0.5 1
+		text Navigation: -695 -538 0.5 1
+		text "no destination" -680 -518 0.5 1
+		text Remembrance -881 -163 0.75 1
+		text Freighter -865 -143 0.5 1
+		text Pirate -855 -123 0.5 1
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
@@ -34,38 +33,37 @@ opened
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.18921206 -870 533.5 65 0
+		bar "heat high" 0.18840744 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
 		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11772919 -870 503.5 65 0
+		bar "heat high" 0.11747431 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel HailPanel
-		text `Pirate ship "Grey Rose":` -50 -73 0.75 0 1
-		text _Done 232 107 0.75 0 1
-		text "Ask For _Help" -61 107 0.25 0 1
-		text "The guns... they've stopped!" -50 -50 0.5 1 1
+		text `Pirate ship "Remembrance":` -50 -73 0.75 1
+		text _Done 232 107 0.75 1
+		text "Ask For _Help" -61 107 0.25 1
+		text "The guns... they've stopped!" -50 -50 0.5 1
 		area -910 -550 1820 1100 "dialog backdrop"
 		button _Done d 1 232 107 36 16 0
 		button "Ask For _Help" h 0 -60.5 107 81 16 0
 		sprite "ui/hail panel" -300 -140 600 280
 down
 	panel MainPanel
-		text "New Boston" 34 10 0.3775 0 1
-		text (Republic) 48 29 0.3775 0 1
-		text `Pirate ship "Grey Rose": Don't hurt me! Please!` -790 531 0.95800006 1 1
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.82600003 1 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.82600003 1 1
-		text "You receive 750 credits salary." -790 474 0.82600003 1 1
-		text Rutilicus 834 -533 0.5 0 1
-		text "Fri, 26 Nov 3013" 794 -513 0.5 0 1
-		text "4.878M credits" 795 -493 0.5 0 1
-		text Navigation: -695 -538 0.5 0 1
-		text "no destination" -680 -518 0.5 0 1
-		text "Grey Rose" -868 -163 0.75 0 1
-		text Freighter -865 -143 0.5 0 1
-		text Pirate -855 -123 0.5 0 1
+		text "New Boston" 7 -167 0.3775 1
+		text (Republic) 21 -148 0.3775 1
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.88500005 1
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.88500005 1
+		text "You receive 750 credits salary." -790 493 0.88500005 1
+		text Rutilicus 834 -533 0.5 1
+		text "Fri, 26 Nov 3013" 794 -513 0.5 1
+		text "4.878M credits" 795 -493 0.5 1
+		text Navigation: -695 -538 0.5 1
+		text "no destination" -680 -518 0.5 1
+		text Remembrance -881 -163 0.75 1
+		text Freighter -865 -143 0.5 1
+		text Pirate -855 -123 0.5 1
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
@@ -86,18 +84,18 @@ down
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.18921206 -870 533.5 65 0
+		bar "heat high" 0.18840744 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
 		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11772919 -870 503.5 65 0
+		bar "heat high" 0.11747431 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel HailPanel
-		text `Pirate ship "Grey Rose":` -50 -73 0.75 0 1
-		text _Done 232 107 0.75 0 1
-		text "Ask For _Help" -61 107 0.25 0 1
-		text "The guns... they've stopped!" -50 -50 0.5 1 1
+		text `Pirate ship "Remembrance":` -50 -73 0.75 1
+		text _Done 232 107 0.75 1
+		text "Ask For _Help" -61 107 0.25 1
+		text "The guns... they've stopped!" -50 -50 0.5 1
 		area -910 -550 1820 1100 "dialog backdrop"
 		button _Done d 1 232 107 36 16 0
 		button "Ask For _Help" h 0 -60.5 107 81 16 0

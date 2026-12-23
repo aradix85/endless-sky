@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Picture.h"
 
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <string>
@@ -42,6 +43,15 @@ public:
 		Picture::Place place = {};
 	};
 
+	// One thing to know: about what is chosen, or what else the screen shows.
+	struct Value {
+		// The name of its column or its label, if it has one, and how many come before it that have the same.
+		std::string name;
+		std::size_t number = 0;
+		bool isInRow = false;
+		std::string text;
+	};
+
 
 public:
 	// The texts as they stand on the screen: from top to bottom the rows, in each from left to right. The game draws
@@ -49,8 +59,9 @@ public:
 	static std::vector<std::vector<Picture::Text>> Rows(std::vector<Picture::Text> texts);
 	// A sign that stands by itself, or alone between quotes, becomes its name: a screen reader leaves most of them out.
 	static std::string Named(std::string text, const Words &words);
-	// One text of all that is not empty.
+	// One text of all that is not empty: of things that stand by themselves, and of the parts of one thing.
 	static std::string Sentences(const std::vector<std::string> &parts);
+	static std::string Together(const std::vector<std::string> &parts);
 
 	Read(const Picture &picture, const Words &words);
 	// The bars, or where there are none the buttons.
@@ -63,14 +74,13 @@ public:
 	// What stands over the list that the chosen row is in, and the names of its other columns.
 	std::string title;
 	std::vector<std::string> columns;
-	// The row that is chosen, or nothing.
+	// The row that is chosen, or nothing; and what it begins with, which is its name.
 	std::string row;
+	std::string thing;
 	// The button that is chosen in a dialog, or nothing.
 	std::string button;
 	std::vector<Thing> bars;
 	std::vector<Thing> buttons;
-	// What there is to read through.
-	std::string prose;
-	// Every text that is not in the chosen row.
-	std::vector<Picture::Text> around;
+	// First what else stands in the chosen row, then what the arrows, the title and the buttons do not say.
+	std::vector<Value> values;
 };

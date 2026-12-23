@@ -43,8 +43,7 @@ inline Picture Kept(const std::string &screen, const std::string &moment)
 				};
 				const std::string &kind = it.Token(0);
 				if(kind == "text")
-					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.,
-						it.Value(6) != 0.});
+					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.});
 				else if(kind == "area")
 					picture.areas.push_back({Place(1), it.Token(5)});
 				else if(kind == "button")

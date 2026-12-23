@@ -176,7 +176,7 @@ void WrappedText::Draw(const Point &topLeft, const Color &color) const
 	if(words.empty())
 		return;
 
-	const auto whole = Layer::Get().capture.Text(original, topLeft, color, true);
+	const auto whole = Layer::Get().capture.Text(original, topLeft, color);
 	if(truncate == Truncate::NONE)
 		for(const Word &w : words)
 			font->Draw(text.c_str() + w.Index(), w.Pos() + topLeft, color);

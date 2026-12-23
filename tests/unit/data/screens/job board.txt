@@ -2,85 +2,85 @@ opened
 	panel MainPanel
 	panel PlanetPanel
 	panel MissionPanel
-		text Achernar 448 -127 0.30000001 0 1
-		text Adhara -128 -481 0.30000001 0 1
-		text "Al Dhanab" 364 -74 0.30000001 0 1
-		text Albireo 271 222 0.30000001 0 1
-		text Algorel -90 -136 0.30000001 0 1
-		text Alioth -79 34 0.30000001 0 1
-		text Alniyat -150 220 0.30000001 0 1
-		text Alphecca -5 27 0.30000001 0 1
-		text Ankaa 311 -181 0.30000001 0 1
-		text Arcturus -48 -55 0.30000001 0 1
-		text Cebalrai 80 1 0.30000001 0 1
-		text "Delta Capricorni" 256 -79 0.30000001 0 1
-		text "Delta Velorum" -199 -191 0.30000001 0 1
-		text Diphda 279 -220 0.30000001 0 1
-		text Dschubba -57 220 0.30000001 0 1
-		text Holeb -49 6 0.30000001 0 1
-		text Izar -243 -50 0.30000001 0 1
-		text Merak -12 -221 0.30000001 0 1
-		text Mirach 375 -31 0.30000001 0 1
-		text Pollux 76 -277 0.30000001 0 1
-		text Rutilicus 6 -8 0.60000002 0 1
-		text Sarin -129 12 0.30000001 0 1
-		text Schedar 448 -52 0.30000001 0 1
-		text Talita 22 -307 0.30000001 0 1
-		text Zosma -99 -404 0.30000001 0 1
-		text "Missions available here:" -900 -538 0.75 0 1
-		text "Bulk delivery to Amazon" -900 -513 0.5 0 1
-		text "Bulk delivery to Bounty" -900 -493 0.25 0 1
-		text "Bulk delivery to Muspel" -900 -473 0.25 0 1
-		text "Bulk delivery to Tundra" -900 -453 0.25 0 1
-		text "Delivery to Lodestone" -900 -433 0.5 0 1
-		text "Delivery to Martini" -900 -413 0.5 0 1
-		text "Delivery to Memory" -900 -393 0.5 0 1
-		text "Delivery to New Holland" -900 -373 0.5 0 1
-		text "Delivery to Sundrinker" -900 -353 0.5 0 1
-		text "Delivery to Wyvern Station" -900 -333 0.5 0 1
-		text "Escort to Big Sky" -900 -313 0.5 0 1
-		text "Large rush delivery to Poseidos" -900 -293 0.25 0 1
-		text "Large rush delivery to Twinstar" -900 -273 0.25 0 1
-		text "Passenger transport to Hestia" -900 -253 0.5 0 1
-		text "Passenger transport to New Wales" -900 -233 0.5 0 1
-		text "Passenger transport to Tinker" -900 -213 0.5 0 1
-		text "Prisoner transport to Foundry" -900 -193 0.25 0 1
-		text "Prisoner transport to Maker" -900 -173 0.25 0 1
-		text "Rush delivery to Burthen" -900 -153 0.5 0 1
-		text "Rush delivery to Sinter" -900 -133 0.25 0 1
-		text "Transport family to New China" -900 -113 0.25 0 1
-		text "Transport family to Thrall" -900 -93 0.25 0 1
-		text "Transport farmers to Bounty" -900 -73 0.5 0 1
-		text "Transport miners to Placer" -900 -53 0.5 0 1
-		text "Transport workers to Tinker" -900 -33 0.5 0 1
-		text "Wanted interceptor near Rutilicus" -900 -13 0.75 0 1
-		text "Your current missions:" 640 -538 0.75 0 1
-		text "Bring tourists to Twinstar" 640 -513 0.5 0 1
-		text "Delivery to New Tibet" 640 -493 0.5 0 1
-		text "Available job; can accept" -892 447 0.75 0 1
-		text "Too little space to accept" -892 467 0.25 0 1
-		text "Active job; go here to complete" -892 487 0.25 0 1
-		text "Has unfinished requirements" -892 507 0.25 0 1
-		text "System of importance" -892 527 0.25 0 1
-		text "cargo space free:" -185 457 0.5 0 1
-		text "45 tons" -155 477 0.75 0 1
-		text "passenger space:" -56 457 0.5 0 1
-		text "6 bunks" -26 477 0.75 0 1
-		text "today's date:" 89 457 0.5 0 1
-		text "Thu, 25 Nov 3013" 78 477 0.75 0 1
-		text "_Accept Mission" -95 517 0.75 0 1
-		text __Abort 51 517 0.25 0 1
-		text "Selected system: Rutilicus" -84 -543 0.75 0 1
-		text _Shipyards 390 517 0.75 0 1
-		text _Outfitters 487 517 0.75 0 1
-		text M_issions 583 517 0.25 0 1
-		text _Ports 673 517 0.75 0 1
-		text S_tars 754 517 0.75 0 1
-		text _Done 847 517 0.75 0 1
-		text _Find 851 477 0.75 0 1
-		text _+ 880 436 0.75 0 1
-		text _- 842 436 0.75 0 1
-		text "A well armed pirate interceptor named the Abaddon's Wench has been attacking merchants near the Rutilicus system. Destroy it by the 9th of December for payment (50,000 credits)." -190 336 0.75 1 1
+		text Achernar 448 -127 0.30000001 1
+		text Adhara -128 -481 0.30000001 1
+		text "Al Dhanab" 364 -74 0.30000001 1
+		text Albireo 271 222 0.30000001 1
+		text Algorel -90 -136 0.30000001 1
+		text Alioth -79 34 0.30000001 1
+		text Alniyat -150 220 0.30000001 1
+		text Alphecca -5 27 0.30000001 1
+		text Ankaa 311 -181 0.30000001 1
+		text Arcturus -48 -55 0.30000001 1
+		text Cebalrai 80 1 0.30000001 1
+		text "Delta Capricorni" 256 -79 0.30000001 1
+		text "Delta Velorum" -199 -191 0.30000001 1
+		text Diphda 279 -220 0.30000001 1
+		text Dschubba -57 220 0.30000001 1
+		text Holeb -49 6 0.30000001 1
+		text Izar -243 -50 0.30000001 1
+		text Merak -12 -221 0.30000001 1
+		text Mirach 375 -31 0.30000001 1
+		text Pollux 76 -277 0.30000001 1
+		text Rutilicus 6 -8 0.60000002 1
+		text Sarin -129 12 0.30000001 1
+		text Schedar 448 -52 0.30000001 1
+		text Talita 22 -307 0.30000001 1
+		text Zosma -99 -404 0.30000001 1
+		text "Missions available here:" -900 -538 0.75 1
+		text "Bulk delivery to Amazon" -900 -513 0.5 1
+		text "Bulk delivery to Bounty" -900 -493 0.25 1
+		text "Bulk delivery to Muspel" -900 -473 0.25 1
+		text "Bulk delivery to Tundra" -900 -453 0.25 1
+		text "Delivery to Lodestone" -900 -433 0.5 1
+		text "Delivery to Martini" -900 -413 0.5 1
+		text "Delivery to Memory" -900 -393 0.5 1
+		text "Delivery to New Holland" -900 -373 0.5 1
+		text "Delivery to Sundrinker" -900 -353 0.5 1
+		text "Delivery to Wyvern Station" -900 -333 0.5 1
+		text "Escort to Big Sky" -900 -313 0.5 1
+		text "Large rush delivery to Poseidos" -900 -293 0.25 1
+		text "Large rush delivery to Twinstar" -900 -273 0.25 1
+		text "Passenger transport to Hestia" -900 -253 0.5 1
+		text "Passenger transport to New Wales" -900 -233 0.5 1
+		text "Passenger transport to Tinker" -900 -213 0.5 1
+		text "Prisoner transport to Foundry" -900 -193 0.25 1
+		text "Prisoner transport to Maker" -900 -173 0.25 1
+		text "Rush delivery to Burthen" -900 -153 0.5 1
+		text "Rush delivery to Sinter" -900 -133 0.25 1
+		text "Transport family to New China" -900 -113 0.25 1
+		text "Transport family to Thrall" -900 -93 0.25 1
+		text "Transport farmers to Bounty" -900 -73 0.5 1
+		text "Transport miners to Placer" -900 -53 0.5 1
+		text "Transport workers to Tinker" -900 -33 0.5 1
+		text "Wanted interceptor near Rutilicus" -900 -13 0.75 1
+		text "Your current missions:" 640 -538 0.75 1
+		text "Bring tourists to Twinstar" 640 -513 0.5 1
+		text "Delivery to New Tibet" 640 -493 0.5 1
+		text "Available job; can accept" -892 447 0.75 1
+		text "Too little space to accept" -892 467 0.25 1
+		text "Active job; go here to complete" -892 487 0.25 1
+		text "Has unfinished requirements" -892 507 0.25 1
+		text "System of importance" -892 527 0.25 1
+		text "cargo space free:" -185 457 0.5 1
+		text "45 tons" -155 477 0.75 1
+		text "passenger space:" -56 457 0.5 1
+		text "6 bunks" -26 477 0.75 1
+		text "today's date:" 89 457 0.5 1
+		text "Thu, 25 Nov 3013" 78 477 0.75 1
+		text "_Accept Mission" -95 517 0.75 1
+		text __Abort 51 517 0.25 1
+		text "Selected system: Rutilicus" -84 -543 0.75 1
+		text _Shipyards 390 517 0.75 1
+		text _Outfitters 487 517 0.75 1
+		text M_issions 583 517 0.25 1
+		text _Ports 673 517 0.75 1
+		text S_tars 754 517 0.75 1
+		text _Done 847 517 0.75 1
+		text _Find 851 477 0.75 1
+		text _+ 880 436 0.75 1
+		text _- 842 436 0.75 1
+		text "A well armed pirate interceptor named the Abaddon's Wench has been attacking merchants near the Rutilicus system. Destroy it by the 9th of December for payment (50,000 credits)." -190 336 0.75 1
 		area -910 -550 280 560 "map side panel background"
 		area -900 -523.5 270 1 medium
 		area -900 -15 270 20 faint
@@ -139,86 +139,86 @@ down
 	panel MainPanel
 	panel PlanetPanel
 	panel MissionPanel
-		text Achernar 194 -102 0.30000001 0 1
-		text Adhara -382 -456 0.30000001 0 1
-		text "Al Dhanab" 110 -49 0.30000001 0 1
-		text Albireo 17 247 0.30000001 0 1
-		text Algorel -344 -111 0.30000001 0 1
-		text Alioth -333 59 0.30000001 0 1
-		text Alniyat -404 245 0.30000001 0 1
-		text Alphecca -259 52 0.30000001 0 1
-		text Ankaa 57 -156 0.30000001 0 1
-		text Arcturus -302 -30 0.30000001 0 1
-		text Cebalrai -174 26 0.30000001 0 1
-		text "Delta Capricorni" 2 -54 0.30000001 0 1
-		text "Delta Velorum" -453 -166 0.30000001 0 1
-		text Diphda 25 -195 0.30000001 0 1
-		text Dschubba -311 245 0.30000001 0 1
-		text Holeb -303 31 0.30000001 0 1
-		text Izar -497 -25 0.30000001 0 1
-		text Merak -266 -196 0.30000001 0 1
-		text Mirach 121 -6 0.30000001 0 1
-		text Pollux -178 -252 0.30000001 0 1
-		text Rutilicus -248 17 0.60000002 0 1
-		text Sarin -383 37 0.30000001 0 1
-		text Schedar 194 -27 0.60000002 0 1
-		text Talita -232 -282 0.30000001 0 1
-		text Zosma -353 -379 0.30000001 0 1
-		text "Missions available here:" -900 -538 0.75 0 1
-		text "Bulk delivery to Amazon" -900 -513 0.75 0 1
-		text "Bulk delivery to Bounty" -900 -493 0.25 0 1
-		text "Bulk delivery to Muspel" -900 -473 0.25 0 1
-		text "Bulk delivery to Tundra" -900 -453 0.25 0 1
-		text "Delivery to Lodestone" -900 -433 0.5 0 1
-		text "Delivery to Martini" -900 -413 0.5 0 1
-		text "Delivery to Memory" -900 -393 0.5 0 1
-		text "Delivery to New Holland" -900 -373 0.5 0 1
-		text "Delivery to Sundrinker" -900 -353 0.5 0 1
-		text "Delivery to Wyvern Station" -900 -333 0.5 0 1
-		text "Escort to Big Sky" -900 -313 0.5 0 1
-		text "Large rush delivery to Poseidos" -900 -293 0.25 0 1
-		text "Large rush delivery to Twinstar" -900 -273 0.25 0 1
-		text "Passenger transport to Hestia" -900 -253 0.5 0 1
-		text "Passenger transport to New Wales" -900 -233 0.5 0 1
-		text "Passenger transport to Tinker" -900 -213 0.5 0 1
-		text "Prisoner transport to Foundry" -900 -193 0.25 0 1
-		text "Prisoner transport to Maker" -900 -173 0.25 0 1
-		text "Rush delivery to Burthen" -900 -153 0.5 0 1
-		text "Rush delivery to Sinter" -900 -133 0.25 0 1
-		text "Transport family to New China" -900 -113 0.25 0 1
-		text "Transport family to Thrall" -900 -93 0.25 0 1
-		text "Transport farmers to Bounty" -900 -73 0.5 0 1
-		text "Transport miners to Placer" -900 -53 0.5 0 1
-		text "Transport workers to Tinker" -900 -33 0.5 0 1
-		text "Wanted interceptor near Rutilicus" -900 -13 0.5 0 1
-		text "Your current missions:" 640 -538 0.75 0 1
-		text "Bring tourists to Twinstar" 640 -513 0.5 0 1
-		text "Delivery to New Tibet" 640 -493 0.5 0 1
-		text "Available job; can accept" -892 447 0.75 0 1
-		text "Too little space to accept" -892 467 0.25 0 1
-		text "Active job; go here to complete" -892 487 0.25 0 1
-		text "Has unfinished requirements" -892 507 0.25 0 1
-		text "System of importance" -892 527 0.25 0 1
-		text "cargo space free:" -185 457 0.5 0 1
-		text "45 tons" -155 477 0.75 0 1
-		text "passenger space:" -56 457 0.5 0 1
-		text "6 bunks" -26 477 0.75 0 1
-		text "today's date:" 89 457 0.5 0 1
-		text "Thu, 25 Nov 3013" 78 477 0.75 0 1
-		text "_Accept Mission" -95 517 0.75 0 1
-		text __Abort 51 517 0.25 0 1
-		text "Selected system: Schedar" -83 -543 0.75 0 1
-		text _Shipyards 390 517 0.75 0 1
-		text _Outfitters 487 517 0.75 0 1
-		text M_issions 583 517 0.25 0 1
-		text _Ports 673 517 0.75 0 1
-		text S_tars 754 517 0.75 0 1
-		text _Done 847 517 0.75 0 1
-		text _Find 851 477 0.75 0 1
-		text _+ 880 436 0.75 0 1
-		text _- 842 436 0.75 0 1
-		text "You have not yet mapped a route to this system." -185 -501 1 0 1
-		text "Deliver 32 tons of uniforms to Amazon in the Schedar system. Payment is 42,400 credits." -190 336 0.75 1 1
+		text Achernar 194 -102 0.30000001 1
+		text Adhara -382 -456 0.30000001 1
+		text "Al Dhanab" 110 -49 0.30000001 1
+		text Albireo 17 247 0.30000001 1
+		text Algorel -344 -111 0.30000001 1
+		text Alioth -333 59 0.30000001 1
+		text Alniyat -404 245 0.30000001 1
+		text Alphecca -259 52 0.30000001 1
+		text Ankaa 57 -156 0.30000001 1
+		text Arcturus -302 -30 0.30000001 1
+		text Cebalrai -174 26 0.30000001 1
+		text "Delta Capricorni" 2 -54 0.30000001 1
+		text "Delta Velorum" -453 -166 0.30000001 1
+		text Diphda 25 -195 0.30000001 1
+		text Dschubba -311 245 0.30000001 1
+		text Holeb -303 31 0.30000001 1
+		text Izar -497 -25 0.30000001 1
+		text Merak -266 -196 0.30000001 1
+		text Mirach 121 -6 0.30000001 1
+		text Pollux -178 -252 0.30000001 1
+		text Rutilicus -248 17 0.60000002 1
+		text Sarin -383 37 0.30000001 1
+		text Schedar 194 -27 0.60000002 1
+		text Talita -232 -282 0.30000001 1
+		text Zosma -353 -379 0.30000001 1
+		text "Missions available here:" -900 -538 0.75 1
+		text "Bulk delivery to Amazon" -900 -513 0.75 1
+		text "Bulk delivery to Bounty" -900 -493 0.25 1
+		text "Bulk delivery to Muspel" -900 -473 0.25 1
+		text "Bulk delivery to Tundra" -900 -453 0.25 1
+		text "Delivery to Lodestone" -900 -433 0.5 1
+		text "Delivery to Martini" -900 -413 0.5 1
+		text "Delivery to Memory" -900 -393 0.5 1
+		text "Delivery to New Holland" -900 -373 0.5 1
+		text "Delivery to Sundrinker" -900 -353 0.5 1
+		text "Delivery to Wyvern Station" -900 -333 0.5 1
+		text "Escort to Big Sky" -900 -313 0.5 1
+		text "Large rush delivery to Poseidos" -900 -293 0.25 1
+		text "Large rush delivery to Twinstar" -900 -273 0.25 1
+		text "Passenger transport to Hestia" -900 -253 0.5 1
+		text "Passenger transport to New Wales" -900 -233 0.5 1
+		text "Passenger transport to Tinker" -900 -213 0.5 1
+		text "Prisoner transport to Foundry" -900 -193 0.25 1
+		text "Prisoner transport to Maker" -900 -173 0.25 1
+		text "Rush delivery to Burthen" -900 -153 0.5 1
+		text "Rush delivery to Sinter" -900 -133 0.25 1
+		text "Transport family to New China" -900 -113 0.25 1
+		text "Transport family to Thrall" -900 -93 0.25 1
+		text "Transport farmers to Bounty" -900 -73 0.5 1
+		text "Transport miners to Placer" -900 -53 0.5 1
+		text "Transport workers to Tinker" -900 -33 0.5 1
+		text "Wanted interceptor near Rutilicus" -900 -13 0.5 1
+		text "Your current missions:" 640 -538 0.75 1
+		text "Bring tourists to Twinstar" 640 -513 0.5 1
+		text "Delivery to New Tibet" 640 -493 0.5 1
+		text "Available job; can accept" -892 447 0.75 1
+		text "Too little space to accept" -892 467 0.25 1
+		text "Active job; go here to complete" -892 487 0.25 1
+		text "Has unfinished requirements" -892 507 0.25 1
+		text "System of importance" -892 527 0.25 1
+		text "cargo space free:" -185 457 0.5 1
+		text "45 tons" -155 477 0.75 1
+		text "passenger space:" -56 457 0.5 1
+		text "6 bunks" -26 477 0.75 1
+		text "today's date:" 89 457 0.5 1
+		text "Thu, 25 Nov 3013" 78 477 0.75 1
+		text "_Accept Mission" -95 517 0.75 1
+		text __Abort 51 517 0.25 1
+		text "Selected system: Schedar" -83 -543 0.75 1
+		text _Shipyards 390 517 0.75 1
+		text _Outfitters 487 517 0.75 1
+		text M_issions 583 517 0.25 1
+		text _Ports 673 517 0.75 1
+		text S_tars 754 517 0.75 1
+		text _Done 847 517 0.75 1
+		text _Find 851 477 0.75 1
+		text _+ 880 436 0.75 1
+		text _- 842 436 0.75 1
+		text "You have not yet mapped a route to this system." -185 -501 1 1
+		text "Deliver 32 tons of uniforms to Amazon in the Schedar system. Payment is 42,400 credits." -190 336 0.75 1
 		area -910 -550 280 560 "map side panel background"
 		area -900 -523.5 270 1 medium
 		area -900 -515 270 20 faint

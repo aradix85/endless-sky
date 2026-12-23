@@ -49,11 +49,17 @@ std::string Chosen(const std::string &screen, const std::string &moment)
 	return (read.title.empty() ? std::string() : read.title + " / ") + read.row;
 }
 
-std::vector<std::string> Said(const std::vector<Read::Thing> &things)
+template<class It>
+std::vector<std::string> Said(const std::vector<It> &things)
 {
 	std::vector<std::string> texts(things.size());
-	std::ranges::transform(things, texts.begin(), &Read::Thing::text);
+	std::ranges::transform(things, texts.begin(), &It::text);
 	return texts;
+}
+
+std::vector<std::string> Values(const std::string &screen, const std::string &moment = "opened")
+{
+	return Said(Read(Kept(screen, moment), Words).values);
 }
 
 // A list of one row under a line, as the screens for the preferences draw it.
@@ -127,8 +133,8 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 		{"job board", "Missions available here: / Wanted interceptor near Rutilicus",
 			"Missions available here: / Bulk delivery to Amazon"},
 		{"new pilot", "Endless Sky", "Deep Desire"},
-		{"boarding", "Blaster Turret, 50,000, 2 x 15", "Heavy Anti-Missile Turret, 37,500, 30"},
-		{"conversation", "1:, \"Yes, my name's Captain Test.\"", "2:, \"Depends on what you want.\""},
+		{"boarding", "Cargo Scanner, 18,000, 9 x 1", "Blaster Turret, 50,000, 2 x 15"},
+		{"conversation", "1: \"Yes, my name's Captain Test.\"", "2: \"Depends on what you want.\""},
 	};
 	for(const auto &[screen, opened, down] : lists)
 	{
@@ -160,7 +166,7 @@ TEST_CASE( "A key that is a sign gets its name, and a colour behind it its meani
 
 TEST_CASE( "A row that has scrolled out of a list is not its title", "[layer][read]" ) {
 	Picture list = List();
-	list.texts.push_back({5., 5., 1., "Out of sight", false, false});
+	list.texts.push_back({5., 5., 1., "Out of sight", false});
 	CHECK( Read(list, Words).title == "Fleet" );
 	// The chosen one is on its way back, and passes behind the title.
 	list.areas[1].y = -40.;
@@ -174,6 +180,8 @@ TEST_CASE( "A screen says the page that is open, and a dialog the button that is
 	CHECK( Read(Kept("volumes", "opened"), Words).page == "Audio" );
 	CHECK( Read(Kept("settings", "opened"), Words).page == "Settings" );
 	CHECK( Read(Kept("trading", "opened"), Words).page.empty() );
+	CHECK( Read(Kept("game rules", "opened"), Words).page == "Gamerules" );
+	CHECK( Read(Kept("sets of rules", "opened"), Words).page == "Presets" );
 	const Read dialog(Kept("sets of keys", "opened"), Words);
 	CHECK( dialog.page.empty() );
 	CHECK( dialog.button == "Load" );
@@ -205,11 +213,83 @@ TEST_CASE( "A button is said with its key, and that it does nothing now", "[laye
 	CHECK( Said(Read(Kept("settings", "opened"), Words).buttons) == settings );
 }
 
-TEST_CASE( "What is there to read is kept apart from the lists", "[layer][read]" ) {
-	const std::string hint = "Press 'x' over a setting to reset it to its default value.";
-	CHECK( Read(Kept("settings", "opened"), Words).prose == hint );
-	const std::string description = "Version: 1.2 A plugin that does nothing, to have one on the screen.";
-	CHECK( Read(Kept("plugins", "opened"), Words).prose == description );
+TEST_CASE( "The values are those of the row, and then what no other key says", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const std::string volume = "Master volume, 13 percent";
+	const std::string hint = "Additional info. Press 'x' over a setting to reset it to its default value.";
+	CHECK( Values("settings") == Texts{"100", hint, volume} );
+	CHECK( Values("settings 2") == Texts{"off", hint, volume} );
+	const std::string shared = "Additional info. Press 'x' over controls to unbind them. "
+		"Controls can share the same keybind.";
+	CHECK( Values("controls") == Texts{"W", shared, volume} );
+	const std::string rule = "Additional info. Press 'x' over a rule to reset it to the value from the chosen preset.";
+	CHECK( Values("game rules") == Texts{"true", rule} );
+	CHECK( Values("game rules 2") == Texts{"true", rule} );
+	const Texts set = {"in use", "The default set of gamerules around which the game is developed.",
+		"Additional info. Click the checkbox next to a preset to activate it."};
+	CHECK( Values("sets of rules") == set );
+	// The list goes on out of sight.
+	const std::string about = "A plugin that does nothing, to have one on the screen.";
+	CHECK( Values("plugins") == Texts{"on", "Version: 1.2 " + about, volume} );
+	CHECK( Values("sets of keys").empty() );
+	CHECK( Values("volumes").empty() );
+}
+
+TEST_CASE( "The same rule finds the values on screens that are not read yet", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Texts metal = {"Price 471", "(high)", "Profit 4", "[buy]", "[sell]", "In Hold 1", "38 tons of mission cargo.",
+		"free: 45"};
+	CHECK( Values("trading", "down") == metal );
+	const Texts pilot = {"pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston", "system: Rutilicus",
+		"credits: 4.880M", "date: Thu, 25 Nov 3013", "playtime: 0s"};
+	CHECK( Values("main menu") == pilot );
+	CHECK( Values("boarding").back() == "cargo space free: 45" );
+}
+
+TEST_CASE( "A list is as long as its rows follow each other, also while it scrolls", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	Picture list = List();
+	// While it does, a row can stand anywhere between two points of the screen.
+	const double between = .7;
+	for(const double y : {5., 45., 65.})
+		list.texts.push_back({5., y + between, 1., "Another row", y > 15.});
+	list.texts[2].y = list.texts[3].y = 25. + between;
+	list.texts.push_back({5., 80., 1., "Below the list"});
+	CHECK( Said(Read(list, Words).values) == Texts{"left bracket", "Below the list"} );
+	// An explanation comes up over the rows, but not at the height of one.
+	list.texts.push_back({5., 54., 1., "What this does"});
+	CHECK( Said(Read(list, Words).values) == Texts{"left bracket", "What this does", "Below the list"} );
+}
+
+TEST_CASE( "A value has the name of its column or its label, and a number where names are the same", "[layer][read]" ) {
+	const std::vector<Read::Value> values = Read(Kept("trading", "down"), Words).values;
+	const auto Named = [&values](const std::string &name, std::size_t number) {
+		const auto it = std::ranges::find_if(values, [&name, number](const Read::Value &value) {
+			return value.name == name && value.number == number; });
+		return it == values.end() ? std::string() : it->text;
+	};
+	CHECK( Named("Price", 0) == "Price 471" );
+	CHECK( Named("Price", 1) == "(high)" );
+	CHECK( Named("x 1", 0) == "[buy]" );
+	CHECK( Named("x 1", 1) == "[sell]" );
+	CHECK( Named("free:", 0) == "free: 45" );
+}
+
+TEST_CASE( "The end of a line is heard as the end of a sentence", "[layer][read]" ) {
+	Picture picture;
+	picture.texts = {{0., 0., 1., "Version: 1.2\nAuthors: Ann, Bob\nRequires:\n  - Another\n\n\tDoes nothing!\n"}};
+	const std::string said = "Version: 1.2. Authors: Ann, Bob. Requires: - Another. Does nothing!";
+	CHECK( Said(Read(picture, Words).values) == std::vector<std::string>{said} );
+}
+
+TEST_CASE( "Two things at the same height are told apart by their labels", "[layer][read]" ) {
+	Picture picture;
+	picture.texts = {{0., 0., 1., "hull:"}, {50., 0., 1., "600"}, {200., 0., 1., "cost:"}, {250., 0., 1., "4,000"}};
+	CHECK( Said(Read(picture, Words).values) == std::vector<std::string>{"hull: 600", "cost: 4,000"} );
+	// A title with nothing under it is said as well.
+	picture.texts.push_back({0., 50., 1., "Systems"});
+	picture.areas = {{{0., -20., 300., 1.}, "medium"}, {{0., 60., 100., 1.}, "medium"}};
+	CHECK( Said(Read(picture, Words).values).back() == "Systems" );
 }
 // #endregion unit tests
 

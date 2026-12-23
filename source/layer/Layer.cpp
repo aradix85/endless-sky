@@ -106,7 +106,8 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 {
 	const Picture *picture = place == Place::SCREEN && panel && Reads(*panel) ? capture.Of(panel) : nullptr;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key);
-	if(!command || (command.Has(Command::WHERE) && !picture))
+	const bool isOfScreen = !command.Has(Command::READ_BACK) && !command.Has(Command::READ_FORWARD);
+	if(!command || (isOfScreen && !picture))
 	{
 		// Steering may not silence every warning.
 		if(!Keys::IsAside(key) && (!isHeld || place != Place::FLIGHT))
@@ -123,10 +124,12 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 		voice.Back();
 	else if(command.Has(Command::READ_FORWARD))
 		voice.Forward();
-	else if(!isHeld)
+	else if(!isHeld || !command.Has(Command::WHERE))
 	{
 		voice.Stop();
-		Say(readers[screen].Where(Read(*picture, Words)));
+		const Read now(*picture, Words);
+		Reader &reader = readers[screen];
+		Say(command.Has(Command::WHERE) ? reader.Where(now) : reader.Value(now, command.Has(Command::NEXT_VALUE)));
 	}
 	return true;
 }

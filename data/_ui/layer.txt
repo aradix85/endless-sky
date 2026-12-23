@@ -31,6 +31,12 @@ interface "layer"
 tip "Say where you are"
 	`Say the name of the screen, what is chosen on it, and what you can do there.`
 
+tip "Say the previous value"
+	`Go back through the values, until the whole of what is chosen is said again.`
+
+tip "Say the next value"
+	`Go through the values of what is chosen, one by one, and then through what else the screen shows. When you choose something else, the same value of that is said.`
+
 tip "Repeat what was said"
 	`Say the last text again, and each further time the one before it. Whatever else you do ends this.`
 

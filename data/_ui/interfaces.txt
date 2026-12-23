@@ -1145,8 +1145,7 @@ interface "gamerules"
 	button g "_Gamerules"
 		center -304 -230
 		dimensions 90 30
-		color medium
-		hover bright
+		color bright
 	button p "_Presets"
 		center -304 -190
 		dimensions 90 30
@@ -1198,8 +1197,7 @@ interface "gamerules presets"
 	button p "_Presets"
 		center -304 -190
 		dimensions 90 30
-		color medium
-		hover bright
+		color bright
 	label "Gamerule Presets:"
 		from -225 -236
 		align top left

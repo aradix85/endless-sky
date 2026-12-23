@@ -61,7 +61,7 @@ public:
 	void Buffer(const RenderBuffer *buffer, const Rectangle &shown, const Point &middle = Point());
 	void Forget(const RenderBuffer *buffer);
 
-	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color, bool isWrapped = false);
+	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color);
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
 	void Sprite(const std::string &name, const Rectangle &area);

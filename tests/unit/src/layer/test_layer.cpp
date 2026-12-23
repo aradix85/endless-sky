@@ -32,6 +32,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace { // test namespace
 
@@ -288,6 +289,29 @@ TEST_CASE( "A list belongs to the game, and says when it waits for a key", "[lay
 	CHECK( Frames(layer, screen) == L"Jump. " );
 }
 
+TEST_CASE( "The comma and the period go through the values, as long as they are held", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>("PreferencesPanel");
+	layer.capture.On(screen.get());
+	layer.capture.Area(Rectangle(Point(50., 10.), Point(100., 20.)), Color(1.f));
+	double x = 5.;
+	for(const char *text : {"Jump", "J", "Used twice"})
+		const auto whole = layer.capture.Text(text, Point(x += 20., 2.), Color(1.f));
+	Frames(layer, screen);
+	const std::vector<std::pair<char, std::wstring>> keys = {{',', L""}, {'.', L"J. "}, {'.', L"Used twice. "}, {'.', L""},
+		{',', L"J. "}, {',', L"Jump, J, Used twice. "}, {',', L""}};
+	for(const auto &[key, said] : keys)
+		CHECK( Pressed(layer, key, screen, ui) == L"ours: stop. " + said );
+	CHECK( layer.Press('.', true, Layer::Place::SCREEN, screen.get(), ui) );
+	CHECK( Frames(layer, screen) == L"stop. J. " );
+	CHECK( Pressed(layer, '.', Layer::Place::FIELD) == L"game: stop. " );
+}
+
 TEST_CASE( "The place in the buttons is kept while another screen lies over them", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
@@ -336,6 +360,7 @@ TEST_CASE( "What the layer does not read keeps its keys", "[layer]" ) {
 	CHECK( Frames(layer, screen).empty() );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"game: stop. " );
 	CHECK( Pressed(layer, ';', screen, ui) == L"game: stop. " );
+	CHECK( Pressed(layer, '.', screen, ui) == L"game: stop. " );
 	// But the old layer lets it go through the buttons.
 	CHECK( layer.Walk(SDLK_DOWN, screen.get(), ui) );
 	CHECK( Frames(layer, screen) == L"Next, N. " );

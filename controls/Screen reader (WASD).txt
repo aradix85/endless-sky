@@ -35,5 +35,7 @@ Pause 19
 "Fleet: Toggle ammo usage" 24
 "Auto steer" 0
 "Say where you are" 51
+"Say the previous value" 54
+"Say the next value" 55
 "Repeat what was said" 47
 "Repeat what came after" 48

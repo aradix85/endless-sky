@@ -12,8 +12,8 @@ No key needs a numeric keypad.
 
 These work on every screen unless noted. None of them replaces a game function.
 They can be changed in the file "accessibility keys.txt" in your Endless Sky
-configuration folder (see TROUBLESHOOTING.md). The two brackets and the semicolon are
-commands of the game: change them in Preferences, Controls.
+configuration folder (see TROUBLESHOOTING.md). The two brackets, the semicolon, the comma
+and the period are commands of the game: change them in Preferences, Controls.
 
 ### Speech and help
 
@@ -23,6 +23,10 @@ commands of the game: change them in Preferences, Controls.
 - Shift+F2: go back to the previous key.
 - ; (semicolon): in the preferences, the gamerules and the list of controls profiles, in
   place of F2: the screen, what is chosen, and what you can do there.
+- . (period): on the same screens, the values of what is chosen, one at a time, and then what
+  else the screen shows, such as a description. When you choose something else, the same
+  value of that is said.
+- , (comma): back through them, to the whole of what is chosen; then nothing stays.
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
@@ -346,7 +350,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   Enter changes (on Controls, then press the new key), X or Delete clears a key
   or puts a setting back to its default,
   N / R change page, B back.
-- Plugins page: Up / Down read each plugin's name and whether it is on; the semicolon
+- Plugins page: Up / Down read each plugin's name and whether it is on; the period
   adds its version and description. Enter turns the selected plugin on or off; the game
   applies it the next time it starts, and says so.
 - Audio page (added): Up / Down choose a volume, Left / Right change it by 10 percent.
