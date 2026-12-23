@@ -159,6 +159,23 @@ TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[l
 	CHECK( picture.sprites[0].y == 18. );
 }
 
+TEST_CASE( "An explanation is no part of what stands on the screen", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	{
+		const auto whole = capture.Explanation("What a hull is.");
+		capture.Area(Rectangle(Point(), Point(9., 9.)), Color(1.f));
+		Write(capture, "What a hull is.");
+	}
+	Write(capture, "hull:");
+	CHECK( capture.Of(PANEL)->explanation == "What a hull is." );
+	CHECK( capture.Of(PANEL)->areas.empty() );
+	REQUIRE( capture.Of(PANEL)->texts.size() == 1 );
+	CHECK( capture.Of(PANEL)->texts[0].text == "hull:" );
+	Frame(capture);
+	CHECK( capture.Of(PANEL)->explanation.empty() );
+}
+
 TEST_CASE( "What is in a buffer stands on the panel where the buffer is drawn", "[layer][capture]" ) {
 	Capture capture;
 	Frame(capture);

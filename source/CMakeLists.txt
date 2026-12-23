@@ -57,6 +57,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Layer.cpp
 	layer/Layer.h
 	layer/Picture.h
+	layer/Pointer.cpp
+	layer/Pointer.h
 	layer/Read.cpp
 	layer/Read.h
 	layer/Reader.cpp

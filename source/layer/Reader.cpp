@@ -78,7 +78,10 @@ string Reader::Step(const Read &now)
 		parts.push_back(state.title);
 	const bool isOther = !isNew && state.thing != said.thing;
 	if(!parts.empty() || isOther || state.chosen != said.chosen)
+	{
+		isKeptLast = false;
 		parts.push_back(isOther ? Other(now) : state.chosen);
+	}
 	if(!isNew && state.button != said.button)
 		parts.push_back(state.button);
 	// What comes with another row, page or title belongs to that; this the game tells by itself.
@@ -92,8 +95,9 @@ string Reader::Step(const Read &now)
 
 
 
-string Reader::Where(const Read &now) const
+string Reader::Where(const Read &now)
 {
+	isKeptLast = false;
 	vector<string> parts = {name, now.page, now.title};
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(Now(now).chosen);
@@ -117,6 +121,7 @@ string Reader::Go(const Read &now, bool isForward)
 	else
 		advance(it, isForward ? 1 : -1);
 	at = it->name;
+	isKeptLast = false;
 	said.chosen = last.chosen = it->text;
 	return it->text;
 }
@@ -133,7 +138,7 @@ const Read::Thing *Reader::At(const Read &now) const
 
 string Reader::Value(const Read &now, bool isForward)
 {
-	const auto it = Kept(now);
+	const auto it = Kept(now.values);
 	const auto end = now.values.end();
 	if(isForward)
 	{
@@ -151,7 +156,19 @@ string Reader::Value(const Read &now, bool isForward)
 	}
 	else
 		kept = *prev(it);
+	isKeptLast = true;
 	return kept->text;
+}
+
+
+
+const Picture::Place *Reader::Place(const Read &now) const
+{
+	const auto it = Kept(now.values);
+	if(isKeptLast && it != now.values.end())
+		return &it->place;
+	const Read::Thing *thing = At(now);
+	return !now.row.empty() ? &now.place : thing ? &thing->place : nullptr;
 }
 
 
@@ -164,9 +181,9 @@ Reader::State Reader::Now(const Read &now) const
 
 
 
-vector<Read::Value>::const_iterator Reader::Kept(const Read &now) const
+vector<Read::Value>::const_iterator Reader::Kept(const vector<Read::Value> &among) const
 {
-	return ranges::find_if(now.values, [this](const Read::Value &value) { return kept && IsSame(*kept, value); });
+	return ranges::find_if(among, [this](const Read::Value &value) { return kept && IsSame(*kept, value); });
 }
 
 
@@ -175,12 +192,13 @@ string Reader::Other(const Read &now)
 {
 	if(!kept || now.row.empty())
 		return Now(now).chosen;
-	const auto it = Kept(now);
+	const auto it = Kept(now.values);
 	if(it == now.values.end())
 		return now.thing;
 	// What stands outside the row and is still the same tells nothing about it.
-	if(!it->isInRow && it->text == kept->text)
+	const auto before = Kept(values);
+	if(!it->isInRow && before != values.end() && it->text == before->text)
 		return now.row;
-	kept = *it;
+	isKeptLast = true;
 	return Read::Together({now.thing, it->text});
 }

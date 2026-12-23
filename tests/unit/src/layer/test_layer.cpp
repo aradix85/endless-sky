@@ -107,6 +107,8 @@ public:
 	// Everything that was typed, and where the last click was.
 	const std::string &Typed() const { return typed; }
 	const Point &Clicked() const { return clicked; }
+	// Where the mouse went that nobody held a button of.
+	const std::vector<Point> &Hovered() const { return hovered; }
 
 
 protected:
@@ -121,12 +123,41 @@ protected:
 		clicked = Point(x, y);
 		return true;
 	}
+	bool Hover(int x, int y) override
+	{
+		// The game asks for the place in both ways.
+		if(hoverPoint.Distance(Point(x, y)) < 1.)
+			hovered.emplace_back(x, y);
+		return true;
+	}
 
 
 private:
 	const char *name;
 	std::string typed;
 	Point clicked;
+	std::vector<Point> hovered;
+};
+
+// A list with one row that the game explains, or not.
+class Explained : public Kept {
+public:
+	explicit Explained(std::string text) : Kept("PreferencesPanel"), text(std::move(text)) {}
+	void Draw() override
+	{
+		Capture &capture = Layer::Get().capture;
+		const Rectangle row(Point(50., 10.), Point(100., 20.));
+		capture.Area(row, Color(1.f));
+		{
+			const auto whole = capture.Text("Jump", Point(5., 2.), Color(1.f));
+		}
+		if(row.Contains(UI::GetMouse()) && !Hovered().empty() && row.Contains(Hovered().back()))
+			const auto whole = capture.Explanation(text);
+	}
+
+
+private:
+	std::string text;
 };
 
 // Two frames of the game with this screen on top: then what stands there is said.
@@ -135,6 +166,19 @@ std::wstring Frames(Layer &layer, const std::shared_ptr<Panel> &screen, bool isW
 	layer.Step(screen, isWaiting, false, false);
 	layer.Step(screen, isWaiting, false, false);
 	return Taken();
+}
+
+// The layer that the game draws to, with this screen open. What other tests have left to be said is taken away.
+Layer &Opened(const std::shared_ptr<Panel> &screen, UI &ui)
+{
+	Layer &layer = Layer::Get();
+	Listen(layer);
+	Frames(layer, nullptr);
+	ui.Push(screen);
+	ui.StepAll();
+	ui.DrawAll();
+	Frames(layer, screen);
+	return layer;
 }
 
 // A key on this screen, with what comes of it.
@@ -310,6 +354,56 @@ TEST_CASE( "The comma and the period go through the values, as long as they are 
 	CHECK( layer.Press('.', true, Layer::Place::SCREEN, screen.get(), ui) );
 	CHECK( Frames(layer, screen) == L"stop. J. " );
 	CHECK( Pressed(layer, '.', Layer::Place::FIELD) == L"game: stop. " );
+}
+
+TEST_CASE( "Quote says what the game explains of what was said, and leaves nothing lit up", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Screen::SetRaw(1000, 800, true);
+	Screen::SetZoom(GENERATE( 100, 130 ), true);
+	UI ui;
+	const auto screen = std::make_shared<Explained>("To _another system\n\nWith a drive.");
+	Layer &layer = Opened(screen, ui);
+	CHECK( Pressed(layer, '\'', screen, ui) == L"ours: stop. To another system. With a drive.. " );
+	CHECK( screen->Hovered().front() == Point(6., 3.) );
+	CHECK( screen->Hovered().back().X() < Screen::Left() );
+	CHECK_FALSE( layer.pointer.At() );
+	CHECK( layer.capture.Of(screen.get())->explanation.empty() );
+	Screen::SetZoom(100, true);
+	Screen::SetRaw(0, 0, true);
+}
+
+TEST_CASE( "What the game does not explain is silent, and held down quote asks once", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	UI ui;
+	const auto screen = std::make_shared<Explained>("");
+	Layer &layer = Opened(screen, ui);
+	CHECK( Pressed(layer, '\'', screen, ui) == L"ours: stop. " );
+	CHECK( layer.Press('\'', true, Layer::Place::SCREEN, screen.get(), ui) );
+	// There and away again.
+	CHECK( screen->Hovered().size() == 2 );
+}
+
+TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drags", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	const Kept ours("PreferencesPanel");
+	const Kept other("MainPanel");
+	SDL_Event event{};
+	event.type = SDL_MOUSEMOTION;
+	CHECK( Layer::IsMouse(event, &ours) );
+	CHECK_FALSE( Layer::IsMouse(event, &other) );
+	CHECK_FALSE( Layer::IsMouse(event, nullptr) );
+	event.motion.state = SDL_BUTTON(3);
+	CHECK( Layer::IsMouse(event, &ours) );
+	event.motion.state = SDL_BUTTON(1);
+	CHECK_FALSE( Layer::IsMouse(event, &ours) );
+	event.type = SDL_MOUSEBUTTONDOWN;
+	CHECK_FALSE( Layer::IsMouse(event, &ours) );
 }
 
 TEST_CASE( "The place in the buttons is kept while another screen lies over them", "[layer]" ) {

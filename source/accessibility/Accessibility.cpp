@@ -1139,6 +1139,8 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 #endif
 		return false;
 	}
+	if(Layer::IsMouse(event, AccessContext::TopPanel()))
+		return true;
 	if(event.type != SDL_KEYDOWN)
 		return false;
 

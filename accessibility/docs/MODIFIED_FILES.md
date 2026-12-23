@@ -13,7 +13,10 @@ source/endless-sky-accessibility-1.0.16.patch.
   panels step (normal and integration-test loops).
 - source/MainPanel.cpp: Accessibility::FlightStep while the engine's calculation thread
   is idle (between Engine::Step and Engine::Go).
-- source/UI.cpp: marks which panel is being drawn, for the screen-text capture.
+- source/UI.cpp: marks which panel is being drawn, for the screen-text capture; the
+  pointer of the layer, while it is used, stands in place of the mouse.
+- source/Tooltip.cpp: what a tooltip says is captured apart from the screen, and it does
+  not wait when a key asks for it.
 - source/Messages.cpp: every displayed game message is passed to the speech layer.
 - source/Command.cpp: in Command::ReadKeyboard, a key that is part of a held
   accessibility Control chord does not act as a flight control.
@@ -29,7 +32,7 @@ source/endless-sky-accessibility-1.0.16.patch.
 - source/BookEntry.h: friend AccessInspector, to read the text of logbook entries.
 - source/PreferencesPanel.cpp: Up, Down and Enter on the plugins page no longer crash
   or create an empty entry when no plugins are installed (a bug in the base game); X
-  resets the setting chosen with the arrow keys, not only the one under the mouse.
+  resets the setting chosen with the arrow keys.
 - source/RenderBuffer.cpp: reports what is drawn into it and where it is shown, so that
   scrolling text is captured for as long as it is visible.
 

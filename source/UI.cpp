@@ -351,6 +351,8 @@ void UI::TooltipUpdate() const
 // Get the current mouse position.
 Point UI::GetMouse()
 {
+	if(const auto &at = Layer::Get().pointer.At())
+		return *at;
 	mouse_pos_t x = 0;
 	mouse_pos_t y = 0;
 	SDL_GetMouseState(&x, &y);

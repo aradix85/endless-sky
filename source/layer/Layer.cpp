@@ -21,9 +21,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Keys.h"
 #include "../Message.h"
 #include "../Panel.h"
+#include "Picture.h"
 #include "../Point.h"
 #include "Read.h"
-#include "../Screen.h"
 #include "../UI.h"
 
 #include <algorithm>
@@ -68,20 +68,7 @@ namespace {
 	{
 		const double step = GameData::Interfaces().Get("layer")->GetValue("bar step");
 		const double value = clamp((round(bar.value / step) + (isMore ? 1. : -1.)) * step, 0., 1.);
-		const Point end(bar.place.x + value * bar.place.width, bar.place.y + (1. - value) * bar.place.height);
-		const Point place = end - Screen::TopLeft();
-		// The game takes the place of the mouse, and leaves out what is behind the comma once it knows the zoom.
-		const auto Mouse = [](double at) {
-			return static_cast<mouse_pos_t>(ceil(round(at) * Screen::Zoom() / 100.));
-		};
-
-		SDL_Event event{};
-		event.type = SDL_MOUSEBUTTONDOWN;
-		event.button.button = SDL_BUTTON_LEFT;
-		event.button.clicks = 1;
-		event.button.x = Mouse(place.X());
-		event.button.y = Mouse(place.Y());
-		ui.Handle(event);
+		Pointer::Click(Point(bar.place.x + value * bar.place.width, bar.place.y + (1. - value) * bar.place.height), ui);
 	}
 }
 
@@ -98,6 +85,13 @@ Layer &Layer::Get()
 bool Layer::Reads(const Panel &panel)
 {
 	return Find(NameOf(panel));
+}
+
+
+
+bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
+{
+	return event.type == SDL_MOUSEMOTION && !(event.motion.state & SDL_BUTTON(1)) && panel && Reads(*panel);
 }
 
 
@@ -124,12 +118,17 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 		voice.Back();
 	else if(command.Has(Command::READ_FORWARD))
 		voice.Forward();
-	else if(!isHeld || !command.Has(Command::WHERE))
+	else if(!isHeld || !command.Has(Command::WHERE | Command::EXPLAIN))
 	{
 		voice.Stop();
 		const Read now(*picture, Words);
 		Reader &reader = readers[screen];
-		Say(command.Has(Command::WHERE) ? reader.Where(now) : reader.Value(now, command.Has(Command::NEXT_VALUE)));
+		if(command.Has(Command::WHERE))
+			Say(reader.Where(now));
+		else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
+			Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
+		else if(const Picture::Place *spot = reader.Place(now))
+			Say(Read::Plain(pointer.Explain(*spot, *panel, capture, ui)));
 	}
 	return true;
 }

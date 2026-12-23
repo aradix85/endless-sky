@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Capture.h"
 #include "Events.h"
+#include "Pointer.h"
 #include "Reader.h"
 #include "Voice.h"
 
@@ -50,6 +51,10 @@ public:
 	// Whether the layer reads this screen. The old layer reads the others.
 	static bool Reads(const Panel &panel);
 
+	// Whether this is the real mouse moving over a screen that the layer reads, and not dragging. The game does not get
+	// that, for there it would light up another row, or have a key work on it.
+	static bool IsMouse(const SDL_Event &event, const Panel *panel);
+
 	// A key was pressed on this screen, or goes on being held; what it does in a list of ours is done to all panels.
 	// Whether it was for the layer: then the game does not get it.
 	bool Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel, UI &ui);
@@ -68,6 +73,7 @@ public:
 public:
 	Capture capture;
 	Events events;
+	Pointer pointer;
 	Voice voice;
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;

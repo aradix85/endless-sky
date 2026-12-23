@@ -129,6 +129,7 @@ const Command Command::READ_FORWARD(ONE << 62, "Repeat what came after");
 const Command Command::WHERE(ONE << 61, "Say where you are");
 const Command Command::PREVIOUS_VALUE(ONE << 60, "Say the previous value");
 const Command Command::NEXT_VALUE(ONE << 59, "Say the next value");
+const Command Command::EXPLAIN(ONE << 58, "Explain what was said");
 
 // These commands are not in the preferences panel, and do not have keys
 // assigned to them, but may have descriptions as needed to facilitate

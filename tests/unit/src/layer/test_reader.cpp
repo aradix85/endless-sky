@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Reader.h"
 
 // ... and any system includes needed for the test file.
+#include "../../../../source/Point.h"
 #include "screens.h"
 
 #include <algorithm>
@@ -43,6 +44,23 @@ Read Buttons(const std::vector<std::string> &labels)
 	for(const std::string &label : labels)
 		picture.buttons.push_back({{}, label, label.front()});
 	return {picture, Words};
+}
+
+// Go on to the last value.
+std::string Last(Reader &reader, const Picture &picture)
+{
+	const Read now(picture, Words);
+	std::string text;
+	for(std::string next = reader.Value(now, true); !next.empty(); next = reader.Value(now, true))
+		text = next;
+	return text;
+}
+
+// Where that stands which was said last.
+Point At(const Reader &reader, const Read &now)
+{
+	const Picture::Place *place = reader.Place(now);
+	return place ? Point(place->x, place->y) : Point();
 }
 
 // A list with one row, the chosen one, and texts beside it. What is empty is not drawn.
@@ -182,13 +200,6 @@ TEST_CASE( "A value of the row stays for the next one, also after one that has n
 }
 
 TEST_CASE( "What stands beside the list stays only if it is about the row", "[layer][reader]" ) {
-	const auto Last = [](Reader &reader, const Picture &picture) {
-		const Read now(picture, Words);
-		std::string text;
-		for(std::string next = reader.Value(now, true); !next.empty(); next = reader.Value(now, true))
-			text = next;
-		return text;
-	};
 	Reader reader;
 	reader.Open("");
 	Shown(reader, Goods("Food", "307", "1", "To eat."));
@@ -197,6 +208,56 @@ TEST_CASE( "What stands beside the list stays only if it is about the row", "[la
 	CHECK( Shown(reader, Goods("Plastic", "422", "2", "To build with.")) == "Plastic, Price 422, In Hold 2" );
 	CHECK( Shown(reader, Goods("Water", "20", "", "To drink.")) == "Water, To drink." );
 	CHECK( Shown(reader, Goods("Metal", "471", "4")) == "Metal" );
+}
+
+TEST_CASE( "What a key has changed beside the list is not about the next row", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	Shown(reader, Goods("Food", "307", "1", "free: 45"));
+	CHECK( Last(reader, Goods("Food", "307", "1", "free: 45")) == "free: 45" );
+	CHECK( Shown(reader, Goods("Food", "307", "2", "free: 44")) == "Food, Price 307, In Hold 2" );
+	CHECK( Shown(reader, Goods("Metal", "471", "4", "free: 44")) == "Metal, Price 471, In Hold 4" );
+}
+
+TEST_CASE( "What was said last has its place, whether a row or a value", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	Shown(reader, Goods("Food", "307", "1", "To eat."));
+	const Read food(Goods("Food", "307", "1", "To eat."), Words);
+	CHECK( At(reader, food) == Point(0., 30.) );
+	reader.Value(food, true);
+	CHECK( At(reader, food) == Point(100., 30.) );
+	// Of another row that value is said with its name; but if it was the whole row, then that.
+	CHECK( Shown(reader, Goods("Metal", "471", "4", "To eat.")) == "Metal, Price 471" );
+	CHECK( At(reader, food) == Point(100., 30.) );
+	reader.Value(food, true);
+	reader.Value(food, true);
+	CHECK( At(reader, food) == Point(400., 0.) );
+	CHECK( Shown(reader, Goods("Food", "307", "1", "To eat.")) == "Food, Price 307, In Hold 1" );
+	CHECK( At(reader, food) == Point(0., 30.) );
+	// After semicolon that is the whole again.
+	reader.Value(food, false);
+	CHECK( At(reader, food) == Point(200., 30.) );
+	reader.Where(food);
+	CHECK( At(reader, food) == Point(0., 30.) );
+	// A value that this one does not have: only the name was said.
+	reader.Value(food, true);
+	reader.Value(food, false);
+	CHECK( Shown(reader, Goods("Water", "20", "", "To eat.")) == "Water" );
+	CHECK( At(reader, Read(Goods("Water", "20", "", "To eat."), Words)) == Point(0., 30.) );
+}
+
+TEST_CASE( "A button and a value beside the buttons have their place as well", "[layer][reader]" ) {
+	Reader menu;
+	menu.Open("");
+	const Read now(Kept("main menu", "opened"), Words);
+	CHECK( menu.Place(now) == nullptr );
+	Shown(menu, Kept("main menu", "opened"));
+	CHECK( menu.Place(now) == &now.buttons.front().place );
+	menu.Value(now, true);
+	CHECK( menu.Place(now) == &now.values.front().place );
+	menu.Go(now, true);
+	CHECK( menu.Place(now) == &now.buttons[1].place );
 }
 
 TEST_CASE( "On another page no value stays, and the buttons are said whole", "[layer][reader]" ) {

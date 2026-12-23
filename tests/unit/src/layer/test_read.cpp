@@ -235,6 +235,25 @@ TEST_CASE( "The values are those of the row, and then what no other key says", "
 	CHECK( Values("volumes").empty() );
 }
 
+TEST_CASE( "A row and a value have the place where they begin, or that of the picture", "[layer][read]" ) {
+	const auto Place = [](const std::string &screen, const std::string &moment, const std::string &value) {
+		const Read read(Kept(screen, moment), Words);
+		const auto it = std::ranges::find(read.values, value, &Read::Value::text);
+		REQUIRE( (value.empty() || it != read.values.end()) );
+		const Picture::Place place = value.empty() ? read.place : it->place;
+		return std::vector<double>{place.x, place.y, place.width, place.height};
+	};
+	using Place4 = std::vector<double>;
+	const Picture settings = Kept("settings", "opened");
+	const auto name = std::ranges::find(settings.texts, "Main zoom factor", &Picture::Text::text);
+	CHECK( Place("settings", "opened", "") == Place4{name->x, name->y, 0., 0.} );
+	// Under a heading the value begins there.
+	CHECK( Place("player information", "opened", "combat rating: rank: 0 - harmless") == Place4{-490., -190., 0., 0.} );
+	const Picture plugins = Kept("plugins", "opened");
+	const auto box = std::ranges::find(plugins.sprites, "ui/checked", &Picture::Sprite::name);
+	CHECK( Place("plugins", "opened", "on") == Place4{box->x, box->y, box->width, box->height} );
+}
+
 TEST_CASE( "The same rule finds the values on screens that are not read yet", "[layer][read]" ) {
 	using Texts = std::vector<std::string>;
 	const Texts metal = {"Price 471", "(high)", "Profit 4", "[buy]", "[sell]", "In Hold 1", "38 tons of mission cargo.",
@@ -256,7 +275,7 @@ TEST_CASE( "A list is as long as its rows follow each other, also while it scrol
 	list.texts[2].y = list.texts[3].y = 25. + between;
 	list.texts.push_back({5., 80., 1., "Below the list"});
 	CHECK( Said(Read(list, Words).values) == Texts{"left bracket", "Below the list"} );
-	// An explanation comes up over the rows, but not at the height of one.
+	// This stands over the rows, but not at the height of one.
 	list.texts.push_back({5., 54., 1., "What this does"});
 	CHECK( Said(Read(list, Words).values) == Texts{"left bracket", "What this does", "Below the list"} );
 }

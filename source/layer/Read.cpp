@@ -143,27 +143,6 @@ namespace {
 		return rows;
 	}
 
-	// As it is seen: an underscore only marks the letter after it. A line that ends without a sign is a sentence.
-	string Plain(const string &text)
-	{
-		string plain;
-		for(const char c : text)
-		{
-			if(c == '\n' && !plain.empty() && isalnum(static_cast<unsigned char>(plain.back())))
-				plain += '.';
-			if(!isspace(static_cast<unsigned char>(c)))
-			{
-				if(c != '_')
-					plain += c;
-			}
-			else if(!plain.empty() && plain.back() != ' ')
-				plain += ' ';
-		}
-		if(plain.ends_with(' '))
-			plain.pop_back();
-		return plain;
-	}
-
 	bool IsNumber(const string &text)
 	{
 		return ranges::any_of(text, [](unsigned char c) { return isdigit(c); })
@@ -176,12 +155,13 @@ namespace {
 		return name.empty() ? sign : name;
 	}
 
-	void Add(vector<Read::Value> &values, const string &name, bool isInRow, const string &text)
+	void Add(vector<Read::Value> &values, const string &name, bool isInRow, const string &text,
+		const Picture::Place &place)
 	{
 		const auto number = ranges::count_if(values, [&name, isInRow](const Read::Value &value) {
 			return value.name == name && value.isInRow == isInRow; });
 		if(!text.empty())
-			values.push_back({name, static_cast<size_t>(number), isInRow, text});
+			values.push_back({name, static_cast<size_t>(number), isInRow, text, place});
 	}
 
 	// The texts of a row, and in words what its pictures and colours mean. Before a number that stands bare comes the
@@ -194,24 +174,24 @@ namespace {
 		for(const vector<Picture::Text> &row : RowsAt(picture, chosen))
 			for(const Picture::Text &text : row)
 			{
-				string part = Read::Named(Plain(text.text), words);
+				string part = Read::Named(Read::Plain(text.text), words);
 				if(values.empty() || heading.size() <= 1)
 				{
-					Add(values, {}, true, part);
+					Add(values, {}, true, part, {text.x, text.y});
 					continue;
 				}
-				const string column = Plain(ranges::min_element(heading.begin() + 1, heading.end(), {},
+				const string column = Read::Plain(ranges::min_element(heading.begin() + 1, heading.end(), {},
 					[&text](const Picture::Text &name) { return abs(name.x - text.x); })->text);
 				if(IsNumber(part))
 					part.insert(0, column + ' ');
-				Add(values, column, true, part);
+				Add(values, column, true, part, {text.x, text.y});
 			}
 		for(const Picture::Sprite &sprite : picture.sprites)
 			if(IsBeside(chosen, Middle(sprite)) && sprite.x <= width.x + width.width && sprite.x + sprite.width >= width.x)
-				Add(values, {}, true, words("picture: " + sprite.name, {}));
+				Add(values, {}, true, words("picture: " + sprite.name, {}), sprite);
 		for(const Picture::Area &area : picture.areas)
 			if(IsBeside(chosen, Middle(area)) && IsWithin(width, area.x))
-				Add(values, {}, true, words("color: " + area.color, {}));
+				Add(values, {}, true, words("color: " + area.color, {}), area);
 		return values;
 	}
 
@@ -229,20 +209,21 @@ namespace {
 	Read::Thing Bar(const Picture &picture, const Picture::Bar &bar, const Read::Words &words)
 	{
 		const Picture::Text *over = NameOver(picture, bar);
-		const string name = over ? Plain(over->text) : words("bar: " + bar.name, {});
+		const string name = over ? Read::Plain(over->text) : words("bar: " + bar.name, {});
 		const string percent = to_string(lround(bar.value * 100.));
-		return {bar.name, words("layer: bar", {{"<name>", name}, {"<percent>", percent}}), '\0', bar.value,
-			{bar.x, bar.y, bar.width, bar.height}};
+		const Picture::Place &place = bar;
+		return {bar.name, words("layer: bar", {{"<name>", name}, {"<percent>", percent}}), '\0', bar.value, place};
 	}
 
 	Read::Thing Button(const Picture::Button &button, const Read::Words &words)
 	{
-		vector<string> parts = {Plain(button.label)};
+		vector<string> parts = {Read::Plain(button.label)};
 		if(button.key)
 			parts.emplace_back(1, static_cast<char>(toupper(static_cast<unsigned char>(button.key))));
 		if(!button.isActive)
 			parts.push_back(words("layer: unavailable", {}));
-		return {button.label, Read::Together(parts), button.key};
+		const Picture::Place &place = button;
+		return {button.label, Read::Together(parts), button.key, 0., place};
 	}
 
 	// What is said in no other way: not in a list or over it, on a button, or as the name of a bar.
@@ -262,31 +243,36 @@ namespace {
 			return !over.empty() && over.front().x == text.x && over.front().y == text.y; });
 	}
 
-	// All that is loose, from top to bottom. What stands over a line is the title of the first thing under it.
+	// All that is loose, from top to bottom. What stands over a line is the title of the first thing under it, and there
+	// that begins.
 	void AddLoose(vector<Read::Value> &values, const Picture &picture, const vector<Picture::Place> &reached,
 		const Read::Words &words)
 	{
 		string title;
+		Picture::Place place;
 		for(const vector<Picture::Text> &row : RowsOf(picture, [&picture, &reached](const Picture::Text &text) {
 				return IsLoose(picture, reached, text); }))
 		{
 			// Two things may stand at the same height: each begins at its label.
-			vector<vector<string>> things;
+			vector<pair<Picture::Place, vector<string>>> things;
 			for(const Picture::Text &text : row)
 			{
-				const string part = Read::Named(Plain(text.text), words);
+				const string part = Read::Named(Read::Plain(text.text), words);
 				if(things.empty() || part.ends_with(':'))
-					things.emplace_back();
-				things.back().push_back(part);
+					things.push_back({{text.x, text.y}, {}});
+				things.back().second.push_back(part);
 			}
-			for(const vector<string> &thing : things)
+			for(const auto &[start, thing] : things)
 			{
+				if(title.empty())
+					place = start;
 				title = Read::Sentences({title, Read::Together(thing)});
 				if(!IsTitle(picture, row.front()))
-					Add(values, thing.front().ends_with(':') ? thing.front() : string(), false, exchange(title, {}));
+					Add(values, thing.front().ends_with(':') ? thing.front() : string(), false, exchange(title, {}),
+						place);
 			}
 		}
-		Add(values, {}, false, title);
+		Add(values, {}, false, title, place);
 	}
 }
 
@@ -303,6 +289,28 @@ vector<vector<Picture::Text>> Read::Rows(vector<Picture::Text> texts)
 		rows.back().push_back(std::move(text));
 	}
 	return rows;
+}
+
+
+
+string Read::Plain(const string &text)
+{
+	string plain;
+	for(const char c : text)
+	{
+		if(c == '\n' && !plain.empty() && isalnum(static_cast<unsigned char>(plain.back())))
+			plain += '.';
+		if(!isspace(static_cast<unsigned char>(c)))
+		{
+			if(c != '_')
+				plain += c;
+		}
+		else if(!plain.empty() && plain.back() != ' ')
+			plain += ' ';
+	}
+	if(plain.ends_with(' '))
+		plain.pop_back();
+	return plain;
 }
 
 
@@ -367,6 +375,7 @@ Read::Read(const Picture &picture, const Words &words)
 		ranges::transform(values, parts.begin(), &Value::text);
 		row = Together(parts);
 		thing = parts.front();
+		place = values.front().place;
 		values.erase(values.begin());
 	}
 	AddLoose(values, picture, Reached(picture, chosen, line), words);
@@ -376,7 +385,7 @@ Read::Read(const Picture &picture, const Words &words)
 		bars.push_back(Bar(picture, bar, words));
 		// Beside a list of the game the arrows do not come there.
 		if(chosen)
-			Add(values, bar.name, false, bars.back().text);
+			Add(values, bar.name, false, bars.back().text, bar);
 	}
 	for(const Picture::Button &it : picture.buttons)
 	{

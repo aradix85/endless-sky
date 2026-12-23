@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
+- **mod**: On the screens that the one reader reads, the apostrophe says what the game explains of the thing or the value that was said last; only the mouse could
+  call that up. The real mouse no longer lights up a row there, nor does X work on what lies under it; it still clicks and drags, but calls
+  up no explanation and its wheel does nothing there.
 - **game**: The game rules show which of their two pages is open, as the preferences do.
 - **mod**: On the screens that the one reader reads, the period and the comma go through the values one at a time: first those of what is chosen, then what else
   stands there, such as the description of a plugin. The value stays while you go on through the list; the semicolon leaves these texts out now.

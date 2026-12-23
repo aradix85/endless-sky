@@ -54,10 +54,10 @@ TEST_CASE( "Our controls are those of the game with ours beside them, and fast f
 		if(!game.contains(name) || game.at(name) != key)
 			other.insert(name);
 	const std::set<std::string> expected = {
-		"\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say the next value\"", "\"Say the previous value\"",
-		"\"Say where you are\"", "\"Toggle fast-forward\""};
+		"\"Explain what was said\"", "\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say the next value\"",
+		"\"Say the previous value\"", "\"Say where you are\"", "\"Toggle fast-forward\""};
 	CHECK( other == expected );
-	CHECK( ours.size() == game.size() + 5 );
+	CHECK( ours.size() == game.size() + 6 );
 }
 
 TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
@@ -74,6 +74,7 @@ TEST_CASE( "The signs beside the letters are ours", "[layer][keys]" ) {
 	CHECK( Keys::Ours(';').Description() == "Say where you are" );
 	CHECK( Keys::Ours(',').Description() == "Say the previous value" );
 	CHECK( Keys::Ours('.').Description() == "Say the next value" );
+	CHECK( Keys::Ours('\'').Description() == "Explain what was said" );
 }
 
 TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[layer][keys]" ) {

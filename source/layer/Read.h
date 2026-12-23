@@ -38,7 +38,7 @@ public:
 		std::string text;
 		// None for a bar.
 		char key = '\0';
-		// How full a bar is, and where it stands.
+		// How full a bar is.
 		double value = 0.;
 		Picture::Place place = {};
 	};
@@ -50,6 +50,7 @@ public:
 		std::size_t number = 0;
 		bool isInRow = false;
 		std::string text;
+		Picture::Place place = {};
 	};
 
 
@@ -57,6 +58,8 @@ public:
 	// The texts as they stand on the screen: from top to bottom the rows, in each from left to right. The game draws
 	// what belongs to one row at exactly the same height; what differs a little stands in another list beside it.
 	static std::vector<std::vector<Picture::Text>> Rows(std::vector<Picture::Text> texts);
+	// As it is seen: an underscore only marks the letter after it. A line that ends without a sign is a sentence.
+	static std::string Plain(const std::string &text);
 	// A sign that stands by itself, or alone between quotes, becomes its name: a screen reader leaves most of them out.
 	static std::string Named(std::string text, const Words &words);
 	// One text of all that is not empty: of things that stand by themselves, and of the parts of one thing.
@@ -74,9 +77,10 @@ public:
 	// What stands over the list that the chosen row is in, and the names of its other columns.
 	std::string title;
 	std::vector<std::string> columns;
-	// The row that is chosen, or nothing; and what it begins with, which is its name.
+	// The row that is chosen, or nothing; and what it begins with, which is its name, and where that stands.
 	std::string row;
 	std::string thing;
+	Picture::Place place = {};
 	// The button that is chosen in a dialog, or nothing.
 	std::string button;
 	std::vector<Thing> bars;

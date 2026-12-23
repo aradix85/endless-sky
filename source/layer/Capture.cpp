@@ -119,9 +119,18 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 
 
 
+Capture::Whole Capture::Explanation(const string &text)
+{
+	Current().explanation = text;
+	return Whole(depth);
+}
+
+
+
 void Capture::Area(const Rectangle &area, const Color &color)
 {
-	Current().areas.push_back({Place(area), color.TrueName()});
+	if(!depth)
+		Current().areas.push_back({Place(area), color.TrueName()});
 }
 
 

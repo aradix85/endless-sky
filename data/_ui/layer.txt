@@ -37,6 +37,9 @@ tip "Say the previous value"
 tip "Say the next value"
 	`Go through the values of what is chosen, one by one, and then through what else the screen shows. When you choose something else, the same value of that is said.`
 
+tip "Explain what was said"
+	`Say what the game explains of the thing or the value that was said last. It is silent where the game has no explanation.`
+
 tip "Repeat what was said"
 	`Say the last text again, and each further time the one before it. Whatever else you do ends this.`
 

@@ -32,7 +32,7 @@ public:
 	// To be called with every picture of it. What there is to say now, as one text.
 	std::string Step(const Read &now);
 	// Where the player is, what is chosen, and what can be done here.
-	std::string Where(const Read &now) const;
+	std::string Where(const Read &now);
 
 	// Go to the next thing or to the one before it. Its text, or nothing at the end.
 	std::string Go(const Read &now, bool isForward);
@@ -42,6 +42,9 @@ public:
 	// Go to the next value of what is chosen and of the screen, or to the one before it. Its text, or nothing at the end;
 	// before the first one comes the whole of what is chosen.
 	std::string Value(const Read &now, bool isForward);
+
+	// Where that stands which was said last: the value, or else what is chosen; or nothing.
+	const Picture::Place *Place(const Read &now) const;
 
 
 private:
@@ -61,8 +64,8 @@ private:
 private:
 	// What there is to say of the screen as it stands there now.
 	State Now(const Read &now) const;
-	// Where the value that is kept stands now, or the end.
-	std::vector<Read::Value>::const_iterator Kept(const Read &now) const;
+	// The value that is kept as it is among these, or the end.
+	std::vector<Read::Value>::const_iterator Kept(const std::vector<Read::Value> &among) const;
 	// What to say of the row that was chosen in place of another: with the value that is kept, only that one.
 	std::string Other(const Read &now);
 
@@ -74,8 +77,11 @@ private:
 	std::string at;
 	// The value that was said last. It stays when another row is chosen.
 	std::optional<Read::Value> kept;
+	// Not if the whole of what is chosen was said after it.
+	bool isKeptLast = false;
 
 	State said;
+	// Those of the picture that was said.
 	std::vector<Read::Value> values;
 	// That of the picture before this one.
 	State last;

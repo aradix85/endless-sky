@@ -62,6 +62,8 @@ public:
 	void Forget(const RenderBuffer *buffer);
 
 	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color);
+	// An explanation is no part of what stands on the screen.
+	[[nodiscard]] Whole Explanation(const std::string &text);
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
 	void Sprite(const std::string &name, const Rectangle &area);

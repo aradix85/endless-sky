@@ -73,4 +73,6 @@ struct Picture {
 	std::vector<Button> buttons;
 	std::vector<Sprite> sprites;
 	std::vector<Bar> bars;
+	// What the game explains of the thing under the pointer, or nothing.
+	std::string explanation;
 };

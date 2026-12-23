@@ -23,7 +23,8 @@ using namespace std;
 namespace {
 	vector<Command> All()
 	{
-		return {Command::READ_BACK, Command::READ_FORWARD, Command::WHERE, Command::PREVIOUS_VALUE, Command::NEXT_VALUE};
+		return {Command::READ_BACK, Command::READ_FORWARD, Command::WHERE, Command::PREVIOUS_VALUE, Command::NEXT_VALUE,
+			Command::EXPLAIN};
 	}
 }
 

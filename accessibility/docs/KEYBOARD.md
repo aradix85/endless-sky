@@ -12,8 +12,8 @@ No key needs a numeric keypad.
 
 These work on every screen unless noted. None of them replaces a game function.
 They can be changed in the file "accessibility keys.txt" in your Endless Sky
-configuration folder (see TROUBLESHOOTING.md). The two brackets, the semicolon, the comma
-and the period are commands of the game: change them in Preferences, Controls.
+configuration folder (see TROUBLESHOOTING.md). The two brackets, the semicolon, the comma,
+the period and the apostrophe are commands of the game: change them in Preferences, Controls.
 
 ### Speech and help
 
@@ -27,6 +27,8 @@ and the period are commands of the game: change them in Preferences, Controls.
   else the screen shows, such as a description. When you choose something else, the same
   value of that is said.
 - , (comma): back through them, to the whole of what is chosen; then nothing stays.
+- ' (apostrophe): on the same screens, what the game explains of the thing or the value that
+  was said last. It is silent where the game explains nothing.
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose

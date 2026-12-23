@@ -85,6 +85,7 @@ public:
 	static const Command WHERE;
 	static const Command PREVIOUS_VALUE;
 	static const Command NEXT_VALUE;
+	static const Command EXPLAIN;
 	// This command is given in combination with JUMP or LAND and tells a ship
 	// not to jump or land yet even if it is in position to do so. It can be
 	// given from the AI when a ship is waiting for its parent. It can also be
