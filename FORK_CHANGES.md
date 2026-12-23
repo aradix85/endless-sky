@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
+- **game**: To demand tribute, to leave game rules that will be locked and to clear the message log the game asks first, and now "Cancel" is chosen there as it
+  opens. No button was, though it was said that "OK" was, and Enter did nothing.
 - **game**: Enter loads the chosen saved game. The letter does nothing any more where the button is unavailable, for a pilot without a saved game.
 - **game**: The list of pilots opens where the chosen pilot is, and after deleting a saved game the chosen one is in view; with more than 14 it could be out of sight.
 - **mod** 6bd676e8: The one reader reads the main menu, the pilots with their saved games, and the choice of a new pilot too. An arrow says one name in place of up to 105

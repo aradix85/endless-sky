@@ -129,7 +129,7 @@ bool MessageLogPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comman
 	else if(key == 'i')
 		importantOnly = !importantOnly;
 	else if(key == 'c' && !messages.empty())
-		GetUI().Push(DialogPanel::CallFunctionIfOk(&Messages::ClearLog, "Clear the message log?", false));
+		GetUI().Push(DialogPanel::CallFunctionIfOk(&Messages::ClearLog, "Clear the message log?", 2));
 
 	return true;
 }

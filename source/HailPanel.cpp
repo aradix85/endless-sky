@@ -299,7 +299,7 @@ bool HailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 				message += "This act may hurt your reputation severely with the " + gov->DisplayName() + " government. ";
 			message += "Do you want to proceed?";
 			GetUI().Push(DialogPanel::CallFunctionIfOk([this]() { SetMessage(planet->DemandTribute(player)); },
-				message, false));
+				message, 2));
 		}
 		else
 			SetMessage(planet->DemandTribute(player));

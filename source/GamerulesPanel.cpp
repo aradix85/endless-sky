@@ -124,7 +124,7 @@ bool GamerulesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 		if(existingPilot && gamerules.LockGamerules())
 			GetUI().Push(DialogPanel::CallFunctionIfOk([this]() -> void { GetUI().Pop(this); },
 				"You have set \"Lock Gamerules\" to true, which means that you will not be able "
-				"to return to this panel to make further edits after leaving. Continue anyway?", false));
+				"to return to this panel to make further edits after leaving. Continue anyway?", 2));
 		else
 			GetUI().Pop(this);
 	}
