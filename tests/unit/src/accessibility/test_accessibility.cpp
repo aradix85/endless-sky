@@ -20,7 +20,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/accessibility/AccessMissionHelper.h"
 #include "../../../../source/accessibility/AccessReaders.h"
 #include "../../../../source/SDL.h"
-#include "../../../../source/accessibility/AccessSpeech.h"
 #include "../../../../source/Angle.h"
 #include "../../../../source/Point.h"
 
@@ -117,12 +116,12 @@ TEST_CASE( "Motion descriptions", "[accessibility][format]" ) {
 		== "moving forward and drifting left at 60 units per second" );
 }
 
-TEST_CASE( "Speech text cleaning", "[accessibility][speech]" ) {
-	CHECK( AccessSpeech::Clean("  Hello   world  ") == "Hello world" );
-	CHECK( AccessSpeech::Clean("Line one\n\nLine two") == "Line one. Line two" );
-	CHECK( AccessSpeech::Clean("Tab\tseparated") == "Tab separated" );
-	CHECK( AccessSpeech::Clean("_underlined_ text") == "underlined text" );
-	CHECK( AccessSpeech::Clean("") == "" );
+TEST_CASE( "Speech text cleaning", "[accessibility][format]" ) {
+	CHECK( AccessFormat::Clean("  Hello   world  ") == "Hello world" );
+	CHECK( AccessFormat::Clean("Line one\n\nLine two") == "Line one. Line two" );
+	CHECK( AccessFormat::Clean("Tab\tseparated") == "Tab separated" );
+	CHECK( AccessFormat::Clean("_underlined_ text") == "underlined text" );
+	CHECK( AccessFormat::Clean("") == "" );
 }
 
 TEST_CASE( "Text field echo", "[accessibility][text]" ) {

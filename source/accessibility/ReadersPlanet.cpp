@@ -21,7 +21,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessContext.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"
-#include "AccessSpeech.h"
 
 #include "../Account.h"
 #include "../CargoHold.h"
@@ -60,12 +59,12 @@ namespace {
 				text += "Services are not available to you here. ";
 			text += Services() + ". Up and Down arrows choose, Enter selects. ";
 			text += planet.Description().ToString();
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		void OnReturn() override
 		{
-			Say(Title() + ". " + Services(), SpeechPriority::FOCUS);
+			Say(Title() + ". " + Services());
 		}
 
 		string Summary() override
@@ -131,7 +130,7 @@ namespace {
 		void OnOpen() override
 		{
 			lastNews = News();
-			Say("Spaceport. " + AccessInspector::SpaceportDescription(port) + " " + lastNews, SpeechPriority::FOCUS);
+			Say("Spaceport. " + AccessInspector::SpaceportDescription(port) + " " + lastNews);
 		}
 
 		void Step() override
@@ -141,7 +140,7 @@ namespace {
 			{
 				lastNews = news;
 				if(!news.empty())
-					Say(news, SpeechPriority::FOCUS);
+					Say(news);
 			}
 		}
 
@@ -190,12 +189,12 @@ namespace {
 
 		void OnOpen() override
 		{
-			Say("Trading. " + Summary(), SpeechPriority::FOCUS);
+			Say("Trading. " + Summary());
 		}
 
 		void OnReturn() override
 		{
-			Say("Trading. " + Row(Player().MapColoring()), SpeechPriority::FOCUS);
+			Say("Trading. " + Row(Player().MapColoring()));
 		}
 
 		string Summary() override
@@ -302,7 +301,7 @@ namespace {
 				rows.items.emplace_back([this, i]() { return Row(static_cast<int>(i)); }, [this, i]()
 				{
 					Player().SetMapColoring(static_cast<int>(i));
-					Say("Selected " + Row(static_cast<int>(i)), SpeechPriority::REQUESTED);
+					Say("Selected " + Row(static_cast<int>(i)));
 					return true;
 				});
 			groups.push_back(std::move(rows));
@@ -393,7 +392,7 @@ namespace {
 
 		void OnOpen() override
 		{
-			Say("Bank. " + Summary(), SpeechPriority::FOCUS);
+			Say("Bank. " + Summary());
 		}
 
 		string Summary() override
@@ -437,7 +436,7 @@ namespace {
 
 		void OnReturn() override
 		{
-			Say("Bank. " + Summary(), SpeechPriority::FOCUS);
+			Say("Bank. " + Summary());
 		}
 
 		void BuildReview(vector<ReviewGroup> &groups) override
@@ -489,7 +488,7 @@ namespace {
 
 		void OnOpen() override
 		{
-			Say("Hire crew. " + Summary(), SpeechPriority::FOCUS);
+			Say("Hire crew. " + Summary());
 		}
 
 		string Summary() override

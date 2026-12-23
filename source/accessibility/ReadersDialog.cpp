@@ -23,7 +23,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessInspector.h"
 #include "AccessKeys.h"
 #include "AccessMissionHelper.h"
-#include "AccessSpeech.h"
 
 #include "../SDL.h"
 
@@ -59,12 +58,12 @@ namespace {
 					AccessInspector::SetInput(dialog, name);
 					AccessInspector::SetActiveButton(dialog, 2);
 					Say("Delete pilot " + name + " and all their saved games? This cannot be undone. "
-						+ Controls(), SpeechPriority::FOCUS);
+						+ Controls());
 					lastActive = AccessInspector::ActiveButton(dialog);
 					return;
 				}
 			}
-			Say(Title() + ". " + message + " " + Controls(), SpeechPriority::FOCUS);
+			Say(Title() + ". " + message + " " + Controls());
 			lastActive = AccessInspector::ActiveButton(dialog);
 		}
 
@@ -319,7 +318,7 @@ namespace {
 
 		void OnReturn() override
 		{
-			Say("Conversation. " + CurrentState(), SpeechPriority::FOCUS);
+			Say("Conversation. " + CurrentState());
 		}
 
 		void Step() override
@@ -387,7 +386,7 @@ namespace {
 				else
 					reviewIndex = count - 1;
 				Say(AccessFormat::TrimPeriod(texts[static_cast<size_t>(reviewIndex)]) + ". Paragraph "
-					+ to_string(reviewIndex + 1) + " of " + to_string(count) + ".", SpeechPriority::REQUESTED);
+					+ to_string(reviewIndex + 1) + " of " + to_string(count) + ".");
 				return true;
 			}
 			lastChoice = AccessInspector::Choice(conversation);
@@ -416,7 +415,7 @@ namespace {
 				int choice = AccessInspector::Choice(conversation);
 				if(choice == lastChoice)
 					AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
-				Say(ChoiceText(choice), SpeechPriority::FOCUS);
+				Say(ChoiceText(choice));
 			}
 		}
 
@@ -522,7 +521,7 @@ namespace {
 			spoken = texts.size();
 			lastNode = node;
 			reviewIndex = -1;
-			Say(text + CurrentState(), SpeechPriority::FOCUS);
+			Say(text + CurrentState());
 		}
 
 	private:
@@ -555,7 +554,7 @@ namespace {
 		void OnOpen() override
 		{
 			lastMessage = AccessInspector::HailMessage(hail);
-			Say(Title() + ". " + lastMessage + " " + AccessFormat::List(ButtonKeys()), SpeechPriority::FOCUS);
+			Say(Title() + ". " + lastMessage + " " + AccessFormat::List(ButtonKeys()));
 		}
 
 		void Step() override
@@ -564,7 +563,7 @@ namespace {
 			if(message != lastMessage)
 			{
 				lastMessage = message;
-				Say(message, SpeechPriority::FOCUS);
+				Say(message);
 			}
 		}
 

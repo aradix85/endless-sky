@@ -15,8 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "AccessSpeech.h"
-
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -101,7 +99,7 @@ public:
 
 protected:
 	// Helpers shared by the readers.
-	static void Say(const std::string &text, SpeechPriority priority = SpeechPriority::FOCUS);
+	static void Say(const std::string &text);
 	static PlayerInfo &Player();
 	// Send a key to the active UI exactly as if it had been pressed.
 	static bool PressKey(int32_t key, uint16_t mod = 0);

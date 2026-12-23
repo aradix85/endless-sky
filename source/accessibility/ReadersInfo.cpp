@@ -22,7 +22,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessFlight.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"
-#include "AccessSpeech.h"
 
 #include "../Account.h"
 #include "../CaptureOdds.h"
@@ -81,7 +80,7 @@ namespace {
 				+ AccessFormat::Credits(player.Accounts().NetWorth()) + ". "
 				+ AccessFormat::Plural(static_cast<int64_t>(AccessInspector::InfoState(info).Ships().size()), "ship")
 				+ ". " + Selected() + " Press S or Enter for ship details, F2 for keys.";
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		string Summary() override
@@ -218,8 +217,7 @@ namespace {
 
 		void OnOpen() override
 		{
-			Say("Ship information. " + Current() + " Press F2 for keys, Control plus Down arrow for details.",
-				SpeechPriority::FOCUS);
+			Say("Ship information. " + Current() + " Press F2 for keys, Control plus Down arrow for details.");
 		}
 
 		string Summary() override
@@ -407,7 +405,7 @@ namespace {
 			vector<Item> items = Items(*ship);
 			if(items.empty())
 			{
-				Say("This ship carries nothing that can be jettisoned.", SpeechPriority::FOCUS);
+				Say("This ship carries nothing that can be jettisoned.");
 				return;
 			}
 			int count = static_cast<int>(items.size());
@@ -422,7 +420,7 @@ namespace {
 				else if(AccessInspector::CanDump(shipInfo))
 					text += " C to jettison.";
 			}
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		string HardpointText(const Ship &ship, int index)
@@ -460,14 +458,14 @@ namespace {
 			int count = static_cast<int>(ship->Weapons().size());
 			if(!count)
 			{
-				Say("This ship has no weapon hardpoints.", SpeechPriority::FOCUS);
+				Say("This ship has no weapon hardpoints.");
 				return;
 			}
 			hardpoint = hardpoint < 0 ? (direction > 0 ? 0 : count - 1) : (hardpoint + direction + count) % count;
 			string text = HardpointText(*ship, hardpoint) + ".";
 			if(picked >= 0)
 				text += picked == hardpoint ? " Picked up; Space puts it back." : " Space to swap here.";
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		void PickOrSwap()
@@ -478,8 +476,7 @@ namespace {
 			const InfoPanelState &state = AccessInspector::InfoState(shipInfo);
 			if(!state.CanEdit() || ship->GetSystem() != Player().GetSystem() || ship->IsDisabled())
 			{
-				Say("Weapons can be moved only while landed, on a ship that is with you and not disabled.",
-					SpeechPriority::FOCUS);
+				Say("Weapons can be moved only while landed, on a ship that is with you and not disabled.");
 				return;
 			}
 			const vector<Hardpoint> &points = ship->Weapons();
@@ -489,27 +486,26 @@ namespace {
 				const Outfit *weapon = points[static_cast<size_t>(picked)].GetOutfit();
 				Say("Picked up " + (weapon ? weapon->DisplayName() : string("the empty slot")) + ". W to choose "
 					"another " + (points[static_cast<size_t>(picked)].IsTurret() ? "turret" : "gun")
-					+ ", Space to swap. Space here again to cancel.", SpeechPriority::FOCUS);
+					+ ", Space to swap. Space here again to cancel.");
 				return;
 			}
 			if(picked == hardpoint)
 			{
 				picked = -1;
-				Say("Cancelled.", SpeechPriority::FOCUS);
+				Say("Cancelled.");
 				return;
 			}
 			if(points[static_cast<size_t>(picked)].IsTurret() != points[static_cast<size_t>(hardpoint)].IsTurret())
 			{
 				Say("A gun and a turret cannot be swapped. Choose another "
-					+ string(points[static_cast<size_t>(picked)].IsTurret() ? "turret." : "gun."),
-					SpeechPriority::FOCUS);
+					+ string(points[static_cast<size_t>(picked)].IsTurret() ? "turret." : "gun."));
 				return;
 			}
 			AccessInspector::ClearDrag(shipInfo);
 			ship->GetArmament().Swap(static_cast<unsigned>(picked), static_cast<unsigned>(hardpoint));
 			string text = "Swapped. " + HardpointText(*ship, hardpoint) + ". " + HardpointText(*ship, picked) + ".";
 			picked = -1;
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 	private:
@@ -535,7 +531,7 @@ namespace {
 			if(!log.empty())
 				text += " Latest: " + log.front().first;
 			text += " Up and Down arrows read messages, Home and End jump.";
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		vector<string> Keys() override
@@ -588,7 +584,7 @@ namespace {
 		void OnOpen() override
 		{
 			Say("Logbook. " + PageSummary() + " Up and Down choose a date or category; Control plus Down arrow "
-				"reads the entries.", SpeechPriority::FOCUS);
+				"reads the entries.");
 		}
 
 		vector<string> Keys() override
@@ -665,7 +661,7 @@ namespace {
 				text += " " + AccessFlight::DescribeShip(*victim, true);
 			text += ". " + AccessFormat::Plural(AccessInspector::PlunderCount(boarding), "item") + " to plunder. "
 				+ Selected() + " " + Options();
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		void Step() override
@@ -677,14 +673,14 @@ namespace {
 					&& messages.compare(0, lastMessages.size(), lastMessages) == 0
 					? messages.substr(lastMessages.size()) : messages;
 				lastMessages = messages;
-				Say(added, SpeechPriority::FOCUS);
+				Say(added);
 			}
 			bool capturing = AccessInspector::IsCapturing(boarding);
 			if(capturing != wasCapturing)
 			{
 				wasCapturing = capturing;
 				if(capturing)
-					Say("Capture attempt. " + Odds() + " " + Options(), SpeechPriority::FOCUS);
+					Say("Capture attempt. " + Odds() + " " + Options());
 			}
 		}
 

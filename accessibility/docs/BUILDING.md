@@ -13,8 +13,7 @@ your installation.
 3. Follow the project's Windows instructions (docs/readme-cmake.md): install MinGW-w64
    or Visual Studio, CMake and Ninja; vcpkg supplies the libraries.
    cmake --preset mingw   then   cmake --build --preset mingw-debug  (or release)
-4. Copy UniversalSpeech.dll and nvdaControllerClient.dll (64-bit) next to
-   Endless Sky.exe.
+4. The folder nvda has to lie beside the folder data.
 
 ## How this release was built (Linux cross-compile)
 
@@ -34,4 +33,4 @@ your installation.
 
 cmake -G Ninja -DES_USE_VCPKG=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
 ninja; ./tests/endless-sky-tests "[accessibility]"
-Set ES_ACCESS_STDOUT=1 to print every announcement to standard output.
+Every announcement is in accessibility log.txt in the configuration folder.

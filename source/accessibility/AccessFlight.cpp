@@ -19,7 +19,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessContext.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"
-#include "AccessSpeech.h"
 
 #include "../DistanceMap.h"
 #include "../FormationPattern.h"
@@ -370,7 +369,7 @@ namespace {
 		Ship *flagship = Player().Flagship();
 		if(!ship || !flagship || !ship->IsTargetable() || ship->GetSystem() != Player().GetSystem())
 		{
-			AccessSpeech::Say("That ship can no longer be targeted.", SpeechPriority::REQUESTED);
+			AccessContext::Say("That ship can no longer be targeted.");
 			return false;
 		}
 		UI::PlaySound(UI::UISound::TARGET);
@@ -386,7 +385,7 @@ namespace {
 		if(!flagship || !object || !object->GetPlanet() || !object->HasValidPlanet()
 				|| !object->GetPlanet()->IsAccessible(flagship))
 		{
-			AccessSpeech::Say("You cannot select that as a landing target.", SpeechPriority::REQUESTED);
+			AccessContext::Say("You cannot select that as a landing target.");
 			return false;
 		}
 		Engine *engine = AccessContext::GetEngine();
@@ -405,8 +404,7 @@ namespace {
 			return false;
 		if(!Player().HasScanner(ScanType::ASTEROID) || !(Player().CanScan(minable) & ScanType::ASTEROID))
 		{
-			AccessSpeech::Say("You need an asteroid scanner in range to select asteroids.",
-				SpeechPriority::REQUESTED);
+			AccessContext::Say("You need an asteroid scanner in range to select asteroids.");
 			return false;
 		}
 		UI::PlaySound(UI::UISound::TARGET);
@@ -438,9 +436,9 @@ namespace {
 		if(target != lastTargetShip.lock() || hasTarget != hadTargetShip)
 		{
 			if(target)
-				AccessSpeech::Say("Target: " + ShipLine(*target, flagship), SpeechPriority::FOCUS);
+				AccessContext::Say("Target: " + ShipLine(*target, flagship));
 			else if(hadTargetShip)
-				AccessSpeech::Say("No ship targeted.", SpeechPriority::INFO);
+				AccessContext::Say("No ship targeted.");
 			lastTargetShip = target;
 			hadTargetShip = hasTarget;
 			inRangeState = -1;
@@ -450,9 +448,8 @@ namespace {
 		if(stellar != lastTargetStellar)
 		{
 			if(stellar)
-				AccessSpeech::Say("Navigation target: " + StellarName(*stellar) + ", " + StellarKind(*stellar)
-					+ ", " + LandingStatus(*stellar, flagship) + ", " + Where(flagship, stellar->Position()),
-					SpeechPriority::FOCUS);
+				AccessContext::Say("Navigation target: " + StellarName(*stellar) + ", " + StellarKind(*stellar)
+					+ ", " + LandingStatus(*stellar, flagship) + ", " + Where(flagship, stellar->Position()));
 			lastTargetStellar = stellar;
 		}
 
@@ -461,8 +458,8 @@ namespace {
 		if(asteroid != lastTargetAsteroid.lock() || hasAsteroid != hadTargetAsteroid)
 		{
 			if(asteroid)
-				AccessSpeech::Say("Asteroid target: " + AsteroidName(asteroid) + ", "
-					+ Where(flagship, asteroid->Position()), SpeechPriority::FOCUS);
+				AccessContext::Say("Asteroid target: " + AsteroidName(asteroid) + ", "
+					+ Where(flagship, asteroid->Position()));
 			lastTargetAsteroid = asteroid;
 			hadTargetAsteroid = hasAsteroid;
 		}
@@ -476,7 +473,7 @@ namespace {
 				// A jump without a route is warned about when the game says it
 				// engages the autopilot (see AccessFlight::OnGameMessage).
 				if(!Player().TravelPlan().empty())
-					AccessSpeech::Say("Hyperspace target: " + name, SpeechPriority::INFO);
+					AccessContext::Say("Hyperspace target: " + name);
 			}
 			lastTargetSystem = system;
 		}
@@ -521,8 +518,7 @@ namespace {
 		if(newShieldBand < shieldBand && newShieldBand < 3 && flagship.Attributes().Get("shields"))
 		{
 			static const char *TEXT[3] = {"Shields critical", "Shields at 25 percent", "Shields at half"};
-			AccessSpeech::Say(TEXT[newShieldBand], newShieldBand == 0 ? SpeechPriority::CRITICAL
-				: SpeechPriority::IMPORTANT);
+			AccessContext::Say(TEXT[newShieldBand]);
 		}
 		// Bands only reset once the value has recovered well above them.
 		if(newShieldBand < shieldBand || Band(max(0., shields - .08)) > shieldBand)
@@ -532,17 +528,16 @@ namespace {
 		if(newHullBand < hullBand && newHullBand < 3)
 		{
 			static const char *TEXT[3] = {"Hull critical", "Hull at 25 percent", "Hull at half"};
-			AccessSpeech::Say(TEXT[newHullBand], newHullBand <= 1 ? SpeechPriority::CRITICAL
-				: SpeechPriority::IMPORTANT);
+			AccessContext::Say(TEXT[newHullBand]);
 		}
 		if(newHullBand < hullBand || Band(max(0., hull - .08)) > hullBand)
 			hullBand = newHullBand;
 
 		bool disabled = flagship.IsDisabled();
 		if(disabled && !wasDisabled)
-			AccessSpeech::Say("Your flagship is disabled.", SpeechPriority::CRITICAL);
+			AccessContext::Say("Your flagship is disabled.");
 		else if(!disabled && wasDisabled)
-			AccessSpeech::Say("Your flagship is operational again.", SpeechPriority::IMPORTANT);
+			AccessContext::Say("Your flagship is operational again.");
 		wasDisabled = disabled;
 
 		lastShields = shields;
@@ -553,12 +548,12 @@ namespace {
 		bool lowFuel = jumpFuel > 0. && flagship.Attributes().Get("fuel capacity")
 			&& flagship.FuelFraction() * flagship.Attributes().Get("fuel capacity") < jumpFuel;
 		if(lowFuel && !warnedFuel)
-			AccessSpeech::Say("Not enough fuel for a hyperspace jump.", SpeechPriority::IMPORTANT);
+			AccessContext::Say("Not enough fuel for a hyperspace jump.");
 		warnedFuel = lowFuel;
 
 		bool hyperspacing = flagship.IsHyperspacing();
 		if(hyperspacing && !wasHyperspacing)
-			AccessSpeech::Say("Entering hyperspace.", SpeechPriority::INFO);
+			AccessContext::Say("Entering hyperspace.");
 		wasHyperspacing = hyperspacing;
 	}
 
@@ -591,7 +586,7 @@ namespace {
 				text = "Under attack by " + line;
 			else
 				text = "Under attack by " + to_string(newAttackers.size()) + " hostile ships, nearest " + line;
-			AccessSpeech::Say(text, SpeechPriority::IMPORTANT);
+			AccessContext::Say(text);
 			attackTimer = 120;
 			for(const auto &ship : newAttackers)
 				knownAttackers.insert(ship.get());
@@ -627,7 +622,7 @@ namespace {
 			{
 				string text = count == 1 ? "Incoming missile, " : to_string(count) + " incoming missiles, nearest ";
 				text += Where(flagship, closest->Position(), false);
-				AccessSpeech::Say(text, SpeechPriority::IMPORTANT);
+				AccessContext::Say(text);
 				missileTimer = 240;
 			}
 		}
@@ -681,8 +676,8 @@ namespace {
 		aimActive = true;
 		if(!aimHelpSaid)
 		{
-			AccessSpeech::Say("Aim cues: the tick is on the side to turn toward and speeds up as you line up; "
-				"the bright chirp means fire. Control+Shift+B turns them off.", SpeechPriority::INFO);
+			AccessContext::Say("Aim cues: the tick is on the side to turn toward and speeds up as you line up; "
+				"the bright chirp means fire. Control+Shift+B turns them off.");
 			aimHelpSaid = true;
 		}
 		// Coming onto the target chirps at once, so a fast turn does not skip it.
@@ -732,11 +727,11 @@ namespace {
 			{
 				if(AccessContext::AudioCues())
 					AccessAudio::Play(AccessAudio::Cue::IN_RANGE);
-				if(AccessSpeech::Verbosity() >= 1)
-					AccessSpeech::Say("Target in weapons range.", SpeechPriority::INFO);
+				if(AccessContext::Verbosity() >= 1)
+					AccessContext::Say("Target in weapons range.");
 			}
 			else
-				AccessSpeech::Say("Target out of range.", SpeechPriority::INFO);
+				AccessContext::Say("Target out of range.");
 		}
 		else if(inRangeState == -1 && state != -1)
 		{
@@ -760,16 +755,16 @@ namespace {
 			if(type & ShipEvent::DESTROY)
 			{
 				if(isOurs && victim.get() != &flagship)
-					AccessSpeech::Say("Your ship " + name + " was destroyed.", SpeechPriority::IMPORTANT);
+					AccessContext::Say("Your ship " + name + " was destroyed.");
 				else if(isTarget)
-					AccessSpeech::Say("Target destroyed.", SpeechPriority::IMPORTANT);
+					AccessContext::Say("Target destroyed.");
 			}
 			else if(type & ShipEvent::DISABLE)
 			{
 				if(isOurs && victim.get() != &flagship)
-					AccessSpeech::Say("Your ship " + name + " was disabled.", SpeechPriority::IMPORTANT);
+					AccessContext::Say("Your ship " + name + " was disabled.");
 				else if(isTarget)
-					AccessSpeech::Say("Target disabled. It can now be boarded.", SpeechPriority::IMPORTANT);
+					AccessContext::Say("Target disabled. It can now be boarded.");
 			}
 		}
 	}
@@ -794,7 +789,7 @@ namespace {
 	{
 		const set<const Outfit *> &selected = Player().SelectedSecondaryWeapons();
 		if(secondaryKnown && selected != lastSecondary)
-			AccessSpeech::Say(SecondaryText(flagship, selected), SpeechPriority::FOCUS);
+			AccessContext::Say(SecondaryText(flagship, selected));
 		lastSecondary = selected;
 
 		// Running out of ammunition for a selected weapon.
@@ -806,14 +801,14 @@ namespace {
 			int count = flagship.OutfitCount(weapon->Ammo());
 			auto it = lastAmmo.find(weapon->Ammo());
 			if(secondaryKnown && it != lastAmmo.end() && it->second > 0 && count == 0)
-				AccessSpeech::Say("Out of " + weapon->Ammo()->DisplayName() + ".", SpeechPriority::IMPORTANT);
+				AccessContext::Say("Out of " + weapon->Ammo()->DisplayName() + ".");
 			lastAmmo[weapon->Ammo()] = count;
 		}
 		secondaryKnown = true;
 
 		bool paused = engine.IsPaused();
 		if(paused != wasPaused)
-			AccessSpeech::Say(paused ? "Paused." : "Resumed.", SpeechPriority::FOCUS);
+			AccessContext::Say(paused ? "Paused." : "Resumed.");
 		wasPaused = paused;
 	}
 
@@ -859,7 +854,7 @@ namespace {
 			beaconTimer = 60;
 			if(!beaconSilentSaid)
 			{
-				AccessSpeech::Say("Beacon silent: no target.", SpeechPriority::INFO);
+				AccessContext::Say("Beacon silent: no target.");
 				beaconSilentSaid = true;
 			}
 			return;
@@ -926,10 +921,10 @@ namespace {
 		if(keys.Has(Command::BACK) && !stopPress && !backHintSaid && !flagship.IsHyperspacing())
 		{
 			backHintSaid = true;
-			AccessSpeech::Say(flagship.Attributes().Get("reverse thrust")
+			AccessContext::Say(flagship.Attributes().Get("reverse thrust")
 				? "Down fires your reverse thrusters, slowing you down or moving you backward."
 				: "Down does not brake: it turns your ship to face against its motion. Then Up slows you down. "
-					"Shift+Down stops the ship by itself.", SpeechPriority::INFO);
+					"Shift+Down stops the ship by itself.");
 		}
 		double speed = Speed(flagship);
 		double top = flagship.MaxVelocity() * 60.;
@@ -937,21 +932,20 @@ namespace {
 		if(motionAnnouncements && !jumping)
 		{
 			if(turning && compass != lastCompass && !lastCompass.empty())
-				AccessSpeech::Say(compass, SpeechPriority::FOCUS);
+				AccessContext::Say(compass);
 			else if(!turning && wasTurning && !stopPress)
-				AccessSpeech::Say("Facing " + compass + ", "
-					+ to_string(static_cast<int>(lround(flagship.Facing().AbsDegrees()))) + " degrees.",
-					SpeechPriority::FOCUS);
+				AccessContext::Say("Facing " + compass + ", "
+					+ to_string(static_cast<int>(lround(flagship.Facing().AbsDegrees()))) + " degrees.");
 			if(top > 0. && speed >= top * .98 && !fullSpeedSaid)
 			{
-				AccessSpeech::Say("Full speed, " + AccessFormat::Integer(speed) + ".", SpeechPriority::INFO);
+				AccessContext::Say("Full speed, " + AccessFormat::Integer(speed) + ".");
 				fullSpeedSaid = true;
 			}
 			if(speed >= 30.)
 				movingSaid = true;
 			else if(speed < 2. && movingSaid && flagship.Zoom() >= 1. && !flagship.Commands().Has(Command::LAND))
 			{
-				AccessSpeech::Say("Stopped.", SpeechPriority::INFO);
+				AccessContext::Say("Stopped.");
 				movingSaid = false;
 			}
 		}
@@ -1075,7 +1069,7 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 				+ " to continue.";
 		pausedOnArrival = false;
 		if(!hint.empty())
-			AccessSpeech::Say(hint, SpeechPriority::INFO);
+			AccessContext::Say(hint);
 	}
 
 	AnnounceTargets(*flagship);
@@ -1392,13 +1386,13 @@ bool AccessFlight::OnGameMessage(const string &text)
 		size_t start = quote + strlen(" will assume \"");
 		string name = text.substr(start, text.size() - start - ASSUME.size() - 2);
 		string description = FormationDescription(name);
-		AccessSpeech::Say(text + (description.empty() ? string() : " Escorts fly in " + description + ".")
-			+ " Shift+G again for the next formation.", SpeechPriority::REQUESTED);
+		AccessContext::Say(text + (description.empty() ? string() : " Escorts fly in " + description + ".")
+			+ " Shift+G again for the next formation.");
 		return true;
 	}
 	if(text.find(" will no longer fly in formation.") != string::npos)
 	{
-		AccessSpeech::Say(text + " Shift+G again to start with the first formation.", SpeechPriority::REQUESTED);
+		AccessContext::Say(text + " Shift+G again to start with the first formation.");
 		return true;
 	}
 	// With no planned route, the jump key picks whichever linked system the
@@ -1415,8 +1409,8 @@ bool AccessFlight::OnGameMessage(const string &text)
 		name.pop_back();
 	if(name == "selected star system")
 		name = "unexplored system";
-	AccessSpeech::Say("Warning: no route planned. Your ship is about to jump to the " + name
-		+ " ahead of you, which is not on a route. Press an arrow key now to cancel.", SpeechPriority::IMPORTANT);
+	AccessContext::Say("Warning: no route planned. Your ship is about to jump to the " + name
+		+ " ahead of you, which is not on a route. Press an arrow key now to cancel.");
 	return true;
 }
 
@@ -1763,7 +1757,7 @@ void AccessFlight::AnnounceGroup(int group, bool shift, bool control)
 	else
 		text = (shift ? string("Selected: ") : "Group " + number + " selected: ") + ShipNames(selected)
 			+ ". Fleet orders now go to these ships.";
-	AccessSpeech::Say(text, SpeechPriority::REQUESTED);
+	AccessContext::Say(text);
 }
 
 

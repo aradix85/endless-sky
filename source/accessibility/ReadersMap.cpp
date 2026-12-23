@@ -21,7 +21,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessFlight.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"
-#include "AccessSpeech.h"
 
 #include "../Command.h"
 #include "../DistanceMap.h"
@@ -267,13 +266,12 @@ namespace {
 				text += "Mission destinations: " + AccessFormat::List(names) + ". ";
 			}
 			text += "Left and Right arrows choose a destination, Enter plans the route.";
-			Say(text, SpeechPriority::FOCUS);
+			Say(text);
 		}
 
 		void OnReturn() override
 		{
-			Say(Title() + ". Selected: " + SystemInfo(map, AccessInspector::SelectedSystem(map), false),
-				SpeechPriority::FOCUS);
+			Say(Title() + ". Selected: " + SystemInfo(map, AccessInspector::SelectedSystem(map), false));
 		}
 
 		string Summary() override
@@ -468,7 +466,7 @@ namespace {
 				{
 					AccessInspector::SetSelectedSystem(map, system);
 					AccessInspector::Select(map, system);
-					Say("Selected " + SystemName(system) + ". " + RouteInfo(), SpeechPriority::REQUESTED);
+					Say("Selected " + SystemName(system) + ". " + RouteInfo());
 					return true;
 				});
 				item.detail = [this, system]() { return SystemInfo(map, system, true); };
@@ -1142,13 +1140,12 @@ namespace {
 			for(const Mission &mission : AccessInspector::Accepted(missions))
 				accepted += mission.IsVisible();
 			Say("Missions. " + AccessFormat::Plural(static_cast<int64_t>(available.size()), "job") + " available, "
-				+ AccessFormat::Integer(accepted) + " accepted. " + Space() + " " + Current(),
-				SpeechPriority::FOCUS);
+				+ AccessFormat::Integer(accepted) + " accepted. " + Space() + " " + Current());
 		}
 
 		void OnReturn() override
 		{
-			Say("Missions. " + News() + Current(), SpeechPriority::FOCUS);
+			Say("Missions. " + News() + Current());
 		}
 
 		string Summary() override

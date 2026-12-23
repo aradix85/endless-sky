@@ -336,6 +336,7 @@ elseif(WIN32)
 	# Install the resource files.
 	install(DIRECTORY data DESTINATION .)
 	install(DIRECTORY images DESTINATION .)
+	install(DIRECTORY nvda DESTINATION .)
 	install(DIRECTORY shaders DESTINATION .)
 	install(DIRECTORY sounds DESTINATION .)
 	install(FILES credits.txt DESTINATION .)

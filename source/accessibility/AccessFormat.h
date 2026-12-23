@@ -60,4 +60,6 @@ namespace AccessFormat {
 	std::string Sentence(const std::string &text);
 	// Make a key name friendlier for speech ("Return" -> "Enter").
 	std::string FriendlyKey(const std::string &keyName);
+	// One line without the game's marks for underlining: a break between paragraphs becomes a full stop.
+	std::string Clean(const std::string &text);
 }

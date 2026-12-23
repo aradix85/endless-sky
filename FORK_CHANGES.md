@@ -6,9 +6,15 @@ the help of an AI assistant.
 
 **mod**: the accessibility layer. **game**: a fault of the game itself. **tool**: nothing changes for a player.
 
+## 23 December 2026
+
+- **mod**: Speech and braille go through NVDA's own client, which comes with the game; other screen readers and SAPI are no longer supported. A key
+  stops what is being said and nothing else does, so the salary at take-off and the description of a spaceport are no longer cut off, and warnings
+  reach the braille display. Control+Page Up repeats the last text, then those before it; Control+R and Control+F12 are gone, and do what R and F12 do.
+
 ## 22 December 2026
 
-- **mod**: What the game draws is caught by a part of our own, with filled areas and pictures, for the one reader that is to come. In the
+- **mod** b281a524: What the game draws is caught by a part of our own, with filled areas and pictures, for the one reader that is to come. In the
   review list two lists that stand beside each other no longer run into one item, and a text with a shadow is there once.
 - **game** 4fafb514: A name that begins with #, such as a ship called "#1", was gone after saving and loading. It stays now.
 - **tool** 4c424243: The bridge is one object now, with nothing loose around it, and answers as before. Four calls that the compiler warns about are

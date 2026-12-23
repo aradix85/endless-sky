@@ -205,3 +205,36 @@ string AccessFormat::Sentence(const string &text)
 		result[0] = static_cast<char>(result[0] - 'a' + 'A');
 	return result;
 }
+
+
+
+string AccessFormat::Clean(const string &text)
+{
+	string result;
+	result.reserve(text.size());
+	bool space = false;
+	for(size_t i = 0; i < text.size(); ++i)
+	{
+		unsigned char c = static_cast<unsigned char>(text[i]);
+		// Treat tabs, newlines and other control characters as spaces.
+		if(c <= ' ' || c == 127)
+		{
+			// A paragraph break becomes a sentence break so that screen
+			// readers pause between paragraphs. Single line breaks inside a
+			// sentence are just spaces.
+			if(c == '\n' && !result.empty() && string(".:?!,").find(result.back()) == string::npos
+					&& (i + 1 == text.size() || text[i + 1] == '\n'))
+				result += '.';
+			space = true;
+			continue;
+		}
+		if(space && !result.empty())
+			result += ' ';
+		space = false;
+		// Underscores and backticks are used as formatting markers.
+		if(c == '_' || c == '`')
+			continue;
+		result += static_cast<char>(c);
+	}
+	return result;
+}

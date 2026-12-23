@@ -24,7 +24,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessKeys.h"
 #include "AccessReader.h"
 #include "AccessReaders.h"
-#include "AccessSpeech.h"
 
 #include "../Command.h"
 #include "../DataFile.h"
@@ -48,6 +47,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../UI.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <chrono>
@@ -105,8 +105,8 @@ namespace {
 	bool pendingActivate = false;
 
 	bool lastFastForward = false;
-	// Frames until the settings are saved (after an engine change completes).
-	int pendingSave = 0;
+	// 0 = minimal, 1 = normal, 2 = verbose. Read on the engine's thread too, when the game shows a message.
+	atomic<int> verbosity = 1;
 	bool audioCues = true;
 	// Speak the chatter of other ships ("Merchant ship ...: ...").
 	bool shipChatter = true;
@@ -138,7 +138,7 @@ namespace {
 				continue;
 			const string &key = node.Token(0);
 			if(key == "verbosity")
-				AccessSpeech::SetVerbosity(static_cast<int>(node.Value(1)));
+				verbosity = max(0, min(2, static_cast<int>(node.Value(1))));
 			else if(key == "audio cues")
 				audioCues = node.Value(1) != 0.;
 			else if(key == "ship chatter")
@@ -153,10 +153,6 @@ namespace {
 				AccessFlight::SetMotionAnnouncements(node.Value(1) != 0.);
 			else if(key == "cue volume")
 				AccessAudio::SetVolume(node.Value(1));
-			else if(key == "sapi fallback")
-				AccessSpeech::SetSapiFallback(node.Value(1) != 0.);
-			else if(key == "speech engine")
-				AccessSpeech::SetForcedEngine(static_cast<int>(node.Value(1)));
 		}
 	}
 
@@ -524,21 +520,21 @@ namespace {
 	{
 		if(review.empty())
 		{
-			AccessSpeech::Say("Nothing to review on this screen.", SpeechPriority::REQUESTED);
+			AccessContext::Say("Nothing to review on this screen.");
 			return;
 		}
 		reviewGroup = max(0, min(static_cast<int>(review.size()) - 1, reviewGroup));
 		ReviewGroup &group = review[static_cast<size_t>(reviewGroup)];
 		if(group.items.empty())
 		{
-			AccessSpeech::Say(group.name + ": empty.", SpeechPriority::REQUESTED);
+			AccessContext::Say(group.name + ": empty.");
 			return;
 		}
 		reviewItem = max(0, min(static_cast<int>(group.items.size()) - 1, reviewItem));
 		string text = group.items[static_cast<size_t>(reviewItem)].Text();
 		if(withGroupName)
 			text = group.name + ", " + AccessFormat::Plural(static_cast<int64_t>(group.items.size()), "item") + ". " + text;
-		AccessSpeech::Say(text, SpeechPriority::REQUESTED);
+		AccessContext::Say(text);
 		reviewIsFresh = true;
 	}
 
@@ -578,7 +574,7 @@ namespace {
 		if(review.empty())
 		{
 			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
-			AccessSpeech::Say("Nothing to review on this screen.", SpeechPriority::REQUESTED);
+			AccessContext::Say("Nothing to review on this screen.");
 			return;
 		}
 		reviewGroup = max(0, min(static_cast<int>(review.size()) - 1, reviewGroup));
@@ -654,7 +650,7 @@ namespace {
 					+ " in " + group.name;
 				if(item.activate)
 					text += ". Press " + AccessKeys::KeyName(AccessAction::REVIEW_ACTIVATE) + " to activate";
-				AccessSpeech::Say(text, SpeechPriority::REQUESTED);
+				AccessContext::Say(text);
 				reviewIsFresh = true;
 				return;
 			}
@@ -670,24 +666,24 @@ namespace {
 	{
 		if(!reviewIsFresh || reviewPanel != AccessContext::TopPanel() || reviewOwner.lock().get() != reviewPanel)
 		{
-			AccessSpeech::Say("Read the item in the review list again first.", SpeechPriority::REQUESTED);
+			AccessContext::Say("Read the item in the review list again first.");
 			return;
 		}
 		if(review.empty() || reviewGroup >= static_cast<int>(review.size()))
 		{
-			AccessSpeech::Say("Nothing selected in the review cursor.", SpeechPriority::REQUESTED);
+			AccessContext::Say("Nothing selected in the review cursor.");
 			return;
 		}
 		ReviewGroup &group = review[static_cast<size_t>(reviewGroup)];
 		if(reviewItem < 0 || reviewItem >= static_cast<int>(group.items.size()))
 		{
-			AccessSpeech::Say("Nothing selected in the review cursor.", SpeechPriority::REQUESTED);
+			AccessContext::Say("Nothing selected in the review cursor.");
 			return;
 		}
 		ReviewItem &item = group.items[static_cast<size_t>(reviewItem)];
 		if(!item.activate)
 		{
-			AccessSpeech::Say("This item cannot be activated.", SpeechPriority::REQUESTED);
+			AccessContext::Say("This item cannot be activated.");
 			return;
 		}
 		reviewIsFresh = false;
@@ -740,49 +736,49 @@ namespace {
 		switch(action)
 		{
 			case AccessAction::LOCATION:
-				AccessSpeech::Say(AccessFlight::Location(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Location());
 				break;
 			case AccessAction::STATUS:
-				AccessSpeech::Say(AccessFlight::Status(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Status());
 				break;
 			case AccessAction::TARGET:
-				AccessSpeech::Say(AccessFlight::Target(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Target());
 				break;
 			case AccessAction::DESTINATION:
-				AccessSpeech::Say(AccessFlight::Destination(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Destination());
 				break;
 			case AccessAction::NEARBY:
-				AccessSpeech::Say(AccessFlight::Nearby(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Nearby());
 				break;
 			case AccessAction::HOSTILES:
-				AccessSpeech::Say(AccessFlight::Hostiles(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Hostiles());
 				break;
 			case AccessAction::FLEET:
-				AccessSpeech::Say(AccessFlight::Fleet(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Fleet());
 				break;
 			case AccessAction::TOGGLE_ESCORT:
-				AccessSpeech::Say(AccessFlight::ToggleEscort(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::ToggleEscort());
 				break;
 			case AccessAction::CLEAR_ESCORTS:
-				AccessSpeech::Say(AccessFlight::ClearEscorts(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::ClearEscorts());
 				break;
 			case AccessAction::MISSIONS:
-				AccessSpeech::Say(MissionsReport(), SpeechPriority::REQUESTED);
+				AccessContext::Say(MissionsReport());
 				break;
 			case AccessAction::CARGO:
-				AccessSpeech::Say(AccessFlight::Cargo(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Cargo());
 				break;
 			case AccessAction::MESSAGES:
-				AccessSpeech::Say(MessagesReport(), SpeechPriority::REQUESTED);
+				AccessContext::Say(MessagesReport());
 				break;
 			case AccessAction::WEAPONS:
-				AccessSpeech::Say(AccessFlight::Weapons(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Weapons());
 				break;
 			case AccessAction::MOTION:
-				AccessSpeech::Say(AccessFlight::Motion(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::Motion());
 				break;
 			case AccessAction::BEACON:
-				AccessSpeech::Say(AccessFlight::ToggleBeacon(), SpeechPriority::REQUESTED);
+				AccessContext::Say(AccessFlight::ToggleBeacon());
 				break;
 			case AccessAction::REVIEW_PREVIOUS:
 			case AccessAction::REVIEW_NEXT:
@@ -797,24 +793,23 @@ namespace {
 				ActivateReviewItem();
 				break;
 			case AccessAction::CONTEXT_HELP:
-				AccessSpeech::Say(ContextHelp(1), SpeechPriority::REQUESTED);
+				AccessContext::Say(ContextHelp(1));
 				break;
 			case AccessAction::CONTEXT_HELP_PREVIOUS:
-				AccessSpeech::Say(ContextHelp(-1), SpeechPriority::REQUESTED);
+				AccessContext::Say(ContextHelp(-1));
 				break;
 			case AccessAction::REPUTATIONS:
-				AccessSpeech::Say(Reputations(), SpeechPriority::REQUESTED);
+				AccessContext::Say(Reputations());
 				break;
 			case AccessAction::STORAGE:
-				AccessSpeech::Say(StorageReport(), SpeechPriority::REQUESTED);
+				AccessContext::Say(StorageReport());
 				break;
 			case AccessAction::KEY_REFERENCE:
 				AccessContext::LoadReview("Key reference", KeyReference());
-				AccessSpeech::Say("Key reference loaded into the review cursor. Use "
+				AccessContext::Say("Key reference loaded into the review cursor. Use "
 					+ AccessKeys::KeyName(AccessAction::REVIEW_NEXT) + " and "
 					+ AccessKeys::KeyName(AccessAction::REVIEW_PREVIOUS) + " to read it, and "
-					+ AccessKeys::KeyName(AccessAction::REVIEW_NEXT_GROUP) + " to change section.",
-					SpeechPriority::REQUESTED);
+					+ AccessKeys::KeyName(AccessAction::REVIEW_NEXT_GROUP) + " to change section.");
 				break;
 			default:
 				break;
@@ -825,10 +820,8 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::REPEAT:
 			case AccessAction::HISTORY_BACK:
 			case AccessAction::HISTORY_FORWARD:
-			case AccessAction::CYCLE_ENGINE:
 			case AccessAction::VERBOSITY:
 			case AccessAction::TOGGLE_CUES:
 			case AccessAction::TOGGLE_CHATTER:
@@ -871,77 +864,65 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::REPEAT:
-				AccessSpeech::RepeatLast();
-				return;
 			case AccessAction::HISTORY_BACK:
-				AccessSpeech::ReviewHistory(-1);
+				Layer::Get().voice.Back();
 				return;
 			case AccessAction::HISTORY_FORWARD:
-				AccessSpeech::ReviewHistory(1);
-				return;
-			case AccessAction::CYCLE_ENGINE:
-				AccessSpeech::CycleEngine();
-				pendingSave = 30;
+				Layer::Get().voice.Forward();
 				return;
 			case AccessAction::VERBOSITY:
 			{
-				int level = (AccessSpeech::Verbosity() + 1) % 3;
-				AccessSpeech::SetVerbosity(level);
+				verbosity = (verbosity + 1) % 3;
 				static const char *NAMES[3] = {"minimal: only alerts and important events",
 					"normal", "verbose: all game messages and more detail"};
-				AccessSpeech::Say(string("Verbosity ") + NAMES[level], SpeechPriority::REQUESTED);
+				AccessContext::Say(string("Verbosity ") + NAMES[verbosity]);
 				AccessContext::SaveSettings();
 				return;
 			}
 			case AccessAction::TOGGLE_CUES:
 				audioCues = !audioCues;
 				if(audioCues && !AccessAudio::IsAvailable())
-					AccessSpeech::Say("Audio cues on, but the sound system could not be started, so they cannot be "
-						"heard.", SpeechPriority::REQUESTED);
+					AccessContext::Say("Audio cues on, but the sound system could not be started, so they cannot be "
+						"heard.");
 				else
-					AccessSpeech::Say(audioCues ? "Audio cues on: sounds for shield and hull hits, a chime when your "
+					AccessContext::Say(audioCues ? "Audio cues on: sounds for shield and hull hits, a chime when your "
 						"target comes into weapon range, aim tones toward an enemy target (Control+Shift+B), and the "
-						"beacon (Control+B)." : "Audio cues off.",
-						SpeechPriority::REQUESTED);
+						"beacon (Control+B)." : "Audio cues off.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_CHATTER:
 				shipChatter = !shipChatter;
-				AccessSpeech::Say(shipChatter ? "Ship chatter on." : "Ship chatter off. It is still in the message log.",
-					SpeechPriority::REQUESTED);
+				AccessContext::Say(shipChatter ? "Ship chatter on." : "Ship chatter off. It is still in the message log.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_ARRIVAL_PAUSE:
 				AccessFlight::SetArrivalPause(!AccessFlight::ArrivalPause());
-				AccessSpeech::Say(AccessFlight::ArrivalPause()
+				AccessContext::Say(AccessFlight::ArrivalPause()
 					? "Pause on arrival on: the game pauses in each new system. Press P to continue."
-					: "Pause on arrival off.", SpeechPriority::REQUESTED);
+					: "Pause on arrival off.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_MISSION_STOP:
 				AccessFlight::SetStopAtMissions(!AccessFlight::StopAtMissions());
-				AccessSpeech::Say(AccessFlight::StopAtMissions()
+				AccessContext::Say(AccessFlight::StopAtMissions()
 					? "Stop at mission systems on: on a route, the autopilot stops in each system with a mission "
 						"planet, with a chime."
-					: "Stop at mission systems off: the chime still plays, but the autopilot goes on.",
-					SpeechPriority::REQUESTED);
+					: "Stop at mission systems off: the chime still plays, but the autopilot goes on.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_AIM:
 				AccessFlight::SetAimCues(!AccessFlight::AimCues());
-				AccessSpeech::Say(AccessFlight::AimCues()
+				AccessContext::Say(AccessFlight::AimCues()
 					? "Aim cues on. With an enemy targeted near weapons range, a tick on the side to turn toward, "
 						"faster as you line up, and a bright chirp when your guns are lined up."
-					: "Aim cues off.", SpeechPriority::REQUESTED);
+					: "Aim cues off.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_MOTION:
 				AccessFlight::SetMotionAnnouncements(!AccessFlight::MotionAnnouncements());
-				AccessSpeech::Say(AccessFlight::MotionAnnouncements()
+				AccessContext::Say(AccessFlight::MotionAnnouncements()
 					? "Motion announcements on: heading while you turn, full speed and stopped."
-					: "Motion announcements off. Control+O still tells you speed and heading.",
-					SpeechPriority::REQUESTED);
+					: "Motion announcements off. Control+O still tells you speed and heading.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::REVIEW_ACTIVATE:
@@ -973,7 +954,7 @@ namespace {
 		string text = "Endless Sky";
 		if(reader)
 			text += ", " + reader->Title();
-		AccessSpeech::Say(text, SpeechPriority::FOCUS);
+		AccessContext::Say(text);
 	}
 }
 
@@ -1102,6 +1083,13 @@ void AccessContext::SetAudioCues(bool on)
 
 
 
+int AccessContext::Verbosity()
+{
+	return verbosity;
+}
+
+
+
 vector<string> AccessContext::RecentMessages()
 {
 	lock_guard<mutex> lock(messageMutex);
@@ -1110,11 +1098,20 @@ vector<string> AccessContext::RecentMessages()
 
 
 
+void AccessContext::Say(const string &text)
+{
+	const string clean = AccessFormat::Clean(text);
+	if(!clean.empty())
+		Layer::Get().voice.Say(clean);
+}
+
+
+
 void AccessContext::SaveSettings()
 {
 	DataWriter out(SettingsPath());
 	out.WriteComment("Endless Sky accessibility settings.");
-	out.Write("verbosity", AccessSpeech::Verbosity());
+	out.Write("verbosity", Verbosity());
 	out.Write("audio cues", audioCues ? 1 : 0);
 	out.Write("cue volume", AccessAudio::Volume());
 	out.Write("ship chatter", shipChatter ? 1 : 0);
@@ -1122,9 +1119,6 @@ void AccessContext::SaveSettings()
 	out.Write("motion announcements", AccessFlight::MotionAnnouncements() ? 1 : 0);
 	out.Write("aim cues", AccessFlight::AimCues() ? 1 : 0);
 	out.Write("stop at mission systems", AccessFlight::StopAtMissions() ? 1 : 0);
-	out.Write("sapi fallback", AccessSpeech::UseSapiFallback() ? 1 : 0);
-	out.WriteComment("Speech engine: -1 = automatic; otherwise the Universal Speech engine number.");
-	out.Write("speech engine", AccessSpeech::ForcedEngine());
 }
 
 
@@ -1135,6 +1129,7 @@ void Accessibility::SetTestMode()
 	AccessFlight::SetArrivalPause(false);
 	AccessFlight::SetMotionAnnouncements(false);
 	AccessFlight::SetStopAtMissions(false);
+	Layer::Get().voice.Through({});
 }
 
 
@@ -1145,24 +1140,10 @@ void Accessibility::Init(PlayerInfo &playerInfo, UI &menuPanels, UI &gamePanels)
 	menuUI = &menuPanels;
 	gameUI = &gamePanels;
 
-	filesystem::path executableDirectory;
-	{
-#ifdef ES_USE_SDL3
-		const char *base = SDL_GetBasePath();
-		if(base)
-			executableDirectory = base;
-#else
-		char *base = SDL_GetBasePath();
-		if(base)
-		{
-			executableDirectory = base;
-			SDL_free(base);
-		}
-#endif
-	}
 	AccessCrash::Install(Files::Config() / "crash report.txt");
 	LoadSettings();
-	AccessSpeech::Init(executableDirectory, Files::Config() / "accessibility log.txt");
+	Layer::Get().voice.Open(Files::Config());
+	Layer::Get().voice.Through(Voice::Load(Files::Resources()));
 	AccessKeys::Load(KeysPath());
 	// Rewrite the file so that it always lists every command (the player's own
 	// choices were loaded first and are kept).
@@ -1171,10 +1152,10 @@ void Accessibility::Init(PlayerInfo &playerInfo, UI &menuPanels, UI &gamePanels)
 	initialized = true;
 
 	// The mod's version, so players and bug reports can tell which one runs.
-	AccessSpeech::Say("Endless Sky with accessibility " + string(ACCESS_VERSION) + ". Loading. Press "
-		+ AccessKeys::KeyName(AccessAction::CONTEXT_HELP) + " at any time for help.", SpeechPriority::IMPORTANT);
+	AccessContext::Say("Endless Sky with accessibility " + string(ACCESS_VERSION) + ". Loading. Press "
+		+ AccessKeys::KeyName(AccessAction::CONTEXT_HELP) + " at any time for help.");
 	for(const string &conflict : AccessKeys::Conflicts())
-		AccessSpeech::Say(conflict, SpeechPriority::IMPORTANT);
+		AccessContext::Say(conflict);
 }
 
 
@@ -1186,7 +1167,6 @@ void Accessibility::Quit()
 	readers.clear();
 	review.clear();
 	AccessAudio::Quit();
-	AccessSpeech::Quit();
 	initialized = false;
 }
 
@@ -1244,7 +1224,7 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 			name += "Alt+";
 		name += SDL_GetKeyName(key);
 		Panel *top = AccessContext::TopPanel();
-		AccessSpeech::LogOnly("[key]", name + " (code " + to_string(key) + ", modifiers " + to_string(mod) + ") on "
+		Layer::Get().voice.Key(name + " (code " + to_string(key) + ", modifiers " + to_string(mod) + ") on "
 			+ (top ? top->AccessibilityId() : "no screen") + ": " + result);
 	};
 
@@ -1260,19 +1240,27 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 			AccessKeys::ChordPressed(key);
 		// Holding a key repeats only the review cursor movements; every other
 		// command runs once per press.
-		bool isMovement = action == AccessAction::REVIEW_NEXT || action == AccessAction::REVIEW_PREVIOUS
-			|| action == AccessAction::HISTORY_BACK || action == AccessAction::HISTORY_FORWARD;
-		if(event.key.repeat && !isMovement)
+		bool isHistory = action == AccessAction::HISTORY_BACK || action == AccessAction::HISTORY_FORWARD;
+		bool isMovement = action == AccessAction::REVIEW_NEXT || action == AccessAction::REVIEW_PREVIOUS;
+		if(event.key.repeat && !isMovement && !isHistory)
 			return true;
+		if(!isHistory)
+			Layer::Get().voice.Stop();
 		if(!event.key.repeat)
 			logKey("accessibility key");
 		HandleAction(action);
 		return true;
 	}
 
-	const bool isModifier = key >= SDLK_LCTRL && key <= SDLK_RGUI;
-	if(!isModifier)
+	// Shift by itself pauses NVDA, and the volume is changed to hear better: what is being said has to stay. So has a
+	// warning in flight while a key is held to steer.
+	const bool isAside = (key >= SDLK_LCTRL && key <= SDLK_RGUI)
+		|| key == SDLK_MUTE || key == SDLK_VOLUMEUP || key == SDLK_VOLUMEDOWN;
+	if(!isAside && !(event.key.repeat && AccessContext::InFlight()))
+	{
+		Layer::Get().voice.Stop();
 		reviewIsFresh = false;
+	}
 
 	AccessReader *reader = ReaderFor(AccessContext::TopPanel());
 	if(reader && reader->PreKey(key, mod))
@@ -1355,12 +1343,11 @@ void Accessibility::Step(bool isFastForward)
 	if(isFastForward != lastFastForward)
 	{
 		lastFastForward = isFastForward;
-		AccessSpeech::Say(isFastForward ? "Fast forward on." : "Fast forward off.", SpeechPriority::FOCUS);
+		AccessContext::Say(isFastForward ? "Fast forward on." : "Fast forward off.");
 	}
 
 	RunPending();
-	if(pendingSave && !--pendingSave)
-		AccessContext::SaveSettings();
+	Layer::Get().voice.Step();
 }
 
 
@@ -1410,24 +1397,11 @@ void Accessibility::OnMessage(const string &text, const string &category)
 			return;
 	}
 
-	int verbosity = AccessSpeech::Verbosity();
 	bool important = (category == "high" || category == "high no repeat" || category == "high duplicating"
 		|| category == "info");
-	if(category == "daily")
-	{
-		if(verbosity >= 1)
-			AccessSpeech::Say(text, SpeechPriority::INFO);
-		return;
-	}
-	if(important)
-		AccessSpeech::Say(text, SpeechPriority::IMPORTANT);
-	else if(category == "low")
-	{
-		if(verbosity >= 2)
-			AccessSpeech::Say(text, SpeechPriority::INFO);
-	}
-	else if(verbosity >= 1)
-		AccessSpeech::Say(text, SpeechPriority::INFO);
+	int needed = important ? 0 : category == "low" ? 2 : 1;
+	if(verbosity >= needed)
+		AccessContext::Say(text);
 }
 
 
@@ -1472,14 +1446,14 @@ string AccessReader::Title()
 void AccessReader::OnOpen()
 {
 	string summary = Summary();
-	Say(Title() + (summary.empty() ? "" : ". " + summary), SpeechPriority::FOCUS);
+	Say(Title() + (summary.empty() ? "" : ". " + summary));
 }
 
 
 
 void AccessReader::OnReturn()
 {
-	Say(Title(), SpeechPriority::FOCUS);
+	Say(Title());
 }
 
 
@@ -1643,9 +1617,9 @@ bool AccessReader::NavigateButtons(int32_t key)
 
 
 
-void AccessReader::Say(const string &text, SpeechPriority priority)
+void AccessReader::Say(const string &text)
 {
-	AccessSpeech::Say(text, priority);
+	AccessContext::Say(text);
 }
 
 
@@ -1682,7 +1656,7 @@ void AccessReader::AddScreenText(vector<ReviewGroup> &groups) const
 		{
 			if(!active)
 			{
-				AccessSpeech::Say("That button is unavailable right now.", SpeechPriority::REQUESTED);
+				AccessContext::Say("That button is unavailable right now.");
 				return false;
 			}
 			return AccessContext::PressKey(key);

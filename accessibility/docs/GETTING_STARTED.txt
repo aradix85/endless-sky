@@ -94,7 +94,7 @@ These work at any time while flying:
   Control+O  speed and heading (where you move and where you face)
   Control+N  nearby planets and where they are
   Control+M  your missions
-  Control+R  repeat the last announcement
+  Control+Page Up  repeat the last announcement; again for the one before it
 
 On any screen, F2 describes the screen; press F2 again to hear its keys one
 at a time, and Shift+F2 to go back.

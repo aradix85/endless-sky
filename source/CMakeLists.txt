@@ -32,8 +32,6 @@ target_sources(EndlessSkyLib PRIVATE
 	accessibility/AccessReader.h
 	accessibility/AccessReaders.cpp
 	accessibility/AccessReaders.h
-	accessibility/AccessSpeech.cpp
-	accessibility/AccessSpeech.h
 	accessibility/Accessibility.cpp
 	accessibility/Accessibility.h
 	accessibility/ReadersDialog.cpp
@@ -57,6 +55,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Picture.h
 	layer/Read.cpp
 	layer/Read.h
+	layer/Voice.cpp
+	layer/Voice.h
 	AI.cpp
 	AI.h
 	Account.cpp

@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "DataWriter.h"
 #include "GameData.h"
 
+#include <algorithm>
 #include <mutex>
 #include <ranges>
 
@@ -54,9 +55,12 @@ void Messages::Add(const Message &message)
 
 	if(category->LogOnly())
 		return;
-	// Accessibility: speak displayed messages (thread safe).
-	Accessibility::OnMessage(text, category->TrueName());
 	lock_guard<mutex> lock(incomingMutex);
+	// Accessibility: speak displayed messages (thread safe), so not one that is there already and would be ignored below.
+	if(category->MainDuplicatesStrategy() != Message::Category::DuplicatesStrategy::KEEP_OLD
+			|| (ranges::find(recent, text, &Entry::message) == recent.end()
+				&& ranges::find(incoming, text, &pair<string, const Message::Category *>::first) == incoming.end()))
+		Accessibility::OnMessage(text, category->TrueName());
 	incoming.emplace_back(text, category);
 }
 

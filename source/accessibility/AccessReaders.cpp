@@ -19,7 +19,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessFlight.h"
 #include "AccessFormat.h"
 #include "AccessKeys.h"
-#include "AccessSpeech.h"
 
 #include "../Command.h"
 #include "../layer/Layer.h"
@@ -105,12 +104,12 @@ namespace {
 
 		void OnOpen() override
 		{
-			Say(Title(), SpeechPriority::FOCUS);
+			Say(Title());
 		}
 
 		void OnReturn() override
 		{
-			Say(Title(), SpeechPriority::FOCUS);
+			Say(Title());
 		}
 
 		string Summary() override
@@ -235,14 +234,14 @@ vector<string> AccessText::Paragraphs(const string &text)
 		if(c == '\n')
 		{
 			if(!current.empty() && current.find_first_not_of(" \t") != string::npos)
-				result.push_back(AccessSpeech::Clean(current));
+				result.push_back(AccessFormat::Clean(current));
 			current.clear();
 		}
 		else
 			current += c;
 	}
 	if(!current.empty() && current.find_first_not_of(" \t") != string::npos)
-		result.push_back(AccessSpeech::Clean(current));
+		result.push_back(AccessFormat::Clean(current));
 	return result;
 }
 

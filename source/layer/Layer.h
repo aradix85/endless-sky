@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Capture.h"
+#include "Voice.h"
 
 
 
@@ -30,4 +31,5 @@ public:
 
 public:
 	Capture capture;
+	Voice voice;
 };

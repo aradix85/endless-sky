@@ -20,7 +20,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessContext.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"
-#include "AccessSpeech.h"
 
 #include "../Account.h"
 #include "../CargoHold.h"
@@ -68,7 +67,7 @@ namespace {
 			Say(Title() + ". " + AccessFormat::Credits(Player().Accounts().Credits()) + ". "
 				+ SelectedShips() + ". " + Selection(false)
 				+ (AccessInspector::IsOutfitter(shop) ? " Space reads an outfit's values one at a time. Press F2 for keys."
-					: " Space reads a ship's values one at a time. Press F2 for keys."), SpeechPriority::FOCUS);
+					: " Space reads a ship's values one at a time. Press F2 for keys."));
 		}
 
 		void OnReturn() override
@@ -85,10 +84,9 @@ namespace {
 					result.clear();
 			}
 			if(!result.empty())
-				Say(result + " " + Selection(false), SpeechPriority::FOCUS);
+				Say(result + " " + Selection(false));
 			else
-				Say(Title() + ". " + AccessFormat::Credits(Player().Accounts().Credits()) + ". " + Selection(false),
-					SpeechPriority::FOCUS);
+				Say(Title() + ". " + AccessFormat::Credits(Player().Accounts().Credits()) + ". " + Selection(false));
 		}
 
 		string Summary() override
@@ -136,13 +134,13 @@ namespace {
 				// Shipyard: Space steps through the ship's values one at a
 				// time, Shift+Space goes back. Outfitter: all details at once.
 				Say(AccessInspector::IsOutfitter(shop) ? StepOutfitValue((mod & KMOD_SHIFT) ? -1 : 1)
-					: StepStat((mod & KMOD_SHIFT) ? -1 : 1), SpeechPriority::REQUESTED);
+					: StepStat((mod & KMOD_SHIFT) ? -1 : 1));
 				return true;
 			}
 			// A: all values of the selection at once, for those who prefer it.
 			if(key == 'a' && !(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI | KMOD_SHIFT)))
 			{
-				Say(AllValues(), SpeechPriority::REQUESTED);
+				Say(AllValues());
 				return true;
 			}
 			creditsBefore = Player().Accounts().Credits();
@@ -212,7 +210,7 @@ namespace {
 						{
 							AccessInspector::SelectOutfitItem(shop, outfit);
 							AccessInspector::ShopCheckSelection(shop);
-							Later(2, [this]() { Say(Selection(false), SpeechPriority::REQUESTED); });
+							Later(2, [this]() { Say(Selection(false)); });
 							return true;
 						});
 						group.items.back().detail = [this, outfit]() { return OutfitDetails(outfit); };
@@ -224,7 +222,7 @@ namespace {
 						{
 							AccessInspector::SelectShipModel(shop, ship);
 							AccessInspector::ShopCheckSelection(shop);
-							Later(2, [this]() { Say(Selection(false), SpeechPriority::REQUESTED); });
+							Later(2, [this]() { Say(Selection(false)); });
 							return true;
 						});
 					}
@@ -254,7 +252,7 @@ namespace {
 				}, [this, raw]()
 				{
 					AccessInspector::SelectPlayerShip(shop, raw);
-					Later(1, [this]() { Say(SelectedShips(), SpeechPriority::REQUESTED); });
+					Later(1, [this]() { Say(SelectedShips()); });
 					return true;
 				});
 			}

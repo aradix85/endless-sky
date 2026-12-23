@@ -6,9 +6,9 @@
 - Game data location: the file resources-path.txt in the install folder contains the
   path of your Endless Sky folder. Edit it with Notepad if you move the game.
 - Configuration folder (shared with the normal game): %APPDATA%\endless-sky
-  - accessibility log.txt: everything that was spoken in the last session, with times
-    and priorities. Overwritten at each start.
-  - accessibility.txt: verbosity, audio cues, cue volume, SAPI fallback, speech engine.
+  - accessibility log.txt: everything that was spoken in the last session, and every key,
+    with times. Overwritten at each start.
+  - accessibility.txt: verbosity, audio cues, cue volume.
   - accessibility keys.txt: the accessibility key bindings (created on first start).
   - errors.txt: the game's own error log.
   - saves, preferences.txt, keys.txt: the game's own files.
@@ -30,14 +30,9 @@ preferences.txt in %APPDATA%\endless-sky with Notepad: change or add the line
 
 ## No speech at all
 
-1. Check that UniversalSpeech.dll and nvdaControllerClient.dll are in the install
-   folder next to Endless Sky.exe.
-2. Open accessibility log.txt. If it contains announcements, the game is talking but the
-   speech engine is not: press Control+F12 to switch engines; the new engine announces
-   itself.
-3. If no screen reader is running, Windows SAPI 5 is used. Make sure "sapi fallback 1"
-   is in accessibility.txt.
-4. If the log is empty or missing, the game did not start: check errors.txt.
+1. Check that NVDA is running.
+2. Check that nvdaControllerClient.dll is in the folder nvda, beside the folder data.
+3. If accessibility log.txt is empty or missing, the game did not start: check errors.txt.
 
 ## The game says it cannot find its resources or data
 
@@ -67,12 +62,6 @@ the source folder can be applied to a newer version by a developer).
   example to: "context help" ctrl "F1"
 - On AZERTY keyboards the slash key for the message log needs Shift; rebind
   "View message log" in Preferences, Controls if needed.
-
-## Control+arrow keys do nothing
-
-Some screen readers (JAWS in particular) use Control with the arrow keys for their own
-commands, so the game never receives them. Use the function-key alternatives: F6 next item,
-F5 previous item, F8 next list, F7 previous list, F4 details, F9 activate.
 
 ## Rebinding accessibility keys
 

@@ -5,12 +5,8 @@ player can see on screen and never decides anything for you.
 
 ## Architecture in one paragraph
 
-A central speech manager (AccessSpeech) owns all output: it runs Universal Speech on its
-own thread, so the game never waits for a speech engine; it applies priorities (critical
-alerts interrupt, focus changes and requested information interrupt earlier focus speech,
-important events queue ahead of background chatter, background messages are dropped when
-too many pile up), filters duplicates repeated within 2.5 seconds, keeps a 300-entry
-history, and writes a log. Each game screen has a reader (menus, dialogs, conversations,
+All output goes through one part (source/layer/Voice), which hands it to NVDA's own
+client, remembers it and writes a log. Each game screen has a reader (menus, dialogs, conversations,
 planet services, shops, map, missions, information screens, boarding, flight) that
 announces the screen when it opens, reacts to the game's own keys, and fills the review
 cursor. A flight monitor runs inside the game's main step while the physics thread is
@@ -18,13 +14,10 @@ idle, so it can safely read ship positions.
 
 ## Speech
 
-- Universal Speech: NVDA, JAWS, other supported screen readers, SAPI 5 fallback.
-- Control+F12 switches engines; the choice is saved.
-- Priority categories: critical, important, focus, requested, background.
-- Repeat (Control+R) and history (Control+Page Up / Page Down).
+- NVDA, in speech and in braille the same.
+- A key stops what is being said; everything else waits its turn.
+- What was said before (Control+Page Up), and forward again (Control+Page Down).
 - Three verbosity levels (Control+F11).
-- Braille: focus and requested messages are also sent to the braille display when the
-  screen reader supports it.
 - Announcement when the game window regains focus.
 
 ## Every screen

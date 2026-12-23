@@ -7,7 +7,7 @@ Xvfb :57 -screen 0 1280x800x24 >/dev/null 2>&1 &
 XPID=$!
 sleep 1
 cd /home/claude/build-linux
-ES_ACCESS_STDOUT=1 ./endless-sky -r /home/claude/es-git -c $CFG > $LOG 2>&1 &
+./endless-sky -r /home/claude/es-git -c $CFG > /dev/null 2>&1 &
 GPID=$!
 sleep ${STARTWAIT:-12}
 WID=$(xdotool search --name "Endless Sky" | head -1)
@@ -25,3 +25,4 @@ done < $SCRIPT
 sleep 1
 kill $GPID 2>/dev/null; sleep 1; kill -9 $GPID 2>/dev/null
 kill $XPID 2>/dev/null
+cp "$CFG/accessibility log.txt" "$LOG"

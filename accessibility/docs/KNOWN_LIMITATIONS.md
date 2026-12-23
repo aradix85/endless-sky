@@ -1,10 +1,8 @@
 # Known limitations
 
 Verification
-- The Windows build has been compiled but never run on Windows. Universal Speech, NVDA,
-  JAWS and SAPI output have not been heard in testing; only the log/standard-output
-  backend was exercised (on Linux). The audio cues could not be heard in testing because
-  the test machine had no sound device.
+- The Windows build has been compiled but never run on Windows. The audio cues could not be
+  heard in testing because the test machine had no sound device.
 - Wine could not run in the build environment, so not even a Windows smoke test was
   possible.
 

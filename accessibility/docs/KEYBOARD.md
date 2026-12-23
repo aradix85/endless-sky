@@ -22,11 +22,8 @@ configuration folder (see TROUBLESHOOTING.md).
 - Shift+F2: go back to the previous key.
 - Control+F2: load the complete key reference (screen, accessibility and game keys)
   into the review cursor.
-- Control+R: repeat the last announcement.
-- Control+Page Up / Control+Page Down: move back / forward through the speech history
-  (the last 300 announcements).
-- Control+F12: switch speech output: automatic, then each available engine
-  (for example NVDA, JAWS, SAPI 5). The choice is remembered.
+- Control+Page Up: repeat what was said last; press it again for what was said before that.
+- Control+Page Down: forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
   (all game messages including chatter).
 - Control+F10: audio cues on or off (beacon and damage sounds).
@@ -104,9 +101,7 @@ screen: nearby objects in flight, systems on the map, commodities, shop items,
 missions, dialogue history, settings and so on. Moving the review cursor never
 changes the game by itself.
 
-Every review key has two bindings. The function-key set exists because some screen
-readers (JAWS in particular) keep Control with the arrow keys for themselves, so those
-presses never reach the game. Use whichever set works with your screen reader.
+Every review key has two bindings. Use whichever set you prefer.
 
 - Control+Down or F6 / Control+Up or F5: next / previous item.
 - Control+Right or F8 / Control+Left or F7: next / previous list (group).

@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../DataNode.h"
 #include "../Engine.h"
 #include "../GameData.h"
+#include "../layer/Layer.h"
 #include "../MainPanel.h"
 #include "../PlayerInfo.h"
 #include "Questions.h"
@@ -49,7 +50,11 @@ Bridge::Bridge(PlayerInfo &player, UI &menuPanels, UI &gamePanels)
 	: player(player), menuPanels(menuPanels), gamePanels(gamePanels)
 {
 	if(const char *port = SDL_getenv("ES_BRIDGE"))
+	{
 		channel = Channel::Open(port);
+		// A trial is read from the log; the owner of the machine does not hear it.
+		Layer::Get().voice.Through({});
+	}
 }
 
 
