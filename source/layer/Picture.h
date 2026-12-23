@@ -36,6 +36,7 @@ struct Picture {
 		double y = 0.;
 		// From 0 to 1. What is chosen or can be used is often only brighter than the rest.
 		double brightness = 0.;
+		// Empty where the interface has a place for something that is not there now.
 		std::string text;
 		// Not if it begins where a list that scrolls does not show it.
 		bool isInSight = true;
@@ -59,6 +60,13 @@ struct Picture {
 		bool isChosen = false;
 	};
 
+	// The place of a list, by the name that the interface has for it. Only where there are more of them, for then nothing
+	// that is drawn tells which one the arrows go through.
+	struct List : Place {
+		std::string name;
+		bool isChosen = false;
+	};
+
 	struct Sprite : Place {
 		std::string name;
 	};
@@ -73,6 +81,7 @@ struct Picture {
 	std::vector<Text> texts;
 	std::vector<Area> areas;
 	std::vector<Button> buttons;
+	std::vector<List> lists;
 	std::vector<Sprite> sprites;
 	std::vector<Bar> bars;
 	// What the game explains of the thing under the pointer, or nothing.

@@ -138,7 +138,8 @@ void StartConditionsPanel::Draw()
 
 		bool isHighlighted = it == startIt || (hasHover && zone.Contains(hoverPoint));
 		if(it == startIt)
-			FillShader::Fill(zone, selectedBackground.Additive(opacity));
+			FillShader::Fill(zone, it->IsUnlocked() ? selectedBackground.Additive(opacity)
+				: *GameData::Colors().Get("locked"));
 
 		const auto name = DisplayText(it->GetDisplayName(), Truncate::BACK);
 		font.Draw(name, pos + entryTextPadding, (isHighlighted ? bright : medium).Transparent(opacity));

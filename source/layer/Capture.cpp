@@ -101,6 +101,7 @@ void Capture::Buffer(const RenderBuffer *buffer, const Rectangle &shown, const P
 	Add(to.texts, from.texts, offset);
 	Add(to.areas, from.areas, offset);
 	Add(to.buttons, from.buttons, offset);
+	Add(to.lists, from.lists, offset);
 	Add(to.sprites, from.sprites, offset);
 	Add(to.bars, from.bars, offset);
 }
@@ -118,9 +119,9 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 {
 	const float *red = color.Get();
 	const float brightness = max({*red, *next(red), *next(red, 2)});
-	// The game also draws what is empty, such as the name of a system that the player does not know; and what is black
-	// is the shadow of the same text that comes over it.
-	if(!depth && !text.empty() && brightness > 0.f)
+	// The game also draws what is empty, such as the name of a system that the player does not know: that tells something
+	// only where the interface has a place for it. And what is black is the shadow of the same text that comes over it.
+	if(!depth && (isPlaced || !text.empty()) && brightness > 0.f)
 		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced});
 	return Whole(depth);
 }
@@ -149,6 +150,13 @@ void Capture::Area(const Rectangle &area, const Color &color)
 void Capture::Button(const string &label, char key, bool isActive, const Rectangle &area, bool isChosen)
 {
 	Current().buttons.push_back({Place(area), label, key, isActive, isChosen});
+}
+
+
+
+void Capture::List(const string &name, const Rectangle &area, bool isChosen)
+{
+	Current().lists.push_back({Place(area), name, isChosen});
 }
 
 

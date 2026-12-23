@@ -1,104 +1,47 @@
 opened
-	panel MainPanel
-		text Rutilicus 834 -533 0.5 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1
-		text "4.880M credits" 794 -493 0.5 1
-		text "Landed on:" -695 -538 0.5 1
-		text "New Boston" -680 -518 0.5 1
-		text "no target" -866 -163 0.75 1
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
-		bar shields 1 775 -455 120 120
-		bar hull 1 780 -450 110 110
-		bar "disabled hull" 0.366 780 -450 110 110
-		bar fuel 1 856.5 -317 0 192
-		bar energy 1 876.5 -327 0 192
-		bar heat 0.20580512 896.5 -339 0 192
-		bar overheat 0 896.5 -339 0 192
-		bar "overheat blink" 0 896.5 -339 0 192
-		bar "target shields" 0 -895 -295 120 120
-		bar "target hull" 0 -890 -290 110 110
-		bar "target disabled hull" 0 -890 -290 110 110
-		bar "shields high" 1 -875 521.5 70 0
-		bar "hull high" 1 -875 525.5 70 0
-		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.20248569 -870 533.5 65 0
-		bar "fuel high" 1 -870 537.5 65 0
-		bar "shields high" 1 -875 491.5 70 0
-		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.12851732 -870 503.5 65 0
-		bar "fuel high" 1 -870 507.5 65 0
-	panel PlanetPanel
-		text _Trading -400 81 0.75 1
-		text "_Job Board" -400 136 0.75 1
-		text "Player _Info" -400 191 0.75 1
-		text _Bank -400 246 0.75 1
-		text Space_port -400 301 0.75 1
-		text _Shipyard 332 81 0.75 1
-		text _Outfitter 329 136 0.75 1
-		text "_Hire Crew" 323 191 0.75 1
-		text _Depart 345 301 0.75 1
-		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1
-		button _Trading t 1 -400 81 60 18 0
-		button "_Job Board" j 1 -400 136 80 18 0
-		button "Player _Info" i 1 -400 191 81 18 0
-		button _Bank b 1 -400 246 39 18 0
-		button Space_port p 1 -400 301 83 18 0
-		button _Shipyard s 1 332 81 68 18 0
-		button _Outfitter o 1 329 136 71 18 0
-		button "_Hire Crew" h 1 323 191 77 18 0
-		button _Depart d 1 345 301 55 18 0
-		sprite land/water2 -360 -320 720 360
-		sprite "ui/planet dialog" -380 -340 760 680
-		sprite "ui/planet dialog button" -420 60 160 60
-		sprite "ui/planet dialog button" -420 115 160 60
-		sprite "ui/planet dialog button" -420 170 160 60
-		sprite "ui/planet dialog button" -420 225 160 60
-		sprite "ui/planet dialog button" -420 280 160 60
-		sprite "ui/planet dialog button" 260 60 160 60
-		sprite "ui/planet dialog button" 260 115 160 60
-		sprite "ui/planet dialog button" 260 170 160 60
-		sprite "ui/planet dialog button" 260 280 160 60
 	panel MessageLogPanel
-		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1
-		text "Landing on New Boston." -900 481 0.75 1
-		text "Unable to send hail: no target selected." -900 456 1 1
-		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1
-		text "You receive 750 credits salary." -900 381 0.75 1
-		text "Landing on New Boston." -900 356 0.75 1
-		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1
-		text "You paid 2,503 credits in mortgages." -900 306 0.75 1
-		text "Landing on New Boston." -900 281 0.75 1
-		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1
-		text "You paid 2,503 credits in mortgages." -900 231 0.75 1
-		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1
-		text "Landing on New Boston." -900 181 0.75 1
-		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1
-		text "You paid 2,503 credits in mortgages." -900 131 0.75 1
-		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1
-		text "Disengaging autopilot." -900 81 0.75 1
-		text "Landing on New Greenland." -900 56 0.75 1
-		text "Disengaging autopilot." -900 31 0.75 1
-		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1
-		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1
-		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1
-		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1
-		text "Landing on New Greenland." -900 -94 0.75 1
-		text "Unable to send hail: no target selected." -900 -119 1 1
-		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1
-		text "Unable to send hail: no target selected." -900 -188 1 1
-		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1
-		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1
-		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1
-		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1
-		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1
-		text "Hide less _important messages" -261 512 0.5 1
-		text _Clear -274 462 0.75 1
+		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1 0
+		text "Landing on New Boston." -900 481 0.75 1 0
+		text "Unable to send hail: no target selected." -900 456 1 1 0
+		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1 0
+		text "You receive 750 credits salary." -900 381 0.75 1 0
+		text "Landing on New Boston." -900 356 0.75 1 0
+		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 306 0.75 1 0
+		text "Landing on New Boston." -900 281 0.75 1 0
+		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 231 0.75 1 0
+		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1 0
+		text "Landing on New Boston." -900 181 0.75 1 0
+		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 131 0.75 1 0
+		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1 0
+		text "Disengaging autopilot." -900 81 0.75 1 0
+		text "Landing on New Greenland." -900 56 0.75 1 0
+		text "Disengaging autopilot." -900 31 0.75 1 0
+		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1 0
+		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1 0
+		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1 0
+		text "Landing on New Greenland." -900 -94 0.75 1 0
+		text "Unable to send hail: no target selected." -900 -119 1 1 0
+		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1 0
+		text "Unable to send hail: no target selected." -900 -188 1 1 0
+		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1 0
+		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1 0
+		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1 0
+		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1 0
+		text "" 285 -8 0.75 1 1
+		text "" -200 512 0.75 1 1
+		text "" -204 522 0.25 1 1
+		text "Hide less _important messages" -261 512 0.5 1 0
+		text _Clear -274 462 0.75 1 1
 		area -910 -550 570 1100 "message log background"
+		button "" d 1 285 -8 0 16 0
+		button "" A 1 -200 512 0 16 0
+		button "" i 0 -204 522 0 16 0
 		button _Clear c 1 -273.5 462 35 16 0
 		sprite "ui/right edge" -340 -550 30 1000
 		sprite "ui/right edge" -340 450 30 1000
@@ -106,106 +49,49 @@ opened
 		sprite ui/unchecked -280 510 20 20
 		sprite "ui/dialog cancel" -301 445 90 50
 down
-	panel MainPanel
-		text Rutilicus 834 -533 0.5 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1
-		text "4.880M credits" 794 -493 0.5 1
-		text "Landed on:" -695 -538 0.5 1
-		text "New Boston" -680 -518 0.5 1
-		text "no target" -866 -163 0.75 1
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
-		bar shields 1 775 -455 120 120
-		bar hull 1 780 -450 110 110
-		bar "disabled hull" 0.366 780 -450 110 110
-		bar fuel 1 856.5 -317 0 192
-		bar energy 1 876.5 -327 0 192
-		bar heat 0.20580512 896.5 -339 0 192
-		bar overheat 0 896.5 -339 0 192
-		bar "overheat blink" 0 896.5 -339 0 192
-		bar "target shields" 0 -895 -295 120 120
-		bar "target hull" 0 -890 -290 110 110
-		bar "target disabled hull" 0 -890 -290 110 110
-		bar "shields high" 1 -875 521.5 70 0
-		bar "hull high" 1 -875 525.5 70 0
-		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.20248569 -870 533.5 65 0
-		bar "fuel high" 1 -870 537.5 65 0
-		bar "shields high" 1 -875 491.5 70 0
-		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.12851732 -870 503.5 65 0
-		bar "fuel high" 1 -870 507.5 65 0
-	panel PlanetPanel
-		text _Trading -400 81 0.75 1
-		text "_Job Board" -400 136 0.75 1
-		text "Player _Info" -400 191 0.75 1
-		text _Bank -400 246 0.75 1
-		text Space_port -400 301 0.75 1
-		text _Shipyard 332 81 0.75 1
-		text _Outfitter 329 136 0.75 1
-		text "_Hire Crew" 323 191 0.75 1
-		text _Depart 345 301 0.75 1
-		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1
-		button _Trading t 1 -400 81 60 18 0
-		button "_Job Board" j 1 -400 136 80 18 0
-		button "Player _Info" i 1 -400 191 81 18 0
-		button _Bank b 1 -400 246 39 18 0
-		button Space_port p 1 -400 301 83 18 0
-		button _Shipyard s 1 332 81 68 18 0
-		button _Outfitter o 1 329 136 71 18 0
-		button "_Hire Crew" h 1 323 191 77 18 0
-		button _Depart d 1 345 301 55 18 0
-		sprite land/water2 -360 -320 720 360
-		sprite "ui/planet dialog" -380 -340 760 680
-		sprite "ui/planet dialog button" -420 60 160 60
-		sprite "ui/planet dialog button" -420 115 160 60
-		sprite "ui/planet dialog button" -420 170 160 60
-		sprite "ui/planet dialog button" -420 225 160 60
-		sprite "ui/planet dialog button" -420 280 160 60
-		sprite "ui/planet dialog button" 260 60 160 60
-		sprite "ui/planet dialog button" 260 115 160 60
-		sprite "ui/planet dialog button" 260 170 160 60
-		sprite "ui/planet dialog button" 260 280 160 60
 	panel MessageLogPanel
-		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1
-		text "Landing on New Boston." -900 481 0.75 1
-		text "Unable to send hail: no target selected." -900 456 1 1
-		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1
-		text "You receive 750 credits salary." -900 381 0.75 1
-		text "Landing on New Boston." -900 356 0.75 1
-		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1
-		text "You paid 2,503 credits in mortgages." -900 306 0.75 1
-		text "Landing on New Boston." -900 281 0.75 1
-		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1
-		text "You paid 2,503 credits in mortgages." -900 231 0.75 1
-		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1
-		text "Landing on New Boston." -900 181 0.75 1
-		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1
-		text "You paid 2,503 credits in mortgages." -900 131 0.75 1
-		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1
-		text "Disengaging autopilot." -900 81 0.75 1
-		text "Landing on New Greenland." -900 56 0.75 1
-		text "Disengaging autopilot." -900 31 0.75 1
-		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1
-		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1
-		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1
-		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1
-		text "Landing on New Greenland." -900 -94 0.75 1
-		text "Unable to send hail: no target selected." -900 -119 1 1
-		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1
-		text "Unable to send hail: no target selected." -900 -188 1 1
-		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1
-		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1
-		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1
-		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1
-		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1
-		text "Hide less _important messages" -261 512 0.5 1
-		text _Clear -274 462 0.75 1
+		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1 0
+		text "Landing on New Boston." -900 481 0.75 1 0
+		text "Unable to send hail: no target selected." -900 456 1 1 0
+		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1 0
+		text "You receive 750 credits salary." -900 381 0.75 1 0
+		text "Landing on New Boston." -900 356 0.75 1 0
+		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 306 0.75 1 0
+		text "Landing on New Boston." -900 281 0.75 1 0
+		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 231 0.75 1 0
+		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1 0
+		text "Landing on New Boston." -900 181 0.75 1 0
+		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 131 0.75 1 0
+		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1 0
+		text "Disengaging autopilot." -900 81 0.75 1 0
+		text "Landing on New Greenland." -900 56 0.75 1 0
+		text "Disengaging autopilot." -900 31 0.75 1 0
+		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1 0
+		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1 0
+		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1 0
+		text "Landing on New Greenland." -900 -94 0.75 1 0
+		text "Unable to send hail: no target selected." -900 -119 1 1 0
+		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1 0
+		text "Unable to send hail: no target selected." -900 -188 1 1 0
+		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1 0
+		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1 0
+		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1 0
+		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1 0
+		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1 0
+		text "" 285 -8 0.75 1 1
+		text "" -200 512 0.75 1 1
+		text "" -204 522 0.25 1 1
+		text "Hide less _important messages" -261 512 0.5 1 0
+		text _Clear -274 462 0.75 1 1
 		area -910 -550 570 1100 "message log background"
+		button "" d 1 285 -8 0 16 0
+		button "" A 1 -200 512 0 16 0
+		button "" i 0 -204 522 0 16 0
 		button _Clear c 1 -273.5 462 35 16 0
 		sprite "ui/right edge" -340 -550 30 1000
 		sprite "ui/right edge" -340 450 30 1000

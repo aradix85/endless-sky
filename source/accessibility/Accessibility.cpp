@@ -1092,8 +1092,7 @@ void Accessibility::Init(PlayerInfo &playerInfo, UI &menuPanels, UI &gamePanels)
 	initialized = true;
 
 	// The mod's version, so players and bug reports can tell which one runs.
-	AccessContext::Say("Endless Sky with accessibility " + string(ACCESS_VERSION) + ". Loading. Press "
-		+ AccessKeys::KeyName(AccessAction::CONTEXT_HELP) + " for help.");
+	AccessContext::Say("Endless Sky with accessibility " + string(ACCESS_VERSION) + ". Loading.");
 	for(const string &conflict : AccessKeys::Conflicts())
 		AccessContext::Say(conflict);
 }
@@ -1186,7 +1185,7 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	Layer::Place place = AccessContext::InFlight() ? Layer::Place::FLIGHT : Layer::Place::SCREEN;
 	if(ui.CaptureAllKeyboardInput() || (panel && panel->AcceptsInput()))
 		place = Layer::Place::FIELD;
-	if(Layer::Get().Press(key, event.key.repeat, place, top, ui))
+	if(Layer::Get().Press(key, mod, event.key.repeat, place, top, ui))
 		return true;
 
 	if(action != AccessAction::NONE)
@@ -1213,7 +1212,7 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	if(!event.key.repeat)
 		logKey(reader ? "passed to the game" : "passed to the game, no reader");
 	if(place == Layer::Place::SCREEN && top)
-		Layer::Get().Passed(key, top);
+		Layer::Get().Passed(key, mod, top);
 	return false;
 }
 
@@ -1477,13 +1476,6 @@ void AccessReader::RunDeferred()
 void AccessReader::Later(int frames, function<void()> callback)
 {
 	deferred.emplace_back(frames, std::move(callback));
-}
-
-
-
-bool AccessReader::NavigateButtons(int32_t key)
-{
-	return Layer::Get().Walk(key, &panel, AccessContext::ActiveUI());
 }
 
 

@@ -16,6 +16,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Keys.h"
 
 #include <algorithm>
+#include <cctype>
+#include <utility>
 #include <vector>
 
 using namespace std;
@@ -58,22 +60,25 @@ bool Keys::IsAside(SDL_Keycode key)
 
 bool Keys::IsMovement(SDL_Keycode key)
 {
-	const Way way = WayOf(key);
+	const Way way = WayOf(key, KMOD_NONE);
 	return (way != Way::NONE && way != Way::ENTER)
 		|| key == SDLK_HOME || key == SDLK_END || key == SDLK_PAGEUP || key == SDLK_PAGEDOWN;
 }
 
 
 
-bool Keys::IsOfGame(SDL_Keycode key)
+bool Keys::IsOfGame(SDL_Keycode key, Uint16 mod)
 {
-	return Command(key).Has(Command::FULLSCREEN | Command::FASTFORWARD | Command::PERFORMANCE_DISPLAY);
+	return Command(key).Has(Command::FULLSCREEN | Command::FASTFORWARD | Command::PERFORMANCE_DISPLAY)
+		|| (key == SDLK_RETURN && (mod & KMOD_ALT));
 }
 
 
 
-Keys::Way Keys::WayOf(SDL_Keycode key)
+Keys::Way Keys::WayOf(SDL_Keycode key, Uint16 mod)
 {
+	if(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI))
+		return Way::NONE;
 	switch(key)
 	{
 	case SDLK_UP:
@@ -89,4 +94,12 @@ Keys::Way Keys::WayOf(SDL_Keycode key)
 	default:
 		return Way::NONE;
 	}
+}
+
+
+
+SDL_Keycode Keys::Typed(SDL_Keycode key, Uint16 mod)
+{
+	const auto letter = static_cast<unsigned char>(key);
+	return (mod & KMOD_SHIFT) && cmp_equal(letter, key) ? toupper(letter) : key;
 }

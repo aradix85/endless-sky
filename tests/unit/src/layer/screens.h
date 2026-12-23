@@ -56,6 +56,8 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 				else if(kind == "button")
 					picture.buttons.push_back({Place(4), it.Token(1), it.Token(2) == " " ? '\0' : it.Token(2).front(),
 						it.Value(3) != 0., it.Value(8) != 0.});
+				else if(kind == "list")
+					picture.lists.push_back({Place(2), it.Token(1), it.Value(6) != 0.});
 				else if(kind == "sprite")
 					picture.sprites.push_back({Place(2), it.Token(1)});
 				else

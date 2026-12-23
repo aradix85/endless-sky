@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GamerulesPanel.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "MainPanel.h"
 #include "image/MaskManager.h"
 #include "PilotProfile.h"
@@ -135,6 +136,13 @@ void LoadPanel::Draw()
 	loadPanel->Draw(info, this);
 	GameData::Interfaces().Get("menu player info")->Draw(info, this);
 
+	// Nothing that is drawn tells which of the two lists the arrows go through.
+	if(selectedPilot)
+	{
+		Layer::Get().capture.List("pilots", pilotBox, sideHasFocus);
+		Layer::Get().capture.List("snapshots", snapshotBox, !sideHasFocus);
+	}
+
 	// Draw the list of pilots.
 	{
 		// The list has space for 14 entries. Alpha should be 100% for Y = -157 to
@@ -167,7 +175,7 @@ void LoadPanel::Draw()
 			alpha = min(alpha, 1.);
 
 			if(pilot == selectedPilot)
-				FillShader::Fill(zone, Color(.1 * alpha, 0.));
+				FillShader::Fill(zone, pilot->IsLocked() ? *GameData::Colors().Get("locked") : Color(.1 * alpha, 0.));
 			const int textWidth = pilotBox.Width() - 2. * hTextPad;
 			double textColor = .2 + .3 * !pilot->IsLocked() + .2 * isHighlighted;
 			font.Draw({identifier, {textWidth, Truncate::BACK}}, textPoint, Color(textColor * alpha, 0.));

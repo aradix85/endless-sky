@@ -71,7 +71,7 @@ unsigned long Braille(const wchar_t * /* text */)
 std::wstring Pressed(Layer &layer, SDL_Keycode key, Layer::Place place = Layer::Place::SCREEN)
 {
 	UI ui;
-	const bool isOurs = layer.Press(key, false, place, nullptr, ui);
+	const bool isOurs = layer.Press(key, KMOD_NONE, false, place, nullptr, ui);
 	return (isOurs ? L"ours: " : L"game: ") + Taken();
 }
 
@@ -79,7 +79,7 @@ std::wstring Pressed(Layer &layer, SDL_Keycode key, Layer::Place place = Layer::
 std::wstring Held(Layer &layer, SDL_Keycode key, Layer::Place place = Layer::Place::SCREEN)
 {
 	UI ui;
-	const bool isOurs = layer.Press(key, true, place, nullptr, ui);
+	const bool isOurs = layer.Press(key, KMOD_NONE, true, place, nullptr, ui);
 	return (isOurs ? L"ours: " : L"game: ") + Taken();
 }
 
@@ -173,9 +173,9 @@ std::wstring Frames(Layer &layer, const std::shared_ptr<Panel> &screen, bool isW
 }
 
 // What comes of a key that the game got on this screen.
-std::wstring Passed(Layer &layer, SDL_Keycode key, const std::shared_ptr<Panel> &screen)
+std::wstring Passed(Layer &layer, SDL_Keycode key, const std::shared_ptr<Panel> &screen, Uint16 mod = KMOD_NONE)
 {
-	layer.Passed(key, screen.get());
+	layer.Passed(key, mod, screen.get());
 	return Frames(layer, screen);
 }
 
@@ -195,7 +195,7 @@ Layer &Opened(const std::shared_ptr<Panel> &screen, UI &ui)
 // A key on this screen, with what comes of it.
 std::wstring Pressed(Layer &layer, SDL_Keycode key, const std::shared_ptr<Panel> &screen, UI &ui)
 {
-	const bool isOurs = layer.Press(key, false, Layer::Place::SCREEN, screen.get(), ui);
+	const bool isOurs = layer.Press(key, KMOD_NONE, false, Layer::Place::SCREEN, screen.get(), ui);
 	return (isOurs ? L"ours: " : L"game: ") + Frames(layer, screen);
 }
 // #endregion mock data
@@ -284,6 +284,44 @@ TEST_CASE( "A key that does nothing says so, but for one that moves or that is f
 		CHECK( Passed(layer, key, screen).empty() );
 }
 
+TEST_CASE( "Shift finds the button that wants a capital, and any other as well", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	const auto screen = std::make_shared<Kept>("LoadPanel");
+	layer.capture.On(screen.get());
+	layer.capture.Button("__Remove", 'R', false, Rectangle());
+	layer.capture.Button("_Delete", 'd', false, Rectangle());
+	Frames(layer, screen);
+	CHECK( Passed(layer, 'r', screen, KMOD_LSHIFT) == L"Remove, Shift R, unavailable. " );
+	CHECK( Passed(layer, 'r', screen) == L"Nothing changes here.. " );
+	CHECK( Passed(layer, 'd', screen, KMOD_LSHIFT) == L"Delete, D, unavailable. " );
+}
+
+TEST_CASE( "With Control or Alt a key goes to the game, and presses no button", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>("MenuPanel");
+	ui.Push(screen);
+	ui.StepAll();
+	layer.capture.On(screen.get());
+	layer.capture.Button("_Quit", 'q', true, Rectangle());
+	Frames(layer, screen);
+	for(const Uint16 mod : {KMOD_LALT, KMOD_LCTRL})
+		CHECK_FALSE( layer.Press(SDLK_RETURN, mod, false, Layer::Place::SCREEN, screen.get(), ui) );
+	CHECK( screen->Typed().empty() );
+	Taken();
+	CHECK( Passed(layer, SDLK_RETURN, screen, KMOD_LALT).empty() );
+	CHECK( layer.Press(SDLK_RETURN, KMOD_LSHIFT, false, Layer::Place::SCREEN, screen.get(), ui) );
+	CHECK( screen->Typed() == "q" );
+}
+
 TEST_CASE( "Enter on a button that does nothing now says so, as its key does", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
@@ -311,11 +349,11 @@ TEST_CASE( "A key that opened a screen does nothing there as long as it is held"
 	UI ui;
 	const Kept planet("PlanetPanel");
 	const Kept trading("TradingPanel");
-	CHECK_FALSE( layer.Press(SDLK_RETURN, false, Layer::Place::SCREEN, &planet, ui) );
-	CHECK_FALSE( layer.Press(SDLK_RETURN, true, Layer::Place::SCREEN, &planet, ui) );
-	CHECK( layer.Press(SDLK_RETURN, true, Layer::Place::SCREEN, &trading, ui) );
-	CHECK_FALSE( layer.Press(SDLK_RETURN, false, Layer::Place::SCREEN, &trading, ui) );
-	CHECK_FALSE( layer.Press(SDLK_RETURN, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, false, Layer::Place::SCREEN, &planet, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &planet, ui) );
+	CHECK( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, false, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
 }
 
 TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {
@@ -410,7 +448,7 @@ TEST_CASE( "A list belongs to the game, and says when it waits for a key", "[lay
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"game: stop. " );
 	// Held down it is said once.
 	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Preferences. Jump. Next, N. " );
-	CHECK( layer.Press(';', true, Layer::Place::SCREEN, screen.get(), ui) );
+	CHECK( layer.Press(';', KMOD_NONE, true, Layer::Place::SCREEN, screen.get(), ui) );
 	CHECK( Frames(layer, screen).empty() );
 	CHECK( Frames(layer, screen, true) == L"Jump, waiting for the new one. " );
 	CHECK( Frames(layer, screen) == L"Jump. " );
@@ -434,7 +472,7 @@ TEST_CASE( "The comma and the period go through the values, as long as they are 
 		{',', L"J. "}, {',', L"Jump, J, Used twice. "}, {',', L""}};
 	for(const auto &[key, said] : keys)
 		CHECK( Pressed(layer, key, screen, ui) == L"ours: stop. " + said );
-	CHECK( layer.Press('.', true, Layer::Place::SCREEN, screen.get(), ui) );
+	CHECK( layer.Press('.', KMOD_NONE, true, Layer::Place::SCREEN, screen.get(), ui) );
 	CHECK( Frames(layer, screen) == L"stop. J. " );
 	CHECK( Pressed(layer, '.', Layer::Place::FIELD) == L"game: stop. " );
 }
@@ -465,7 +503,7 @@ TEST_CASE( "What the game does not explain is silent, and held down quote asks o
 	const auto screen = std::make_shared<Explained>("");
 	Layer &layer = Opened(screen, ui);
 	CHECK( Pressed(layer, '\'', screen, ui) == L"ours: stop. " );
-	CHECK( layer.Press('\'', true, Layer::Place::SCREEN, screen.get(), ui) );
+	CHECK( layer.Press('\'', KMOD_NONE, true, Layer::Place::SCREEN, screen.get(), ui) );
 	// There and away again.
 	CHECK( screen->Hovered().size() == 2 );
 }
@@ -538,9 +576,6 @@ TEST_CASE( "What the layer does not read keeps its keys", "[layer]" ) {
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"game: stop. " );
 	CHECK( Pressed(layer, ';', screen, ui) == L"game: stop. " );
 	CHECK( Pressed(layer, '.', screen, ui) == L"game: stop. " );
-	// But the old layer lets it go through the buttons.
-	CHECK( layer.Walk(SDLK_DOWN, screen.get(), ui) );
-	CHECK( Frames(layer, screen) == L"Next, N. " );
 }
 // #endregion unit tests
 

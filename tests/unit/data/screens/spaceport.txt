@@ -6,6 +6,9 @@ opened
 		text "Landed on:" -695 -538 0.5 1 1
 		text "New Boston" -680 -518 0.5 1 1
 		text "no target" -866 -163 0.75 1 1
+		text "" -835 -143 0.5 1 1
+		text "" -835 -123 0.5 1 1
+		text "" -835 -103 0.5 1 1
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
@@ -32,6 +35,7 @@ opened
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel PlanetPanel under
+		text "" 0 -148 0.75 1 1
 		text _Trading -400 81 0.75 1 1
 		text "_Job Board" -400 136 0.75 1 1
 		text "Player _Info" -400 191 0.75 1 1
@@ -63,9 +67,9 @@ opened
 		sprite "ui/planet dialog button" 260 170 160 60
 		sprite "ui/planet dialog button" 260 280 160 60
 	panel SpaceportPanel
-		text "Televised message:" -340 -108 0.75 1 1
+		text Janitor: -340 -108 0.75 1 1
 		text "Someday New Boston may be a prosperous enough planet to afford a better spaceport, but not yet. Many of the concrete landing pads have sunk into the muddy soil over the years since they were poured, and are now tilted and uneven.  The market where ship captains buy and sell cargo is a large tent rather than a permanent building, but it is sturdy enough to keep off the rain. Loads are brought in and out by trucks and the occasional hovercraft. Here some enterprising local mechanics have set up not only a repair shop and outfitter, but also a shipyard with several small, refurbished ships for sale. " -240 80 0.75 1 0
-		text `"How do you know that your Betelgeuse ship has the longevity that Betelgeuse is known for? Buy new from a reputable dealer. These precautions will ensure that you're not purchasing a hijacked ship from a gang of criminals. Buy a genuine Betelgeuse ship today!"` -340 -80 0.75 1 0
+		text `"My job is cleaner than people think it is. Mostly just consists of loading these bins into a ship to be deposited in a remote area of space."` -340 -80 0.75 1 0
 		sprite ui/news -360 -130 520 170
 down
 	panel MainPanel under
@@ -75,6 +79,9 @@ down
 		text "Landed on:" -695 -538 0.5 1 1
 		text "New Boston" -680 -518 0.5 1 1
 		text "no target" -866 -163 0.75 1 1
+		text "" -835 -143 0.5 1 1
+		text "" -835 -123 0.5 1 1
+		text "" -835 -103 0.5 1 1
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
@@ -101,6 +108,7 @@ down
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel PlanetPanel under
+		text "" 0 -148 0.75 1 1
 		text _Trading -400 81 0.75 1 1
 		text "_Job Board" -400 136 0.75 1 1
 		text "Player _Info" -400 191 0.75 1 1
@@ -132,7 +140,7 @@ down
 		sprite "ui/planet dialog button" 260 170 160 60
 		sprite "ui/planet dialog button" 260 280 160 60
 	panel SpaceportPanel
-		text "Televised message:" -340 -108 0.75 1 1
+		text Janitor: -340 -108 0.75 1 1
 		text "Someday New Boston may be a prosperous enough planet to afford a better spaceport, but not yet. Many of the concrete landing pads have sunk into the muddy soil over the years since they were poured, and are now tilted and uneven.  The market where ship captains buy and sell cargo is a large tent rather than a permanent building, but it is sturdy enough to keep off the rain. Loads are brought in and out by trucks and the occasional hovercraft. Here some enterprising local mechanics have set up not only a repair shop and outfitter, but also a shipyard with several small, refurbished ships for sale. " -240 80 0.75 1 0
-		text `"How do you know that your Betelgeuse ship has the longevity that Betelgeuse is known for? Buy new from a reputable dealer. These precautions will ensure that you're not purchasing a hijacked ship from a gang of criminals. Buy a genuine Betelgeuse ship today!"` -340 -80 0.75 1 0
+		text `"My job is cleaner than people think it is. Mostly just consists of loading these bins into a ship to be deposited in a remote area of space."` -340 -80 0.75 1 0
 		sprite ui/news -360 -130 520 170

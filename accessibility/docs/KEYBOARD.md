@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the preferences, the gamerules, the list of controls profiles and on a planet, in
+- ; (semicolon): in the menus, the preferences, the gamerules, the list of controls profiles and on a planet, in
   place of F2: the screen, what is chosen, and what you can do there.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -344,9 +344,9 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 - Main menu: Up / Down arrows (added) move through the options and Enter selects one.
   The letter keys also work: E enter ship,
-  N new pilot, L or M load and save, P preferences, G gamerules, Q quit. (In the
+  N new pilot, L or M manage pilots, P preferences, G gamerules, Q quit. (In the
   original game Up and Down only changed the speed of the scrolling credits.)
-- Load and save: Left pilots, Right saved games, Up / Down choose, L load,
+- Manage pilots: Left pilots, Right saved games, Up / Down choose, L load,
   N new pilot, A add snapshot, D delete pilot, Shift+R delete snapshot, B back.
   Deleting a pilot starts on Cancel; Tab goes to OK. The name is filled in for you.
 - New pilot: Up / Down choose a scenario, Enter start, G gamerules, B back.

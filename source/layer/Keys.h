@@ -46,6 +46,9 @@ public:
 	// Whether a key only moves through what is there.
 	static bool IsMovement(SDL_Keycode key);
 	// Whether a key does something with the whole game, which no screen shows.
-	static bool IsOfGame(SDL_Keycode key);
-	static Way WayOf(SDL_Keycode key);
+	static bool IsOfGame(SDL_Keycode key, Uint16 mod);
+	// With Control or Alt it is another key.
+	static Way WayOf(SDL_Keycode key, Uint16 mod);
+	// As a button of the game has it: with Shift a letter is a capital.
+	static SDL_Keycode Typed(SDL_Keycode key, Uint16 mod);
 };

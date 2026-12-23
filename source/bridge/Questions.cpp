@@ -52,6 +52,8 @@ namespace {
 		for(const Picture::Button &it : picture.buttons)
 			out.Write("button", Questions::Token(it.label), Questions::Token(string(1, it.key)), it.isActive ? 1 : 0,
 				it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
+		for(const Picture::List &it : picture.lists)
+			out.Write("list", it.name, it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
 		for(const Picture::Sprite &it : picture.sprites)
 			out.Write("sprite", it.name, it.x, it.y, it.width, it.height);
 		for(const Picture::Bar &it : picture.bars)

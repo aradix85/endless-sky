@@ -27,6 +27,10 @@ source/endless-sky-accessibility-1.0.16.patch.
 - source/text/WrappedText.cpp/.h: records wrapped paragraphs as one block; accessor for
   the original text.
 - source/Interface.cpp/.h: interface buttons report their label, key and state.
+- source/LoadPanel.cpp: says which of its two lists the arrows go through.
+- source/LoadPanel.cpp, source/StartConditionsPanel.cpp: the colour behind a chosen row that is
+  locked has a name.
+- source/MenuPanel.cpp: the scrolling credits are captured as one text.
 - source/TextArea.h: accessor for the displayed text.
 - source/ConversationPanel.h: accessor for a paragraph's text.
 - source/BookEntry.h: friend AccessInspector, to read the text of logbook entries.
@@ -73,5 +77,5 @@ No gameplay code (physics, AI, combat, economy, missions, saving) was changed.
 - AccessInspector.h: read access to private game state.
 - AccessReader.h, AccessReaders.h/.cpp, AccessContext.h, AccessPanelId.h: reader
   framework and generic/flight readers.
-- ReadersMenu.cpp, ReadersDialog.cpp, ReadersShop.cpp,
+- ReadersDialog.cpp, ReadersShop.cpp,
   ReadersMap.cpp, ReadersInfo.cpp: screen readers.

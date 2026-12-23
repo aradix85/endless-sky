@@ -62,6 +62,22 @@ std::vector<std::string> Values(const std::string &screen, const std::string &mo
 	return Said(Read(Kept(screen, moment), Words).values);
 }
 
+// The pilots and their saved games, with the pilots as the list that the arrows go through.
+Picture Pilots()
+{
+	Picture picture = Kept("load and save", "opened");
+	for(Picture::List &list : picture.lists)
+		list.isChosen = !list.isChosen;
+	return picture;
+}
+
+// What the main menu and the saved games tell of the pilot.
+std::vector<std::string> Pilot()
+{
+	return {"pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston", "system: Rutilicus", "credits: 4.880M",
+		"date: Thu, 25 Nov 3013", "playtime: 0s"};
+}
+
 // A list of one row under a line, as the screens for the preferences draw it.
 Picture List()
 {
@@ -162,6 +178,74 @@ TEST_CASE( "A key that is a sign gets its name, and a colour behind it its meani
 	CHECK( Read(list, Words).row == "Hold position, left bracket, used more than once" );
 	const std::string named = Read::Named("Press \"[\" or \"M\", not \"].\"", Words);
 	CHECK( named == "Press \"left bracket\" or \"M\", not \"].\"" );
+	CHECK( Read::Named("???", Words) == "unknown" );
+	CHECK( Read::Named("Who???", Words) == "Who???" );
+	CHECK( Read::Named("----", Words) == "----" );
+	CHECK( Read::Named("\"[\"", Words) == "\"left bracket\"" );
+}
+
+TEST_CASE( "Of two lists the one is read that the arrows go through, and it has a name of ours", "[layer][read]" ) {
+	const Read saves(Kept("load and save", "opened"), Words);
+	CHECK( saves.isList );
+	CHECK( saves.title == "Saved games" );
+	CHECK( saves.row == "Rich Test" );
+	CHECK( saves.others == std::vector<std::string>{"another list: Pilots"} );
+	CHECK( Chosen("load and save", "down") == "Saved games / before the loan" );
+	// All that is said of the rest: nothing of either list.
+	CHECK( Said(saves.values) == Pilot() );
+}
+
+TEST_CASE( "The other list can have a row with the same text, or none that is chosen", "[layer][read]" ) {
+	Picture picture = Pilots();
+	const Read pilots(picture, Words);
+	CHECK( pilots.title == "Pilots" );
+	CHECK( pilots.row == "Rich Test" );
+	CHECK( pilots.place.x == Read(Kept("load and save", "opened"), Words).place.x - 360. );
+	CHECK( Said(pilots.values) == Pilot() );
+	erase_if(picture.areas, [](const Picture::Area &area) { return area.x < -400.; });
+	const Read none(picture, Words);
+	CHECK( none.isList );
+	CHECK( none.row == "nothing chosen" );
+}
+
+TEST_CASE( "What a colour means is said with the first text that stands on it", "[layer][read]" ) {
+	Picture list = List();
+	list.texts.push_back({230., 25., 1., "Up"});
+	// Behind one value.
+	list.areas.push_back({{190., 23., 30., 20.}, "warning conflict"});
+	const Read key(list, Words);
+	CHECK( key.thing == "Hold position" );
+	CHECK( Said(key.values) == std::vector<std::string>{"left bracket, used more than once", "Up"} );
+	// Behind the row, where the chosen one has its own.
+	list.areas.pop_back();
+	list.areas.back().color = "locked";
+	const Read row(list, Words);
+	CHECK( row.thing == "Hold position, locked" );
+	CHECK( Said(row.values) == std::vector<std::string>{"left bracket", "Up"} );
+}
+
+TEST_CASE( "A label without its value says nothing", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	Picture picture = Kept("main menu", "opened");
+	for(const std::string text : {"New Boston", "0s"})
+		std::ranges::find(picture.texts, text, &Picture::Text::text)->text.clear();
+	Texts values = Said(Read(picture, Words).values);
+	values.pop_back();
+	const Texts pilot = {"pilot: Rich Test", "ship: Calico Doubt", "system: Rutilicus", "credits: 4.880M",
+		"date: Thu, 25 Nov 3013"};
+	CHECK( values == pilot );
+	// Of two in a row only the one that is empty; and a text that is no label stays.
+	picture = {};
+	picture.texts = {{0., 0., 1., "hull:"}, {50., 0., 1., ""}, {200., 0., 1., "cost:"}, {250., 0., 1., "4,000"},
+		{0., 40., 1., "New Boston"}, {50., 40., 1., ""}, {0., 80., 1., ""}};
+	CHECK( Said(Read(picture, Words).values) == Texts{"cost: 4,000", "New Boston"} );
+	// Nor does it give a bar its name, or a list a row.
+	picture.texts = {{0., 0., 1., "Music"}, {0., 10., 1., ""}};
+	picture.bars = {{{0., 20., 50., 5.}, "volume", 1.}};
+	picture.areas = {{{0., 8., 50., 10.}, "faint"}};
+	const Read music(picture, Words);
+	CHECK( music.bars.front().text == "Music, 100 percent" );
+	CHECK_FALSE( music.isList );
 }
 
 TEST_CASE( "A row that has scrolled out of a list is not its title", "[layer][read]" ) {
@@ -208,6 +292,9 @@ TEST_CASE( "The name of a bar stands over it", "[layer][read]" ) {
 TEST_CASE( "A button is said with its key, and that it does nothing now", "[layer][read]" ) {
 	const std::vector<std::string> menu = {"Enter Ship, E", "Manage Pilots..., M", "Quit, Q", "Preferences..., P"};
 	CHECK( Said(Read(Kept("main menu", "opened"), Words).Things()) == menu );
+	const std::vector<std::string> pilots = {"New Pilot, N", "Delete, D", "Open Saves, O", "Add Snapshot, A",
+		"Remove, Shift R, unavailable", "Back to Menu, B", "Load Game, L"};
+	CHECK( Said(Read(Kept("load and save", "opened"), Words).buttons) == pilots );
 	const std::vector<std::string> settings = {"Controls, C", "Settings, S", "Plugins, P", "Audio, A", "Next, N",
 		"Previous, R, unavailable", "Back to Menu..., B"};
 	CHECK( Said(Read(Kept("settings", "opened"), Words).buttons) == settings );
@@ -255,11 +342,32 @@ TEST_CASE( "A row and a value have the place where they begin, or that of the pi
 	CHECK( Place("plugins", "opened", "on") == Place4{box->x, box->y, box->width, box->height} );
 }
 
+TEST_CASE( "At the main menu the pilot comes first, and all of the credits last", "[layer][read]" ) {
+	const Read menu(Kept("main menu", "opened"), Words);
+	const std::vector<std::string> values = Said(menu.values);
+	CHECK( menu.about == "pilot: Rich Test" );
+	REQUIRE( values.size() == 8 );
+	CHECK( values[6] == "playtime: 0s" );
+	CHECK( values[7].starts_with("Welcome to Endless Sky! version") );
+	CHECK( Values("main menu", "down") == values );
+}
+
+TEST_CASE( "At a new pilot the description comes first, and what is not known has a name", "[layer][read]" ) {
+	const std::vector<std::string> start = Values("new pilot");
+	REQUIRE( start.size() == 7 );
+	CHECK( start[0].starts_with("You grew up on New Boston") );
+	CHECK( start[1] == "name: Endless Sky" );
+	CHECK( start[6] == "debt: 480,000" );
+	Picture locked = Kept("new pilot", "opened");
+	locked.areas.front().y += 80.;
+	for(const std::string text : {"Rutilicus", "New Boston"})
+		std::ranges::find(locked.texts, text, &Picture::Text::text)->text = "???";
+	const Read read(locked, Words);
+	CHECK( read.row == "unknown" );
+	CHECK( std::ranges::count(read.values, "planet: unknown", &Read::Value::text) == 1 );
+}
+
 TEST_CASE( "The same rule finds the values on screens that are not read yet", "[layer][read]" ) {
-	using Texts = std::vector<std::string>;
-	const Texts pilot = {"pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston", "system: Rutilicus",
-		"credits: 4.880M", "date: Thu, 25 Nov 3013", "playtime: 0s"};
-	CHECK( Values("main menu") == pilot );
 	CHECK( Values("boarding").back() == "cargo space free: 45" );
 }
 
@@ -427,7 +535,10 @@ TEST_CASE( "A value has the name of its column or its label, and a number where 
 
 TEST_CASE( "The end of a line is heard as the end of a sentence", "[layer][read]" ) {
 	Picture picture;
-	picture.texts = {{0., 0., 1., "Version: 1.2\nAuthors: Ann, Bob\nRequires:\n  - Another\n\n\tDoes nothing!\n"}};
+	// But it goes on if the next line does.
+	picture.texts = {{0., 0., 1., "This makes\r\nso much possible\r\n  tibetiroka\r\n"}};
+	CHECK( Said(Read(picture, Words).values) == std::vector<std::string>{"This makes so much possible. tibetiroka."} );
+	picture.texts = {{0., 0., 1., "Version: 1.2 \nAuthors: Ann, Bob\r\nRequires:\n  - Another\n\n\tDoes nothing!\n"}};
 	const std::string said = "Version: 1.2. Authors: Ann, Bob. Requires: - Another. Does nothing!";
 	CHECK( Said(Read(picture, Words).values) == std::vector<std::string>{said} );
 }

@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "screens.h"
 
 #include <algorithm>
+#include <cctype>
 #include <string>
 #include <vector>
 
@@ -66,7 +67,7 @@ Read Buttons(const std::vector<std::string> &labels)
 {
 	Picture picture;
 	for(const std::string &label : labels)
-		picture.buttons.push_back({{}, label, label.front()});
+		picture.buttons.push_back({{}, label, static_cast<char>(std::tolower(label.front()))});
 	return {picture, Words};
 }
 
@@ -357,6 +358,16 @@ TEST_CASE( "What stands beside the list stays only if it is about the row", "[la
 	CHECK( Shown(reader, Goods("Metal", "471", "4")) == "Metal" );
 }
 
+TEST_CASE( "What the colour of a row means is said also while a value stays", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	Shown(reader, Goods("Food", "307", "1"));
+	reader.Value(Read(Goods("Food", "307", "1"), Words), true);
+	Picture locked = Goods("Metal", "471", "4");
+	locked.areas.back().color = "locked";
+	CHECK( Shown(reader, locked) == "Metal, locked, Price 471" );
+}
+
 TEST_CASE( "What a key has changed beside the list is not about the next row", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");
@@ -458,6 +469,26 @@ TEST_CASE( "Where the player is, with everything that can be done there", "[laye
 	CHECK( reader.Where(Read(Kept("controls", "opened"), Words)) == where );
 }
 
+TEST_CASE( "Another list of the screen is said by its name, also if the row looks the same", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("Manage pilots");
+	Picture picture = Kept("load and save", "opened");
+	CHECK( Shown(reader, picture) == "Manage pilots. Saved games. Rich Test" );
+	const std::string where = "Manage pilots. Saved games. Rich Test. another list: Pilots. New Pilot, N. Delete, D. "
+		"Open Saves, O. Add Snapshot, A. Remove, Shift R, unavailable. Back to Menu, B. Load Game, L";
+	CHECK( reader.Where(Read(picture, Words)) == where );
+	reader.Move();
+	CHECK( Shown(reader, Kept("load and save", "down")) == "before the loan" );
+	reader.Move();
+	CHECK( Shown(reader, picture) == "Rich Test" );
+	for(Picture::List &list : picture.lists)
+		list.isChosen = !list.isChosen;
+	reader.Move();
+	CHECK( Shown(reader, picture) == "Pilots. Rich Test" );
+	reader.Move();
+	CHECK( Shown(reader, picture).empty() );
+}
+
 TEST_CASE( "Bars and buttons are walked to both ends, and the ends are silent", "[layer][reader]" ) {
 	const Read volumes(Kept("volumes", "opened"), Words);
 	Reader reader;
@@ -480,9 +511,9 @@ TEST_CASE( "The place is that of a button and not of its number", "[layer][reade
 	const Read before = Buttons({"New Pilot", "Quit"});
 	CHECK( reader.At(before) == nullptr );
 	CHECK( reader.Go(before, true) == "New Pilot, N" );
-	CHECK( reader.At(before)->key == 'N' );
+	CHECK( reader.At(before)->key == 'n' );
 	// With another one before it, it is still the same button; and when it is gone there is none.
-	CHECK( reader.At(Buttons({"Enter Ship", "New Pilot"}))->key == 'N' );
+	CHECK( reader.At(Buttons({"Enter Ship", "New Pilot"}))->key == 'n' );
 	CHECK( reader.At(Buttons({"Enter Ship", "Quit"})) == nullptr );
 	CHECK( reader.Go(Buttons({"Enter Ship", "Quit"}), true) == "Enter Ship, E" );
 	CHECK( reader.Go(Buttons({}), true).empty() );

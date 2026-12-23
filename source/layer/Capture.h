@@ -67,6 +67,7 @@ public:
 	[[nodiscard]] Whole Explanation(const std::string &text);
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
+	void List(const std::string &name, const Rectangle &area, bool isChosen);
 	void Sprite(const std::string &name, const Rectangle &area);
 	void Bar(const std::string &name, double value, const Rectangle &area);
 

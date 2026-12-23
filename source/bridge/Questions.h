@@ -39,6 +39,7 @@ public:
 	//   text <text> <x> <y> <brightness> <whether it is in sight> <whether the interface has a place for it>
 	//   area <x> <y> <width> <height> <name of its colour>
 	//   button <label> <key> <whether it works> <x> <y> <width> <height> <whether it is chosen>
+	//   list <name> <x> <y> <width> <height> <whether the arrows go through it>
 	//   sprite <name> <x> <y> <width> <height>
 	//   bar <name> <fraction> <x> <y> <width> <height>
 	static std::string Screen(const UI &ui);

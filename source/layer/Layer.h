@@ -59,12 +59,10 @@ public:
 
 	// A key was pressed on this screen, or goes on being held; what it does in a list of ours is done to all panels.
 	// Whether it was for the layer: then the game does not get it.
-	bool Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel, UI &ui);
-	// The same key on a screen where the game has no list: it goes through the bars or the buttons, and uses them.
-	bool Walk(SDL_Keycode key, const Panel *panel, UI &ui);
+	bool Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui);
 	// The game got this key on this screen: say what comes of it, or that nothing does. But one that only moves is silent
 	// where it can go no further.
-	void Passed(SDL_Keycode key, const Panel *panel);
+	void Passed(SDL_Keycode key, Uint16 mod, const Panel *panel);
 	// To be called every frame, once the panels have been stepped. The screen is the one that gets the keys, and it may be
 	// waiting for a key that it takes over.
 	void Step(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
@@ -77,6 +75,8 @@ public:
 
 
 private:
+	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them.
+	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
 	// Say what this command of ours asks of the screen.
 	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
 

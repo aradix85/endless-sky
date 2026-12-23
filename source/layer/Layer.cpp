@@ -105,7 +105,7 @@ bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
 
 
 
-bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel, UI &ui)
+bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui)
 {
 	if(isHeld && panel != pressedOn)
 		return true;
@@ -118,7 +118,7 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 		// Steering may not silence every warning.
 		if(!Keys::IsAside(key) && (!isHeld || place != Place::FLIGHT))
 			voice.Stop();
-		const bool isOurs = now && Walk(key, panel, ui);
+		const bool isOurs = now && Walk(key, mod, panel, ui);
 		if(isOurs && !isHeld)
 			voice.Key(SDL_GetKeyName(key));
 		return isOurs;
@@ -140,9 +140,9 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 
 
 
-bool Layer::Walk(SDL_Keycode key, const Panel *panel, UI &ui)
+bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui)
 {
-	const Keys::Way way = Keys::WayOf(key);
+	const Keys::Way way = Keys::WayOf(key, mod);
 	const optional<Read> now = way == Keys::Way::NONE ? nullopt : Now(capture, panel);
 	if(!now || now->isList)
 		return false;
@@ -153,7 +153,7 @@ bool Layer::Walk(SDL_Keycode key, const Panel *panel, UI &ui)
 		Say(reader.Go(*now, way == Keys::Way::DOWN));
 	else if(thing && way == Keys::Way::ENTER && thing->key)
 	{
-		Passed(thing->key, panel);
+		Passed(thing->key, KMOD_NONE, panel);
 		Type(ui, thing->key);
 	}
 	else if(thing && way != Keys::Way::ENTER && !now->bars.empty())
@@ -165,7 +165,7 @@ bool Layer::Walk(SDL_Keycode key, const Panel *panel, UI &ui)
 
 
 
-void Layer::Passed(SDL_Keycode key, const Panel *panel)
+void Layer::Passed(SDL_Keycode key, Uint16 mod, const Panel *panel)
 {
 	const optional<Read> now = Reads(*panel) ? Now(capture, panel) : nullopt;
 	if(!now || Keys::IsAside(key))
@@ -175,8 +175,11 @@ void Layer::Passed(SDL_Keycode key, const Panel *panel)
 		readers[screen].Move();
 		return;
 	}
-	const auto it = ranges::find(now->buttons, key, &Read::Thing::key);
-	const string nothing = Keys::IsOfGame(key) ? string() : Words("layer: nothing", {});
+	// Shift is only for a button that wants it.
+	auto it = ranges::find(now->buttons, Keys::Typed(key, mod), &Read::Thing::key);
+	if(it == now->buttons.end())
+		it = ranges::find(now->buttons, key, &Read::Thing::key);
+	const string nothing = Keys::IsOfGame(key, mod) ? string() : Words("layer: nothing", {});
 	readers[screen].Ask(it == now->buttons.end() || it->isActive ? nothing : it->text);
 }
 

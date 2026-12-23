@@ -126,6 +126,7 @@ string Reader::Where(const Read &now)
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(chosen);
 	parts.insert(parts.end(), now.uses.begin(), now.uses.end());
+	parts.insert(parts.end(), now.others.begin(), now.others.end());
 	for(const Read::Thing &button : now.buttons)
 		if(button.text != chosen)
 			parts.push_back(button.text);

@@ -8,7 +8,11 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **mod**: When you land, the description of the planet is read after its name, and not again when you come back from trading or the bank.
+- **mod**: The one reader reads the main menu, the pilots with their saved games, and the choice of a new pilot too. An arrow says one name in place of up to 105
+  words, and the rest waits behind the period, the credits of the game among them. What the player does not know yet, "???" on the screen, is said as "unknown".
+- **mod**: On the screens that the one reader reads, Alt+Enter switches the full screen again; it pressed the button that was read last, and on "Quit" that closed the game.
+- **mod**: That a key is used more than once is said also while only the keys are gone through, and a button that does nothing says so with Shift as well.
+- **mod** 18dd9f9b: When you land, the description of the planet is read after its name, and not again when you come back from trading or the bank.
 - **mod** 85aa3121: The one reader reads the planet, trading, the bank, hiring and the spaceport too. The planet is called by its name, and behind the
   period the crew salaries, the own income, the total per day, the numbers of the whole fleet, the credits and the date are said as well.
 - **mod**: On the screens that the one reader reads, only what a key changed is said, such as the amount held, the free space and the credits, and a key that

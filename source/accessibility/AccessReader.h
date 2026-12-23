@@ -106,10 +106,6 @@ protected:
 	// Run a callback after the given number of frames (for values that are
 	// only updated when the screen is redrawn).
 	void Later(int frames, std::function<void()> callback);
-	// Up and Down move through the screen's buttons and Enter presses the one
-	// that was read last (for screens where the game does not use these keys).
-	// Returns true if the key was used.
-	bool NavigateButtons(int32_t key);
 
 
 protected:

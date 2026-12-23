@@ -16,15 +16,20 @@
 #
 # What stands between < and > is filled in. The name of a command, as the screen for the controls has it, becomes its key.
 #
-# "screen: ", "picture: ", "color: " and "bar: " stand before a name of the game: the class of a screen, a picture, a colour,
-# a bar in an interface; "sign" stands before the sign itself. The layer reads the screens that have a name here, and the
-# old one reads the others.
+# "screen: ", "list: ", "picture: ", "color: " and "bar: " stand before a name of the game: the class of a screen, a list that
+# it gives no title, a picture, a colour, a bar in an interface; "sign" stands before the signs themselves. The layer reads
+# the screens that have a name here, and the old one reads the others.
 
 
 
 interface "layer"
 	# How much one press of an arrow changes a bar; 1 is all of it.
 	value "bar step" .1
+
+
+
+# Behind the chosen pilot or start with which nobody can play: as every chosen row looks, but with a name of its own.
+color "locked" .1 .1 .1 0.
 
 
 
@@ -61,6 +66,15 @@ message "layer: fast forward off"
 message "layer: controls"
 	text `The controls profile "<controls>" leaves out part of what reads the game to you: in the preferences, under controls, set it yourself or select "Default: Screen reader (WASD)".`
 
+message "screen: MenuPanel"
+	text "Main menu"
+
+message "screen: LoadPanel"
+	text "Manage pilots"
+
+message "screen: StartConditionsPanel"
+	text "New pilot"
+
 message "screen: PreferencesPanel"
 	text "Preferences"
 
@@ -95,6 +109,16 @@ message "layer: nothing"
 message "layer: none"
 	text "nothing chosen"
 
+message "list: pilots"
+	text "Pilots"
+
+message "list: snapshots"
+	text "Saved games"
+
+# The one beside the list that the player is in.
+message "layer: other list"
+	text "another list: <list>"
+
 # What Enter does with the chosen row; the game has its own words for that, such as "buy".
 message "layer: enter"
 	text "<use>, Enter"
@@ -108,6 +132,10 @@ message "layer: unavailable"
 
 message "layer: chosen"
 	text "chosen"
+
+# A button that wants a capital.
+message "layer: shift"
+	text "Shift <key>"
 
 message "layer: bar"
 	text "<name>, <percent> percent"
@@ -130,7 +158,13 @@ message "picture: ui/radio selected"
 message "color: warning conflict"
 	text "used more than once"
 
-# These a screen reader leaves out when they stand alone.
+message "color: locked"
+	text "locked"
+
+# These a screen reader leaves out when they stand alone. The game writes the first for what the player does not know yet.
+message "sign???"
+	text "unknown"
+
 message "sign["
 	text "left bracket"
 

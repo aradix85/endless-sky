@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GamerulesPanel.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "LoadPanel.h"
 #include "Logger.h"
 #include "MainPanel.h"
@@ -259,6 +260,11 @@ void MenuPanel::DrawCredits() const
 	const auto creditsRect = mainMenuUi->GetBox("credits");
 	const int top = static_cast<int>(creditsRect.Top());
 	const int bottom = static_cast<int>(creditsRect.Bottom());
+	// Who reads them by ear gets them as one text, where the first of them comes up.
+	string all;
+	for(const string &line : credits)
+		all += line + '\n';
+	const auto whole = Layer::Get().capture.Text(all, Point(creditsRect.Left(), bottom), Color(1.f));
 	int y = bottom + 5 - scroll / SCROLL_MOD;
 	for(const string &line : credits)
 	{

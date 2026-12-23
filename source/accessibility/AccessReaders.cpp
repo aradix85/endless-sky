@@ -173,8 +173,7 @@ unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 	string id = panel.AccessibilityId();
 	if(id == "MainPanel")
 		return make_unique<FlightReader>(panel);
-	for(auto factory : {CreateMenuReader, CreateDialogReader, CreateShopReader,
-			CreateMapReader, CreateInfoReader})
+	for(auto factory : {CreateDialogReader, CreateShopReader, CreateMapReader, CreateInfoReader})
 	{
 		unique_ptr<AccessReader> reader = factory(panel, id);
 		if(reader)
@@ -190,6 +189,7 @@ Picture AccessText::Drawn(const Panel &panel)
 	const Picture *drawn = Layer::Get().capture.Of(&panel);
 	Picture picture = drawn ? *drawn : Picture();
 	erase_if(picture.buttons, [](const Picture::Button &button) { return button.label.empty(); });
+	erase_if(picture.texts, [](const Picture::Text &text) { return text.text.empty(); });
 	return picture;
 }
 

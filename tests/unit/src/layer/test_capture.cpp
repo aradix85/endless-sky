@@ -55,6 +55,7 @@ void Fill(Capture &capture, const std::string &text)
 	Write(capture, text, place.Center());
 	capture.Area(place, Color(1.f));
 	capture.Button("Go", 'g', true, place);
+	capture.List("pilots", place, true);
 	capture.Sprite("ui/box", place);
 	capture.Bar("fuel", 1., place);
 	capture.Into(nullptr);
@@ -98,6 +99,19 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	capture.On(OTHER);
 	CHECK( capture.Of(PANEL) == nullptr );
 	CHECK( capture.Of(OTHER)->texts.empty() );
+}
+
+TEST_CASE( "What is empty is kept where the interface has a place for it", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Write(capture, "");
+	CHECK( capture.Of(PANEL)->texts.empty() );
+	{
+		const auto whole = capture.Text("", Point(315., 7.), Color(.5f), true);
+	}
+	REQUIRE( capture.Of(PANEL)->texts.size() == 1 );
+	CHECK( capture.Of(PANEL)->texts[0].x == 315. );
+	CHECK( capture.Of(PANEL)->texts[0].isPlaced );
 }
 
 TEST_CASE( "What lies under a panel is in sight until something is laid over it", "[layer][capture]" ) {
@@ -163,6 +177,8 @@ TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[l
 	capture.Button("Cancel", '\0', true, place, true);
 	capture.Button("", 'l', true, place);
 	capture.Sprite("ui/ship selected", place);
+	capture.List("pilots", place, false);
+	capture.List("snapshots", place, true);
 
 	const Picture &picture = *capture.Of(PANEL);
 	REQUIRE( picture.areas.size() == 1 );
@@ -178,6 +194,11 @@ TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[l
 	CHECK_FALSE( picture.buttons[0].isChosen );
 	CHECK( picture.buttons[1].isChosen );
 	CHECK( picture.buttons[0].x == 7. );
+	REQUIRE( picture.lists.size() == 2 );
+	CHECK( picture.lists[0].name == "pilots" );
+	CHECK( picture.lists[0].x == 7. );
+	CHECK_FALSE( picture.lists[0].isChosen );
+	CHECK( picture.lists[1].isChosen );
 	REQUIRE( picture.sprites.size() == 1 );
 	CHECK( picture.sprites[0].name == "ui/ship selected" );
 	CHECK( picture.sprites[0].y == 18. );
@@ -215,6 +236,8 @@ TEST_CASE( "What is in a buffer stands on the panel where the buffer is drawn", 
 	CHECK( picture.areas[0].x == 59. );
 	REQUIRE( picture.buttons.size() == 1 );
 	CHECK( picture.buttons[0].y == 209. );
+	REQUIRE( picture.lists.size() == 1 );
+	CHECK( picture.lists[0].x == 59. );
 	REQUIRE( picture.sprites.size() == 1 );
 	CHECK( picture.sprites[0].x == 59. );
 	REQUIRE( picture.bars.size() == 1 );

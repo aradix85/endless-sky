@@ -1,100 +1,22 @@
 opened
-	panel MainPanel
-		text "New Boston" -35 -163 0.3775 1
-		text (Republic) -21 -144 0.3775 1
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.89700001 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.89700001 1
-		text "You receive 750 credits salary." -790 493 0.89700001 1
-		text Rutilicus 834 -533 0.5 1
-		text "Fri, 26 Nov 3013" 794 -513 0.5 1
-		text "4.878M credits" 795 -493 0.5 1
-		text Navigation: -695 -538 0.5 1
-		text "no destination" -680 -518 0.5 1
-		text "Nova of the Genie" -892 -163 0.75 1
-		text Freighter -865 -143 0.5 1
-		text Pirate -855 -123 0.5 1
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
-		sprite "ui/faction left" -867 -121 12 12
-		sprite "ui/faction right" -815 -121 12 12
-		bar shields 1 775 -455 120 120
-		bar hull 1 780 -450 110 110
-		bar "disabled hull" 0.366 780 -450 110 110
-		bar fuel 1 856.5 -317 0 192
-		bar energy 1 876.5 -327 0 192
-		bar heat 0.20033158 896.5 -339 0 192
-		bar overheat 0 896.5 -339 0 192
-		bar "overheat blink" 0 896.5 -339 0 192
-		bar "target shields" 0 -895 -295 120 120
-		bar "target hull" 0.15 -890 -290 110 110
-		bar "target disabled hull" 0.15 -890 -290 110 110
-		bar "shields high" 1 -875 521.5 70 0
-		bar "hull high" 1 -875 525.5 70 0
-		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.19114664 -870 533.5 65 0
-		bar "fuel high" 1 -870 537.5 65 0
-		bar "shields high" 1 -875 491.5 70 0
-		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11798309 -870 503.5 65 0
-		bar "fuel high" 1 -870 507.5 65 0
 	panel HailPanel
-		text `Pirate ship "Nova of the Genie":` -50 -73 0.75 1
-		text _Done 232 107 0.75 1
-		text "Ask For _Help" -61 107 0.25 1
-		text "We're dying here! Stop firing!" -50 -50 0.5 1
+		text `Pirate ship "Ravi the Forgotten":` -50 -73 0.75 1 1
+		text _Done 232 107 0.75 1 1
+		text "" 130 107 0.25 1 1
+		text "Ask For _Help" -61 107 0.25 1 1
+		text "Forgive us! These guns were accidentally installed." -50 -50 0.5 1 0
 		button _Done d 1 232 107 36 16 0
+		button "" p 0 130 107 0 16 0
 		button "Ask For _Help" h 0 -60.5 107 81 16 0
 		sprite "ui/hail panel" -300 -140 600 280
 down
-	panel MainPanel
-		text "New Boston" -35 -163 0.3775 1
-		text (Republic) -21 -144 0.3775 1
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.88400006 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.88400006 1
-		text "You receive 750 credits salary." -790 493 0.88400006 1
-		text Rutilicus 834 -533 0.5 1
-		text "Fri, 26 Nov 3013" 794 -513 0.5 1
-		text "4.878M credits" 795 -493 0.5 1
-		text Navigation: -695 -538 0.5 1
-		text "no destination" -680 -518 0.5 1
-		text "Nova of the Genie" -892 -163 0.75 1
-		text Freighter -865 -143 0.5 1
-		text Pirate -855 -123 0.5 1
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
-		sprite "ui/faction left" -867 -121 12 12
-		sprite "ui/faction right" -815 -121 12 12
-		bar shields 1 775 -455 120 120
-		bar hull 1 780 -450 110 110
-		bar "disabled hull" 0.366 780 -450 110 110
-		bar fuel 1 856.5 -317 0 192
-		bar energy 1 876.5 -327 0 192
-		bar heat 0.20033158 896.5 -339 0 192
-		bar overheat 0 896.5 -339 0 192
-		bar "overheat blink" 0 896.5 -339 0 192
-		bar "target shields" 0 -895 -295 120 120
-		bar "target hull" 0.15 -890 -290 110 110
-		bar "target disabled hull" 0.15 -890 -290 110 110
-		bar "shields high" 1 -875 521.5 70 0
-		bar "hull high" 1 -875 525.5 70 0
-		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.19114664 -870 533.5 65 0
-		bar "fuel high" 1 -870 537.5 65 0
-		bar "shields high" 1 -875 491.5 70 0
-		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11798309 -870 503.5 65 0
-		bar "fuel high" 1 -870 507.5 65 0
 	panel HailPanel
-		text `Pirate ship "Nova of the Genie":` -50 -73 0.75 1
-		text _Done 232 107 0.75 1
-		text "Ask For _Help" -61 107 0.25 1
-		text "We're dying here! Stop firing!" -50 -50 0.5 1
+		text `Pirate ship "Ravi the Forgotten":` -50 -73 0.75 1 1
+		text _Done 232 107 0.75 1 1
+		text "" 130 107 0.25 1 1
+		text "Ask For _Help" -61 107 0.25 1 1
+		text "Forgive us! These guns were accidentally installed." -50 -50 0.5 1 0
 		button _Done d 1 232 107 36 16 0
+		button "" p 0 130 107 0 16 0
 		button "Ask For _Help" h 0 -60.5 107 81 16 0
 		sprite "ui/hail panel" -300 -140 600 280

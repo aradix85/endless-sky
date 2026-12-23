@@ -84,7 +84,8 @@ namespace {
 	vector<vector<Picture::Text>> RowsOf(const Picture &picture, const Is &is)
 	{
 		vector<Picture::Text> texts;
-		ranges::copy_if(picture.texts, back_inserter(texts), is);
+		ranges::copy_if(picture.texts, back_inserter(texts), [&is](const Picture::Text &text) {
+			return !text.text.empty() && is(text); });
 		return Read::Rows(std::move(texts));
 	}
 
@@ -95,13 +96,23 @@ namespace {
 			return IsWithin(width, text.x) && IsBeside(place, text.y); });
 	}
 
+	// The one that the arrows go through, or nothing where the game does not say so.
+	const Picture::List *ListOf(const Picture &picture)
+	{
+		const auto it = ranges::find(picture.lists, true, &Picture::List::isChosen);
+		return it == picture.lists.end() ? nullptr : &*it;
+	}
+
 	// The chosen row of a list has an area behind it. What lies behind a whole list is larger, and what only marks a
 	// value does not begin where its row does.
 	const Picture::Area *Chosen(const Picture &picture)
 	{
+		const Picture::List *list = ListOf(picture);
 		const Picture::Area *found = nullptr;
 		for(const Picture::Area &area : picture.areas)
 		{
+			if(list && !(IsWithin(*list, area.x) && IsBeside(*list, Middle(area))))
+				continue;
 			const auto rows = RowsAt(picture, area);
 			if(!rows.empty() && !IsLine(area) && IsWithin(area, rows.front().front().x)
 					&& (!found || area.width * area.height < found->width * found->height))
@@ -215,7 +226,7 @@ namespace {
 	vector<Picture::Place> Reached(const Picture &picture, const Picture::Area *chosen, const Picture::Area *line,
 		bool hasUses)
 	{
-		vector<Picture::Place> rows;
+		vector<Picture::Place> rows(picture.lists.begin(), picture.lists.end());
 		const double step = chosen ? ceil(chosen->height) : 0.;
 		if(hasUses)
 			AddUsable(rows, picture, *line);
@@ -255,6 +266,22 @@ namespace {
 			values.push_back({name, static_cast<size_t>(number), isInRow, text, place});
 	}
 
+	// What the colour behind a text means, in words. It is said with the first text that stands on it: behind the whole
+	// row it is about its name, behind one value about that.
+	string Meaning(const Picture &picture, const vector<Picture::Text> &row, const Picture::Text &text,
+		const Read::Words &words)
+	{
+		vector<string> meanings;
+		for(const Picture::Area &area : picture.areas)
+		{
+			const auto first = ranges::find_if(row, [&area](const Picture::Text &it) {
+				return IsWithin(area, it.x) && IsBeside(area, it.y); });
+			if(first != row.end() && first->x == text.x)
+				meanings.push_back(words("color: " + area.color, {}));
+		}
+		return Read::Together(meanings);
+	}
+
 	// The texts of a row, and in words what its pictures and colours mean. Before a number that stands bare comes the
 	// name of its column.
 	vector<Read::Value> Row(const Picture &picture, const Picture::Area &chosen, const vector<Picture::Text> &columns,
@@ -276,14 +303,11 @@ namespace {
 				const string column = isName ? string() : Read::Plain(Nearest(columns, text).text);
 				if(!isName && IsNumber(part))
 					part.insert(0, column + ' ');
-				Add(values, column, true, part, {text.x, text.y});
+				Add(values, column, true, Read::Together({part, Meaning(picture, row, text, words)}), {text.x, text.y});
 			}
 		for(const Picture::Sprite &sprite : picture.sprites)
 			if(IsBeside(chosen, Middle(sprite)) && sprite.x <= width.x + width.width && sprite.x + sprite.width >= width.x)
 				Add(values, {}, true, words("picture: " + sprite.name, {}), sprite);
-		for(const Picture::Area &area : picture.areas)
-			if(IsBeside(chosen, Middle(area)) && IsWithin(width, area.x))
-				Add(values, {}, true, words("color: " + area.color, {}), area);
 		return values;
 	}
 
@@ -292,7 +316,7 @@ namespace {
 	{
 		const Picture::Text *found = nullptr;
 		for(const Picture::Text &text : picture.texts)
-			if(text.y < bar.y && IsWithin(bar, text.x) && (!found || text.y >= found->y))
+			if(!text.text.empty() && text.y < bar.y && IsWithin(bar, text.x) && (!found || text.y >= found->y))
 				found = &text;
 		return found;
 	}
@@ -310,8 +334,9 @@ namespace {
 	Read::Thing Button(const Picture::Button &button, const Read::Words &words)
 	{
 		vector<string> parts = {Read::Plain(button.label)};
-		if(button.key)
-			parts.emplace_back(1, static_cast<char>(toupper(static_cast<unsigned char>(button.key))));
+		const auto letter = static_cast<unsigned char>(button.key);
+		const string key(letter ? 1 : 0, static_cast<char>(toupper(letter)));
+		parts.push_back(isupper(letter) ? words("layer: shift", {{"<key>", key}}) : key);
 		if(!button.isActive)
 			parts.push_back(words("layer: unavailable", {}));
 		const Picture::Place &place = button;
@@ -366,6 +391,29 @@ namespace {
 		return columns.empty() ? string() : Read::Plain(Nearest(columns, number).text) + ' ';
 	}
 
+	// The parts of each thing in a row, and where it begins. Two may stand at the same height: each begins at its label.
+	vector<pair<Picture::Place, vector<string>>> ThingsIn(const Picture &picture, const vector<Picture::Text> &row,
+		const Read::Words &words)
+	{
+		vector<pair<Picture::Place, vector<string>>> things;
+		for(const Picture::Text &text : row)
+		{
+			const bool isAfterLabel = !things.empty() && things.back().second.back().ends_with(':');
+			// A label without its value says nothing.
+			if(text.text.empty() && isAfterLabel)
+				things.pop_back();
+			if(text.text.empty())
+				continue;
+			string part = Read::Named(Read::Plain(text.text), words);
+			if(things.empty() || part.ends_with(':'))
+				things.push_back({{text.x, text.y}, {}});
+			else if(IsNumber(part) && !isAfterLabel)
+				part.insert(0, ColumnOf(picture, text));
+			things.back().second.push_back(part);
+		}
+		return things;
+	}
+
 	// All that is loose, from top to bottom. What stands over a line is the title of the first thing under it, and there
 	// that begins; and what ends with a comma goes on in the next row.
 	void AddLoose(vector<Read::Value> &values, const Picture &picture, const vector<Picture::Place> &said,
@@ -373,22 +421,14 @@ namespace {
 	{
 		string title;
 		Picture::Place place;
-		auto rows = RowsOf(picture, [&picture, &said](const Picture::Text &text) { return IsLoose(picture, said, text); });
+		vector<Picture::Text> loose;
+		ranges::copy_if(picture.texts, back_inserter(loose), [&picture, &said](const Picture::Text &text) {
+			return IsLoose(picture, said, text); });
+		auto rows = Read::Rows(std::move(loose));
 		JoinLabels(rows);
 		for(const vector<Picture::Text> &row : rows)
 		{
-			// Two things may stand at the same height: each begins at its label.
-			vector<pair<Picture::Place, vector<string>>> things;
-			for(const Picture::Text &text : row)
-			{
-				string part = Read::Named(Read::Plain(text.text), words);
-				if(things.empty() || part.ends_with(':'))
-					things.push_back({{text.x, text.y}, {}});
-				else if(IsNumber(part) && !things.back().second.back().ends_with(':'))
-					part.insert(0, ColumnOf(picture, text));
-				things.back().second.push_back(part);
-			}
-			for(const auto &[start, thing] : things)
+			for(const auto &[start, thing] : ThingsIn(picture, row, words))
 			{
 				if(title.empty())
 					place = start;
@@ -422,9 +462,13 @@ vector<vector<Picture::Text>> Read::Rows(vector<Picture::Text> texts)
 string Read::Plain(const string &text)
 {
 	string plain;
-	for(const char c : text)
+	for(size_t i = 0; i < text.size(); ++i)
 	{
-		if(c == '\n' && !plain.empty() && isalnum(static_cast<unsigned char>(plain.back())))
+		const char c = text[i];
+		if(c == '\n' && plain.ends_with(' '))
+			plain.pop_back();
+		if(c == '\n' && !plain.empty() && isalnum(static_cast<unsigned char>(plain.back()))
+				&& !islower(static_cast<unsigned char>(text[i + 1])))
 			plain += '.';
 		if(!isspace(static_cast<unsigned char>(c)))
 		{
@@ -443,12 +487,10 @@ string Read::Plain(const string &text)
 
 string Read::Named(string text, const Words &words)
 {
-	if(text.size() == 1)
-		return Sign(text, words);
 	for(size_t start = text.find('"'); start != string::npos; start = text.find('"', start + 1))
 		if(start + 2 < text.size() && text[start + 2] == '"')
 			text.replace(start + 1, 1, Sign(text.substr(start + 1, 1), words));
-	return text;
+	return ranges::any_of(text, [](unsigned char c) { return isalnum(c); }) ? text : Sign(text, words);
 }
 
 
@@ -489,8 +531,12 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 	const Picture::Area *line = chosen ? LineOver(picture, *chosen) : first == picture.areas.end() ? nullptr : &*first;
 	const Heading heading = HeadingOf(picture, line);
 	const vector<Picture::Text> found = Uses(picture, line);
-	title = heading.title;
-	isList = chosen || !found.empty();
+	const Picture::List *list = ListOf(picture);
+	title = list ? words("list: " + list->name, {}) : heading.title;
+	isList = list || chosen || !found.empty();
+	for(const Picture::List &it : picture.lists)
+		if(!it.isChosen)
+			others.push_back(words("layer: other list", {{"<list>", words("list: " + it.name, {})}}));
 	for(const Picture::Text &use : found)
 		if(chosen && IsBeside(*chosen, use.y))
 			uses.push_back(UseOf(use, heading.columns));

@@ -1,84 +1,82 @@
 opened
-	panel MenuPanel
-	panel ""
 	panel PreferencesPanel
-		text _Controls -329 -238 0.5 1
-		text _Settings -328 -198 0.75 1
-		text _Plugins -324 -158 0.5 1
-		text _Audio -320 -118 0.5 1
-		text "Additional info" -370 34 0.75 1
-		text "Press '_x' over a setting to reset it to its default value." -420 59 0.5 1
-		text _Next -131 202 0.75 1
-		text P_revious -238 202 0.25 1
-		text "_Back to Menu..." 147 202 0.75 1
-		text Display -245 -236 0.75 1
-		text "Main zoom factor" -245 -211 0.5 1
-		text 100 -38 -211 0.75 1
-		text "View zoom factor" -245 -191 0.5 1
-		text 100 -38 -191 0.75 1
-		text "UI font size" -245 -171 0.5 1
-		text 14 -31 -171 0.75 1
-		text "Text alignment" -245 -151 0.5 1
-		text justified -71 -151 0.75 1
-		text "Screen mode" -245 -131 0.5 1
-		text windowed -82 -131 0.75 1
-		text "Block screen saver" -245 -111 0.25 1
-		text off -37 -111 0.5 1
-		text VSync -245 -91 0.5 1
-		text on -33 -91 0.75 1
-		text Graphics -245 -61 0.75 1
-		text "Camera acceleration" -245 -36 0.25 1
-		text off -37 -36 0.5 1
-		text "Render motion blur" -245 -16 0.5 1
-		text on -33 -16 0.75 1
-		text "Draw background haze" -245 4 0.5 1
-		text on -33 4 0.75 1
-		text "Draw starfield" -245 24 0.5 1
-		text on -33 24 0.75 1
-		text "Fixed starfield zoom" -245 44 0.25 1
-		text off -37 44 0.5 1
-		text "Parallax background" -245 64 0.5 1
-		text fast -43 64 0.75 1
-		text "Animate main menu background" -245 84 0.5 1
-		text on -33 84 0.75 1
-		text "Show hyperspace flash" -245 104 0.25 1
-		text off -37 104 0.5 1
-		text "Extended jump effects" -245 124 0.25 1
-		text off -37 124 0.5 1
-		text "Cloaked ship outlines" -245 144 0.5 1
-		text fancy -52 144 0.75 1
-		text "Texture filtering" -245 164 0.5 1
-		text linear -52 164 0.75 1
-		text Performance 15 -236 0.75 1
-		text "Show CPU / GPU load" 15 -211 0.25 1
-		text off 223 -211 0.5 1
-		text "Reduce large graphics" 15 -191 0.25 1
-		text off 223 -191 0.5 1
-		text "Ship outlines in shops" 15 -171 0.5 1
-		text fancy 208 -171 0.75 1
-		text "Ship outlines in HUD" 15 -151 0.5 1
-		text fancy 208 -151 0.75 1
-		text Map 15 -121 0.75 1
-		text "Deadline blink by distance" 15 -96 0.5 1
-		text on 227 -96 0.75 1
-		text "Hide unexplored map regions" 15 -76 0.5 1
-		text on 227 -76 0.75 1
-		text "Show escort systems on map" 15 -56 0.5 1
-		text on 227 -56 0.75 1
-		text "Show stored outfits on map" 15 -36 0.5 1
-		text on 227 -36 0.75 1
-		text "Parenthesize trade profits" 15 -16 0.25 1
-		text off 223 -16 0.5 1
-		text Trading 15 14 0.75 1
-		text "Sell outfits without outfitter" 15 39 0.5 1
-		text on 227 39 0.75 1
-		text "Confirm selling outfits" 15 59 0.5 1
-		text on 227 59 0.75 1
-		text "Confirm selling minables" 15 79 0.5 1
-		text on 227 79 0.75 1
-		text Gameplay 15 109 0.75 1
-		text "Tribute confirmation" 15 134 0.5 1
-		text "friendly only" 164 134 0.75 1
+		text _Controls -329 -238 0.5 1 1
+		text _Settings -328 -198 0.75 1 1
+		text _Plugins -324 -158 0.5 1 1
+		text _Audio -320 -118 0.5 1 1
+		text "Additional info" -370 34 0.75 1 1
+		text "Press '_x' over a setting to reset it to its default value." -420 59 0.5 1 0
+		text _Next -131 202 0.75 1 1
+		text P_revious -238 202 0.25 1 1
+		text "_Back to Menu..." 147 202 0.75 1 1
+		text Display -245 -236 0.75 1 0
+		text "Main zoom factor" -245 -211 0.5 1 0
+		text 100 -38 -211 0.75 1 0
+		text "View zoom factor" -245 -191 0.5 1 0
+		text 100 -38 -191 0.75 1 0
+		text "UI font size" -245 -171 0.5 1 0
+		text 14 -31 -171 0.75 1 0
+		text "Text alignment" -245 -151 0.5 1 0
+		text justified -71 -151 0.75 1 0
+		text "Screen mode" -245 -131 0.5 1 0
+		text windowed -82 -131 0.75 1 0
+		text "Block screen saver" -245 -111 0.25 1 0
+		text off -37 -111 0.5 1 0
+		text VSync -245 -91 0.5 1 0
+		text on -33 -91 0.75 1 0
+		text Graphics -245 -61 0.75 1 0
+		text "Camera acceleration" -245 -36 0.25 1 0
+		text off -37 -36 0.5 1 0
+		text "Render motion blur" -245 -16 0.5 1 0
+		text on -33 -16 0.75 1 0
+		text "Draw background haze" -245 4 0.5 1 0
+		text on -33 4 0.75 1 0
+		text "Draw starfield" -245 24 0.5 1 0
+		text on -33 24 0.75 1 0
+		text "Fixed starfield zoom" -245 44 0.25 1 0
+		text off -37 44 0.5 1 0
+		text "Parallax background" -245 64 0.5 1 0
+		text fast -43 64 0.75 1 0
+		text "Animate main menu background" -245 84 0.5 1 0
+		text on -33 84 0.75 1 0
+		text "Show hyperspace flash" -245 104 0.25 1 0
+		text off -37 104 0.5 1 0
+		text "Extended jump effects" -245 124 0.25 1 0
+		text off -37 124 0.5 1 0
+		text "Cloaked ship outlines" -245 144 0.5 1 0
+		text fancy -52 144 0.75 1 0
+		text "Texture filtering" -245 164 0.5 1 0
+		text linear -52 164 0.75 1 0
+		text Performance 15 -236 0.75 1 0
+		text "Show CPU / GPU load" 15 -211 0.25 1 0
+		text off 223 -211 0.5 1 0
+		text "Reduce large graphics" 15 -191 0.25 1 0
+		text off 223 -191 0.5 1 0
+		text "Ship outlines in shops" 15 -171 0.5 1 0
+		text fancy 208 -171 0.75 1 0
+		text "Ship outlines in HUD" 15 -151 0.5 1 0
+		text fancy 208 -151 0.75 1 0
+		text Map 15 -121 0.75 1 0
+		text "Deadline blink by distance" 15 -96 0.5 1 0
+		text on 227 -96 0.75 1 0
+		text "Hide unexplored map regions" 15 -76 0.5 1 0
+		text on 227 -76 0.75 1 0
+		text "Show escort systems on map" 15 -56 0.5 1 0
+		text on 227 -56 0.75 1 0
+		text "Show stored outfits on map" 15 -36 0.5 1 0
+		text on 227 -36 0.75 1 0
+		text "Parenthesize trade profits" 15 -16 0.25 1 0
+		text off 223 -16 0.5 1 0
+		text Trading 15 14 0.75 1 0
+		text "Sell outfits without outfitter" 15 39 0.5 1 0
+		text on 227 39 0.75 1 0
+		text "Confirm selling outfits" 15 59 0.5 1 0
+		text on 227 59 0.75 1 0
+		text "Confirm selling minables" 15 79 0.5 1 0
+		text on 227 79 0.75 1 0
+		text Gameplay 15 109 0.75 1 0
+		text "Tribute confirmation" 15 134 0.5 1 0
+		text "friendly only" 164 134 0.75 1 0
 		area -400 48 130 1 medium
 		area 275.25 -214.5 10.5 235 "volume bar background"
 		area -250 -221.5 240 1 medium
@@ -109,86 +107,84 @@ opened
 		sprite "ui/audio none" 271 25 20 20
 		bar volume 0.125 280.5 -207 0 220
 down
-	panel MenuPanel
-	panel ""
 	panel PreferencesPanel
-		text _Controls -329 -238 0.5 1
-		text _Settings -328 -198 0.75 1
-		text _Plugins -324 -158 0.5 1
-		text _Audio -320 -118 0.5 1
-		text "Additional info" -370 34 0.75 1
-		text "Press '_x' over a setting to reset it to its default value." -420 59 0.5 1
-		text _Next -131 202 0.75 1
-		text P_revious -238 202 0.25 1
-		text "_Back to Menu..." 147 202 0.75 1
-		text Display -245 -236 0.75 1
-		text "Main zoom factor" -245 -211 0.5 1
-		text 100 -38 -211 0.75 1
-		text "View zoom factor" -245 -191 0.5 1
-		text 100 -38 -191 0.75 1
-		text "UI font size" -245 -171 0.5 1
-		text 14 -31 -171 0.75 1
-		text "Text alignment" -245 -151 0.5 1
-		text justified -71 -151 0.75 1
-		text "Screen mode" -245 -131 0.5 1
-		text windowed -82 -131 0.75 1
-		text "Block screen saver" -245 -111 0.25 1
-		text off -37 -111 0.5 1
-		text VSync -245 -91 0.5 1
-		text on -33 -91 0.75 1
-		text Graphics -245 -61 0.75 1
-		text "Camera acceleration" -245 -36 0.25 1
-		text off -37 -36 0.5 1
-		text "Render motion blur" -245 -16 0.5 1
-		text on -33 -16 0.75 1
-		text "Draw background haze" -245 4 0.5 1
-		text on -33 4 0.75 1
-		text "Draw starfield" -245 24 0.5 1
-		text on -33 24 0.75 1
-		text "Fixed starfield zoom" -245 44 0.25 1
-		text off -37 44 0.5 1
-		text "Parallax background" -245 64 0.5 1
-		text fast -43 64 0.75 1
-		text "Animate main menu background" -245 84 0.5 1
-		text on -33 84 0.75 1
-		text "Show hyperspace flash" -245 104 0.25 1
-		text off -37 104 0.5 1
-		text "Extended jump effects" -245 124 0.25 1
-		text off -37 124 0.5 1
-		text "Cloaked ship outlines" -245 144 0.5 1
-		text fancy -52 144 0.75 1
-		text "Texture filtering" -245 164 0.5 1
-		text linear -52 164 0.75 1
-		text Performance 15 -236 0.75 1
-		text "Show CPU / GPU load" 15 -211 0.25 1
-		text off 223 -211 0.5 1
-		text "Reduce large graphics" 15 -191 0.25 1
-		text off 223 -191 0.5 1
-		text "Ship outlines in shops" 15 -171 0.5 1
-		text fancy 208 -171 0.75 1
-		text "Ship outlines in HUD" 15 -151 0.5 1
-		text fancy 208 -151 0.75 1
-		text Map 15 -121 0.75 1
-		text "Deadline blink by distance" 15 -96 0.5 1
-		text on 227 -96 0.75 1
-		text "Hide unexplored map regions" 15 -76 0.5 1
-		text on 227 -76 0.75 1
-		text "Show escort systems on map" 15 -56 0.5 1
-		text on 227 -56 0.75 1
-		text "Show stored outfits on map" 15 -36 0.5 1
-		text on 227 -36 0.75 1
-		text "Parenthesize trade profits" 15 -16 0.25 1
-		text off 223 -16 0.5 1
-		text Trading 15 14 0.75 1
-		text "Sell outfits without outfitter" 15 39 0.5 1
-		text on 227 39 0.75 1
-		text "Confirm selling outfits" 15 59 0.5 1
-		text on 227 59 0.75 1
-		text "Confirm selling minables" 15 79 0.5 1
-		text on 227 79 0.75 1
-		text Gameplay 15 109 0.75 1
-		text "Tribute confirmation" 15 134 0.5 1
-		text "friendly only" 164 134 0.75 1
+		text _Controls -329 -238 0.5 1 1
+		text _Settings -328 -198 0.75 1 1
+		text _Plugins -324 -158 0.5 1 1
+		text _Audio -320 -118 0.5 1 1
+		text "Additional info" -370 34 0.75 1 1
+		text "Press '_x' over a setting to reset it to its default value." -420 59 0.5 1 0
+		text _Next -131 202 0.75 1 1
+		text P_revious -238 202 0.25 1 1
+		text "_Back to Menu..." 147 202 0.75 1 1
+		text Display -245 -236 0.75 1 0
+		text "Main zoom factor" -245 -211 0.5 1 0
+		text 100 -38 -211 0.75 1 0
+		text "View zoom factor" -245 -191 0.5 1 0
+		text 100 -38 -191 0.75 1 0
+		text "UI font size" -245 -171 0.5 1 0
+		text 14 -31 -171 0.75 1 0
+		text "Text alignment" -245 -151 0.5 1 0
+		text justified -71 -151 0.75 1 0
+		text "Screen mode" -245 -131 0.5 1 0
+		text windowed -82 -131 0.75 1 0
+		text "Block screen saver" -245 -111 0.25 1 0
+		text off -37 -111 0.5 1 0
+		text VSync -245 -91 0.5 1 0
+		text on -33 -91 0.75 1 0
+		text Graphics -245 -61 0.75 1 0
+		text "Camera acceleration" -245 -36 0.25 1 0
+		text off -37 -36 0.5 1 0
+		text "Render motion blur" -245 -16 0.5 1 0
+		text on -33 -16 0.75 1 0
+		text "Draw background haze" -245 4 0.5 1 0
+		text on -33 4 0.75 1 0
+		text "Draw starfield" -245 24 0.5 1 0
+		text on -33 24 0.75 1 0
+		text "Fixed starfield zoom" -245 44 0.25 1 0
+		text off -37 44 0.5 1 0
+		text "Parallax background" -245 64 0.5 1 0
+		text fast -43 64 0.75 1 0
+		text "Animate main menu background" -245 84 0.5 1 0
+		text on -33 84 0.75 1 0
+		text "Show hyperspace flash" -245 104 0.25 1 0
+		text off -37 104 0.5 1 0
+		text "Extended jump effects" -245 124 0.25 1 0
+		text off -37 124 0.5 1 0
+		text "Cloaked ship outlines" -245 144 0.5 1 0
+		text fancy -52 144 0.75 1 0
+		text "Texture filtering" -245 164 0.5 1 0
+		text linear -52 164 0.75 1 0
+		text Performance 15 -236 0.75 1 0
+		text "Show CPU / GPU load" 15 -211 0.25 1 0
+		text off 223 -211 0.5 1 0
+		text "Reduce large graphics" 15 -191 0.25 1 0
+		text off 223 -191 0.5 1 0
+		text "Ship outlines in shops" 15 -171 0.5 1 0
+		text fancy 208 -171 0.75 1 0
+		text "Ship outlines in HUD" 15 -151 0.5 1 0
+		text fancy 208 -151 0.75 1 0
+		text Map 15 -121 0.75 1 0
+		text "Deadline blink by distance" 15 -96 0.5 1 0
+		text on 227 -96 0.75 1 0
+		text "Hide unexplored map regions" 15 -76 0.5 1 0
+		text on 227 -76 0.75 1 0
+		text "Show escort systems on map" 15 -56 0.5 1 0
+		text on 227 -56 0.75 1 0
+		text "Show stored outfits on map" 15 -36 0.5 1 0
+		text on 227 -36 0.75 1 0
+		text "Parenthesize trade profits" 15 -16 0.25 1 0
+		text off 223 -16 0.5 1 0
+		text Trading 15 14 0.75 1 0
+		text "Sell outfits without outfitter" 15 39 0.5 1 0
+		text on 227 39 0.75 1 0
+		text "Confirm selling outfits" 15 59 0.5 1 0
+		text on 227 59 0.75 1 0
+		text "Confirm selling minables" 15 79 0.5 1 0
+		text on 227 79 0.75 1 0
+		text Gameplay 15 109 0.75 1 0
+		text "Tribute confirmation" 15 134 0.5 1 0
+		text "friendly only" 164 134 0.75 1 0
 		area -400 48 130 1 medium
 		area 275.25 -214.5 10.5 235 "volume bar background"
 		area -250 -221.5 240 1 medium

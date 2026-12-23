@@ -23,7 +23,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Engine.h"
 #include "../HailPanel.h"
 #include "../ItemInfoDisplay.h"
-#include "../LoadPanel.h"
 #include "../LogbookPanel.h"
 #include "../MainPanel.h"
 #include "../MapDetailPanel.h"
@@ -32,7 +31,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../MapOutfitterPanel.h"
 #include "../MapSalesPanel.h"
 #include "../MapShipyardPanel.h"
-#include "../MenuPanel.h"
 #include "../MessageLogPanel.h"
 #include "../MissionPanel.h"
 #include "../OutfitInfoDisplay.h"
@@ -43,8 +41,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../ShipInfoPanel.h"
 #include "../ShipyardPanel.h"
 #include "../ShopPanel.h"
-#include "../StartConditions.h"
-#include "../StartConditionsPanel.h"
 #include "../TextArea.h"
 
 #include <list>
@@ -195,28 +191,6 @@ public:
 	// Hail.
 	static std::string HailMessage(const HailPanel &p) { return p.message ? p.message->GetText() : std::string(); }
 	static const std::string &HailHeader(const HailPanel &p) { return p.header; }
-
-	// Load panel.
-	static const std::shared_ptr<PilotProfile> &SelectedPilot(const LoadPanel &p) { return p.selectedPilot; }
-	static const std::string &SelectedFile(const LoadPanel &p) { return p.selectedFile; }
-	static const std::vector<std::shared_ptr<PilotProfile>> &Pilots(const LoadPanel &p) { return p.pilots; }
-	static bool SideHasFocus(const LoadPanel &p) { return p.sideHasFocus; }
-	static const SavedGame &LoadedInfo(const LoadPanel &p) { return p.loadedInfo; }
-
-	// Start conditions.
-	static bool HasScenario(const StartConditionsPanel &p) { return p.startIt != p.scenarios.end(); }
-	static const StartConditions &Scenario(const StartConditionsPanel &p) { return *p.startIt; }
-	static size_t ScenarioIndex(const StartConditionsPanel &p)
-	{
-		std::vector<StartConditions>::const_iterator it = p.startIt;
-		return static_cast<size_t>(it - p.scenarios.cbegin());
-	}
-	static size_t ScenarioCount(const StartConditionsPanel &p) { return p.scenarios.size(); }
-	static const Information &ScenarioInfo(const StartConditionsPanel &p) { return p.info; }
-	static std::string ScenarioDescription(const StartConditionsPanel &p)
-	{
-		return p.description ? p.description->GetText() : std::string();
-	}
 
 	// Shops.
 	static const Ship *SelectedShip(const ShopPanel &p) { return p.selectedShip; }

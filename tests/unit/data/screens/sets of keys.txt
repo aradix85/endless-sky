@@ -1,125 +1,12 @@
 opened
-	panel MenuPanel
-	panel ""
-	panel PreferencesPanel
-		text _Controls -329 -238 0.75 1
-		text _Settings -328 -198 0.5 1
-		text _Plugins -324 -158 0.5 1
-		text _Audio -320 -118 0.5 1
-		text "Additional info" -370 34 0.75 1
-		text "Press '_x' over controls to unbind them. Controls can share the same keybind." -420 59 0.5 1
-		text _Next -131 202 0.75 1
-		text P_revious -238 202 0.25 1
-		text "S_elect Profile" 22 202 0.75 1
-		text "_Back to Menu..." 147 202 0.75 1
-		text "Keyboard Navigation" -245 -236 0.75 1
-		text Key -41 -236 0.75 1
-		text "Forward thrust" -245 -211 0.5 1
-		text W -30 -211 0.5 1
-		text "Turn left" -245 -191 0.5 1
-		text A -27 -191 0.5 1
-		text "Turn right" -245 -171 0.5 1
-		text D -27 -171 0.5 1
-		text Reverse -245 -151 0.5 1
-		text S -25 -151 0.5 1
-		text "Fire afterburner" -245 -131 0.5 1
-		text Tab -40 -131 0.5 1
-		text "Auto steer" -245 -111 0.5 1
-		text (none) -59 -111 0.5 1
-		text "Land on planet / station" -245 -91 0.5 1
-		text L -24 -91 0.5 1
-		text "Initiate hyperspace jump" -245 -71 0.5 1
-		text J -24 -71 0.5 1
-		text Fleet -245 -41 0.75 1
-		text Key -41 -41 0.75 1
-		text "Deploy / recall fighters" -245 -16 0.5 1
-		text X -26 -16 0.5 1
-		text "Fleet: Fight my target" -245 4 0.5 1
-		text F -24 4 0.5 1
-		text "Fleet: Toggle hold fire" -245 24 0.5 1
-		text Y -26 24 0.5 1
-		text "Fleet: Gather around me" -245 44 0.5 1
-		text G -26 44 0.5 1
-		text "Fleet: Hold position" -245 64 0.5 1
-		text H -26 64 0.5 1
-		text "Fleet: Toggle ammo usage" -245 84 0.5 1
-		text U -26 84 0.5 1
-		text "Fleet: Harvest flotsam" -245 104 0.5 1
-		text Z -25 104 0.5 1
-		text "Fleet: Scan my target" -245 124 0.5 1
-		text (none) -59 124 0.5 1
-		text Targeting 15 -236 0.75 1
-		text Key 219 -236 0.75 1
-		text "Select nearest hostile ship" 15 -211 0.5 1
-		text R 235 -211 0.5 1
-		text "Select next ship" 15 -191 0.5 1
-		text N 234 -191 0.5 1
-		text "Talk to selected ship" 15 -171 0.5 1
-		text T 235 -171 0.5 1
-		text "Board selected ship" 15 -151 0.5 1
-		text B 234 -151 0.5 1
-		text "Select nearest asteroid" 15 -131 0.5 1
-		text K 234 -131 0.5 1
-		text "Scan selected ship" 15 -111 0.5 1
-		text V 233 -111 0.5 1
-		text Weapons 15 -81 0.75 1
-		text Key 219 -81 0.75 1
-		text "Fire primary weapon" 15 -56 0.5 1
-		text Space 205 -56 0.5 1
-		text "Toggle turret tracking" 15 -36 0.5 1
-		text (none) 201 -36 0.5 1
-		text "Select secondary weapon" 15 -16 0.5 1
-		text Q 232 -16 0.5 1
-		text "Fire secondary weapon" 15 4 0.5 1
-		text E 235 4 0.5 1
-		text "Toggle cloaking device" 15 24 0.5 1
-		text C 234 24 0.5 1
-		text "Mouse turning (hold)" 15 44 0.5 1
-		text "Left Alt" 193 44 0.5 1
-		text "Turret aim override (hold)" 15 64 0.5 1
-		text (none) 201 64 0.5 1
-		area -400 48 130 1 medium
-		area 275.25 -214.5 10.5 235 "volume bar background"
-		area -250 -221.5 240 1 medium
-		area -249.5 -213 107 20 faint
-		area -74 -113 64 20 "warning no command"
-		area -250 -26.5 240 1 medium
-		area -74 122 64 20 "warning no command"
-		area 10 -221.5 240 1 medium
-		area 10 -66.5 240 1 medium
-		area 186 -38 64 20 "warning no command"
-		area 186 62 64 20 "warning no command"
-		button _Controls c 1 -328.5 -238 57 16 1
-		button _Settings s 1 -328 -198 56 16 0
-		button _Plugins p 1 -324 -158 48 16 0
-		button _Audio a 1 -319.5 -118 39 16 0
-		button _Next n 1 -131 202 32 16 0
-		button P_revious r 0 -238 202 56 16 0
-		button "S_elect Profile" e 1 22 202 88 16 0
-		button "_Back to Menu..." b 1 146.5 202 97 16 0
-		sprite _menu/g5 -44 -324 88 88
-		sprite _menu/forest2 -95 185 190 190
-		sprite _menu/oberon 110 150 60 60
-		sprite _menu/compass -160 -160 320 320
-		sprite _menu/title -150 -220 300 40
-		sprite "ui/settings four buttons" -445 -275 216 190
-		sprite "ui/settings audio bar" 255 -275 60 386
-		sprite "ui/settings keys box" -445 14 190 176
-		sprite "ui/settings base panel" -274 -275 546 510
-		sprite "ui/dialog cancel" -160 185 90 50
-		sprite "ui/wide button" -265 185 110 50
-		sprite "ui/very wide button" -14 185 160 50
-		sprite "ui/audio none" 271 25 20 20
-		bar volume 0.125 280.5 -207 0 220
 	panel ListDialogPanel
-		text Load 74 57 0.75 1
-		text Cancel -13 57 0.5 1
-		text Delete -103 57 0.25 1
-		text "Select a saved controls profile:" -115 -70 0.75 1
-		text "Default: Classic (Arrow Keys)" -115 -38 0.5 1
-		text "Default: Modern (WASD)" -115 -18 0.5 1
-		text "Default: Screen reader (WASD)" -115 2 0.75 1
-		area -910 -550 1820 1100 "dialog backdrop"
+		text Load 74 57 0.75 1 0
+		text Cancel -13 57 0.5 1 0
+		text Delete -103 57 0.25 1 0
+		text "Select a saved controls profile:" -115 -70 0.75 1 0
+		text "Default: Classic (Arrow Keys)" -115 -38 0.5 1 0
+		text "Default: Modern (WASD)" -115 -18 0.5 1 0
+		text "Default: Screen reader (WASD)" -115 2 0.75 1 0
 		area -115 -50.5 230 1 bright
 		area -114.5 0 223 20 faint
 		button Load " " 1 74 57 0 0 1
@@ -131,127 +18,14 @@ opened
 		sprite "ui/dialog cancel" -35 40 90 50
 		sprite "ui/wide button" -135 40 110 50
 down
-	panel MenuPanel
-	panel ""
-	panel PreferencesPanel
-		text _Controls -329 -238 0.75 1
-		text _Settings -328 -198 0.5 1
-		text _Plugins -324 -158 0.5 1
-		text _Audio -320 -118 0.5 1
-		text "Additional info" -370 34 0.75 1
-		text "Press '_x' over controls to unbind them. Controls can share the same keybind." -420 59 0.5 1
-		text _Next -131 202 0.75 1
-		text P_revious -238 202 0.25 1
-		text "S_elect Profile" 22 202 0.75 1
-		text "_Back to Menu..." 147 202 0.75 1
-		text "Keyboard Navigation" -245 -236 0.75 1
-		text Key -41 -236 0.75 1
-		text "Forward thrust" -245 -211 0.5 1
-		text W -30 -211 0.5 1
-		text "Turn left" -245 -191 0.5 1
-		text A -27 -191 0.5 1
-		text "Turn right" -245 -171 0.5 1
-		text D -27 -171 0.5 1
-		text Reverse -245 -151 0.5 1
-		text S -25 -151 0.5 1
-		text "Fire afterburner" -245 -131 0.5 1
-		text Tab -40 -131 0.5 1
-		text "Auto steer" -245 -111 0.5 1
-		text (none) -59 -111 0.5 1
-		text "Land on planet / station" -245 -91 0.5 1
-		text L -24 -91 0.5 1
-		text "Initiate hyperspace jump" -245 -71 0.5 1
-		text J -24 -71 0.5 1
-		text Fleet -245 -41 0.75 1
-		text Key -41 -41 0.75 1
-		text "Deploy / recall fighters" -245 -16 0.5 1
-		text X -26 -16 0.5 1
-		text "Fleet: Fight my target" -245 4 0.5 1
-		text F -24 4 0.5 1
-		text "Fleet: Toggle hold fire" -245 24 0.5 1
-		text Y -26 24 0.5 1
-		text "Fleet: Gather around me" -245 44 0.5 1
-		text G -26 44 0.5 1
-		text "Fleet: Hold position" -245 64 0.5 1
-		text H -26 64 0.5 1
-		text "Fleet: Toggle ammo usage" -245 84 0.5 1
-		text U -26 84 0.5 1
-		text "Fleet: Harvest flotsam" -245 104 0.5 1
-		text Z -25 104 0.5 1
-		text "Fleet: Scan my target" -245 124 0.5 1
-		text (none) -59 124 0.5 1
-		text Targeting 15 -236 0.75 1
-		text Key 219 -236 0.75 1
-		text "Select nearest hostile ship" 15 -211 0.5 1
-		text R 235 -211 0.5 1
-		text "Select next ship" 15 -191 0.5 1
-		text N 234 -191 0.5 1
-		text "Talk to selected ship" 15 -171 0.5 1
-		text T 235 -171 0.5 1
-		text "Board selected ship" 15 -151 0.5 1
-		text B 234 -151 0.5 1
-		text "Select nearest asteroid" 15 -131 0.5 1
-		text K 234 -131 0.5 1
-		text "Scan selected ship" 15 -111 0.5 1
-		text V 233 -111 0.5 1
-		text Weapons 15 -81 0.75 1
-		text Key 219 -81 0.75 1
-		text "Fire primary weapon" 15 -56 0.5 1
-		text Space 205 -56 0.5 1
-		text "Toggle turret tracking" 15 -36 0.5 1
-		text (none) 201 -36 0.5 1
-		text "Select secondary weapon" 15 -16 0.5 1
-		text Q 232 -16 0.5 1
-		text "Fire secondary weapon" 15 4 0.5 1
-		text E 235 4 0.5 1
-		text "Toggle cloaking device" 15 24 0.5 1
-		text C 234 24 0.5 1
-		text "Mouse turning (hold)" 15 44 0.5 1
-		text "Left Alt" 193 44 0.5 1
-		text "Turret aim override (hold)" 15 64 0.5 1
-		text (none) 201 64 0.5 1
-		area -400 48 130 1 medium
-		area 275.25 -214.5 10.5 235 "volume bar background"
-		area -250 -221.5 240 1 medium
-		area -249.5 -213 107 20 faint
-		area -74 -113 64 20 "warning no command"
-		area -250 -26.5 240 1 medium
-		area -74 122 64 20 "warning no command"
-		area 10 -221.5 240 1 medium
-		area 10 -66.5 240 1 medium
-		area 186 -38 64 20 "warning no command"
-		area 186 62 64 20 "warning no command"
-		button _Controls c 1 -328.5 -238 57 16 1
-		button _Settings s 1 -328 -198 56 16 0
-		button _Plugins p 1 -324 -158 48 16 0
-		button _Audio a 1 -319.5 -118 39 16 0
-		button _Next n 1 -131 202 32 16 0
-		button P_revious r 0 -238 202 56 16 0
-		button "S_elect Profile" e 1 22 202 88 16 0
-		button "_Back to Menu..." b 1 146.5 202 97 16 0
-		sprite _menu/g5 -44 -324 88 88
-		sprite _menu/forest2 -95 185 190 190
-		sprite _menu/oberon 110 150 60 60
-		sprite _menu/compass -160 -160 320 320
-		sprite _menu/title -150 -220 300 40
-		sprite "ui/settings four buttons" -445 -275 216 190
-		sprite "ui/settings audio bar" 255 -275 60 386
-		sprite "ui/settings keys box" -445 14 190 176
-		sprite "ui/settings base panel" -274 -275 546 510
-		sprite "ui/dialog cancel" -160 185 90 50
-		sprite "ui/wide button" -265 185 110 50
-		sprite "ui/very wide button" -14 185 160 50
-		sprite "ui/audio none" 271 25 20 20
-		bar volume 0.125 280.5 -207 0 220
 	panel ListDialogPanel
-		text Load 74 57 0.75 1
-		text Cancel -13 57 0.5 1
-		text Delete -103 57 0.25 1
-		text "Select a saved controls profile:" -115 -70 0.75 1
-		text "Default: Classic (Arrow Keys)" -115 -38 0.75 1
-		text "Default: Modern (WASD)" -115 -18 0.5 1
-		text "Default: Screen reader (WASD)" -115 2 0.5 1
-		area -910 -550 1820 1100 "dialog backdrop"
+		text Load 74 57 0.75 1 0
+		text Cancel -13 57 0.5 1 0
+		text Delete -103 57 0.25 1 0
+		text "Select a saved controls profile:" -115 -70 0.75 1 0
+		text "Default: Classic (Arrow Keys)" -115 -38 0.75 1 0
+		text "Default: Modern (WASD)" -115 -18 0.5 1 0
+		text "Default: Screen reader (WASD)" -115 2 0.5 1 0
 		area -115 -50.5 230 1 bright
 		area -114.5 -40 223 20 faint
 		button Load " " 1 74 57 0 0 1

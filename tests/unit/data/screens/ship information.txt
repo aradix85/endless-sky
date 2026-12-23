@@ -1,154 +1,95 @@
 opened
-	panel MainPanel
-		text Rutilicus 834 -533 0.5 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1
-		text "4.880M credits" 794 -493 0.5 1
-		text "Landed on:" -695 -538 0.5 1
-		text "New Boston" -680 -518 0.5 1
-		text "no target" -866 -163 0.75 1
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
-		bar shields 1 775 -455 120 120
-		bar hull 1 780 -450 110 110
-		bar "disabled hull" 0.366 780 -450 110 110
-		bar fuel 1 856.5 -317 0 192
-		bar energy 1 876.5 -327 0 192
-		bar heat 0.20580512 896.5 -339 0 192
-		bar overheat 0 896.5 -339 0 192
-		bar "overheat blink" 0 896.5 -339 0 192
-		bar "target shields" 0 -895 -295 120 120
-		bar "target hull" 0 -890 -290 110 110
-		bar "target disabled hull" 0 -890 -290 110 110
-		bar "shields high" 1 -875 521.5 70 0
-		bar "hull high" 1 -875 525.5 70 0
-		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.20248569 -870 533.5 65 0
-		bar "fuel high" 1 -870 537.5 65 0
-		bar "shields high" 1 -875 491.5 70 0
-		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.12851732 -870 503.5 65 0
-		bar "fuel high" 1 -870 507.5 65 0
-	panel PlanetPanel
-		text _Trading -400 81 0.75 1
-		text "_Job Board" -400 136 0.75 1
-		text "Player _Info" -400 191 0.75 1
-		text _Bank -400 246 0.75 1
-		text Space_port -400 301 0.75 1
-		text _Shipyard 332 81 0.75 1
-		text _Outfitter 329 136 0.75 1
-		text "_Hire Crew" 323 191 0.75 1
-		text _Depart 345 301 0.75 1
-		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1
-		button _Trading t 1 -400 81 60 18 0
-		button "_Job Board" j 1 -400 136 80 18 0
-		button "Player _Info" i 1 -400 191 81 18 0
-		button _Bank b 1 -400 246 39 18 0
-		button Space_port p 1 -400 301 83 18 0
-		button _Shipyard s 1 332 81 68 18 0
-		button _Outfitter o 1 329 136 71 18 0
-		button "_Hire Crew" h 1 323 191 77 18 0
-		button _Depart d 1 345 301 55 18 0
-		sprite land/water2 -360 -320 720 360
-		sprite "ui/planet dialog" -380 -340 760 680
-		sprite "ui/planet dialog button" -420 60 160 60
-		sprite "ui/planet dialog button" -420 115 160 60
-		sprite "ui/planet dialog button" -420 170 160 60
-		sprite "ui/planet dialog button" -420 225 160 60
-		sprite "ui/planet dialog button" -420 280 160 60
-		sprite "ui/planet dialog button" 260 60 160 60
-		sprite "ui/planet dialog button" 260 115 160 60
-		sprite "ui/planet dialog button" 260 170 160 60
-		sprite "ui/planet dialog button" 260 280 160 60
 	panel ShipInfoPanel
-		text "Ship Info" -329 -313 0.75 1
-		text "Player _Info" -455 -313 0.5 1
-		text _Done 437 297 0.75 1
-		text _Missions... 322 297 0.75 1
-		text _Logbook... 223 297 0.75 1
-		text _Next 129 297 0.75 1
-		text _Previous 17 297 0.75 1
-		text _Rename -271 297 0.75 1
-		text ship: -490 -280 0.5 1
-		text "Calico Doubt" -343 -280 0.75 1
-		text model: -490 -260 0.5 1
-		text "Star Barge" -328 -260 0.75 1
-		text "cost (99%):" -490 -240 0.5 1
-		text 333,732 -308 -240 0.75 1
-		text "shields (charge):" -490 -210 0.5 1
-		text "600 (12/s)" -326 -210 0.75 1
-		text hull: -490 -190 0.5 1
-		text 1,000 -294 -190 0.75 1
-		text "mass with no cargo:" -490 -170 0.5 1
-		text "183 tons" -314 -170 0.75 1
-		text "cargo space:" -490 -150 0.5 1
-		text "50 tons" -309 -150 0.75 1
-		text "required crew / bunks:" -490 -130 0.5 1
-		text "1 / 3" -287 -130 0.75 1
-		text "fuel capacity:" -490 -110 0.5 1
-		text 300 -285 -110 0.75 1
-		text "movement (full - no cargo):" -490 -80 0.75 1
-		text "max speed:" -490 -60 0.5 1
-		text 369.4 -296 -60 0.75 1
-		text acceleration: -490 -40 0.5 1
-		text "209.27 - 266.45" -356 -40 0.75 1
-		text turning: -490 -20 0.5 1
-		text "74.16 - 94.42" -339 -20 0.75 1
-		text "outfit space free:" -490 10 0.5 1
-		text "27 / 130" -310 10 0.75 1
-		text "    weapon capacity:" -490 30 0.5 1
-		text "20 / 20" -307 30 0.75 1
-		text "    engine capacity:" -490 50 0.5 1
-		text "12 / 40" -304 50 0.75 1
-		text "gun ports free:" -490 70 0.5 1
-		text "0 / 0" -291 70 0.75 1
-		text "turret mounts free:" -490 90 0.5 1
-		text "1 / 1" -285 90 0.75 1
-		text energy -386 120 0.5 1
-		text heat -291 120 0.5 1
-		text idle: -490 140 0.5 1
-		text 114 -361 140 0.75 1
-		text 174 -283 140 0.75 1
-		text moving: -490 160 0.5 1
-		text -54 -362 160 0.75 1
-		text 90 -278 160 0.75 1
-		text firing: -490 180 0.5 1
-		text 0 -350 180 0.75 1
-		text 0 -270 180 0.75 1
-		text "charging shields:" -490 200 0.5 1
-		text -12 -359 200 0.75 1
-		text 0 -270 200 0.75 1
-		text capacity: -490 220 0.5 1
-		text 4,000 -377 220 0.75 1
-		text 845.46 -305 220 0.75 1
-		text Systems -240 -280 0.75 1
-		text Hyperdrive -240 -260 0.5 1
-		text 1 -17 -260 0.75 1
-		text "D14-RN Shield Generator" -240 -240 0.5 1
-		text 1 -17 -240 0.75 1
-		text Power -240 -210 0.75 1
-		text "nGVF-BB Fuel Cell" -240 -190 0.5 1
-		text 1 -17 -190 0.75 1
-		text "LP036a Battery Pack" -240 -170 0.5 1
-		text 1 -17 -170 0.75 1
-		text Engines -240 -140 0.75 1
-		text "X1700 Ion Thruster" -240 -120 0.5 1
-		text 1 -17 -120 0.75 1
-		text "X1200 Ion Steering" -240 -100 0.5 1
-		text 1 -17 -100 0.75 1
-		text [empty] 95 147 0.5 1
-		text Cargo 260 -280 0.75 1
-		text tons 459 -280 0.5 1
-		text Clothing 260 -260 0.5 1
-		text 1 483 -260 0.75 1
-		text Metal 260 -240 0.5 1
-		text 1 483 -240 0.75 1
-		text "Eye Charts" 260 -210 0.5 1
-		text 38 473 -210 0.75 1
-		text passengers: 260 260 0.5 1
-		text 3 481 260 0.75 1
+		text "" -375 -278 0.75 1 1
+		text "Ship Info" -329 -313 0.75 1 1
+		text "Player _Info" -455 -313 0.5 1 1
+		text "" -420 -313 0.75 1 1
+		text _Done 437 297 0.75 1 1
+		text _Missions... 322 297 0.75 1 1
+		text _Logbook... 223 297 0.75 1 1
+		text _Next 129 297 0.75 1 1
+		text _Previous 17 297 0.75 1 1
+		text _Rename -271 297 0.75 1 1
+		text ship: -490 -280 0.5 1 0
+		text "Calico Doubt" -343 -280 0.75 1 0
+		text model: -490 -260 0.5 1 0
+		text "Star Barge" -328 -260 0.75 1 0
+		text "cost (99%):" -490 -240 0.5 1 0
+		text 333,732 -308 -240 0.75 1 0
+		text "shields (charge):" -490 -210 0.5 1 0
+		text "600 (12/s)" -326 -210 0.75 1 0
+		text hull: -490 -190 0.5 1 0
+		text 1,000 -294 -190 0.75 1 0
+		text "mass with no cargo:" -490 -170 0.5 1 0
+		text "183 tons" -314 -170 0.75 1 0
+		text "cargo space:" -490 -150 0.5 1 0
+		text "50 tons" -309 -150 0.75 1 0
+		text "required crew / bunks:" -490 -130 0.5 1 0
+		text "1 / 3" -287 -130 0.75 1 0
+		text "fuel capacity:" -490 -110 0.5 1 0
+		text 300 -285 -110 0.75 1 0
+		text "movement (full - no cargo):" -490 -80 0.75 1 0
+		text "max speed:" -490 -60 0.5 1 0
+		text 369.4 -296 -60 0.75 1 0
+		text acceleration: -490 -40 0.5 1 0
+		text "209.27 - 266.45" -356 -40 0.75 1 0
+		text turning: -490 -20 0.5 1 0
+		text "74.16 - 94.42" -339 -20 0.75 1 0
+		text "outfit space free:" -490 10 0.5 1 0
+		text "27 / 130" -310 10 0.75 1 0
+		text "    weapon capacity:" -490 30 0.5 1 0
+		text "20 / 20" -307 30 0.75 1 0
+		text "    engine capacity:" -490 50 0.5 1 0
+		text "12 / 40" -304 50 0.75 1 0
+		text "gun ports free:" -490 70 0.5 1 0
+		text "0 / 0" -291 70 0.75 1 0
+		text "turret mounts free:" -490 90 0.5 1 0
+		text "1 / 1" -285 90 0.75 1 0
+		text energy -386 120 0.5 1 0
+		text heat -291 120 0.5 1 0
+		text idle: -490 140 0.5 1 0
+		text 114 -361 140 0.75 1 0
+		text 174 -283 140 0.75 1 0
+		text moving: -490 160 0.5 1 0
+		text -54 -362 160 0.75 1 0
+		text 90 -278 160 0.75 1 0
+		text firing: -490 180 0.5 1 0
+		text 0 -350 180 0.75 1 0
+		text 0 -270 180 0.75 1 0
+		text "charging shields:" -490 200 0.5 1 0
+		text -12 -359 200 0.75 1 0
+		text 0 -270 200 0.75 1 0
+		text capacity: -490 220 0.5 1 0
+		text 4,000 -377 220 0.75 1 0
+		text 845.46 -305 220 0.75 1 0
+		text Systems -240 -280 0.75 1 0
+		text Hyperdrive -240 -260 0.5 1 0
+		text 1 -17 -260 0.75 1 0
+		text "D14-RN Shield Generator" -240 -240 0.5 1 0
+		text 1 -17 -240 0.75 1 0
+		text Power -240 -210 0.75 1 0
+		text "nGVF-BB Fuel Cell" -240 -190 0.5 1 0
+		text 1 -17 -190 0.75 1 0
+		text "LP036a Battery Pack" -240 -170 0.5 1 0
+		text 1 -17 -170 0.75 1 0
+		text Engines -240 -140 0.75 1 0
+		text "X1200 Ion Steering" -240 -120 0.5 1 0
+		text 1 -17 -120 0.75 1 0
+		text "X1700 Ion Thruster" -240 -100 0.5 1 0
+		text 1 -17 -100 0.75 1 0
+		text [empty] 95 147 0.5 1 0
+		text Cargo 260 -280 0.75 1 0
+		text tons 459 -280 0.5 1 0
+		text Clothing 260 -260 0.5 1 0
+		text 1 483 -260 0.75 1 0
+		text Metal 260 -240 0.5 1 0
+		text 1 483 -240 0.75 1 0
+		text "Eye Charts" 260 -210 0.5 1 0
+		text 38 473 -210 0.75 1 0
+		text passengers: 260 260 0.5 1 0
+		text 3 481 260 0.75 1 0
+		button "" r 1 -375 -278 0 16 0
+		button "" i 1 -420 -313 0 16 0
 		button _Done d 1 437 297 36 16 0
 		button _Missions... m 1 322 297 66 16 0
 		button _Logbook... l 1 222.5 297 65 16 0
@@ -161,162 +102,99 @@ opened
 		sprite "ui/dialog cancel" -290 280 90 50
 		sprite "ship/star barge" -35 115 70 80
 down
-	panel MainPanel
-		text Rutilicus 834 -533 0.5 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1
-		text "4.880M credits" 794 -493 0.5 1
-		text "Landed on:" -695 -538 0.5 1
-		text "New Boston" -680 -518 0.5 1
-		text "Aunt's Phoenix" -884 -163 0.75 1
-		text Shuttle -860 -143 0.5 1
-		text Escort -857 -123 0.5 1
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
-		sprite "ui/faction left" -869 -121 12 12
-		sprite "ui/faction right" -813 -121 12 12
-		bar shields 1 775 -455 120 120
-		bar hull 1 780 -450 110 110
-		bar "disabled hull" 0.366 780 -450 110 110
-		bar fuel 1 856.5 -317 0 192
-		bar energy 1 876.5 -327 0 192
-		bar heat 0.20580512 896.5 -339 0 192
-		bar overheat 0 896.5 -339 0 192
-		bar "overheat blink" 0 896.5 -339 0 192
-		bar "target shields" 0 -895 -295 120 120
-		bar "target hull" 0 -890 -290 110 110
-		bar "target disabled hull" 0 -890 -290 110 110
-		bar "shields high" 1 -875 521.5 70 0
-		bar "hull high" 1 -875 525.5 70 0
-		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.20248569 -870 533.5 65 0
-		bar "fuel high" 1 -870 537.5 65 0
-		bar "shields high" 1 -875 491.5 70 0
-		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.12851732 -870 503.5 65 0
-		bar "fuel high" 1 -870 507.5 65 0
-	panel PlanetPanel
-		text _Trading -400 81 0.75 1
-		text "_Job Board" -400 136 0.75 1
-		text "Player _Info" -400 191 0.75 1
-		text _Bank -400 246 0.75 1
-		text Space_port -400 301 0.75 1
-		text _Shipyard 332 81 0.75 1
-		text _Outfitter 329 136 0.75 1
-		text "_Hire Crew" 323 191 0.75 1
-		text _Depart 345 301 0.75 1
-		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1
-		button _Trading t 1 -400 81 60 18 0
-		button "_Job Board" j 1 -400 136 80 18 0
-		button "Player _Info" i 1 -400 191 81 18 0
-		button _Bank b 1 -400 246 39 18 0
-		button Space_port p 1 -400 301 83 18 0
-		button _Shipyard s 1 332 81 68 18 0
-		button _Outfitter o 1 329 136 71 18 0
-		button "_Hire Crew" h 1 323 191 77 18 0
-		button _Depart d 1 345 301 55 18 0
-		sprite land/water2 -360 -320 720 360
-		sprite "ui/planet dialog" -380 -340 760 680
-		sprite "ui/planet dialog button" -420 60 160 60
-		sprite "ui/planet dialog button" -420 115 160 60
-		sprite "ui/planet dialog button" -420 170 160 60
-		sprite "ui/planet dialog button" -420 225 160 60
-		sprite "ui/planet dialog button" -420 280 160 60
-		sprite "ui/planet dialog button" 260 60 160 60
-		sprite "ui/planet dialog button" 260 115 160 60
-		sprite "ui/planet dialog button" 260 170 160 60
-		sprite "ui/planet dialog button" 260 280 160 60
 	panel ShipInfoPanel
-		text "Ship Info" -329 -313 0.75 1
-		text "Player _Info" -455 -313 0.5 1
-		text _Done 437 297 0.75 1
-		text _Missions... 322 297 0.75 1
-		text _Logbook... 223 297 0.75 1
-		text _Next 129 297 0.75 1
-		text _Previous 17 297 0.75 1
-		text Par_k -70 297 0.75 1
-		text __Disown -175 297 0.75 1
-		text _Rename -271 297 0.75 1
-		text ship: -490 -280 0.5 1
-		text "Aunt's Phoenix" -357 -280 0.75 1
-		text model: -490 -260 0.5 1
-		text Shuttle -310 -260 0.75 1
-		text cost: -490 -240 0.5 1
-		text 338,000 -311 -240 0.75 1
-		text "shields (charge):" -490 -210 0.5 1
-		text "500 (12/s)" -325 -210 0.75 1
-		text hull: -490 -190 0.5 1
-		text 600 -286 -190 0.75 1
-		text "mass with no cargo:" -490 -170 0.5 1
-		text "192 tons" -315 -170 0.75 1
-		text "cargo space:" -490 -150 0.5 1
-		text "20 tons" -310 -150 0.75 1
-		text "required crew / bunks:" -490 -130 0.5 1
-		text "1 / 6" -288 -130 0.75 1
-		text "fuel capacity:" -490 -110 0.5 1
-		text 400 -286 -110 0.75 1
-		text "movement (full - no cargo):" -490 -80 0.75 1
-		text "max speed:" -490 -60 0.5 1
-		text 802.5 -296 -60 0.75 1
-		text acceleration: -490 -40 0.5 1
-		text "408.82 - 451.4" -346 -40 0.75 1
-		text turning: -490 -20 0.5 1
-		text "156.22 - 172.5" -342 -20 0.75 1
-		text "outfit space free:" -490 10 0.5 1
-		text "8 / 120" -304 10 0.75 1
-		text "    weapon capacity:" -490 30 0.5 1
-		text "10 / 10" -301 30 0.75 1
-		text "    engine capacity:" -490 50 0.5 1
-		text "13 / 60" -303 50 0.75 1
-		text "gun ports free:" -490 70 0.5 1
-		text "1 / 1" -285 70 0.75 1
-		text "turret mounts free:" -490 90 0.5 1
-		text "0 / 0" -291 90 0.75 1
-		text energy -386 120 0.5 1
-		text heat -291 120 0.5 1
-		text idle: -490 140 0.5 1
-		text 72 -357 140 0.75 1
-		text 114 -281 140 0.75 1
-		text moving: -490 160 0.5 1
-		text -102 -367 160 0.75 1
-		text 168 -283 160 0.75 1
-		text firing: -490 180 0.5 1
-		text 0 -350 180 0.75 1
-		text 0 -270 180 0.75 1
-		text "charging shields:" -490 200 0.5 1
-		text -12 -359 200 0.75 1
-		text 0 -270 200 0.75 1
-		text capacity: -490 220 0.5 1
-		text 4,000 -377 220 0.75 1
-		text 887.04 -305 220 0.75 1
-		text Systems -240 -280 0.75 1
-		text Hyperdrive -240 -260 0.5 1
-		text 1 -17 -260 0.75 1
-		text "D14-RN Shield Generator" -240 -240 0.5 1
-		text 1 -17 -240 0.75 1
-		text Power -240 -210 0.75 1
-		text "LP036a Battery Pack" -240 -190 0.5 1
-		text 1 -17 -190 0.75 1
-		text "nGVF-AA Fuel Cell" -240 -170 0.5 1
-		text 1 -17 -170 0.75 1
-		text Engines -240 -140 0.75 1
-		text "X2700 Ion Thruster" -240 -120 0.5 1
-		text 1 -17 -120 0.75 1
-		text "X2200 Ion Steering" -240 -100 0.5 1
-		text 1 -17 -100 0.75 1
-		text [empty] 95 147 0.5 1
-		text Cargo 260 -280 0.75 1
-		text tons 459 -280 0.5 1
-		text Clothing 260 -260 0.5 1
-		text 1 483 -260 0.75 1
-		text Metal 260 -240 0.5 1
-		text 1 483 -240 0.75 1
-		text "Eye Charts" 260 -210 0.5 1
-		text 38 473 -210 0.75 1
-		text passengers: 260 260 0.5 1
-		text 3 481 260 0.75 1
+		text "" -375 -278 0.75 1 1
+		text "Ship Info" -329 -313 0.75 1 1
+		text "Player _Info" -455 -313 0.5 1 1
+		text "" -420 -313 0.75 1 1
+		text _Done 437 297 0.75 1 1
+		text _Missions... 322 297 0.75 1 1
+		text _Logbook... 223 297 0.75 1 1
+		text _Next 129 297 0.75 1 1
+		text _Previous 17 297 0.75 1 1
+		text Par_k -70 297 0.75 1 1
+		text __Disown -175 297 0.75 1 1
+		text _Rename -271 297 0.75 1 1
+		text ship: -490 -280 0.5 1 0
+		text "Aunt's Phoenix" -357 -280 0.75 1 0
+		text model: -490 -260 0.5 1 0
+		text Shuttle -310 -260 0.75 1 0
+		text cost: -490 -240 0.5 1 0
+		text 338,000 -311 -240 0.75 1 0
+		text "shields (charge):" -490 -210 0.5 1 0
+		text "500 (12/s)" -325 -210 0.75 1 0
+		text hull: -490 -190 0.5 1 0
+		text 600 -286 -190 0.75 1 0
+		text "mass with no cargo:" -490 -170 0.5 1 0
+		text "192 tons" -315 -170 0.75 1 0
+		text "cargo space:" -490 -150 0.5 1 0
+		text "20 tons" -310 -150 0.75 1 0
+		text "required crew / bunks:" -490 -130 0.5 1 0
+		text "1 / 6" -288 -130 0.75 1 0
+		text "fuel capacity:" -490 -110 0.5 1 0
+		text 400 -286 -110 0.75 1 0
+		text "movement (full - no cargo):" -490 -80 0.75 1 0
+		text "max speed:" -490 -60 0.5 1 0
+		text 802.5 -296 -60 0.75 1 0
+		text acceleration: -490 -40 0.5 1 0
+		text "408.82 - 451.4" -346 -40 0.75 1 0
+		text turning: -490 -20 0.5 1 0
+		text "156.22 - 172.5" -342 -20 0.75 1 0
+		text "outfit space free:" -490 10 0.5 1 0
+		text "8 / 120" -304 10 0.75 1 0
+		text "    weapon capacity:" -490 30 0.5 1 0
+		text "10 / 10" -301 30 0.75 1 0
+		text "    engine capacity:" -490 50 0.5 1 0
+		text "13 / 60" -303 50 0.75 1 0
+		text "gun ports free:" -490 70 0.5 1 0
+		text "1 / 1" -285 70 0.75 1 0
+		text "turret mounts free:" -490 90 0.5 1 0
+		text "0 / 0" -291 90 0.75 1 0
+		text energy -386 120 0.5 1 0
+		text heat -291 120 0.5 1 0
+		text idle: -490 140 0.5 1 0
+		text 72 -357 140 0.75 1 0
+		text 114 -281 140 0.75 1 0
+		text moving: -490 160 0.5 1 0
+		text -102 -367 160 0.75 1 0
+		text 168 -283 160 0.75 1 0
+		text firing: -490 180 0.5 1 0
+		text 0 -350 180 0.75 1 0
+		text 0 -270 180 0.75 1 0
+		text "charging shields:" -490 200 0.5 1 0
+		text -12 -359 200 0.75 1 0
+		text 0 -270 200 0.75 1 0
+		text capacity: -490 220 0.5 1 0
+		text 4,000 -377 220 0.75 1 0
+		text 887.04 -305 220 0.75 1 0
+		text Systems -240 -280 0.75 1 0
+		text Hyperdrive -240 -260 0.5 1 0
+		text 1 -17 -260 0.75 1 0
+		text "D14-RN Shield Generator" -240 -240 0.5 1 0
+		text 1 -17 -240 0.75 1 0
+		text Power -240 -210 0.75 1 0
+		text "LP036a Battery Pack" -240 -190 0.5 1 0
+		text 1 -17 -190 0.75 1 0
+		text "nGVF-AA Fuel Cell" -240 -170 0.5 1 0
+		text 1 -17 -170 0.75 1 0
+		text Engines -240 -140 0.75 1 0
+		text "X2700 Ion Thruster" -240 -120 0.5 1 0
+		text 1 -17 -120 0.75 1 0
+		text "X2200 Ion Steering" -240 -100 0.5 1 0
+		text 1 -17 -100 0.75 1 0
+		text [empty] 95 147 0.5 1 0
+		text Cargo 260 -280 0.75 1 0
+		text tons 459 -280 0.5 1 0
+		text Clothing 260 -260 0.5 1 0
+		text 1 483 -260 0.75 1 0
+		text Metal 260 -240 0.5 1 0
+		text 1 483 -240 0.75 1 0
+		text "Eye Charts" 260 -210 0.5 1 0
+		text 38 473 -210 0.75 1 0
+		text passengers: 260 260 0.5 1 0
+		text 3 481 260 0.75 1 0
+		button "" r 1 -375 -278 0 16 0
+		button "" i 1 -420 -313 0 16 0
 		button _Done d 1 437 297 36 16 0
 		button _Missions... m 1 322 297 66 16 0
 		button _Logbook... l 1 222.5 297 65 16 0

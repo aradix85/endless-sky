@@ -25,7 +25,7 @@ idle, so it can safely read ship positions.
 - Opening a screen announces its name, what is selected and its options with their keys
   (taken from the game's interface definitions, so they match exactly what is drawn).
 - F2 describes the screen; each further press reads one of its keys, Shift+F2 goes back.
-  In the preferences, the gamerules and on a planet the semicolon says it all at once, the period and
+  In the menus, the preferences, the gamerules and on a planet the semicolon says it all at once, the period and
   the comma go through the values one at a time, and the apostrophe says what the game
   explains of what was said last.
 - The review cursor lists the screen's items; the default for any screen is the text the
@@ -34,10 +34,12 @@ idle, so it can safely read ship positions.
 
 ## Main menu, pilots, preferences
 
-- Main menu with pilot summary (name, ship, location, date, credits).
-- Load and save screen: pilots and snapshots with date, credits, location, flagship and
-  play time.
-- New pilot scenarios with full descriptions; name entry with letter-by-letter echo.
+- Main menu: the pilot and the first option; the arrows go through the others. The period goes
+  through the ship, location, credits, date and play time, and then the credits of the game.
+- Manage pilots: pilots and saved games by name, and whether a pilot is locked; the period goes
+  through name, ship, location, credits, date and play time. The apostrophe says when it was saved.
+- New pilot scenarios by name; the period reads the description, and then where and with how much
+  money it begins. Name entry with letter-by-letter echo.
 - Preferences: controls (with current key and conflicts), settings with their current
   values, plugins, and keyboard volume control on the audio page.
 - Gamerules: rules and presets with their values.

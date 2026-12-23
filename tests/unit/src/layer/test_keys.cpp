@@ -113,9 +113,27 @@ TEST_CASE( "A key that only moves is told from one that does something", "[layer
 
 TEST_CASE( "A key for the whole game is told from one for the screen", "[layer][keys]" ) {
 	LoadControls(SCREEN_READER);
-	CHECK( Keys::IsOfGame(SDLK_F12) );
-	CHECK_FALSE( Keys::IsOfGame(SDLK_SPACE) );
-	CHECK_FALSE( Keys::IsOfGame(SDLK_RETURN) );
+	CHECK( Keys::IsOfGame(SDLK_F12, KMOD_NONE) );
+	CHECK_FALSE( Keys::IsOfGame(SDLK_SPACE, KMOD_NONE) );
+	CHECK_FALSE( Keys::IsOfGame(SDLK_RETURN, KMOD_NONE) );
+	// The full screen.
+	CHECK( Keys::IsOfGame(SDLK_RETURN, KMOD_LALT) );
+}
+
+TEST_CASE( "With Control or Alt an arrow or Enter is another key", "[layer][keys]" ) {
+	CHECK( Keys::WayOf(SDLK_DOWN, KMOD_NONE) == Keys::Way::DOWN );
+	CHECK( Keys::WayOf(SDLK_RETURN, KMOD_LSHIFT) == Keys::Way::ENTER );
+	for(const Uint16 mod : {KMOD_LCTRL, KMOD_RCTRL, KMOD_LALT, KMOD_LGUI})
+		CHECK( Keys::WayOf(SDLK_RETURN, mod) == Keys::Way::NONE );
+	CHECK( Keys::IsMovement(SDLK_DOWN) );
+}
+
+TEST_CASE( "With Shift a letter is a capital, as a button of the game has it", "[layer][keys]" ) {
+	CHECK( Keys::Typed('r', KMOD_LSHIFT) == 'R' );
+	CHECK( Keys::Typed('r', KMOD_CTRL) == 'r' );
+	CHECK( Keys::Typed('r', KMOD_NONE) == 'r' );
+	for(const SDL_Keycode key : {SDLK_DOWN, SDLK_RETURN, SDLK_LSHIFT})
+		CHECK( Keys::Typed(key, KMOD_LSHIFT) == key );
 }
 // #endregion unit tests
 
