@@ -58,6 +58,7 @@ protected:
 
 private:
 	void UpdateLists();
+	void ScrollToSelected();
 
 	std::optional<std::filesystem::path> SnapshotPathBase() const;
 	// Snapshot name callbacks.

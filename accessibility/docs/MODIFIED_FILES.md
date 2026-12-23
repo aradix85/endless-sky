@@ -27,7 +27,8 @@ source/endless-sky-accessibility-1.0.16.patch.
 - source/text/WrappedText.cpp/.h: records wrapped paragraphs as one block; accessor for
   the original text.
 - source/Interface.cpp/.h: interface buttons report their label, key and state.
-- source/LoadPanel.cpp: says which of its two lists the arrows go through.
+- source/LoadPanel.cpp: says which of its two lists the arrows go through; Enter loads the
+  chosen saved game, and what is chosen is scrolled into view.
 - source/LoadPanel.cpp, source/StartConditionsPanel.cpp: the colour behind a chosen row that is
   locked has a name.
 - source/MenuPanel.cpp: the scrolling credits are captured as one text.

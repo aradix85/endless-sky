@@ -346,7 +346,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   The letter keys also work: E enter ship,
   N new pilot, L or M manage pilots, P preferences, G gamerules, Q quit. (In the
   original game Up and Down only changed the speed of the scrolling credits.)
-- Manage pilots: Left pilots, Right saved games, Up / Down choose, L load,
+- Manage pilots: Left pilots, Right saved games, Up / Down choose, Enter (added) or L load,
   N new pilot, A add snapshot, D delete pilot, Shift+R delete snapshot, B back.
   Deleting a pilot starts on Cancel; Tab goes to OK. The name is filled in for you.
 - New pilot: Up / Down choose a scenario, Enter start, G gamerules, B back.

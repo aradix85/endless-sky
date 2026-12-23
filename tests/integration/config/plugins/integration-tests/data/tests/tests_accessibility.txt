@@ -138,6 +138,19 @@ test "Accessibility - One Enter does not delete a pilot"
 			"name: Bobbi Bughunter" == 1
 
 
+test "Accessibility - Enter loads the chosen saved game"
+	status active
+	description "Only a double click and the letter did."
+	sequence
+		inject "Conversation Conditions Test Save"
+		input
+			key "l"
+		input
+			key "return"
+		assert
+			"name: Bobbi Bughunter" == 1
+
+
 test "Accessibility - A bracket in a name is typed"
 	status active
 	description "The brackets repeat what was said, but in a field to type in they belong to the name."

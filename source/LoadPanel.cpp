@@ -301,7 +301,8 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 				"Are you sure you want to delete the selected saved game file, \""
 					+ selectedFile + "\"?"));
 	}
-	else if((key == 'l' || key == 'e') && selectedPilot && !selectedPilot->IsLocked())
+	else if((key == 'l' || key == 'e' || key == SDLK_RETURN || key == SDLK_KP_ENTER) && !loadedInfo.IsEmpty()
+		&& !selectedPilot->IsLocked())
 	{
 		if(!player.IsDead() && player.IsLoaded() && !player.GetPlanet()
 			&& GameData::GetGamerules().RestrictedSaveLoading())
@@ -546,6 +547,19 @@ void LoadPanel::UpdateLists()
 	}
 	else
 		loadedInfo.Clear();
+	ScrollToSelected();
+}
+
+
+
+// The panel may open on a pilot that is far down the list, and deleting files can leave the first one out of view.
+void LoadPanel::ScrollToSelected()
+{
+	const auto InView = [](double scroll, ptrdiff_t index) { return clamp(scroll, 20. * index - 260., 20. * index); };
+	const auto &files = selectedPilot->Files();
+	sideScroll = InView(sideScroll, ranges::find(pilots, selectedPilot) - pilots.begin());
+	centerScroll = InView(centerScroll,
+		ranges::find(files, selectedFile, &pair<string, filesystem::file_time_type>::first) - files.begin());
 }
 
 
@@ -603,8 +617,8 @@ void LoadPanel::WriteSnapshot(const filesystem::path &sourceFile, const filesyst
 	// Copy the autosave to a new, named file.
 	if(Files::Copy(sourceFile, snapshotName))
 	{
-		UpdateLists();
 		selectedFile = Files::Name(snapshotName);
+		UpdateLists();
 		loadedInfo.Load(Files::Saves() / selectedFile);
 	}
 	else

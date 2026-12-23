@@ -8,7 +8,9 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **mod**: The one reader reads the main menu, the pilots with their saved games, and the choice of a new pilot too. An arrow says one name in place of up to 105
+- **game**: Enter loads the chosen saved game. The letter does nothing any more where the button is unavailable, for a pilot without a saved game.
+- **game**: The list of pilots opens where the chosen pilot is, and after deleting a saved game the chosen one is in view; with more than 14 it could be out of sight.
+- **mod** 6bd676e8: The one reader reads the main menu, the pilots with their saved games, and the choice of a new pilot too. An arrow says one name in place of up to 105
   words, and the rest waits behind the period, the credits of the game among them. What the player does not know yet, "???" on the screen, is said as "unknown".
 - **mod**: On the screens that the one reader reads, Alt+Enter switches the full screen again; it pressed the button that was read last, and on "Quit" that closed the game.
 - **mod**: That a key is used more than once is said also while only the keys are gone through, and a button that does nothing says so with Shift as well.
