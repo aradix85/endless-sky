@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: After a sentence that ends with a quote or a bracket no second full stop follows any more, which was to be seen on the braille display.
 - **mod**: In the controls a command always says that it waits for its new key; it left that out where the old one was used more than once.
 - **game**: The third button of a dialog, "Unset" at a game rule without a value and "Random" at the name of a ship, could be switched off by chance until something was typed.
 

@@ -597,7 +597,10 @@ string Read::Sentences(const vector<string> &parts)
 	string text;
 	for(const string &part : parts)
 	{
-		const char end = text.empty() ? ' ' : text.back();
+		// The end of a sentence may stand before a quote or a bracket.
+		const auto backwards = text | views::reverse;
+		const auto last = ranges::find_if(backwards, [](char c) { return c != '"' && c != ')'; });
+		const char end = last == backwards.end() ? ' ' : *last;
 		if(!text.empty() && !part.empty())
 			text += end == '.' || end == ',' || end == ':' || end == '?' || end == '!' ? " " : ". ";
 		text += part;

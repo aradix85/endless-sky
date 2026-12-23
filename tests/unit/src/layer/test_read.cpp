@@ -604,6 +604,12 @@ TEST_CASE( "Each line is a paragraph, but where there are blank lines those stan
 	CHECK( Read::Paragraphs("").empty() );
 }
 
+TEST_CASE( "Between two texts comes a full stop, but not after one that ends by itself", "[layer][read]" ) {
+	CHECK( Read::Sentences({"Bank", "Food", "", "Metal"}) == "Bank. Food. Metal" );
+	CHECK( Read::Sentences({"Sold.", "News:", "It rains!", "End"}) == "Sold. News: It rains! End" );
+	CHECK( Read::Sentences({"\"Yes.\"", "(He goes.)", "\"a\"", "b"}) == "\"Yes.\" (He goes.) \"a\". b" );
+}
+
 TEST_CASE( "A conversation is about its story, and the arrows go through the answers", "[layer][read]" ) {
 	using Texts = std::vector<std::string>;
 	Picture picture = Conversation({"\tIt rains.\n\tYou wait for:\n", "\tA man comes.\n"}, {"\t\"Hello.\"\n", "\tLeave.\n",
