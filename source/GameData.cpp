@@ -224,7 +224,8 @@ void GameData::LoadCommands()
 		}
 		// If this is a fresh install, then use one of the default profiles.
 		else
-			Command::LoadSettings(Files::Resources() / "controls" / "Modern (WASD).txt", "Default: Modern (WASD)");
+			Command::LoadSettings(Files::Resources() / "controls" / "Screen reader (WASD).txt",
+				"Default: Screen reader (WASD)");
 	}
 	else
 	{

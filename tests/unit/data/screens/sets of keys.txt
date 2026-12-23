@@ -117,10 +117,11 @@ opened
 		text Delete -103 57 0.25
 		text "Select a saved controls profile:" -115 -70 0.75
 		text "Default: Classic (Arrow Keys)" -115 -38 0.5
-		text "Default: Modern (WASD)" -115 -18 0.75
+		text "Default: Modern (WASD)" -115 -18 0.5
+		text "Default: Screen reader (WASD)" -115 2 0.75
 		area -910 -550 1820 1100
 		area -115 -50.5 230 1
-		area -114.5 -20 223 20
+		area -114.5 0 223 20
 		sprite "ui/dialog top" -145 -90 290 50
 		sprite "ui/dialog middle" -145 -40 290 40
 		sprite "ui/dialog bottom" -145 0 290 90
@@ -246,6 +247,7 @@ down
 		text "Select a saved controls profile:" -115 -70 0.75
 		text "Default: Classic (Arrow Keys)" -115 -38 0.75
 		text "Default: Modern (WASD)" -115 -18 0.5
+		text "Default: Screen reader (WASD)" -115 2 0.5
 		area -910 -550 1820 1100
 		area -115 -50.5 230 1
 		area -114.5 -40 223 20

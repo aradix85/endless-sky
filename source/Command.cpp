@@ -123,6 +123,9 @@ const Command Command::HARVEST(ONE << 35, "Fleet: Harvest flotsam");
 const Command Command::SCAN_ORDER(ONE << 36, "Fleet: Scan my target");
 const Command Command::AMMO(ONE << 37, "Fleet: Toggle ammo usage");
 const Command Command::AUTOSTEER(ONE << 38, "Auto steer");
+// Accessibility: numbered from the last place down, so that the game can go on from below.
+const Command Command::READ_BACK(ONE << 63, "Repeat what was said");
+const Command Command::READ_FORWARD(ONE << 62, "Repeat what came after");
 
 // These commands are not in the preferences panel, and do not have keys
 // assigned to them, but may have descriptions as needed to facilitate

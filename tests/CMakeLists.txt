@@ -29,8 +29,11 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/data_structures/test_weightedList.cpp
 	unit/src/helpers/datanode-factory.cpp
 	unit/src/helpers/logger-output.cpp
+	unit/src/layer/controls.h
 	unit/src/layer/test_capture.cpp
 	unit/src/layer/test_events.cpp
+	unit/src/layer/test_keys.cpp
+	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_read.cpp
 	unit/src/layer/test_voice.cpp
 	unit/src/test_account.cpp

@@ -1,0 +1,54 @@
+/* Keys.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "Keys.h"
+
+#include <algorithm>
+#include <vector>
+
+using namespace std;
+
+namespace {
+	vector<Command> All()
+	{
+		return {Command::READ_BACK, Command::READ_FORWARD};
+	}
+}
+
+
+
+Command Keys::Ours(SDL_Keycode key)
+{
+	const Command command(key);
+	for(const Command &ours : All())
+		if(command.Has(ours))
+			return ours;
+	return {};
+}
+
+
+
+bool Keys::AreAllSet()
+{
+	return ranges::all_of(All(), &Command::HasBinding);
+}
+
+
+
+bool Keys::IsAside(SDL_Keycode key)
+{
+	return (key >= SDLK_LCTRL && key <= SDLK_RGUI)
+		|| key == SDLK_MUTE || key == SDLK_VOLUMEUP || key == SDLK_VOLUMEDOWN;
+}

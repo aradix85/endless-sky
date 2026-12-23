@@ -34,6 +34,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Files.h"
 #include "../GameData.h"
 #include "../Government.h"
+#include "../layer/Keys.h"
 #include "../layer/Layer.h"
 #include "../MainPanel.h"
 #include "../Outfit.h"
@@ -497,7 +498,8 @@ namespace {
 			Command::TARGET, Command::NEAREST, Command::NEAREST_ASTEROID, Command::DEPLOY, Command::CLOAK,
 			Command::MAP, Command::INFO, Command::MESSAGE_LOG, Command::FULLSCREEN, Command::FASTFORWARD,
 			Command::HELP, Command::PAUSE, Command::MENU, Command::FIGHT, Command::HOLD_FIRE, Command::GATHER,
-			Command::HOLD_POSITION, Command::AMMO, Command::HARVEST, Command::SCAN_ORDER};
+			Command::HOLD_POSITION, Command::AMMO, Command::HARVEST, Command::SCAN_ORDER, Command::READ_BACK,
+			Command::READ_FORWARD};
 		ReviewGroup game;
 		game.name = "Game keys (from your keyboard settings)";
 		for(const Command &command : COMMANDS)
@@ -819,8 +821,6 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::HISTORY_BACK:
-			case AccessAction::HISTORY_FORWARD:
 			case AccessAction::VERBOSITY:
 			case AccessAction::TOGGLE_CUES:
 			case AccessAction::TOGGLE_CHATTER:
@@ -863,12 +863,6 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::HISTORY_BACK:
-				Layer::Get().voice.Back();
-				return;
-			case AccessAction::HISTORY_FORWARD:
-				Layer::Get().voice.Forward();
-				return;
 			case AccessAction::VERBOSITY:
 			{
 				verbosity = (verbosity + 1) % 3;
@@ -1231,33 +1225,33 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 		if(top && top->WantsRawKeys() && !(mod & (KMOD_CTRL | KMOD_ALT)))
 			action = AccessAction::NONE;
 	}
+	// Holding a key repeats only the review cursor movements; every other
+	// command runs once per press.
+	bool isMovement = action == AccessAction::REVIEW_NEXT || action == AccessAction::REVIEW_PREVIOUS;
+	if(action != AccessAction::NONE && event.key.repeat && !isMovement)
+		return true;
+
+	const UI &ui = AccessContext::ActiveUI();
+	const shared_ptr<Panel> panel = ui.Top();
+	Layer::Place place = AccessContext::InFlight() ? Layer::Place::FLIGHT : Layer::Place::SCREEN;
+	if(ui.CaptureAllKeyboardInput() || (panel && panel->AcceptsInput()))
+		place = Layer::Place::FIELD;
+	if(Layer::Get().Press(key, event.key.repeat, place))
+		return true;
+
 	if(action != AccessAction::NONE)
 	{
 		if(mod & KMOD_CTRL)
 			AccessKeys::ChordPressed(key);
-		// Holding a key repeats only the review cursor movements; every other
-		// command runs once per press.
-		bool isHistory = action == AccessAction::HISTORY_BACK || action == AccessAction::HISTORY_FORWARD;
-		bool isMovement = action == AccessAction::REVIEW_NEXT || action == AccessAction::REVIEW_PREVIOUS;
-		if(event.key.repeat && !isMovement && !isHistory)
-			return true;
-		if(!isHistory)
-			Layer::Get().voice.Stop();
 		if(!event.key.repeat)
 			logKey("accessibility key");
 		HandleAction(action);
 		return true;
 	}
 
-	// Shift by itself pauses NVDA, and the volume is changed to hear better: what is being said has to stay. So has a
-	// warning in flight while a key is held to steer.
-	const bool isAside = (key >= SDLK_LCTRL && key <= SDLK_RGUI)
-		|| key == SDLK_MUTE || key == SDLK_VOLUMEUP || key == SDLK_VOLUMEDOWN;
-	if(!isAside && !(event.key.repeat && AccessContext::InFlight()))
-	{
-		Layer::Get().voice.Stop();
+	// Control by itself comes before Control with Enter.
+	if(!Keys::IsAside(key))
 		reviewIsFresh = false;
-	}
 
 	AccessReader *reader = ReaderFor(AccessContext::TopPanel());
 	if(reader && reader->PreKey(key, mod))

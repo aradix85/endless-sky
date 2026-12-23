@@ -1,0 +1,34 @@
+/* Keys.h
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#pragma once
+
+#include "../Command.h"
+
+#include "../SDL.h"
+
+
+
+// The commands of the layer. They are commands of the game itself: a controls profile gives each its key, and the
+// player can change it like any other.
+class Keys {
+public:
+	// The one of ours that has this key, or nothing.
+	static Command Ours(SDL_Keycode key);
+	// Whether the profile that is in use has a key for each of ours.
+	static bool AreAllSet();
+	// Whether a key does nothing by itself: it is held with another one, or changes the volume.
+	static bool IsAside(SDL_Keycode key);
+};

@@ -16,7 +16,7 @@ idle, so it can safely read ship positions.
 
 - NVDA, in speech and in braille the same.
 - A key stops what is being said; everything else waits its turn.
-- What was said before (Control+Page Up), and forward again (Control+Page Down).
+- What was said before ([), and forward again (]).
 - Three verbosity levels (Control+F11).
 - Announcement when the game window regains focus.
 

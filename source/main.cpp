@@ -356,8 +356,8 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		{
 			UI &activeUI = (menuPanels.IsEmpty() ? gamePanels : menuPanels);
 
-			// Accessibility commands are handled first; they never use keys that
-			// the game binds, so nothing the game does is replaced.
+			// Accessibility commands are handled first; the game does not get
+			// the keys that are for them.
 			if(Accessibility::HandleEvent(event))
 				continue;
 

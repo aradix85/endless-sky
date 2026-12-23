@@ -9,7 +9,7 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 ## What it does
 
 - Speaks every screen: menus, dialogs, conversations, planets, trading, job board, bank, hiring, shipyard, outfitter, map, player and ship information, logbook, message log, boarding and hailing.
-- Speech and braille through NVDA. Everything that was said can be gone through again (Control+Page Up).
+- Speech and braille through NVDA. Everything that was said can be gone through again ([ and ]).
 - Flight: targets with direction (degrees or clock position) and distance, shields, hull, fuel, attacks, incoming missiles, weapon range, hyperspace and landing, plus an optional stereo audio beacon toward the target.
 - Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. After every arrival a hint says what to do next, and the game can pause on arrival (Control+P) so you have time to listen.
 - Shops: ship and outfit values one at a time with Space, compared with your own ship, or all at once with A.

@@ -8,7 +8,10 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **game**: Once installed, the game had no key for anything and stopped when a set of keys was chosen, for the sets lay outside their folder. Now they are in it.
+- **mod**: The brackets repeat what was said and go forward again, in place of Control+Page Up and Control+Page Down. They are commands of the game,
+  in a controls profile of our own, "Screen reader (WASD)"; in it F12 is fast forward and Caps Lock is left to NVDA. Who never saved or chose a
+  profile gets it, and who did hears that his lacks them.
+- **game** 654ee752: Once installed, the game had no key for anything and stopped when a set of keys was chosen, for the sets lay outside their folder. Now they are in it.
 - **mod**: The sentences of the new layer stand in `data/_ui/layer.txt`, where a plugin can translate them. The first are those for a
   pause and for fast forward, in the same words as before.
 - **game** 6dfdb110: A message from the engine and one from a key at the same moment could crash the game, for both wrote the message log. Now they wait for each other.

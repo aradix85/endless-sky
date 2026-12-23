@@ -2,7 +2,9 @@ Endless Sky Accessible - Getting started
 ========================================
 
 This guide explains the basic loop of the game: take a job, fly to another
-star system, land, get paid. The keys below are the game's default keys.
+star system, land, get paid. The keys below are the game's own, but where it
+says arrows in flight you have W, A, S and D, unless you chose the profile
+"Classic (Arrow Keys)" in Preferences, Controls.
 
 
 1. What the game is about
@@ -94,7 +96,7 @@ These work at any time while flying:
   Control+O  speed and heading (where you move and where you face)
   Control+N  nearby planets and where they are
   Control+M  your missions
-  Control+Page Up  repeat the last announcement; again for the one before it
+  [ (left bracket)  repeat the last announcement; again for the one before it
 
 On any screen, F2 describes the screen; press F2 again to hear its keys one
 at a time, and Shift+F2 to go back.

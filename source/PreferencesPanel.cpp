@@ -521,7 +521,9 @@ void PreferencesPanel::DrawControls()
 		"Targeting",
 		"Weapons",
 		"\n",
-		"Interface"
+		"Interface",
+		"\t",
+		"Screen reader"
 	};
 	const string *category = CATEGORIES;
 	static const Command COMMANDS[] = {
@@ -569,7 +571,11 @@ void PreferencesPanel::DrawControls()
 		Command::PAUSE,
 		Command::HELP,
 		Command::MESSAGE_LOG,
-		Command::PERFORMANCE_DISPLAY
+		Command::PERFORMANCE_DISPLAY,
+		Command::NONE,
+		Command::NONE,
+		Command::READ_BACK,
+		Command::READ_FORWARD
 	};
 
 	int page = 0;

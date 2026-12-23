@@ -18,6 +18,12 @@
 
 
 
+tip "Repeat what was said"
+	`Say the last text again, and each further time the one before it. Whatever else you do ends this.`
+
+tip "Repeat what came after"
+	`Go forward again, after going back through what was said.`
+
 message "layer: paused"
 	text "Paused."
 
@@ -29,3 +35,6 @@ message "layer: fast forward on"
 
 message "layer: fast forward off"
 	text "Fast forward off."
+
+message "layer: controls"
+	text `The controls profile "<controls>" leaves out part of what reads the game to you: in the preferences, under controls, set it yourself or select "Default: Screen reader (WASD)".`

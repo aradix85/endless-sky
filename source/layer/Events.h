@@ -30,4 +30,5 @@ public:
 private:
 	bool isPaused = false;
 	bool isFastForward = false;
+	std::string controls;
 };

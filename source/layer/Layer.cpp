@@ -15,6 +15,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
+#include "../Command.h"
+#include "Keys.h"
+
 #include <string>
 
 using namespace std;
@@ -25,6 +28,28 @@ Layer &Layer::Get()
 {
 	static Layer layer;
 	return layer;
+}
+
+
+
+bool Layer::Press(SDL_Keycode key, bool isHeld, Place place)
+{
+	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key);
+	if(!command)
+	{
+		// Steering may not silence every warning.
+		if(!Keys::IsAside(key) && (!isHeld || place != Place::FLIGHT))
+			voice.Stop();
+		return false;
+	}
+
+	if(!isHeld)
+		voice.Key(command.Description());
+	if(command.Has(Command::READ_BACK))
+		voice.Back();
+	else
+		voice.Forward();
+	return true;
 }
 
 

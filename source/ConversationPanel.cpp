@@ -261,6 +261,13 @@ void ConversationPanel::UpdateTextDisplay()
 
 
 
+bool ConversationPanel::AcceptsInput() const
+{
+	return node >= 0 && choices.empty();
+}
+
+
+
 // Handle key presses.
 bool ConversationPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, bool isNewPress)
 {

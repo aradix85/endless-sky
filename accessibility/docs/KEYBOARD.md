@@ -12,7 +12,8 @@ No key needs a numeric keypad.
 
 These work on every screen unless noted. None of them replaces a game function.
 They can be changed in the file "accessibility keys.txt" in your Endless Sky
-configuration folder (see TROUBLESHOOTING.md).
+configuration folder (see TROUBLESHOOTING.md). The two brackets are commands of the game:
+change them in Preferences, Controls.
 
 ### Speech and help
 
@@ -22,8 +23,8 @@ configuration folder (see TROUBLESHOOTING.md).
 - Shift+F2: go back to the previous key.
 - Control+F2: load the complete key reference (screen, accessibility and game keys)
   into the review cursor.
-- Control+Page Up: repeat what was said last; press it again for what was said before that.
-- Control+Page Down: forward again.
+- [ (left bracket): repeat what was said last; press it again for what was said before that.
+- ] (right bracket): forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
   (all game messages including chatter).
 - Control+F10: audio cues on or off (beacon and damage sounds).
@@ -126,6 +127,10 @@ command, the game keeps its own "20 at a time": Control plus plus, minus, Backsp
 Delete in trading and hiring, and Control plus U, I or C in the shops.
 
 ## 2. Game keys (unchanged originals)
+
+These are the keys of the controls profile "Classic (Arrow Keys)". Unless you chose a
+profile yourself you have "Screen reader (WASD)", where W, A, S and D steer and F12 is
+fast forward: Control+F2 lists its keys. Preferences, Controls, E chooses another.
 
 ### Flight
 

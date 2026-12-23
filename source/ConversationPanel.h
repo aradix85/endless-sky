@@ -59,6 +59,8 @@ public:
 
 	virtual void UpdateTextDisplay() override;
 
+	virtual bool AcceptsInput() const override;
+
 
 protected:
 	// Event handlers.

@@ -1,0 +1,101 @@
+/* test_keys.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "es-test.hpp"
+
+// Include only the tested class's header.
+#include "../../../../source/layer/Keys.h"
+
+// ... and any system includes needed for the test file.
+#include "controls.h"
+
+#include <algorithm>
+#include <fstream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+
+namespace { // test namespace
+
+// #region mock data
+// Every command of a controls profile, with the number of its key.
+std::map<std::string, std::string> Profile(const std::string &name)
+{
+	std::map<std::string, std::string> profile;
+	std::ifstream file("../controls/" + name + ".txt");
+	for(std::string line; std::getline(file, line); )
+		if(const std::size_t end = line.rfind(' '); end != std::string::npos)
+			profile[line.substr(0, end)] = line.substr(end + 1);
+	return profile;
+}
+// #endregion mock data
+
+
+
+// #region unit tests
+TEST_CASE( "Our controls are those of the game with ours beside them, and fast forward moved", "[layer][keys]" ) {
+	const std::map<std::string, std::string> game = Profile("Modern (WASD)");
+	const std::map<std::string, std::string> ours = Profile(SCREEN_READER);
+	std::set<std::string> other;
+	for(const auto &[name, key] : ours)
+		if(!game.contains(name) || game.at(name) != key)
+			other.insert(name);
+	const std::set<std::string> expected = {
+		"\"Repeat what came after\"", "\"Repeat what was said\"", "\"Toggle fast-forward\""};
+	CHECK( other == expected );
+	CHECK( ours.size() == game.size() + 2 );
+}
+
+TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( !Command(SDLK_CAPSLOCK) );
+	CHECK( Command::FASTFORWARD.KeyName() == "F12" );
+	CHECK( !Command::FASTFORWARD.HasConflict() );
+}
+
+TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( Keys::AreAllSet() );
+	CHECK( Keys::Ours('[').Description() == "Repeat what was said" );
+	CHECK( Keys::Ours(']').Description() == "Repeat what came after" );
+	std::ostringstream texts;
+	texts << std::ifstream("../data/_ui/layer.txt").rdbuf();
+	for(const Command &command : {Keys::Ours('['), Keys::Ours(']')})
+	{
+		CHECK( !command.HasConflict() );
+		CHECK( texts.str().find("tip \"" + command.Description() + "\"") != std::string::npos );
+	}
+}
+
+TEST_CASE( "The game keeps its keys, and all of them in a profile without ours", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( !Keys::Ours('w') );
+	LoadControls("Modern (WASD)");
+	CHECK( !Keys::Ours('[') );
+	CHECK( !Keys::AreAllSet() );
+}
+
+TEST_CASE( "A key that is held with another, or changes the volume, does nothing by itself", "[layer][keys]" ) {
+	const auto aside = {SDLK_LSHIFT, SDLK_RCTRL, SDLK_LALT, SDLK_LGUI, SDLK_MUTE, SDLK_VOLUMEUP, SDLK_VOLUMEDOWN};
+	CHECK( std::ranges::all_of(aside, &Keys::IsAside) );
+	const auto others = {SDLK_RETURN, SDLK_UP, SDLK_F12, SDLK_a, SDLK_LEFTBRACKET};
+	CHECK( std::ranges::none_of(others, &Keys::IsAside) );
+}
+// #endregion unit tests
+
+
+
+} // test namespace

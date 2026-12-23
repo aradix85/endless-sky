@@ -19,6 +19,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Events.h"
 #include "Voice.h"
 
+#include "../SDL.h"
+
 
 
 // The one object that holds the parts of the layer, each with its own state.
@@ -27,7 +29,18 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // what belongs to nobody either: that is this object, and nothing else of ours.
 class Layer {
 public:
+	// Where a key is pressed: in a field it is typed, in flight it may be held to steer.
+	enum class Place {
+		SCREEN,
+		FIELD,
+		FLIGHT
+	};
+
+
+public:
 	static Layer &Get();
+	// A key was pressed, or goes on being held. Whether it was for the layer: then the game does not get it.
+	bool Press(SDL_Keycode key, bool isHeld, Place place);
 	// To be called every frame, once the panels have been stepped.
 	void Step(bool isPaused, bool isFastForward);
 

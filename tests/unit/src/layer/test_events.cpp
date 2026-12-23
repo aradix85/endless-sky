@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Events.h"
 
 // ... and any system includes needed for the test file.
+#include "controls.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/PlayerInfo.h"
 #include "../../../../source/image/SpriteLoadManager.h"
@@ -57,6 +58,7 @@ void Load(UniverseObjects &universe)
 TEST_CASE( "A pause and fast forward are said when they begin and when they end, each by itself", "[layer][events]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
+	LoadControls(SCREEN_READER);
 	Events events;
 	// Fast forward can be on from the start, but there are no sentences yet.
 	CHECK( events.Step(false, true).empty() );
@@ -66,6 +68,21 @@ TEST_CASE( "A pause and fast forward are said when they begin and when they end,
 	CHECK( events.Step(true, true) == Texts{"Paused."} );
 	CHECK( events.Step(true, false) == Texts{"Fast forward off."} );
 	CHECK( events.Step(false, false) == Texts{"Resumed."} );
+}
+
+TEST_CASE( "A controls profile that leaves out a command of ours is named, once", "[layer][events]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Events events;
+	LoadControls(SCREEN_READER);
+	CHECK( events.Step(false, false).empty() );
+	LoadControls("Modern (WASD)");
+	const Texts texts = events.Step(false, false);
+	REQUIRE( texts.size() == 1 );
+	CHECK( texts[0].find("\"Modern (WASD)\"") != std::string::npos );
+	CHECK( texts[0].find("\"Default: " + SCREEN_READER + "\"") != std::string::npos );
+	CHECK( events.Step(false, false).empty() );
 }
 // #endregion unit tests
 

@@ -247,7 +247,7 @@ protected:
 	int Width() const;
 	void DoCallback(bool isOk = true) const;
 	// Whether this dialog accepts typed input from the player.
-	virtual bool AcceptsInput() const;
+	virtual bool AcceptsInput() const override;
 	// Return true if the validation function passes when given the current input,
 	// or if there is no validation function.
 	bool ValidateInput() const;

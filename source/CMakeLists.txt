@@ -52,6 +52,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Capture.h
 	layer/Events.cpp
 	layer/Events.h
+	layer/Keys.cpp
+	layer/Keys.h
 	layer/Layer.cpp
 	layer/Layer.h
 	layer/Picture.h

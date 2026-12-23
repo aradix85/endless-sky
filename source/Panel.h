@@ -74,6 +74,8 @@ public:
 	// Return true if, when this panel is on the stack, no events should be
 	// passed to any panel under it. By default, all panels do this.
 	bool TrapAllEvents() const noexcept;
+	// Accessibility: whether what is typed now goes into a field.
+	virtual bool AcceptsInput() const { return false; }
 	// Check if this panel can be "interrupted" to return to the main menu.
 	bool IsInterruptible() const noexcept;
 

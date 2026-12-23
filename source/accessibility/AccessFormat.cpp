@@ -191,6 +191,11 @@ string AccessFormat::FriendlyKey(const string &keyName)
 {
 	if(keyName == "Return")
 		return "Enter";
+	// By itself NVDA leaves these signs out.
+	if(keyName == "[")
+		return "left bracket";
+	if(keyName == "]")
+		return "right bracket";
 	if(keyName.empty())
 		return "unassigned";
 	return keyName;
