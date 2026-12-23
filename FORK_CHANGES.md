@@ -8,8 +8,9 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **mod**: The one reader reads the planet, trading, the bank, hiring and the spaceport too. The planet is called by its name and its description waits
-  behind the period, where the crew salaries, the own income, the total per day, the numbers of the whole fleet, the credits and the date are said as well.
+- **mod**: When you land, the description of the planet is read after its name, and not again when you come back from trading or the bank.
+- **mod** 85aa3121: The one reader reads the planet, trading, the bank, hiring and the spaceport too. The planet is called by its name, and behind the
+  period the crew salaries, the own income, the total per day, the numbers of the whole fleet, the credits and the date are said as well.
 - **mod**: On the screens that the one reader reads, only what a key changed is said, such as the amount held, the free space and the credits, and a key that
   does nothing says so. What several goods bring no longer goes to the chosen one, and storing outfits is no longer "Sold for 0 credits".
 - **mod**: A key that opened a screen does nothing there as long as it is held; Enter held a little too long on "Trading" went on to buy.

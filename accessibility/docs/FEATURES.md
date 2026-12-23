@@ -56,8 +56,9 @@ idle, so it can safely read ship positions.
 
 ## Planets and services
 
-- Landing says the name of the planet and the first of its services; the arrows go through
-  the others. The period goes through the description, the system, the date and your credits.
+- Landing says the name of the planet, its description and the first of its services; the
+  arrows go through the others. The period goes through the description again, the system, the
+  date and your credits.
 - Spaceport description and news.
 - Trading: price, price level, profit or loss per ton, amount held; each purchase or sale
   says what changed: the amount held, the free space, your credits. A key that does nothing

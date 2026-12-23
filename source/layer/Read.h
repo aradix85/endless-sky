@@ -99,6 +99,8 @@ public:
 	std::vector<Thing> buttons;
 	// There is nothing on the screen itself but texts to read.
 	bool isText = false;
+	// The text that the screen is about, or nothing where it has a list or a table.
+	std::string about;
 	// First what else stands in the chosen row, then what the arrows, the title and the buttons do not say.
 	std::vector<Value> values;
 };

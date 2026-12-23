@@ -25,8 +25,8 @@ autopilot flies the ship when you press J (jump) or L (land).
 2. On a planet
 --------------
 
-When you land you hear the name of the planet and the first place. Up and Down
-arrows move through the places, Enter opens one. The letters work too:
+When you land you hear the name of the planet, its description and the first
+place; any key stops it. Up and Down arrows move through the places, Enter opens one. The letters work too:
 
   J  Job Board: jobs you can take. Up and Down choose a job, A accepts it.
      A job says where to go and what it pays.

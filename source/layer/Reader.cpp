@@ -223,6 +223,9 @@ string Reader::News(const Read &now, const State &state)
 		parts.push_back(state.page);
 	if(isNew || state.title != said.title)
 		parts.push_back(state.title);
+	// What the screen is about, such as the description of a planet: once, when the player comes there.
+	if(isNew && values.empty() && !now.isText)
+		parts.push_back(now.about);
 	const bool isOther = !isNew && (state.thing != said.thing
 		|| (isMoved && (state.chosen != said.chosen || now.place.y != height)));
 	if(isOther)

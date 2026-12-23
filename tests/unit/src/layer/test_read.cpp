@@ -334,6 +334,15 @@ TEST_CASE( "In a table without a chosen row the numbers have the names of their 
 	CHECK( values == crew );
 }
 
+TEST_CASE( "A screen is about its first text, but for one with a list or a table", "[layer][read]" ) {
+	CHECK( Read(Kept("planet", "opened"), Words).about.starts_with("New Boston is a completely unremarkable world") );
+	for(const std::string screen : {"trading", "bank", "hiring", "settings", "volumes"})
+	{
+		CAPTURE( screen );
+		CHECK( Read(Kept(screen, "opened"), Words).about.empty() );
+	}
+}
+
 TEST_CASE( "Labels alone in a row stand over their values", "[layer][read]" ) {
 	using Texts = std::vector<std::string>;
 	Picture picture;

@@ -286,6 +286,19 @@ TEST_CASE( "Of a screen with only texts the first is said, and the arrows take w
 	CHECK( Answered(reader, now, Read(port, Words, {&planet})) == "News: It is dry." );
 }
 
+TEST_CASE( "What a screen is about is said once, when the player comes there", "[layer][reader]" ) {
+	Picture planet;
+	planet.texts = {{0., 90., 1., "Most of the land is wet."}};
+	planet.buttons = {{{}, "_Trading", 't'}, {{}, "_Bank", 'b'}};
+	const Read now(planet, Words);
+	Reader reader;
+	reader.Open("New Boston");
+	CHECK( Shown(reader, now) == "New Boston. Most of the land is wet. Trading, T" );
+	CHECK( reader.Value(now, true) == "Most of the land is wet." );
+	reader.Open("New Boston");
+	CHECK( Shown(reader, now) == "New Boston. Trading, T" );
+}
+
 TEST_CASE( "What changes under a screen by itself is told in another way", "[layer][reader]" ) {
 	const Picture food = Goods("Food", "307", "1", "free: 45");
 	Picture flight;

@@ -519,6 +519,8 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 		if(const Picture::Text *name = NameOver(picture, bar))
 			said.push_back({name->x, name->y, 1., 1.});
 	AddLoose(values, picture, said, words);
+	if(!isList && title.empty() && columns.empty() && !values.empty())
+		about = values.front().text;
 	AddThings(picture, words);
 	for(const Picture *it : under)
 		AddUnder(*it, words);

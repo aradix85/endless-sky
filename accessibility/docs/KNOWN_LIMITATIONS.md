@@ -25,7 +25,8 @@ Screens
 - Some screens rely partly on the generic screen-text review (for example parts of
   player info and the logbook). Their content is complete but less
   structured.
-- The description of a planet waits behind the period, and so does that of a spaceport when
+- The description of a planet is read when you land; any key stops it, and the period reads it
+  again. That of a spaceport waits behind the period when
   there is news, which is read first.
 - The game's first-time help dialogs mention the mouse; keyboard equivalents exist and
   are listed by F2.
