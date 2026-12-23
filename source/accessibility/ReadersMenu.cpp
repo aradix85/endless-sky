@@ -281,6 +281,7 @@ namespace {
 				"X or Delete clears a key binding or puts a setting back to its default",
 				"E on the controls page chooses a set of keys", "N or Page Up and R or Page Down change page",
 				"On the audio page, Left and Right arrows change the selected volume",
+				"O on the plugins page opens the folder for plugins",
 				"B or Escape go back"};
 		}
 

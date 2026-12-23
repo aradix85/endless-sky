@@ -301,7 +301,7 @@ namespace {
 				"F finds a system or planet by name",
 				"Control plus arrows browse systems: route, nearby, missions, all known, and planets",
 				"Control plus Enter plans a route to the system under the review cursor",
-				"C sends your escorts to the selected system",
+				"C on the map of ports calls off the system your escorts were sent to",
 				"P ports, T stars, S shipyards, O outfitters and I missions map modes",
 				"In the shipyard and outfitter maps, Up and Down choose a ship or outfit and say where it is "
 					"sold, nearest first; then Left and Right go only through the systems that sell it and that "
@@ -450,8 +450,8 @@ namespace {
 					else
 						Say(Coloring());
 				});
-			else if(key == 'c')
-				Say("Escorts ordered to " + SystemName(AccessInspector::SelectedSystem(map)) + ".");
+			else if(key == 'c' && string(panel.AccessibilityId()) == "MapDetailPanel")
+				Say("Your escorts are no longer sent to a system.");
 		}
 
 		void BuildReview(vector<ReviewGroup> &groups) override

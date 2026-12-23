@@ -117,10 +117,11 @@ namespace {
 			else
 			{
 				keys.push_back("B buys the selected ship");
-				keys.push_back("S sells the selected ships of yours, R or U sells them but keeps their outfits in storage");
+				keys.push_back("S sells the selected ships of yours, U sells them but keeps their outfits in storage, "
+					"R rewires a locked ship, so that you can fly it");
 			}
 			keys.push_back("Hold Shift for 5 at a time or Alt for 500");
-			keys.push_back("Digits select escort groups; K parks or unparks escorts");
+			keys.push_back("Digits select escort groups; K parks or unparks escorts; M map of what is sold where");
 			keys.push_back("Control plus Left arrow goes to the review list Details of the selection, with the full "
 				"specifications");
 			keys.push_back("L, D or Escape leaves");

@@ -445,6 +445,10 @@ namespace {
 			bool restart = (top == helpPanel);
 			helpPanel = top;
 			helpKeys = reader ? reader->Keys() : vector<string>();
+			if(top && !top->AcceptsInput() && Keys::AreAllSet())
+				helpKeys.push_back(AccessFormat::FriendlyKey(Command::READ_BACK.KeyName()) + " repeats what was said, and "
+					+ "then what came before it; " + AccessFormat::FriendlyKey(Command::READ_FORWARD.KeyName())
+					+ " goes forward again");
 			helpKeys.push_back(AccessKeys::KeyName(AccessAction::KEY_REFERENCE)
 				+ " loads every key, including the accessibility and game keys, into the review list");
 			helpIndex = -1;

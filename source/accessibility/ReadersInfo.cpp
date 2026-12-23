@@ -95,7 +95,8 @@ namespace {
 				"While landed: K or Shift P parks or unparks the selected ships, A parks or unparks all ships, "
 					"C parks or unparks the ships in this system",
 				"V saves a sorted order as the fleet order",
-				"S or Enter open the ship information screen", "Page Up, Page Down, Home and End scroll",
+				"S or Enter open the ship information screen", "L logbook, M missions",
+				"Digits select a group of ships", "Page Up, Page Down, Home and End scroll",
 				"I, D or Escape close", "Control plus Down arrow reviews all the information on the screen"};
 		}
 

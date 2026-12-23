@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
+- **mod**: The help of each screen (F2) is laid beside what the game does. It names the brackets, says that C on the map calls off where the escorts
+  were sent, that R in the shipyard rewires a locked ship, and names some keys it left out.
 - **mod**: How to stop the ship, and how to call off a jump without a route, is said with the keys that are set. It still named the arrows, which
   steer no more since WASD is the default.
 - **mod** d4081654: The brackets repeat what was said and go forward again, in place of Control+Page Up and Control+Page Down. They are commands of the game,
