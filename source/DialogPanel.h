@@ -311,7 +311,7 @@ protected:
 	int activeButton;
 	bool isMission;
 	bool isOkDisabled;
-	bool isButtonThreeDisabled;
+	bool isButtonThreeDisabled = false;
 	bool allowsFastForward;
 	bool isWide;
 	int flickerTime = 0;

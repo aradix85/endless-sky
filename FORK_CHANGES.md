@@ -6,9 +6,13 @@ the help of an AI assistant.
 
 **mod**: the accessibility layer. **game**: a fault of the game itself. **tool**: nothing changes for a player.
 
+## 24 December 2026
+
+- **game**: The third button of a dialog, "Unset" at a game rule without a value and "Random" at the name of a ship, could be switched off by chance until something was typed.
+
 ## 23 December 2026
 
-- **mod**: The one reader reads conversations, dialogs and hails too. What is new in a story is read as before, but the period and the comma go through it one
+- **mod** 28b79ec2: The one reader reads conversations, dialogs and hails too. What is new in a story is read as before, but the period and the comma go through it one
   paragraph at a time, the answer you chose is not repeated, and the semicolon names every answer. In a dialog the arrows up and down go through the text.
 - **mod**: While you type, a button that becomes available says so, and the arrow up says what is typed so far. Moving a cursor through the
   field with the arrows is gone; the game itself only types at the end.
