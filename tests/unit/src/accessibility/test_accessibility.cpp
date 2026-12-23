@@ -17,9 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../../../../source/accessibility/AccessFlight.h"
 #include "../../../../source/accessibility/AccessFormat.h"
-#include "../../../../source/accessibility/AccessMissionHelper.h"
 #include "../../../../source/accessibility/AccessReaders.h"
-#include "../../../../source/SDL.h"
 #include "../../../../source/Angle.h"
 #include "../../../../source/Point.h"
 
@@ -124,19 +122,6 @@ TEST_CASE( "Speech text cleaning", "[accessibility][format]" ) {
 	CHECK( AccessFormat::Clean("") == "" );
 }
 
-TEST_CASE( "Text field echo", "[accessibility][text]" ) {
-	CHECK( AccessText::EchoEdit("Ad", "Ada") == "a" );
-	CHECK( AccessText::EchoEdit("Ada", "Ad") == "deleted a" );
-	CHECK( AccessText::EchoEdit("Ada", "Ada ") == "space" );
-	CHECK( AccessText::EchoEdit("Ada", "") == "cleared" );
-	CHECK( AccessText::EchoEdit("Ada", "Ada") == "" );
-	CHECK( AccessText::EchoEdit("", "pasted text") == "pasted text" );
-	CHECK( AccessText::EchoEdit("", "J") == "cap J" );
-	CHECK( AccessText::EchoEdit("J", "Jo") == "o" );
-	CHECK( AccessText::IsTypingKey('a') );
-	CHECK_FALSE( AccessText::IsTypingKey(0x40000052) );
-}
-
 TEST_CASE( "Paragraph splitting", "[accessibility][text]" ) {
 	std::vector<std::string> paragraphs = AccessText::Paragraphs("First.\n\n  \nSecond line\nThird");
 	REQUIRE( paragraphs.size() == 3 );
@@ -162,65 +147,3 @@ TEST_CASE( "Speed text", "[accessibility]" ) {
 	CHECK( AccessFlight::SpeedText(120., 300.) == "speed 120 of 300" );
 	CHECK( AccessFlight::SpeedText(299., 300.) == "speed 299, full speed" );
 }
-
-TEST_CASE( "Mission helper pages in plain words", "[accessibility]" ) {
-	std::string page = "data\\coalition\\coalition missions.txt | mission \"Heliarchs Buy Jump Drive Mission\"\n"
-		"starts at: landing\n"
-		"\tsource\n"
-		"\t\tgovernment \"Heliarch\"\n"
-		"\tpassengers 3 6\n"
-		"\tto offer\n"
-		"\t\tor\n"
-		"\t\t\thas \"Some Mission: done\"\n"
-		"\t\t\t\"combat rating\" >= 5\n"
-		"\t\tnot \"event: war\"\n"
-		"\t\trandom < 20\n"
-		"You have the following missions, events and conditions:";
-	CHECK( AccessMissionHelper::IsHelperText(page) );
-	CHECK( AccessMissionHelper::Readable(page) ==
-		"Mission: Heliarchs Buy Jump Drive Mission. In the file coalition missions.\n"
-		"Starts when you land.\n"
-		"Where it is offered:\n"
-		"Of the government Heliarch.\n"
-		"Needs 3 to 6 free bunks.\n"
-		"Conditions for it to be offered:\n"
-		"One of these:\n"
-		"Level 2, has mission Some Mission done.\n"
-		"Level 2, combat rating at least 5.\n"
-		"Does not have event war.\n"
-		"20 percent chance.\n"
-		"You have the following missions, events and conditions:" );
-	CHECK( AccessMissionHelper::Readable("has \"visited system: Sol\"") == "You have: visited the system Sol." );
-	CHECK( AccessMissionHelper::Readable("Just a normal paragraph.") == "Just a normal paragraph." );
-}
-
-TEST_CASE( "Text field caret editing", "[accessibility]" ) {
-	AccessTextField field;
-	std::string text = "Stra";
-	std::string speech;
-	// Left twice: on "r".
-	CHECK( field.PreKey(SDLK_LEFT, 0, text, speech) );
-	CHECK( speech == "a" );
-	CHECK( field.PreKey(SDLK_LEFT, 0, text, speech) );
-	CHECK( speech == "r" );
-	// The game types "a" at the end; it moves to the caret.
-	std::string before = text;
-	text += "a";
-	CHECK( field.PostKey(before, text) );
-	CHECK( text == "Stara" );
-	// Backspace removes the character before the caret.
-	CHECK( field.PreKey(SDLK_BACKSPACE, 0, text, speech) );
-	CHECK( text == "Stra" );
-	CHECK( speech == "deleted a" );
-	// Delete removes the one at the caret.
-	CHECK( field.PreKey(SDLK_DELETE, 0, text, speech) );
-	CHECK( text == "Sta" );
-	CHECK( field.PreKey(SDLK_HOME, 0, text, speech) );
-	CHECK( speech == "start, cap S" );
-	CHECK( field.PreKey(SDLK_END, 0, text, speech) );
-	// At the end, Backspace is left to the game.
-	CHECK_FALSE( field.PreKey(SDLK_BACKSPACE, 0, text, speech) );
-	CHECK( AccessText::EchoEdit("Sta", "Stxa") == "x" );
-	CHECK( AccessText::EchoEdit("Stxa", "Sta") == "deleted x" );
-}
-

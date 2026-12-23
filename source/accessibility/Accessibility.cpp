@@ -445,7 +445,7 @@ namespace {
 			bool restart = (top == helpPanel);
 			helpPanel = top;
 			helpKeys = reader ? reader->Keys() : vector<string>();
-			if(top && !top->AcceptsInput() && Keys::AreAllSet())
+			if(top && Keys::AreAllSet())
 				helpKeys.push_back(AccessFormat::FriendlyKey(Command::READ_BACK.KeyName()) + " repeats what was said, and "
 					+ "then what came before it; " + AccessFormat::FriendlyKey(Command::READ_FORWARD.KeyName())
 					+ " goes forward again");
@@ -1211,7 +1211,7 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	}
 	if(!event.key.repeat)
 		logKey(reader ? "passed to the game" : "passed to the game, no reader");
-	if(place == Layer::Place::SCREEN && top)
+	if(place != Layer::Place::FLIGHT && top)
 		Layer::Get().Passed(key, mod, top);
 	return false;
 }

@@ -232,12 +232,14 @@ void ConversationPanel::Draw()
 			if(isHovering && zone.Contains(hoverPoint))
 				choice = index;
 
+			const bool isActive = conversation.ChoiceIsActive(node, MapChoice(index));
 			if(index == choice)
-				FillShader::Fill(center + Point(-5, 0), size + Point(30, 0), selectionColor);
+				FillShader::Fill(center + Point(-5, 0), size + Point(30, 0),
+					isActive ? selectionColor : *GameData::Colors().Get("unavailable"));
 			AddZone(zone, [this, index](){ this->ClickChoice(index); });
 
 			font.Draw(label, point + Point(-15, 0), dim);
-			point = paragraph.Draw(point, conversation.ChoiceIsActive(node, MapChoice(index)) ? bright : dim);
+			point = paragraph.Draw(point, isActive ? bright : dim);
 
 			++index;
 		}

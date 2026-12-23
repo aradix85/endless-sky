@@ -31,6 +31,9 @@ interface "layer"
 # Behind the chosen pilot or start with which nobody can play: as every chosen row looks, but with a name of its own.
 color "locked" .1 .1 .1 0.
 
+# The same behind a chosen answer in a conversation that cannot be given.
+color "unavailable" .1 .1 .1 0.
+
 
 
 tip "Say where you are"
@@ -97,8 +100,23 @@ message "screen: HiringPanel"
 message "screen: SpaceportPanel"
 	text "Spaceport"
 
-# What stands over the list is its name.
+message "screen: ConversationPanel"
+	text "Conversation"
+
+message "screen: HailPanel"
+	text "Hail"
+
+# What stands over the list is its name; and that of the others is what they say or ask.
 message "screen: ListDialogPanel"
+	text ""
+
+message "screen: DialogPanel"
+	text ""
+
+message "screen: ShipNameDialogPanel"
+	text ""
+
+message "screen: OptionalInputDialogPanel"
 	text ""
 
 # After a key that changes nothing on the screen.
@@ -118,6 +136,20 @@ message "list: snapshots"
 # The one beside the list that the player is in.
 message "layer: other list"
 	text "another list: <list>"
+
+# Where something is typed, if the game has no name for it; and what stands there as long as that is nothing.
+message "layer: field"
+	text "Field:"
+
+message "layer: empty"
+	text "empty"
+
+# A sign that was typed or taken away, where a screen reader does not say what it is.
+message "layer: capital"
+	text "capital <letter>"
+
+message "layer: space"
+	text "space"
 
 # What Enter does with the chosen row; the game has its own words for that, such as "buy".
 message "layer: enter"
@@ -161,6 +193,9 @@ message "color: warning conflict"
 message "color: locked"
 	text "locked"
 
+message "color: unavailable"
+	text "unavailable"
+
 # These a screen reader leaves out when they stand alone. The game writes the first for what the player does not know yet.
 message "sign???"
 	text "unknown"
@@ -191,3 +226,36 @@ message "sign`"
 
 message "sign\"
 	text "backslash"
+
+message "sign!"
+	text "exclamation mark"
+
+message "sign?"
+	text "question mark"
+
+message `sign"`
+	text "quote"
+
+message "sign:"
+	text "colon"
+
+message "sign_"
+	text "underscore"
+
+message "sign("
+	text "left parenthesis"
+
+message "sign)"
+	text "right parenthesis"
+
+message "sign{"
+	text "left brace"
+
+message "sign}"
+	text "right brace"
+
+message "sign|"
+	text "bar"
+
+message "sign~"
+	text "tilde"

@@ -68,14 +68,14 @@ opened
 		text "D14-RN Shield Generator" -240 -240 0.5 1 0
 		text 1 -17 -240 0.75 1 0
 		text Power -240 -210 0.75 1 0
-		text "nGVF-BB Fuel Cell" -240 -190 0.5 1 0
+		text "LP036a Battery Pack" -240 -190 0.5 1 0
 		text 1 -17 -190 0.75 1 0
-		text "LP036a Battery Pack" -240 -170 0.5 1 0
+		text "nGVF-BB Fuel Cell" -240 -170 0.5 1 0
 		text 1 -17 -170 0.75 1 0
 		text Engines -240 -140 0.75 1 0
-		text "X1200 Ion Steering" -240 -120 0.5 1 0
+		text "X1700 Ion Thruster" -240 -120 0.5 1 0
 		text 1 -17 -120 0.75 1 0
-		text "X1700 Ion Thruster" -240 -100 0.5 1 0
+		text "X1200 Ion Steering" -240 -100 0.5 1 0
 		text 1 -17 -100 0.75 1 0
 		text [empty] 95 147 0.5 1 0
 		text Cargo 260 -280 0.75 1 0
@@ -178,9 +178,9 @@ down
 		text "nGVF-AA Fuel Cell" -240 -170 0.5 1 0
 		text 1 -17 -170 0.75 1 0
 		text Engines -240 -140 0.75 1 0
-		text "X2700 Ion Thruster" -240 -120 0.5 1 0
+		text "X2200 Ion Steering" -240 -120 0.5 1 0
 		text 1 -17 -120 0.75 1 0
-		text "X2200 Ion Steering" -240 -100 0.5 1 0
+		text "X2700 Ion Thruster" -240 -100 0.5 1 0
 		text 1 -17 -100 0.75 1 0
 		text [empty] 95 147 0.5 1 0
 		text Cargo 260 -280 0.75 1 0

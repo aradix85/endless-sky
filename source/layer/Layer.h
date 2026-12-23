@@ -75,7 +75,8 @@ public:
 
 
 private:
-	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them.
+	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
+	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
 	// Say what this command of ours asks of the screen.
 	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
@@ -89,6 +90,7 @@ public:
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
 	std::weak_ptr<const Panel> screen;
-	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use.
+	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use. So
+	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen.
 	const Panel *pressedOn = nullptr;
 };

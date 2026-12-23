@@ -22,9 +22,6 @@ opened
 		text _+ 880 436 0.75 1 1
 		text _- 842 436 0.75 1 1
 		text "" 0 -501 1 1 1
-		area -910 -550 100 1100 "logbook sidebar"
-		area -810 -550 400 1100 "logbook background"
-		area -811 -550 1 1100 "logbook line"
 		area -907 -441 96 27 "logbook line"
 		area -906 -440 96 25 "logbook background"
 		button _Done d 1 847 517 36 16 0
@@ -78,9 +75,6 @@ down
 		text _+ 880 436 0.75 1 1
 		text _- 842 436 0.75 1 1
 		text "" 0 -501 1 1 1
-		area -910 -550 100 1100 "logbook sidebar"
-		area -810 -550 400 1100 "logbook background"
-		area -811 -550 1 1100 "logbook line"
 		area -907 -541 96 27 "logbook line"
 		area -906 -540 96 25 "logbook background"
 		button _Done d 1 847 517 36 16 0

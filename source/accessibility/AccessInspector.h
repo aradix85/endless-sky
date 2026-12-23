@@ -17,11 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../AI.h"
 #include "../BoardingPanel.h"
-#include "../Conversation.h"
-#include "../ConversationPanel.h"
-#include "../DialogPanel.h"
 #include "../Engine.h"
-#include "../HailPanel.h"
 #include "../ItemInfoDisplay.h"
 #include "../LogbookPanel.h"
 #include "../MainPanel.h"
@@ -41,7 +37,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../ShipInfoPanel.h"
 #include "../ShipyardPanel.h"
 #include "../ShopPanel.h"
-#include "../TextArea.h"
 
 #include <list>
 #include <memory>
@@ -130,67 +125,6 @@ public:
 	static std::list<Mission>::const_iterator AvailableIt(const MissionPanel &p) { return p.availableIt; }
 	static std::list<Mission>::const_iterator AcceptedIt(const MissionPanel &p) { return p.acceptedIt; }
 	static bool CanAccept(const MissionPanel &p) { return p.CanAccept(); }
-
-	// Conversation.
-	static int Node(const ConversationPanel &p) { return p.node; }
-	static int Choice(const ConversationPanel &p) { return p.choice; }
-	static size_t TextCount(const ConversationPanel &p) { return p.text.size(); }
-	static std::vector<std::string> Texts(const ConversationPanel &p)
-	{
-		std::vector<std::string> result;
-		for(const auto &paragraph : p.text)
-			result.push_back(paragraph.Text());
-		return result;
-	}
-	static std::vector<std::string> Choices(const ConversationPanel &p)
-	{
-		std::vector<std::string> result;
-		for(const auto &it : p.choices)
-			result.push_back(it.first.Text());
-		return result;
-	}
-	static bool ChoiceIsActive(const ConversationPanel &p, int index)
-	{
-		if(index < 0 || index >= static_cast<int>(p.choices.size()))
-			return false;
-		return p.conversation.ChoiceIsActive(p.node, p.MapChoice(index));
-	}
-	static const std::string &FirstName(const ConversationPanel &p) { return p.firstName; }
-	// Change the first (0) or last (1) name being entered.
-	static void SetName(ConversationPanel &p, int which, const std::string &value)
-	{
-		(which ? p.lastName : p.firstName) = value;
-	}
-	static const std::string &LastName(const ConversationPanel &p) { return p.lastName; }
-	static int NameChoice(const ConversationPanel &p) { return p.choice; }
-
-	// Dialog.
-	static std::string Message(const DialogPanel &p) { return p.text ? p.text->GetText() : std::string(); }
-	static const std::string &Input(const DialogPanel &p) { return p.input; }
-	// Fill in the text field as if typed, and refresh whether OK is allowed.
-	static void SetInput(DialogPanel &p, const std::string &value)
-	{
-		p.input = value;
-		p.isOkDisabled = !p.ValidateInput();
-	}
-	static void SetActiveButton(DialogPanel &p, int button) { p.activeButton = button; }
-	static bool AcceptsInput(const DialogPanel &p) { return p.AcceptsInput(); }
-	static int ActiveButton(const DialogPanel &p) { return p.activeButton; }
-	static int NumButtons(const DialogPanel &p) { return p.numButtons; }
-	static const std::string &OkText(const DialogPanel &p) { return p.okText; }
-	static const std::string &CancelText(const DialogPanel &p) { return p.cancelText; }
-	static const std::string &ThirdText(const DialogPanel &p) { return p.buttonThree.buttonLabel; }
-	static char ThirdKey(const DialogPanel &p) { return static_cast<char>(p.buttonThree.buttonKey); }
-	static bool IsOkDisabled(const DialogPanel &p) { return p.isOkDisabled; }
-	static bool IsThirdDisabled(const DialogPanel &p) { return p.isButtonThreeDisabled; }
-	static bool IsMission(const DialogPanel &p) { return p.isMission; }
-	static bool CanCancel(const DialogPanel &p) { return p.canCancel; }
-	static bool HasSystem(const DialogPanel &p) { return p.system && p.player; }
-	static bool IsNumeric(const DialogPanel &p) { return p.intFun || p.doubleFun; }
-
-	// Hail.
-	static std::string HailMessage(const HailPanel &p) { return p.message ? p.message->GetText() : std::string(); }
-	static const std::string &HailHeader(const HailPanel &p) { return p.header; }
 
 	// Shops.
 	static const Ship *SelectedShip(const ShopPanel &p) { return p.selectedShip; }

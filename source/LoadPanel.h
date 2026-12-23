@@ -68,7 +68,7 @@ private:
 	// Load snapshot callback.
 	void LoadCallback();
 	// Delete callbacks.
-	void DeletePilot(const std::string &);
+	void DeletePilot();
 	void DeleteSave();
 
 

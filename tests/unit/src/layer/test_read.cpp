@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace { // test namespace
@@ -49,17 +50,71 @@ std::string Chosen(const std::string &screen, const std::string &moment)
 	return (read.title.empty() ? std::string() : read.title + " / ") + read.row;
 }
 
-template<class It>
-std::vector<std::string> Said(const std::vector<It> &things)
+template<class Things>
+std::vector<std::string> Said(const Things &things)
 {
-	std::vector<std::string> texts(things.size());
-	std::ranges::transform(things, texts.begin(), &It::text);
+	std::vector<std::string> texts;
+	texts.reserve(things.size());
+	for(const auto &thing : things)
+		texts.push_back(thing.text);
 	return texts;
 }
 
 std::vector<std::string> Values(const std::string &screen, const std::string &moment = "opened")
 {
 	return Said(Read(Kept(screen, moment), Words).values);
+}
+
+// What the screen is about.
+std::vector<std::string> About(const Read &read)
+{
+	std::vector<Read::Value> about = read.values;
+	erase_if(about, [](const Read::Value &value) { return !value.isAbout; });
+	return Said(about);
+}
+
+// A conversation as the game draws it: the story, and under it the answers, of which the first is chosen.
+Picture Conversation(const std::vector<std::string> &story, const std::vector<std::string> &answers)
+{
+	Picture picture;
+	double y = 0.;
+	for(const std::string &text : story)
+		picture.texts.push_back({20., y += 100., .5, text});
+	for(std::size_t i = 0; i < answers.size(); ++i)
+	{
+		// Each is a line higher than the one before it.
+		y += 100. + 20. * static_cast<double>(i);
+		picture.texts.push_back({5., y, .25, std::to_string(i + 1) + ':'});
+		picture.texts.push_back({20., y, .75, answers[i]});
+		if(!i)
+			picture.areas.push_back({{0., y - 3., 570., 25.}, "faint"});
+	}
+	return picture;
+}
+
+// Under a story the player gives a name, and this is what was typed so far. The caret stands in the first field.
+Picture Names(const std::string &first, const std::string &last)
+{
+	Picture picture = Conversation({"Who are you?\n"}, {});
+	picture.texts.push_back({60., 200., .25, "First name:"});
+	picture.texts.push_back({290., 200., .25, "Last name:"});
+	picture.texts.push_back({535., 200., .75, "[ok]"});
+	if(!first.empty())
+		picture.texts.push_back({140., 200., .75, first});
+	if(!last.empty())
+		picture.texts.push_back({370., 200., .5, last});
+	picture.areas = {{{135., 197., 150., 20.}, "faint"}, {{365., 197., 150., 20.}, "dark"},
+		{{180., 199., 1., 16.}, "dim"}};
+	return picture;
+}
+
+// The question for the name of a ship, with this typed so far.
+Read Naming(const std::string &typed)
+{
+	Picture picture = Kept("name of a ship", "opened");
+	if(!typed.empty())
+		picture.texts.push_back({-110., 12., .75, typed});
+	return {picture, Words};
 }
 
 // The pilots and their saved games, with the pilots as the list that the arrows go through.
@@ -345,7 +400,7 @@ TEST_CASE( "A row and a value have the place where they begin, or that of the pi
 TEST_CASE( "At the main menu the pilot comes first, and all of the credits last", "[layer][read]" ) {
 	const Read menu(Kept("main menu", "opened"), Words);
 	const std::vector<std::string> values = Said(menu.values);
-	CHECK( menu.about == "pilot: Rich Test" );
+	CHECK( About(menu) == std::vector<std::string>{"pilot: Rich Test"} );
 	REQUIRE( values.size() == 8 );
 	CHECK( values[6] == "playtime: 0s" );
 	CHECK( values[7].starts_with("Welcome to Endless Sky! version") );
@@ -443,11 +498,13 @@ TEST_CASE( "In a table without a chosen row the numbers have the names of their 
 }
 
 TEST_CASE( "A screen is about its first text, but for one with a list or a table", "[layer][read]" ) {
-	CHECK( Read(Kept("planet", "opened"), Words).about.starts_with("New Boston is a completely unremarkable world") );
+	const std::vector<std::string> planet = About(Read(Kept("planet", "opened"), Words));
+	REQUIRE( planet.size() == 1 );
+	CHECK( planet.front().starts_with("New Boston is a completely unremarkable world") );
 	for(const std::string screen : {"trading", "bank", "hiring", "settings", "volumes"})
 	{
 		CAPTURE( screen );
-		CHECK( Read(Kept(screen, "opened"), Words).about.empty() );
+		CHECK( About(Read(Kept(screen, "opened"), Words)).empty() );
 	}
 }
 
@@ -533,14 +590,92 @@ TEST_CASE( "A value has the name of its column or its label, and a number where 
 	CHECK( Named("free:", 0) == "free: 45" );
 }
 
-TEST_CASE( "The end of a line is heard as the end of a sentence", "[layer][read]" ) {
-	Picture picture;
-	// But it goes on if the next line does.
-	picture.texts = {{0., 0., 1., "This makes\r\nso much possible\r\n  tibetiroka\r\n"}};
-	CHECK( Said(Read(picture, Words).values) == std::vector<std::string>{"This makes so much possible. tibetiroka."} );
-	picture.texts = {{0., 0., 1., "Version: 1.2 \nAuthors: Ann, Bob\r\nRequires:\n  - Another\n\n\tDoes nothing!\n"}};
-	const std::string said = "Version: 1.2. Authors: Ann, Bob. Requires: - Another. Does nothing!";
-	CHECK( Said(Read(picture, Words).values) == std::vector<std::string>{said} );
+TEST_CASE( "Each line is a paragraph, but where there are blank lines those stand between them", "[layer][read]" ) {
+	CHECK( Read::Plain("\tIt _rains.\n\tYou  wait.\n") == "It rains.\nYou wait." );
+	// A line that goes on is no other one.
+	const std::string author = "This makes\r\nso much possible\r\n  tibetiroka\r\n";
+	CHECK( Read::Plain(author) == "This makes so much possible\ntibetiroka" );
+	const std::string plugin = "\n \nVersion: 1.2 \nAuthors: Ann, Bob\r\nRequires:\n  - Another\n\t\n\n"
+		"\tDoes nothing!\n\n";
+	CHECK( Read::Plain(plugin) == "Version: 1.2. Authors: Ann, Bob. Requires: - Another\nDoes nothing!" );
+	CHECK( Read::Plain("Sold\n\nand bought") == "Sold and bought" );
+	CHECK( Read::Plain(" \n\n").empty() );
+	CHECK( Read::Paragraphs("One.\nTwo.") == std::vector<std::string>{"One.", "Two."} );
+	CHECK( Read::Paragraphs("").empty() );
+}
+
+TEST_CASE( "A conversation is about its story, and the arrows go through the answers", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	Picture picture = Conversation({"\tIt rains.\n\tYou wait for:\n", "\tA man comes.\n"}, {"\t\"Hello.\"\n", "\tLeave.\n",
+		"\tLeave him and never come back.\n"});
+	const Read read(picture, Words);
+	CHECK( read.isList );
+	CHECK( read.row == "1: \"Hello.\"" );
+	CHECK( About(read) == Texts{"It rains.\nYou wait for:", "A man comes."} );
+	CHECK( Said(read.values) == About(read) );
+	CHECK( read.values.front().name.empty() );
+	// All that can be answered.
+	CHECK( read.uses == Texts{"2: Leave.", "3: Leave him and never come back."} );
+	// One that cannot be given is only darker.
+	picture.areas.front().color = "unavailable";
+	CHECK( Read(picture, Words).row == "1: \"Hello.\", unavailable" );
+}
+
+TEST_CASE( "At the end of a conversation Enter does what stands there", "[layer][read]" ) {
+	Picture picture = Conversation({"\tHe goes.\n", "\tYou too.\n"}, {});
+	picture.texts.push_back({500., 300., .75, "[done]"});
+	const Read read(picture, Words);
+	CHECK_FALSE( read.isList );
+	CHECK( read.row == "done, Enter" );
+	CHECK( read.uses.empty() );
+	CHECK( About(read) == std::vector<std::string>{"He goes.", "You too."} );
+	CHECK( Said(read.values) == About(read) );
+}
+
+TEST_CASE( "What is typed stands where the caret is", "[layer][read]" ) {
+	const Read empty = Naming("");
+	CHECK( empty.input == "" );
+	CHECK( empty.row == "Field: empty" );
+	CHECK( empty.button == "Buy" );
+	CHECK_FALSE( empty.isList );
+	// The game goes through the buttons itself.
+	CHECK( empty.Things().empty() );
+	CHECK( empty.buttons.size() == 3 );
+	CHECK( About(empty).front().starts_with("Enter a name for your brand new Shuttle!") );
+	const Read ship = Naming("The Rich");
+	CHECK( ship.input == "The Rich" );
+	CHECK( ship.row == "Field: The Rich" );
+	CHECK( Said(ship.values) == Said(empty.values) );
+	CHECK_FALSE( Read(Kept("sets of keys", "opened"), Words).input );
+}
+
+TEST_CASE( "The last sign that was typed has a name, also where a screen reader leaves it out", "[layer][read]" ) {
+	for(const auto &[text, sign] : {std::pair("h", "h"), std::pair("The R", "capital R"), std::pair("The ", "space"),
+			std::pair("Mr.", "period"), std::pair("Go!", "exclamation mark"), std::pair("No 1", "1")})
+		CHECK( Naming(text).sign == sign );
+}
+
+TEST_CASE( "Of two fields the one with the caret is the row, and each has its name", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read none(Names("", ""), Words);
+	CHECK( none.row == "First name: empty" );
+	CHECK( none.uses == Texts{"ok, Enter"} );
+	CHECK( About(none) == Texts{"Who are you?"} );
+	Picture both = Names("Ann", "Smith");
+	CHECK( Read(both, Words).row == "First name: Ann" );
+	CHECK( Said(Read(both, Words).values) == Texts{"Who are you?", "Last name: Smith"} );
+	both.areas.back().x = 400.;
+	CHECK( Read(both, Words).row == "Last name: Smith" );
+	CHECK( Said(Read(both, Words).values) == Texts{"Who are you?", "First name: Ann"} );
+}
+
+TEST_CASE( "What a planet or a ship answers is what the screen is about", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read planet(Kept("hailing a planet", "opened"), Words);
+	CHECK( About(planet) == Texts{"Republic planet \"New Boston\": You are cleared to land, Calico Doubt."} );
+	CHECK( Said(planet.Things()) == Texts{"Done, D", "Pay Landing Fee, P, unavailable", "Demand Tribute, T"} );
+	const Read ship(Kept("hailing a ship", "opened"), Words);
+	CHECK( Said(ship.Things()) == Texts{"Done, D", "Ask For Help, H, unavailable"} );
 }
 
 TEST_CASE( "Two things at the same height are told apart by their labels", "[layer][read]" ) {

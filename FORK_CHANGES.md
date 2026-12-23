@@ -8,7 +8,14 @@ the help of an AI assistant.
 
 ## 23 December 2026
 
-- **game**: To demand tribute, to leave game rules that will be locked and to clear the message log the game asks first, and now "Cancel" is chosen there as it
+- **mod**: The one reader reads conversations, dialogs and hails too. What is new in a story is read as before, but the period and the comma go through it one
+  paragraph at a time, the answer you chose is not repeated, and the semicolon names every answer. In a dialog the arrows up and down go through the text.
+- **mod**: While you type, a button that becomes available says so, and the arrow up says what is typed so far. Moving a cursor through the
+  field with the arrows is gone; the game itself only types at the end.
+- **mod**: Enter works once, however long it is held; it cut off the story of a conversation, and could go on to a button that was not read yet.
+- **mod**: To delete a pilot no name is typed any more: the question starts on "Cancel", and the arrow to the right goes to "OK".
+- **mod**: The support for the pages of the plugin mission.helper is gone.
+- **game** f3ebc684: To demand tribute, to leave game rules that will be locked and to clear the message log the game asks first, and now "Cancel" is chosen there as it
   opens. No button was, though it was said that "OK" was, and Enter did nothing.
 - **game**: Enter loads the chosen saved game. The letter does nothing any more where the button is unavailable, for a pilot without a saved game.
 - **game**: The list of pilots opens where the chosen pilot is, and after deleting a saved game the chosen one is in view; with more than 14 it could be out of sight.

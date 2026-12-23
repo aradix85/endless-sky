@@ -25,8 +25,8 @@ idle, so it can safely read ship positions.
 - Opening a screen announces its name, what is selected and its options with their keys
   (taken from the game's interface definitions, so they match exactly what is drawn).
 - F2 describes the screen; each further press reads one of its keys, Shift+F2 goes back.
-  In the menus, the preferences, the gamerules and on a planet the semicolon says it all at once, the period and
-  the comma go through the values one at a time, and the apostrophe says what the game
+  In the menus, the preferences, the gamerules, on a planet, in dialogs, hails and conversations the semicolon says it
+  all at once, the period and the comma go through the values one at a time, and the apostrophe says what the game
   explains of what was said last.
 - The review cursor lists the screen's items; the default for any screen is the text the
   game draws (from the game's text renderer, not OCR) plus its buttons, so even screens
@@ -46,15 +46,12 @@ idle, so it can safely read ship positions.
 
 ## Dialogs and conversations
 
-- Dialog text, text fields (with typing echo), buttons and the selected button.
-- Mission offers announce accept and decline keys.
-- Conversations: new text is read automatically, followed by the responses; Up and Down
-  read each response and say if it is unavailable; Page Up and Page Down re-read
-  paragraphs; the review cursor holds the latest text line by line, the whole
-  conversation and the responses.
-- Mission helper plugins: their pages of mission conditions, written in data-file syntax,
-  are put into plain words, one line per condition.
-- Hails: the ship or planet's reply is read whenever it changes.
+- Dialogs: the text, what is typed in the field, and the button that Enter presses. A button that becomes available
+  while you type, or stops being so, is said.
+- Conversations: new text is read automatically, followed by the chosen response; Up and Down
+  go through the responses and say if one is unavailable; the period and the comma go through
+  the text one paragraph at a time, from the first new one.
+- Hails: the ship or planet's reply is read whenever it changes, and the arrows go through what you can do.
 
 ## Planets and services
 

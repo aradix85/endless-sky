@@ -107,10 +107,10 @@ bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
 
 bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui)
 {
-	if(isHeld && panel != pressedOn)
+	if(isHeld && (panel != pressedOn || Keys::WayOf(key, mod) == Keys::Way::ENTER))
 		return true;
 	pressedOn = panel;
-	const optional<Read> now = place == Place::SCREEN && panel && Reads(*panel) ? Now(capture, panel) : nullopt;
+	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(capture, panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key);
 	const bool isOfScreen = !command.Has(Command::READ_BACK) && !command.Has(Command::READ_FORWARD);
 	if(!command || (isOfScreen && !now))
@@ -149,8 +149,9 @@ bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui)
 
 	Reader &reader = readers[screen];
 	const Read::Thing *thing = reader.At(*now);
-	if(way == Keys::Way::UP || way == Keys::Way::DOWN)
-		Say(reader.Go(*now, way == Keys::Way::DOWN));
+	const bool isForward = way == Keys::Way::DOWN;
+	if(isForward || way == Keys::Way::UP)
+		Say(now->Things().empty() ? reader.Value(*now, isForward) : reader.Go(*now, isForward));
 	else if(thing && way == Keys::Way::ENTER && thing->key)
 	{
 		Passed(thing->key, KMOD_NONE, panel);
@@ -175,11 +176,17 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, const Panel *panel)
 		readers[screen].Move();
 		return;
 	}
+	const string nothing = Keys::IsOfGame(key, mod) ? string() : Words("layer: nothing", {});
+	// In a dialog Enter is for the button that is chosen.
+	if(Keys::WayOf(key, mod) == Keys::Way::ENTER && !now->button.empty())
+	{
+		readers[screen].Ask(now->button);
+		return;
+	}
 	// Shift is only for a button that wants it.
 	auto it = ranges::find(now->buttons, Keys::Typed(key, mod), &Read::Thing::key);
 	if(it == now->buttons.end())
 		it = ranges::find(now->buttons, key, &Read::Thing::key);
-	const string nothing = Keys::IsOfGame(key, mod) ? string() : Words("layer: nothing", {});
 	readers[screen].Ask(it == now->buttons.end() || it->isActive ? nothing : it->text);
 }
 
@@ -222,7 +229,8 @@ void Layer::Return()
 
 void Layer::Say(const string &text)
 {
-	voice.Say(Read::Named(text, Words));
+	for(const string &paragraph : Read::Paragraphs(text))
+		voice.Say(Read::Named(paragraph, Words));
 }
 
 

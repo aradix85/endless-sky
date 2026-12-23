@@ -136,31 +136,31 @@ opened
 		sprite ui/zoom 820 420 90 50
 down
 	panel MissionPanel
-		text Achernar 130 -95 0.30000001 1 0
-		text Adhara -446 -449 0.30000001 1 0
-		text "Al Dhanab" 46 -42 0.30000001 1 0
-		text Albireo -47 254 0.30000001 1 0
-		text Algorel -408 -104 0.30000001 1 0
-		text Alioth -397 66 0.30000001 1 0
-		text Alniyat -468 252 0.30000001 1 0
-		text Alphecca -323 59 0.30000001 1 0
-		text Ankaa -7 -149 0.30000001 1 0
-		text Arcturus -366 -23 0.30000001 1 0
-		text Cebalrai -238 33 0.30000001 1 0
-		text "Delta Capricorni" -62 -47 0.30000001 1 0
-		text "Delta Velorum" -517 -159 0.30000001 1 0
-		text Diphda -39 -188 0.30000001 1 0
-		text Dschubba -375 252 0.30000001 1 0
-		text Holeb -367 38 0.30000001 1 0
-		text Izar -561 -18 0.30000001 1 0
-		text Merak -330 -189 0.30000001 1 0
-		text Mirach 57 1 0.30000001 1 0
-		text Pollux -242 -245 0.30000001 1 0
-		text Rutilicus -312 24 0.60000002 1 0
-		text Sarin -447 44 0.30000001 1 0
-		text Schedar 130 -20 0.60000002 1 0
-		text Talita -296 -275 0.30000001 1 0
-		text Zosma -417 -372 0.30000001 1 0
+		text Achernar 161 -98 0.30000001 1 0
+		text Adhara -415 -452 0.30000001 1 0
+		text "Al Dhanab" 77 -45 0.30000001 1 0
+		text Albireo -16 251 0.30000001 1 0
+		text Algorel -377 -107 0.30000001 1 0
+		text Alioth -366 63 0.30000001 1 0
+		text Alniyat -437 249 0.30000001 1 0
+		text Alphecca -292 56 0.30000001 1 0
+		text Ankaa 24 -152 0.30000001 1 0
+		text Arcturus -335 -26 0.30000001 1 0
+		text Cebalrai -207 30 0.30000001 1 0
+		text "Delta Capricorni" -31 -50 0.30000001 1 0
+		text "Delta Velorum" -486 -162 0.30000001 1 0
+		text Diphda -8 -191 0.30000001 1 0
+		text Dschubba -344 249 0.30000001 1 0
+		text Holeb -336 35 0.30000001 1 0
+		text Izar -530 -21 0.30000001 1 0
+		text Merak -299 -192 0.30000001 1 0
+		text Mirach 88 -2 0.30000001 1 0
+		text Pollux -211 -248 0.30000001 1 0
+		text Rutilicus -281 21 0.60000002 1 0
+		text Sarin -416 41 0.30000001 1 0
+		text Schedar 161 -23 0.60000002 1 0
+		text Talita -265 -278 0.30000001 1 0
+		text Zosma -386 -375 0.30000001 1 0
 		text "Missions available here:" -900 -538 0.75 1 0
 		text "Bulk delivery to Amazon" -900 -513 0.75 1 0
 		text "Bulk delivery to Bounty" -900 -493 0.25 1 0
@@ -232,17 +232,17 @@ down
 		button _Find f 1 851 477 28 16 0
 		button _+ + 1 879.5 436 11 18 0
 		button _- - 1 841.5 436 7 18 0
-		sprite "ui/milky way" -1718.8256 -2267.3612 4096 4096
-		sprite "ui/patir cluster" 9872.1744 -867.36125 780 780
-		sprite label/core -94.825625 -197.36125 352 172
-		sprite label/deep -481.82562 -724.36125 82 366
-		sprite "label/dirt belt" -515.82562 -194.36125 436 426
-		sprite label/earth -310.82562 -172.36125 216 50
-		sprite label/north -301.82562 -673.36125 390 200
-		sprite label/paradise -293.82562 -509.36125 332 264
-		sprite label/rim -671.82562 -119.36125 222 286
-		sprite label/south -569.82562 225.63875 442 68
-		sprite ui/pleiades 9992.1744 6558.6388 450 400
+		sprite "ui/milky way" -1687.7475 -2270.455 4096 4096
+		sprite "ui/patir cluster" 9903.2525 -870.455 780 780
+		sprite label/core -63.7475 -200.455 352 172
+		sprite label/deep -450.7475 -727.455 82 366
+		sprite "label/dirt belt" -484.7475 -197.455 436 426
+		sprite label/earth -279.7475 -175.455 216 50
+		sprite label/north -270.7475 -676.455 390 200
+		sprite label/paradise -262.7475 -512.455 332 264
+		sprite label/rim -640.7475 -122.455 222 286
+		sprite label/south -538.7475 222.545 442 68
+		sprite ui/pleiades 10023.253 6555.545 450 400
 		sprite "ui/bottom edge" -930 10 320 30
 		sprite "ui/left edge" -940 -990 30 1000
 		sprite "ui/right edge" -630 -990 30 1000

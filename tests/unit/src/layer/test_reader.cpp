@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace { // test namespace
@@ -97,6 +98,35 @@ Picture Goods(const std::string &name, const std::string &price, const std::stri
 		{100., 30., 1., price}, {200., 30., 1., hold}, {400., 0., 1., beside}, {400., 90., 1., below}};
 	erase_if(picture.texts, [](const Picture::Text &text) { return text.text.empty(); });
 	picture.areas = {{{0., 20., 300., 1.}, "medium"}, {{0., 28., 300., 20.}, "faint"}};
+	return picture;
+}
+// A question with a field, in which this was typed, and the buttons of a dialog.
+Picture Question(const std::string &typed, bool isRight)
+{
+	Picture picture;
+	picture.texts = {{0., 0., .5, "Which one?\nType its name.\n"}};
+	if(!typed.empty())
+		picture.texts.push_back({5., 60., .75, typed});
+	picture.areas = {{{0., 58., 230., 20.}, "faint"}, {{100., 60., 1., 16.}, "medium"}};
+	picture.buttons = {{{}, "OK", '\0', isRight, true}, {{}, "Cancel"}};
+	return picture;
+}
+
+// A story with the answers under it; the first is chosen, or this one.
+Picture Story(const std::vector<std::string> &story, const std::vector<std::string> &answers, std::size_t chosen = 0)
+{
+	Picture picture;
+	double y = 0.;
+	for(const std::string &text : story)
+		picture.texts.push_back({20., y += 100., .5, text});
+	for(std::size_t i = 0; i < answers.size(); ++i)
+	{
+		y += 25.;
+		picture.texts.push_back({5., y, .25, std::to_string(i + 1) + ':'});
+		picture.texts.push_back({20., y, .75, answers[i]});
+		if(i == chosen)
+			picture.areas = {{{0., y - 3., 570., 25.}, "faint"}};
+	}
 	return picture;
 }
 // #endregion mock data
@@ -279,6 +309,9 @@ TEST_CASE( "Of a screen with only texts the first is said, and the arrows take w
 	Reader reader;
 	reader.Open("Spaceport");
 	CHECK( Shown(reader, now) == "Spaceport. News: It rains." );
+	// The quote explains it, for nothing is chosen here.
+	CHECK( reader.Place(now) == &now.values.front().place );
+	CHECK( reader.Value(now, true) == "News: It rains." );
 	CHECK( reader.Value(now, true) == "A large tent." );
 	CHECK( reader.Where(now) == "Spaceport. Trading, T. Bank, B" );
 	CHECK( reader.Go(now, true) == "Trading, T" );
@@ -294,10 +327,166 @@ TEST_CASE( "What a screen is about is said once, when the player comes there", "
 	const Read now(planet, Words);
 	Reader reader;
 	reader.Open("New Boston");
-	CHECK( Shown(reader, now) == "New Boston. Most of the land is wet. Trading, T" );
+	CHECK( Shown(reader, now) == "New Boston. Most of the land is wet.\nTrading, T" );
 	CHECK( reader.Value(now, true) == "Most of the land is wet." );
+	CHECK( reader.Value(now, false) == "Trading, T" );
 	reader.Open("New Boston");
 	CHECK( Shown(reader, now) == "New Boston. Trading, T" );
+}
+
+TEST_CASE( "A story is said whole, and the values go through its paragraphs", "[layer][reader]" ) {
+	const std::string first = "It rains.\nYou wait.\n";
+	const Picture picture = Story({first}, {"Wait.", "Leave."});
+	const Read now(picture, Words);
+	Reader reader;
+	reader.Open("Conversation");
+	CHECK( Shown(reader, now) == "Conversation. It rains.\nYou wait.\n1: Wait." );
+	CHECK( reader.Where(now) == "Conversation. 1: Wait. 2: Leave." );
+	CHECK( reader.Value(now, true) == "It rains." );
+	CHECK( reader.Value(now, true) == "You wait." );
+	CHECK( reader.Value(now, true).empty() );
+	CHECK( reader.Value(now, false) == "It rains." );
+	CHECK( reader.Value(now, false) == "1: Wait." );
+	CHECK( reader.Value(now, false).empty() );
+	CHECK( reader.Value(now, true) == "It rains." );
+	// Another answer is said whole, and the place in the story stays.
+	reader.Move();
+	CHECK( Shown(reader, Story({first}, {"Wait.", "Leave."}, 1)) == "2: Leave." );
+	CHECK( reader.Value(now, true) == "You wait." );
+	// When the map has been open it is not told again.
+	reader.Open("Conversation");
+	CHECK( Shown(reader, now) == "Conversation. 1: Wait." );
+}
+
+TEST_CASE( "A text that has become shorter is gone back through from its end", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	CHECK( Last(reader, Goods("Food", "307", "1", "One.\nTwo.\nThree.")) == "Three." );
+	const Read now(Goods("Food", "307", "1", "One.\nTwo."), Words);
+	CHECK( reader.Value(now, false) == "One." );
+	CHECK( reader.Value(now, false) == "In Hold 1" );
+}
+
+TEST_CASE( "After an answer the story goes on, without that answer", "[layer][reader]" ) {
+	const Picture before = Story({"It rains."}, {"Wait.", "Leave."});
+	Reader reader;
+	reader.Open("Conversation");
+	Shown(reader, before);
+	const Picture after = Story({"It rains.", "Wait.", "You wait.\nNobody comes."}, {"Wait.", "Leave."});
+	CHECK( Answered(reader, before, after) == "You wait.\nNobody comes.\n1: Wait." );
+	const Read now(after, Words);
+	CHECK( reader.Value(now, true) == "You wait." );
+	CHECK( reader.Value(now, true) == "Nobody comes." );
+	CHECK( reader.Value(now, true).empty() );
+	for(const std::string text : {"You wait.", "Wait.", "It rains.", "1: Wait."})
+		CHECK( reader.Value(now, false) == text );
+}
+
+TEST_CASE( "What is said once more in a story is new, and so is an answer given by its number", "[layer][reader]" ) {
+	const Picture before = Story({"It rains."}, {"Wait.", "Leave."});
+	Reader reader;
+	reader.Open("Conversation");
+	Shown(reader, before);
+	const Picture again = Story({"It rains.", "Leave.", "It rains."}, {"Wait.", "Leave."});
+	CHECK( Answered(reader, before, again) == "Leave.\nIt rains.\n1: Wait." );
+	// Before what is new lies the rest.
+	CHECK( reader.Value(Read(again, Words), false) == "It rains." );
+	// Who echoes her is told as well.
+	const Picture echo = Story({"It rains.", "Wait.", "Wait."}, {"Leave."});
+	Reader other;
+	other.Open("Conversation");
+	Shown(other, before);
+	CHECK( Answered(other, before, echo) == "Wait.\n1: Leave." );
+}
+
+TEST_CASE( "What is typed is said sign by sign, and any other change whole", "[layer][reader]" ) {
+	struct Typed {
+		std::string text;
+		bool isRight;
+		std::string said;
+	};
+	const std::vector<Typed> all = {{"J", false, "capital J"}, {"Jo", true, "o. OK"},
+		{"Jo ", false, "space. OK, unavailable"}, {"Jo ", false, "Nothing."}, {"Jo", true, "space. OK"},
+		{"Bob", true, "Field: Bob"}, {"Bobby", true, "Field: Bobby"},
+		{"", false, "Field: empty. OK, unavailable"}, {"B", false, "capital B"}, {"", false, "capital B"}};
+	Reader reader;
+	reader.Open("");
+	Picture last = Question("", false);
+	CHECK( Shown(reader, last) == "Which one?\nType its name.\nField: empty. OK, unavailable" );
+	for(const auto &[typed, isRight, said] : all)
+	{
+		const Picture before = std::exchange(last, Question(typed, isRight));
+		CHECK( Answered(reader, before, last) == said );
+	}
+}
+
+TEST_CASE( "After each sign what stands there is one key away, and so is the question", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	const Picture none = Question("", false);
+	const Picture one = Question("B", false);
+	const Picture two = Question("Bo", false);
+	Shown(reader, none);
+	CHECK( reader.Value(Read(none, Words), true) == "Which one?" );
+	CHECK( reader.Value(Read(none, Words), false) == "Field: empty. OK, unavailable" );
+	CHECK( Shown(reader, none).empty() );
+	CHECK( reader.Value(Read(none, Words), false).empty() );
+	Answered(reader, none, one);
+	CHECK( reader.Value(Read(one, Words), false) == "Field: B. OK, unavailable" );
+	Answered(reader, one, two);
+	CHECK( reader.Value(Read(two, Words), true) == "Which one?" );
+}
+
+TEST_CASE( "Another field is said, and not what was typed in the one before it", "[layer][reader]" ) {
+	Picture picture;
+	picture.texts = {{0., 0., .5, "Who are you?"}, {0., 60., .25, "First:"}, {200., 60., .25, "Last:"},
+		{55., 60., .75, "Ann"}};
+	picture.areas = {{{50., 58., 100., 20.}, "faint"}, {{250., 58., 100., 20.}, "dark"}, {{90., 60., 1., 16.}, "dim"}};
+	Reader reader;
+	reader.Open("");
+	CHECK( Shown(reader, picture) == "Who are you?\nFirst: Ann" );
+	Picture other = picture;
+	other.areas.back().x = 260.;
+	CHECK( Answered(reader, picture, other) == "Last: empty" );
+	CHECK( Answered(reader, other, picture) == "First: Ann" );
+}
+
+TEST_CASE( "In a dialog the values are the question, and before them what stands there now", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	const Read now(Question("Jo", true), Words);
+	Shown(reader, now);
+	CHECK( reader.Value(now, false) == "Field: Jo. OK" );
+	CHECK( reader.Value(now, true) == "Which one?" );
+	CHECK( reader.Value(now, true) == "Type its name." );
+	CHECK( reader.Value(now, true).empty() );
+	CHECK( reader.Where(now) == "Which one?\nType its name. Field: Jo. OK, chosen. Cancel" );
+	CHECK( reader.Go(now, true).empty() );
+	// Back from another screen it is asked again, for it has no other name.
+	reader.Open("");
+	CHECK( Shown(reader, now) == "Which one?\nType its name.\nField: Jo. OK" );
+}
+
+TEST_CASE( "Another answer to a hail is said, and a button only if it changes", "[layer][reader]" ) {
+	Picture before = Kept("hailing a planet", "opened");
+	Reader reader;
+	reader.Open("Hail");
+	const std::string planet = "Republic planet \"New Boston\": ";
+	CHECK( Shown(reader, before) == "Hail. " + planet + "You are cleared to land, Calico Doubt.\nDone, D" );
+	Picture after = before;
+	after.texts.back().text = "No.";
+	CHECK( Answered(reader, before, after) == planet + "No." );
+	before = after;
+	after.texts.back().text = "Yes.";
+	after.buttons.front().isActive = false;
+	CHECK( Answered(reader, before, after) == planet + "Yes.\nDone, D, unavailable" );
+	// With another text it is still the same button.
+	reader.Go(Read(after, Words), true);
+	before = after;
+	std::ranges::find(after.texts, "_Pay Landing Fee", &Picture::Text::text)->text = "_Pay _Bribe";
+	after.buttons[1].label = "_Pay _Bribe";
+	after.buttons[1].isActive = true;
+	CHECK( Answered(reader, before, after) == "Pay Bribe, P" );
 }
 
 TEST_CASE( "What changes under a screen by itself is told in another way", "[layer][reader]" ) {
@@ -451,7 +640,7 @@ TEST_CASE( "Another chosen button is said", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");
 	Picture picture = Kept("sets of keys", "opened");
-	CHECK( Shown(reader, picture) == "Select a saved controls profile: Default: Screen reader (WASD)" );
+	CHECK( Shown(reader, picture) == "Select a saved controls profile: Default: Screen reader (WASD). Load" );
 	picture.buttons[0].isChosen = false;
 	picture.buttons[2].isChosen = true;
 	CHECK( Shown(reader, picture) == "Delete, unavailable" );

@@ -5,7 +5,6 @@ opened
 		text ` "Yes, my name's Captain Test." ` -890 -303 0.75 1 0
 		text 2: -905 -278 0.25 1 0
 		text ` "Depends on what you want." ` -890 -278 0.75 1 0
-		area -910 -550 570 1100 "conversation background"
 		area -910 -306 570 25 faint
 		sprite "ui/right edge" -340 -550 30 1000
 		sprite "ui/right edge" -340 450 30 1000
@@ -16,7 +15,6 @@ down
 		text ` "Yes, my name's Captain Test." ` -890 -303 0.75 1 0
 		text 2: -905 -278 0.25 1 0
 		text ` "Depends on what you want." ` -890 -278 0.75 1 0
-		area -910 -550 570 1100 "conversation background"
 		area -910 -281 570 25 faint
 		sprite "ui/right edge" -340 -550 30 1000
 		sprite "ui/right edge" -340 450 30 1000

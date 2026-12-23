@@ -272,11 +272,9 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 	else if(key == 'd' && selectedPilot)
 	{
 		sound = UI::UISound::NONE;
-		GetUI().Push(DialogPanel::RequestStringWithValidation(this, &LoadPanel::DeletePilot,
-			[this](const string &pilot) { return pilot == loadedInfo.Name(); },
+		GetUI().Push(DialogPanel::CallFunctionIfOk([this]() { DeletePilot(); },
 			"Are you sure you want to delete the selected pilot, \"" + loadedInfo.Name()
-				+ "\", and all their saved games?\n\n(This will permanently delete the pilot data.)\n"
-				+ "Confirm the name of the pilot you want to delete."));
+				+ "\", and all their saved games?\n\n(This will permanently delete the pilot data.)", 2));
 	}
 	else if(key == 'a' && !player.IsDead() && player.IsLoaded())
 	{
@@ -649,7 +647,7 @@ void LoadPanel::LoadCallback()
 
 
 
-void LoadPanel::DeletePilot(const string &)
+void LoadPanel::DeletePilot()
 {
 	loadedInfo.Clear();
 	if(selectedPilot == player.Pilot())

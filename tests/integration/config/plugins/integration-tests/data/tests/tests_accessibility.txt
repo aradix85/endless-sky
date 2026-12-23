@@ -14,65 +14,6 @@
 # What the keys of the accessibility layer must never do by accident.
 
 
-test-data "Accessibility Two Questions Mission"
-	category mission
-	contents
-		mission "TEST: ACCESSIBILITY TWO QUESTIONS"
-			priority
-			source "Ruin"
-			to offer
-				has "TEST: ACCESSIBILITY TWO QUESTIONS"
-			on offer
-				conversation
-					`"The first question?"`
-					choice
-						`	"Yes."`
-						`	"No."`
-					`"The second question?"`
-					choice
-						`	"Yes."`
-							decline
-						`	"No."`
-							accept
-			on accept
-				set "succeed test"
-			on decline
-				set "failed test"
-
-
-test "Accessibility - Choosing twice answers one question"
-	status active
-	description "A response is chosen in the review list. The same key again must not answer the next question, which was not read."
-	sequence
-		inject "Accessibility Two Questions Mission"
-		inject "Conversation Conditions Test Save"
-		call "Load First Savegame"
-		apply
-			"TEST: ACCESSIBILITY TWO QUESTIONS" = 1
-		call "Trigger Ruin Spaceport Mission"
-		input
-			key "home"
-				control
-		input
-			key "right"
-				control
-		input
-			key "return"
-				control
-		input
-			key "return"
-				control
-		# The second question is still open: answer it with "No."
-		input
-			key "down"
-		input
-			key "return"
-		call "Depart"
-		call "Test Conditions"
-		assert
-			"succeed test" == 1
-
-
 test "Accessibility - Choosing in the list does not trade"
 	status active
 	description "The key that chooses in the review list must not buy the good that is selected on the screen."
@@ -123,7 +64,7 @@ test "Accessibility - The status key does not sell"
 
 test "Accessibility - One Enter does not delete a pilot"
 	status active
-	description "The name to confirm is filled in for the player, so the dialog has to start on Cancel."
+	description "No name has to be typed, so the dialog has to start on Cancel."
 	sequence
 		inject "Conversation Conditions Test Save"
 		input
@@ -136,6 +77,25 @@ test "Accessibility - One Enter does not delete a pilot"
 			key "l"
 		assert
 			"name: Bobbi Bughunter" == 1
+
+
+test "Accessibility - A pilot is deleted without typing its name"
+	status active
+	description "By ear a capital or a space in the name was hard to find out."
+	sequence
+		inject "Conversation Conditions Test Save"
+		input
+			key "l"
+		input
+			key "d"
+		input
+			key "right"
+		input
+			key "return"
+		input
+			key "l"
+		assert
+			"name: Bobbi Bughunter" == 0
 
 
 test "Accessibility - Enter loads the chosen saved game"
@@ -171,29 +131,6 @@ test "Accessibility - A bracket in a name is typed"
 			key "return"
 		assert
 			"name: [ b" == 1
-
-
-test "Accessibility - A bracket in a dialog is typed"
-	status active
-	description "The name to confirm is filled in. With a bracket behind it that is another name, so nothing is deleted."
-	sequence
-		inject "Conversation Conditions Test Save"
-		input
-			key "l"
-		input
-			key "d"
-		input
-			key "["
-		input
-			key "tab"
-		input
-			key "return"
-		input
-			key "escape"
-		input
-			key "l"
-		assert
-			"name: Bobbi Bughunter" == 1
 
 
 test "Accessibility - Shift with D disowns a ship"

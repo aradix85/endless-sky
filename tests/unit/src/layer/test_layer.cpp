@@ -264,6 +264,50 @@ TEST_CASE( "On a screen of buttons the arrows go through them, and Enter types t
 	CHECK( screen->Typed() == "l" );
 }
 
+TEST_CASE( "In a dialog the arrows up and down go through its text, also where something is typed", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>("DialogPanel");
+	ui.Push(screen);
+	ui.StepAll();
+	layer.capture.On(screen.get());
+	{
+		const auto whole = layer.capture.Text("Really?\nThink of it.", Point(0., 0.), Color(1.f));
+	}
+	layer.capture.Button("OK", '\0', false, Rectangle());
+	layer.capture.Button("Cancel", '\0', true, Rectangle(), true);
+	// Each paragraph by itself, for the brackets.
+	CHECK( Frames(layer, screen) == L"Really?. Think of it.. Cancel. " );
+	const Layer::Place place = GENERATE(Layer::Place::SCREEN, Layer::Place::FIELD);
+	const std::vector<std::pair<SDL_Keycode, std::wstring>> keys = {{SDLK_DOWN, L"Really?. "},
+		{SDLK_DOWN, L"Think of it.. "}, {SDLK_UP, L"Really?. "}, {SDLK_UP, L"Cancel. "}};
+	for(const auto &[key, said] : keys)
+	{
+		CHECK( layer.Press(key, KMOD_NONE, false, place, screen.get(), ui) );
+		CHECK( Frames(layer, screen) == L"stop. " + said );
+	}
+	for(const SDL_Keycode key : {SDLK_LEFT, SDLK_RETURN})
+		CHECK_FALSE( layer.Press(key, KMOD_NONE, false, place, screen.get(), ui) );
+}
+
+TEST_CASE( "Enter on the chosen button of a dialog that does nothing now says that button", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	const auto screen = std::make_shared<Kept>("DialogPanel");
+	layer.capture.On(screen.get());
+	layer.capture.Button("OK", '\0', false, Rectangle(), true);
+	Frames(layer, screen);
+	CHECK( Passed(layer, SDLK_RETURN, screen) == L"OK, unavailable. " );
+	CHECK( Passed(layer, SDLK_TAB, screen) == L"Nothing changes here.. " );
+}
+
 TEST_CASE( "A key that does nothing says so, but for one that moves or that is for the whole game", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
@@ -349,11 +393,17 @@ TEST_CASE( "A key that opened a screen does nothing there as long as it is held"
 	UI ui;
 	const Kept planet("PlanetPanel");
 	const Kept trading("TradingPanel");
-	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, false, Layer::Place::SCREEN, &planet, ui) );
-	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &planet, ui) );
-	CHECK( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press('b', KMOD_NONE, false, Layer::Place::SCREEN, &planet, ui) );
+	CHECK_FALSE( layer.Press('b', KMOD_NONE, true, Layer::Place::SCREEN, &planet, ui) );
+	CHECK( layer.Press('b', KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press('b', KMOD_NONE, false, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press('b', KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	// Enter does what it does once, for the next question of a conversation stands on the same screen.
+	Taken();
 	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, false, Layer::Place::SCREEN, &trading, ui) );
-	CHECK_FALSE( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK( Taken() == L"stop. " );
+	CHECK( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK( Taken().empty() );
 }
 
 TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {
@@ -539,17 +589,17 @@ TEST_CASE( "The place in the buttons is kept while another screen lies over them
 	for(const auto &it : {screen, over})
 	{
 		layer.capture.On(it.get());
-		for(const char *label : {"_Quit", "_Load"})
-			layer.capture.Button(label, 'q', true, Rectangle());
+		layer.capture.Button("_Quit", 'q', true, Rectangle());
+		layer.capture.Button("_Load", 'l', true, Rectangle());
 	}
 	Frames(layer, screen);
-	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. Load, Q. " );
+	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. Load, L. " );
 	CHECK( Frames(layer, over) == L"Preferences. Quit, Q. " );
 	over.reset();
-	CHECK( Frames(layer, screen) == L"Game rules. Load, Q. " );
+	CHECK( Frames(layer, screen) == L"Game rules. Load, L. " );
 	// Who comes back from another program hears it as well.
 	layer.Return();
-	CHECK( Frames(layer, screen) == L"Game rules. Load, Q. " );
+	CHECK( Frames(layer, screen) == L"Game rules. Load, L. " );
 }
 
 TEST_CASE( "A sign that the game fills in as a key gets its name in every text", "[layer]" ) {

@@ -138,10 +138,11 @@ Capture::Whole Capture::Explanation(const string &text)
 
 void Capture::Area(const Rectangle &area, const Color &color)
 {
-	// What a dialog lays over all of the screen darkens the rest, and is no part of a list.
+	// What a dialog lays over all of the screen darkens the rest, and is no part of a list; nor is the side of a screen,
+	// from top to bottom.
 	if(!depth && area.Dimensions() == Screen::Dimensions())
 		Cover();
-	else if(!depth)
+	else if(!depth && area.Height() != Screen::Height())
 		Current().areas.push_back({Place(area), color.TrueName()});
 }
 

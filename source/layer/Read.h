@@ -20,6 +20,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -33,7 +35,7 @@ public:
 
 	// What the arrows go through on a screen where the game has no list for them.
 	struct Thing {
-		// This stays the same when the text changes, or when another one comes before it.
+		// This stays the same when the text changes, or when another one comes before it: the key of a button.
 		std::string name;
 		std::string text;
 		// None for a bar.
@@ -44,7 +46,7 @@ public:
 		Picture::Place place = {};
 	};
 
-	// One thing to know: about what is chosen, or what else the screen shows.
+	// One thing to know: about what is chosen, or what else the screen shows. Each paragraph of its text is a line.
 	struct Value {
 		// The name of its column or its label, if it has one, and how many come before it that have the same.
 		std::string name;
@@ -52,6 +54,8 @@ public:
 		bool isInRow = false;
 		std::string text;
 		Picture::Place place = {};
+		// It is what the screen is about: the story so far, a question, the description of a planet.
+		bool isAbout = false;
 		// It stands on a screen that lies under this one.
 		bool isUnder = false;
 	};
@@ -61,9 +65,10 @@ public:
 	// The texts as they stand on the screen: from top to bottom the rows, in each from left to right. The game draws
 	// what belongs to one row at exactly the same height; what differs a little stands in another list beside it.
 	static std::vector<std::vector<Picture::Text>> Rows(std::vector<Picture::Text> texts);
-	// As it is seen: an underscore only marks the letter after it. A line that ends without a sign is a sentence, unless
-	// the next one goes on with a small letter.
+	// As it is seen, with each paragraph on a line: an underscore only marks the letter after it. Between paragraphs
+	// stands a blank line, and where there is none every line is one, unless it goes on with a small letter.
 	static std::string Plain(const std::string &text);
+	static std::vector<std::string> Paragraphs(const std::string &plain);
 	// Signs that stand by themselves, or one between quotes, become their name: a screen reader leaves most of them out.
 	static std::string Named(std::string text, const Words &words);
 	// One text of all that is not empty: of things that stand by themselves, and of the parts of one thing.
@@ -72,11 +77,15 @@ public:
 
 	// Under it lie the others: the player sees them as well, and presses their buttons.
 	Read(const Picture &picture, const Words &words, const std::vector<const Picture *> &under = {});
-	// The bars, or where there are none the buttons.
-	const std::vector<Thing> &Things() const;
+	// The bars, or where there are none the buttons; but nothing where the game goes through them itself, in a dialog.
+	std::span<const Thing> Things() const;
 
 
 private:
+	void AddList(const Picture &picture, const Picture::Area *chosen, const Picture::Area *line, const Words &words);
+	void AddRow(const Picture &picture, const Words &words);
+	void AddField(const Picture &picture, const Picture::Area &field, const Words &words);
+	void MarkAbout(const Picture::Area *chosen);
 	void AddThings(const Picture &picture, const Words &words);
 	void AddUnder(Picture picture, const Words &words);
 
@@ -96,14 +105,15 @@ public:
 	bool isList = false;
 	std::vector<std::string> uses;
 	std::vector<std::string> others;
+	// What is typed so far, if the keys type something here, and the name of its last sign. Then the field is the row.
+	std::optional<std::string> input;
+	std::string sign;
 	// The button that is chosen in a dialog, or nothing.
 	std::string button;
 	std::vector<Thing> bars;
 	std::vector<Thing> buttons;
 	// There is nothing on the screen itself but texts to read.
 	bool isText = false;
-	// The text that the screen is about, or nothing where it has a list or a table.
-	std::string about;
 	// First what else stands in the chosen row, then what the arrows, the title and the buttons do not say.
 	std::vector<Value> values;
 };

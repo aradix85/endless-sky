@@ -1,10 +1,12 @@
 opened
 	panel MainPanel
-		text "New Boston" 216 -134 0.3775 1 0
-		text (Republic) 230 -115 0.3775 1 0
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.91800004 1 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.91800004 1 0
-		text "You receive 750 credits salary." -790 493 0.91800004 1 0
+		text "New Boston" 191 -61 0.3775 1 0
+		text (Republic) 205 -42 0.3775 1 0
+		text `Pirate ship "Pinecone of Flowers": Why isn't the ship moving?!` -790 531 0.97500002 1 0
+		text `Pirate ship "Last Yin": Fire! Fire! Fire the stupid guns! Why aren't you firing?` -790 512 0.96500003 1 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 493 0.78800005 1 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 474 0.78800005 1 0
+		text "You receive 750 credits salary." -790 455 0.78800005 1 0
 		text Rutilicus 834 -533 0.5 1 1
 		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1
 		text "4.878M credits" 795 -493 0.5 1 1
@@ -32,20 +34,22 @@ opened
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.18781145 -870 533.5 65 0
+		bar "heat high" 0.18840744 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11798309 -870 503.5 65 0
+		bar "energy high" 0.999875 -870 499.5 65 0
+		bar "heat high" 0.11838262 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 down
 	panel MainPanel
-		text "New Boston" 216 -134 0.3775 1 0
-		text (Republic) 230 -115 0.3775 1 0
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90400004 1 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90400004 1 0
-		text "You receive 750 credits salary." -790 493 0.90400004 1 0
+		text "New Boston" 191 -61 0.3775 1 0
+		text (Republic) 205 -42 0.3775 1 0
+		text `Pirate ship "Pinecone of Flowers": Why isn't the ship moving?!` -790 531 0.96200007 1 0
+		text `Pirate ship "Last Yin": Fire! Fire! Fire the stupid guns! Why aren't you firing?` -790 512 0.95200002 1 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 493 0.77500004 1 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 474 0.77500004 1 0
+		text "You receive 750 credits salary." -790 455 0.77500004 1 0
 		text Rutilicus 834 -533 0.5 1 1
 		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1
 		text "4.878M credits" 795 -493 0.5 1 1
@@ -73,10 +77,10 @@ down
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.18781145 -870 533.5 65 0
+		bar "heat high" 0.18840744 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11798309 -870 503.5 65 0
+		bar "energy high" 0.999875 -870 499.5 65 0
+		bar "heat high" 0.11838262 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0

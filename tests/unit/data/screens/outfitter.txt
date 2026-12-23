@@ -126,12 +126,8 @@ opened
 		text "Show outfits in cargo" -885 504 0.75 1 0
 		text "Show outfits in storage" -885 524 0.75 1 0
 		text 1 732 517 0.75 1 0
-		area 655.5 -550 255 1100 "panel background"
-		area 654.5 -550 1 1100 "shop side panel background"
 		area 829.7 -459.3 6 6 dark
 		area 830.7 -458.3 4 4 medium
-		area 354.5 -550 1 1100 dim
-		area 355.5 -550 299 1100 "shop info panel background"
 		area 655 372 255 178 "shop side panel background"
 		area 655.5 371.5 255 1 "shop side panel footer"
 		area 663.5 432 73 30 "panel background"
@@ -359,12 +355,8 @@ down
 		text "Show outfits in cargo" -885 504 0.75 1 0
 		text "Show outfits in storage" -885 524 0.75 1 0
 		text 1 732 517 0.75 1 0
-		area 655.5 -550 255 1100 "panel background"
-		area 654.5 -550 1 1100 "shop side panel background"
 		area 829.7 -459.3 6 6 dark
 		area 830.7 -458.3 4 4 medium
-		area 354.5 -550 1 1100 dim
-		area 355.5 -550 299 1100 "shop info panel background"
 		area 655 372 255 178 "shop side panel background"
 		area 655.5 371.5 255 1 "shop side panel footer"
 		area 663.5 432 73 30 "panel background"

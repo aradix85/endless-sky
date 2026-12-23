@@ -136,6 +136,17 @@ TEST_CASE( "What lies under a panel is in sight until something is laid over it"
 	CHECK( capture.Under(OTHER).empty() );
 }
 
+TEST_CASE( "The side of a screen, from top to bottom, is no area", "[layer][capture]" ) {
+	Screen::SetRaw(1000, 800, true);
+	Capture capture;
+	Frame(capture);
+	capture.Area(Rectangle(Point(-400., 0.), Point(200., 800.)), Color(.1f));
+	capture.Area(Rectangle(Point(-400., 0.), Point(200., 20.)), Color(.1f));
+	Screen::SetRaw(0, 0, true);
+	REQUIRE( capture.Of(PANEL)->areas.size() == 1 );
+	CHECK( capture.Of(PANEL)->areas[0].height == 20. );
+}
+
 TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][capture]" ) {
 	Capture capture;
 	capture.On(PANEL);

@@ -55,7 +55,7 @@ namespace {
 				return "Loading";
 			if(id.empty())
 				return "Window";
-			// "ShipNameDialogPanel" -> "Ship name dialog".
+			// "MapDetailPanel" -> "Map detail".
 			string result;
 			for(char c : id.substr(0, id.size() - (id.ends_with("Panel") ? 5 : 0)))
 			{
@@ -173,7 +173,7 @@ unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 	string id = panel.AccessibilityId();
 	if(id == "MainPanel")
 		return make_unique<FlightReader>(panel);
-	for(auto factory : {CreateDialogReader, CreateShopReader, CreateMapReader, CreateInfoReader})
+	for(auto factory : {CreateShopReader, CreateMapReader, CreateInfoReader})
 	{
 		unique_ptr<AccessReader> reader = factory(panel, id);
 		if(reader)
@@ -227,153 +227,4 @@ vector<string> AccessText::Paragraphs(const string &text)
 	if(!current.empty() && current.find_first_not_of(" \t") != string::npos)
 		result.push_back(AccessFormat::Clean(current));
 	return result;
-}
-
-
-
-bool AccessText::IsTypingKey(int32_t key)
-{
-	return (key >= ' ' && key <= '~') || key == SDLK_BACKSPACE || key == SDLK_DELETE;
-}
-
-
-
-string AccessText::CharName(char c)
-{
-	if(c == ' ')
-		return "space";
-	if(c == '.')
-		return "dot";
-	if(c == '-')
-		return "dash";
-	// Names must be typed with the right capitals, so say which letters are.
-	if(c >= 'A' && c <= 'Z')
-		return "cap " + string(1, c);
-	return string(1, c);
-}
-
-
-
-string AccessText::EchoEdit(const string &before, const string &after)
-{
-	if(after == before)
-		return string();
-	if(after.empty() && !before.empty())
-		return before.size() == 1 ? "deleted " + CharName(before[0]) : "cleared";
-	// One character added or removed anywhere: find where the texts differ.
-	size_t prefix = 0;
-	while(prefix < before.size() && prefix < after.size() && before[prefix] == after[prefix])
-		++prefix;
-	if(after.size() == before.size() + 1 && after.compare(prefix + 1, string::npos, before, prefix) == 0)
-		return CharName(after[prefix]);
-	if(before.size() == after.size() + 1 && before.compare(prefix + 1, string::npos, after, prefix) == 0)
-		return "deleted " + CharName(before[prefix]);
-	return after;
-}
-
-
-
-void AccessTextField::Sync(const string &text)
-{
-	// Text changed by the game or by another field: the caret goes to the end.
-	if(!known || text != seen)
-		caret = text.size();
-	caret = min(caret, text.size());
-	seen = text;
-	known = true;
-}
-
-
-
-void AccessTextField::Reset()
-{
-	known = false;
-}
-
-
-
-bool AccessTextField::PreKey(int32_t key, uint16_t mod, string &text, string &speech)
-{
-	if(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI))
-		return false;
-	Sync(text);
-	auto at = [&text](size_t i) { return AccessText::CharName(text[i]); };
-	if(key == SDLK_LEFT)
-	{
-		if(text.empty())
-			speech = "blank";
-		else if(caret == 0)
-			speech = "start, " + at(0);
-		else
-			speech = at(--caret);
-		return true;
-	}
-	if(key == SDLK_RIGHT)
-	{
-		if(caret < text.size())
-			++caret;
-		speech = caret < text.size() ? at(caret) : "end";
-		return true;
-	}
-	if(key == SDLK_HOME)
-	{
-		caret = 0;
-		speech = text.empty() ? "blank" : "start, " + at(0);
-		return true;
-	}
-	if(key == SDLK_END)
-	{
-		caret = text.size();
-		speech = text.empty() ? "blank" : "end, " + text;
-		return true;
-	}
-	if(key == SDLK_BACKSPACE)
-	{
-		// At the end the game deletes the last character itself.
-		if(caret >= text.size())
-			return false;
-		if(caret == 0)
-		{
-			speech = "start";
-			return true;
-		}
-		--caret;
-		speech = "deleted " + at(caret);
-		text.erase(caret, 1);
-		seen = text;
-		return true;
-	}
-	if(key == SDLK_DELETE)
-	{
-		if(caret >= text.size())
-			speech = "end";
-		else
-		{
-			speech = "deleted " + at(caret);
-			text.erase(caret, 1);
-			seen = text;
-		}
-		return true;
-	}
-	return false;
-}
-
-
-
-bool AccessTextField::PostKey(const string &before, string &text)
-{
-	bool moved = false;
-	// The game adds typed or pasted text at the end; put it at the caret.
-	if(known && caret < before.size() && text.size() > before.size() && text.compare(0, before.size(), before) == 0)
-	{
-		string added = text.substr(before.size());
-		text = before.substr(0, caret) + added + before.substr(caret);
-		caret += added.size();
-		moved = true;
-	}
-	else if(!known || text != seen)
-		caret = text.size();
-	seen = text;
-	known = true;
-	return moved;
 }

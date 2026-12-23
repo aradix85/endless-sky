@@ -21,8 +21,8 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, the list of controls profiles and on a planet, in
-  place of F2: the screen, what is chosen, and what you can do there.
+- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in dialogs, hails and conversations, in
+  place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
   value of that is said.
@@ -284,25 +284,15 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 ### Conversations and dialogs
 
 - Up / Down: choose a response. Enter or 1 to 9: select it.
-- Page Up / Page Down (added): re-read earlier paragraphs. Home / End (added): first /
-  latest paragraph.
-- Control+Down: the review starts with "Latest text", the text that came after your
-  last response, one line at a time; then the whole conversation, then the responses.
-- Mission helper plugins (zuckung's mission.helper for the base game, and the ones
-  made for the Midnight plugins): accept the "(Mission Helper)" job, then choose a
-  race, a category and a mission. The mission's page is read in plain words: where
-  and how it starts, where it is offered, the conditions ("one of these", "level 2"
-  for conditions nested inside a group), and which of them you already have. Use
-  Control+Down to go through it line by line.
+- . and , (period and comma): the text, one paragraph at a time, from the first new one on;
+  the comma goes back to what was said before.
 - Name entry: type, Tab switches first and last name, Enter confirms.
 - Dialogs: Enter or Space presses the selected button. Tab, Left and Right choose a
   button. Escape cancels. Mission offers: A accept, D decline. M shows the map.
-- Text fields (name entry, and dialogs with a text field such as naming or renaming a
-  ship, or entering an amount), added by the mod: Left / Right move the cursor through
-  the text and say the character there; Home / End go to the start / end (End reads the
-  whole text). Typing inserts at the cursor. Backspace deletes the character before the
-  cursor, Delete the one at it. In these dialogs Tab chooses the button (Left / Right
-  now edit the text), and Enter presses it.
+- Dialogs and name entry, added by the mod: Up / Down go through the text one paragraph at a
+  time; Up from the first one says what is typed so far and the selected button.
+- In a text field every sign is typed, also the period, the semicolon and the brackets. What
+  you type is said, and Backspace says what it deletes.
 
 ### Boarding
 
@@ -348,7 +338,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   original game Up and Down only changed the speed of the scrolling credits.)
 - Manage pilots: Left pilots, Right saved games, Up / Down choose, Enter (added) or L load,
   N new pilot, A add snapshot, D delete pilot, Shift+R delete snapshot, B back.
-  Deleting a pilot starts on Cancel; Tab goes to OK. The name is filled in for you.
+  Deleting a pilot starts on Cancel; Right goes to OK. No name has to be typed.
 - New pilot: Up / Down choose a scenario, Enter start, G gamerules, B back.
 - Preferences: C controls, S settings, P plugins, A audio. Up / Down choose,
   Enter changes (on Controls, then press the new key), X or Delete clears a key

@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Read.h"
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
@@ -43,8 +44,8 @@ public:
 	// The thing that this led to, or nothing.
 	const Read::Thing *At(const Read &now) const;
 
-	// Go to the next value of what is chosen and of the screen, or to the one before it. Its text, or nothing at the end;
-	// before the first one comes the whole of what is chosen.
+	// Go to the next value of what is chosen and of the screen, or to the one before it, one paragraph at a time. Its
+	// text, or nothing at the end; before the first one comes the whole of what is chosen.
 	std::string Value(const Read &now, bool isForward);
 
 	// Where that stands which was said last: the value, or else what is chosen; or nothing.
@@ -70,14 +71,21 @@ private:
 	State Now(const Read &now) const;
 	// The value that is kept as it is among these, or the end.
 	std::vector<Read::Value>::const_iterator Kept(const std::vector<Read::Value> &among) const;
+	// The one of its paragraphs that is said next.
+	std::string Paragraph(const Read &now);
 	// What there is to say of it that was not said yet.
 	std::string News(const Read &now, const State &state);
+	// The name of the screen when it comes on top, and its page and title if they are new.
+	std::string Heading(const State &state) const;
+	// What is new in the text that the screen is about: all of it when the player comes there. Then the values go on
+	// from its first paragraph.
+	std::string About(const Read &now);
 	// What to say of the row that was chosen in place of another: with the value that is kept, only that one.
 	std::string Other(const Read &now);
 	// What to say of the row that a key has changed.
 	std::string Changed(const Read &now) const;
-	// What to say of all that stands outside the row.
-	std::string Beside(const Read &now, bool isOther, bool isSamePage);
+	// What to say of all else that stands outside the row.
+	std::string Beside(const Read &now, bool isOther, bool isSamePage) const;
 
 
 private:
@@ -85,8 +93,11 @@ private:
 	bool isNew = false;
 	// The name of the thing.
 	std::string at;
-	// The value that was said last. It stays when another row is chosen.
+	// The value that was said last, and which of its paragraphs. It stays when another row is chosen.
 	std::optional<Read::Value> kept;
+	std::size_t paragraph = 0;
+	// The values go on with that one itself: it was said together with others, or something was typed since.
+	bool isFirst = false;
 	// Not if the whole of what is chosen was said after it.
 	bool isKeptLast = false;
 
@@ -99,7 +110,9 @@ private:
 
 	State said;
 	double height = 0.;
-	// Those of the picture that was said.
+	// What was typed on the picture that was said, the name of its last sign, and the values there.
+	std::string input;
+	std::string sign;
 	std::vector<Read::Value> values;
 	// That of the picture before this one.
 	State last;

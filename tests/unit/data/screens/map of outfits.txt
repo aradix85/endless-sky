@@ -75,7 +75,6 @@ opened
 		text _+ 880 436 0.75 1 1
 		text _- 842 436 0.75 1 1
 		text "" 0 -501 1 1 1
-		area -910 -550 270 1100 "map side panel background"
 		button _Shipyards s 1 389.5 517 63 16 0
 		button _Outfitters o 0 487 517 68 16 0
 		button M_issions i 1 582.5 517 57 16 0
@@ -229,7 +228,6 @@ down
 		text _+ 880 436 0.75 1 1
 		text _- 842 436 0.75 1 1
 		text "" 0 -501 1 1 1
-		area -910 -550 270 1100 "map side panel background"
 		area -910 -510 270 90 "item selected"
 		area 660 -550 250 270 "map side panel background"
 		button _Shipyards s 1 389.5 517 63 16 0

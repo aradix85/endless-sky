@@ -99,9 +99,6 @@ private:
 		// Get the "center point" of this paragraph. This is for drawing a
 		// highlight under paragraphs that represent choices.
 		Point Center() const;
-		// Accessibility: the text of this paragraph.
-		const std::string &Text() const { return wrap.OriginalText(); }
-
 		// Draw this paragraph at the given point, and return the point that the
 		// next paragraph below this one should be drawn at.
 		Point Draw(Point point, const Color &color) const;

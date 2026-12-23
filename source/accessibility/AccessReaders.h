@@ -18,7 +18,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessReader.h"
 #include "../layer/Picture.h"
 
-#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -29,7 +28,6 @@ class Panel;
 
 // Factories for the readers of each group of screens. Each returns nullptr if
 // the panel is not one of its types.
-std::unique_ptr<AccessReader> CreateDialogReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateShopReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateMapReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const std::string &id);
@@ -42,35 +40,4 @@ namespace AccessText {
 	std::vector<std::string> Lines(const Panel &panel);
 	// Lines of a long text, split at paragraph breaks.
 	std::vector<std::string> Paragraphs(const std::string &text);
-	// True if the key is one that types text.
-	bool IsTypingKey(int32_t key);
-	// Describe a key press inside a text field (character typed or deleted).
-	std::string EchoEdit(const std::string &before, const std::string &after);
-	// How a single character is spoken in a text field ("space", "cap A").
-	std::string CharName(char c);
 }
-
-
-
-// A caret for the game's text fields, which can only add or delete at the end:
-// Left, Right, Home and End move it, Backspace and Delete remove a character at
-// it, and text the game typed at the end is moved to it.
-class AccessTextField {
-public:
-	// Before the game sees a key. Returns true if the key was handled here; then
-	// `text` holds the new text (if it changed) and `speech` what to say.
-	bool PreKey(int32_t key, uint16_t mod, std::string &text, std::string &speech);
-	// After the game handled a key, with the text from before it. Returns true
-	// if the text had to change (typed in the middle); then `text` holds it.
-	bool PostKey(const std::string &before, std::string &text);
-	// Forget the caret, for example when another field gets the focus.
-	void Reset();
-
-private:
-	void Sync(const std::string &text);
-
-private:
-	size_t caret = 0;
-	std::string seen;
-	bool known = false;
-};
