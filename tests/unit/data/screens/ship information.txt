@@ -129,9 +129,9 @@ opened
 		text "D14-RN Shield Generator" -240 -240 0.5 1
 		text 1 -17 -240 0.75 1
 		text Power -240 -210 0.75 1
-		text "LP036a Battery Pack" -240 -190 0.5 1
+		text "nGVF-BB Fuel Cell" -240 -190 0.5 1
 		text 1 -17 -190 0.75 1
-		text "nGVF-BB Fuel Cell" -240 -170 0.5 1
+		text "LP036a Battery Pack" -240 -170 0.5 1
 		text 1 -17 -170 0.75 1
 		text Engines -240 -140 0.75 1
 		text "X1700 Ion Thruster" -240 -120 0.5 1
@@ -149,7 +149,6 @@ opened
 		text 38 473 -210 0.75 1
 		text passengers: 260 260 0.5 1
 		text 3 481 260 0.75 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		button _Done d 1 437 297 36 16 0
 		button _Missions... m 1 322 297 66 16 0
 		button _Logbook... l 1 222.5 297 65 16 0
@@ -298,9 +297,9 @@ down
 		text "D14-RN Shield Generator" -240 -240 0.5 1
 		text 1 -17 -240 0.75 1
 		text Power -240 -210 0.75 1
-		text "nGVF-AA Fuel Cell" -240 -190 0.5 1
+		text "LP036a Battery Pack" -240 -190 0.5 1
 		text 1 -17 -190 0.75 1
-		text "LP036a Battery Pack" -240 -170 0.5 1
+		text "nGVF-AA Fuel Cell" -240 -170 0.5 1
 		text 1 -17 -170 0.75 1
 		text Engines -240 -140 0.75 1
 		text "X2700 Ion Thruster" -240 -120 0.5 1
@@ -318,7 +317,6 @@ down
 		text 38 473 -210 0.75 1
 		text passengers: 260 260 0.5 1
 		text 3 481 260 0.75 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		button _Done d 1 437 297 36 16 0
 		button _Missions... m 1 322 297 66 16 0
 		button _Logbook... l 1 222.5 297 65 16 0

@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "DrawList.h"
 #include "../GameData.h"
 #include "../Interface.h"
+#include "../layer/Layer.h"
 #include "../pi.h"
 #include "../Preferences.h"
 #include "../Random.h"
@@ -185,6 +186,7 @@ void StarField::Step(Point vel, double zoom)
 
 void StarField::Draw(const Point &blur, const System *system) const
 {
+	Layer::Get().capture.Cover();
 	double density = system ? system->StarfieldDensity() : 1.;
 
 	// Check preferences for the parallax quality.

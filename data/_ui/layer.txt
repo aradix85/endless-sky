@@ -67,9 +67,41 @@ message "screen: PreferencesPanel"
 message "screen: GamerulesPanel"
 	text "Game rules"
 
+# Where the player landed; the game knows more of these, <system> and <date> among them.
+message "screen: PlanetPanel"
+	text "<current planet>"
+
+message "screen: TradingPanel"
+	text "Trading"
+
+message "screen: BankPanel"
+	text "Bank"
+
+message "screen: HiringPanel"
+	text "Hire crew"
+
+message "screen: SpaceportPanel"
+	text "Spaceport"
+
 # What stands over the list is its name.
 message "screen: ListDialogPanel"
 	text ""
+
+# After a key that changes nothing on the screen.
+message "layer: nothing"
+	text "Nothing changes here."
+
+# In a list, in place of the chosen row.
+message "layer: none"
+	text "nothing chosen"
+
+# What Enter does with the chosen row; the game has its own words for that, such as "buy".
+message "layer: enter"
+	text "<use>, Enter"
+
+# The button that leads from trading or the bank to the planet, where the game has a picture to click on.
+message "layer: back"
+	text "Back"
 
 message "layer: unavailable"
 	text "unavailable"

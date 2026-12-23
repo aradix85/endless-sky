@@ -25,7 +25,7 @@ idle, so it can safely read ship positions.
 - Opening a screen announces its name, what is selected and its options with their keys
   (taken from the game's interface definitions, so they match exactly what is drawn).
 - F2 describes the screen; each further press reads one of its keys, Shift+F2 goes back.
-  In the preferences and the gamerules the semicolon says it all at once, the period and
+  In the preferences, the gamerules and on a planet the semicolon says it all at once, the period and
   the comma go through the values one at a time, and the apostrophe says what the game
   explains of what was said last.
 - The review cursor lists the screen's items; the default for any screen is the text the
@@ -56,15 +56,16 @@ idle, so it can safely read ship positions.
 
 ## Planets and services
 
-- Landing announces the planet, its system, the available services with their keys and
-  the description.
+- Landing says the name of the planet and the first of its services; the arrows go through
+  the others. The period goes through the description, the system, the date and your credits.
 - Spaceport description and news.
-- Trading: price, price level, amount held, profit or loss per ton, how much you can
-  afford; each purchase or sale reports quantity, cost, cargo and credits; failures say
-  why (no money, hold full, nothing to sell). Review list of all commodities.
-- Bank: credits, net worth, credit score, each debt with interest, term and payment,
-  mortgage qualification, result of paying.
-- Hire crew: crew, required crew, bunks, how many can be hired or fired, salaries.
+- Trading: price, price level, profit or loss per ton, amount held; each purchase or sale
+  says what changed: the amount held, the free space, your credits. A key that does nothing
+  says so.
+- Bank: each debt with interest, term and payment, crew salaries, your own income, the total
+  per day, credit score, what you can borrow, and what a payment changed.
+- Hire crew: bunks, required and extra crew, passengers and salaries, of your own ship and of
+  the whole fleet, and what hiring or firing changed.
 - Job board: available and accepted missions with destination, deadline, cargo,
   passengers, payment, description, and whether you have the space to accept.
 

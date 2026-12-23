@@ -29,12 +29,36 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 namespace { // test namespace
 
 // #region mock data
-// What is said of a picture once it stands there.
+// What is said of a picture once it stands there, all at once.
+std::string Shown(Reader &reader, const Read &now)
+{
+	std::string said;
+	for(int i = 0; i < 4; ++i)
+	{
+		const std::string text = reader.Step(now);
+		CHECK( (said.empty() || text.empty()) );
+		said += text;
+	}
+	return said;
+}
+
 std::string Shown(Reader &reader, const Picture &picture)
 {
-	const Read now(picture, Words);
-	CHECK( reader.Step(now).empty() );
-	return reader.Step(now);
+	return Shown(reader, Read(picture, Words));
+}
+
+// What is said once the game got a key and this came of it. The first picture after a key is from before it.
+std::string Answered(Reader &reader, const Read &before, const Read &after)
+{
+	reader.Ask("Nothing.");
+	CHECK( reader.Step(before).empty() );
+	CHECK( reader.Step(after).empty() );
+	return reader.Step(after);
+}
+
+std::string Answered(Reader &reader, const Picture &before, const Picture &after)
+{
+	return Answered(reader, Read(before, Words), Read(after, Words));
 }
 
 // A screen with nothing on it but these buttons.
@@ -96,9 +120,17 @@ TEST_CASE( "A screen that comes back says itself again, and the player is where 
 	CHECK( Shown(reader, Kept("volumes", "opened")) == "Preferences. Audio. Music, 100 percent" );
 	reader.Go(volumes, true);
 	reader.Open("Preferences");
-	reader.Step(volumes);
-	reader.Open("Preferences");
-	CHECK( reader.Step(volumes) == "Preferences. Audio. UI, 100 percent" );
+	CHECK( Shown(reader, volumes) == "Preferences. Audio. UI, 100 percent" );
+}
+
+TEST_CASE( "What a screen shows only after a moment comes with it", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("Trading");
+	const Read bare(Goods("Food", "307", "1"), Words);
+	CHECK( reader.Step(bare).empty() );
+	CHECK( reader.Step(bare).empty() );
+	const Picture full = Goods("Food", "307", "1", "To eat.");
+	CHECK( Shown(reader, full) == "Trading. Food, Price 307, In Hold 1" );
 }
 
 TEST_CASE( "A page that is not finished yet is not said", "[layer][reader]" ) {
@@ -192,11 +224,113 @@ TEST_CASE( "A value of the row stays for the next one, also after one that has n
 	// What a key changes is said whole, and so is the screen when it comes back.
 	CHECK( Shown(reader, Goods("Food", "307", "2")) == "Food, Price 307, In Hold 2" );
 	reader.Open("Trading");
-	CHECK( reader.Step(Read(Goods("Food", "307", "2"), Words)) == "Trading. Commodity. Food, Price 307, In Hold 2" );
+	CHECK( Shown(reader, Goods("Food", "307", "2")) == "Trading. Food, Price 307, In Hold 2" );
 	// Back from where there is none is the whole row again, and then nothing stays.
 	Shown(reader, Goods("Water", "20", ""));
 	CHECK( reader.Value(Read(Goods("Water", "20", ""), Words), false) == "Water, Price 20" );
 	CHECK( Shown(reader, Goods("Metal", "471", "4")) == "Metal, Price 471, In Hold 4" );
+}
+
+TEST_CASE( "Of what a key changes only that is said", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	const Picture one = Goods("Food", "307", "1", "free: 45");
+	const Picture two = Goods("Food", "307", "2", "free: 44");
+	Shown(reader, one);
+	CHECK( Answered(reader, one, two) == "Food, In Hold 2. free: 44" );
+	// What is gone can only be heard from the whole row.
+	const Picture none = Goods("Food", "307", "", "free: 46");
+	CHECK( Answered(reader, two, none) == "Food, Price 307. free: 46" );
+	// Another good was sold: of this one nothing changed.
+	CHECK( Answered(reader, none, Goods("Food", "307", "", "free: 48")) == "free: 48" );
+}
+
+TEST_CASE( "A key that changes nothing is said to do nothing, once", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	const Picture food = Goods("Food", "307", "1", "free: 45");
+	Shown(reader, food);
+	CHECK( Answered(reader, food, food) == "Nothing." );
+	CHECK( Shown(reader, food).empty() );
+	// Another screen came of it.
+	reader.Ask("Nothing.");
+	reader.Open("Bank");
+	CHECK( Shown(reader, food) == "Bank. Food, Price 307, In Hold 1" );
+}
+
+TEST_CASE( "A screen that comes back says what has changed beside it", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("Bank");
+	Shown(reader, Goods("Debt", "307", "1", "5,000 credits"));
+	reader.Open("Bank");
+	const std::string paid = "Bank. Debt, Price 207, In Hold 1. 4,900 credits";
+	CHECK( Shown(reader, Goods("Debt", "207", "1", "4,900 credits")) == paid );
+	reader.Open("Bank");
+	CHECK( Shown(reader, Goods("Debt", "207", "1", "4,900 credits")) == "Bank. Debt, Price 207, In Hold 1" );
+}
+
+TEST_CASE( "Of a screen with only texts the first is said, and the arrows take what is under it", "[layer][reader]" ) {
+	Picture port;
+	port.texts = {{0., 0., 1., "News:"}, {0., 20., 1., "It rains."}, {0., 90., 1., "A large tent."}};
+	Picture planet;
+	planet.buttons = {{{}, "_Trading", 't'}, {{}, "_Bank", 'b'}};
+	const Read now(port, Words, {&planet});
+	Reader reader;
+	reader.Open("Spaceport");
+	CHECK( Shown(reader, now) == "Spaceport. News: It rains." );
+	CHECK( reader.Value(now, true) == "A large tent." );
+	CHECK( reader.Where(now) == "Spaceport. Trading, T. Bank, B" );
+	CHECK( reader.Go(now, true) == "Trading, T" );
+	CHECK( reader.Where(now) == "Spaceport. Trading, T. Bank, B" );
+	port.texts[1].text = "It is dry.";
+	CHECK( Answered(reader, now, Read(port, Words, {&planet})) == "News: It is dry." );
+}
+
+TEST_CASE( "What changes under a screen by itself is told in another way", "[layer][reader]" ) {
+	const Picture food = Goods("Food", "307", "1", "free: 45");
+	Picture flight;
+	flight.texts = {{0., 500., 1., "5,000 credits", true, true}};
+	const Read before(food, Words, {&flight});
+	flight.texts = {{0., 500., 1., "4,900 credits", true, true}, {0., 520., 1., "Fri, 26 Nov 3013", true, true}};
+	const Read after(food, Words, {&flight});
+	Reader reader;
+	reader.Open("");
+	Shown(reader, before);
+	CHECK( Shown(reader, after).empty() );
+}
+
+TEST_CASE( "After a key that moves a row with the same name is another one", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("");
+	const Picture first = Goods("Mortgage", "307", "1");
+	Shown(reader, first);
+	reader.Value(Read(first, Words), true);
+	reader.Move();
+	CHECK( Shown(reader, Goods("Mortgage", "471", "1")) == "Mortgage, Price 471" );
+	// Even if all of it is the same.
+	Picture third = Goods("Mortgage", "471", "1");
+	for(Picture::Text &text : third.texts)
+		text.y += text.y > 20. ? 20. : 0.;
+	third.areas.back().y += 20.;
+	reader.Move();
+	CHECK( Shown(reader, third) == "Mortgage, Price 471" );
+	// At the end of the list.
+	reader.Move();
+	CHECK( Shown(reader, third).empty() );
+}
+
+TEST_CASE( "When the game chooses nothing any more, that is said", "[layer][reader]" ) {
+	Picture picture = Kept("bank", "opened");
+	Reader reader;
+	reader.Open("Bank");
+	Shown(reader, picture);
+	reader.Value(Read(picture, Words), true);
+	erase_if(picture.areas, [](const Picture::Area &area) { return area.height == 20.; });
+	reader.Move();
+	CHECK( Shown(reader, picture) == "nothing chosen" );
+	reader.Move();
+	CHECK( Shown(reader, picture).empty() );
+	CHECK( reader.Place(Read(picture, Words)) == nullptr );
 }
 
 TEST_CASE( "What stands beside the list stays only if it is about the row", "[layer][reader]" ) {

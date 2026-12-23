@@ -668,6 +668,7 @@ void Interface::BasicTextElement::Draw(const Rectangle &rect, const Information 
 	if(buttonKey)
 		Layer::Get().capture.Button(GetString(info), buttonKey, state != Element::INACTIVE, rect,
 			color[Element::HOVER] == color[Element::ACTIVE]);
+	const auto whole = Layer::Get().capture.Text(GetString(info), rect.TopLeft(), *color[state], true);
 	const auto layout = Layout(static_cast<int>(rect.Width()), truncate);
 	FontSet::Get(fontSize).Draw({GetString(info), layout}, rect.TopLeft(), *color[state]);
 }

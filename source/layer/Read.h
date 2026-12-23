@@ -38,6 +38,7 @@ public:
 		std::string text;
 		// None for a bar.
 		char key = '\0';
+		bool isActive = true;
 		// How full a bar is.
 		double value = 0.;
 		Picture::Place place = {};
@@ -51,6 +52,8 @@ public:
 		bool isInRow = false;
 		std::string text;
 		Picture::Place place = {};
+		// It stands on a screen that lies under this one.
+		bool isUnder = false;
 	};
 
 
@@ -66,9 +69,15 @@ public:
 	static std::string Sentences(const std::vector<std::string> &parts);
 	static std::string Together(const std::vector<std::string> &parts);
 
-	Read(const Picture &picture, const Words &words);
+	// Under it lie the others: the player sees them as well, and presses their buttons.
+	Read(const Picture &picture, const Words &words, const std::vector<const Picture *> &under = {});
 	// The bars, or where there are none the buttons.
 	const std::vector<Thing> &Things() const;
+
+
+private:
+	void AddThings(const Picture &picture, const Words &words);
+	void AddUnder(Picture picture, const Words &words);
 
 
 public:
@@ -77,14 +86,19 @@ public:
 	// What stands over the list that the chosen row is in, and the names of its other columns.
 	std::string title;
 	std::vector<std::string> columns;
-	// The row that is chosen, or nothing; and what it begins with, which is its name, and where that stands.
+	// The row that is chosen, or that none is; and what it begins with, which is its name, and where that stands.
 	std::string row;
 	std::string thing;
 	Picture::Place place = {};
+	// Whether the arrows go through a list of the game, and what a click there does with the chosen row.
+	bool isList = false;
+	std::vector<std::string> uses;
 	// The button that is chosen in a dialog, or nothing.
 	std::string button;
 	std::vector<Thing> bars;
 	std::vector<Thing> buttons;
+	// There is nothing on the screen itself but texts to read.
+	bool isText = false;
 	// First what else stands in the chosen row, then what the arrows, the title and the buttons do not say.
 	std::vector<Value> values;
 };

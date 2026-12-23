@@ -16,14 +16,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "../AI.h"
-#include "../BankPanel.h"
 #include "../BoardingPanel.h"
 #include "../Conversation.h"
 #include "../ConversationPanel.h"
 #include "../DialogPanel.h"
 #include "../Engine.h"
 #include "../HailPanel.h"
-#include "../HiringPanel.h"
 #include "../ItemInfoDisplay.h"
 #include "../LoadPanel.h"
 #include "../LogbookPanel.h"
@@ -40,17 +38,14 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../OutfitInfoDisplay.h"
 #include "../OutfitterPanel.h"
 #include "../Panel.h"
-#include "../PlanetPanel.h"
 #include "../PlayerInfoPanel.h"
 #include "../ShipInfoDisplay.h"
 #include "../ShipInfoPanel.h"
 #include "../ShipyardPanel.h"
 #include "../ShopPanel.h"
-#include "../SpaceportPanel.h"
 #include "../StartConditions.h"
 #include "../StartConditionsPanel.h"
 #include "../TextArea.h"
-#include "../TradingPanel.h"
 
 #include <list>
 #include <memory>
@@ -222,39 +217,6 @@ public:
 	{
 		return p.description ? p.description->GetText() : std::string();
 	}
-
-	// Planet.
-	static const Planet &GetPlanet(const PlanetPanel &p) { return p.planet; }
-	static Panel *SelectedPanel(const PlanetPanel &p) { return p.selectedPanel.get(); }
-	static bool HasShipyard(const PlanetPanel &p) { return p.hasShipyard; }
-	static bool HasOutfitter(const PlanetPanel &p) { return p.hasOutfitter; }
-
-	// Trading.
-	static int TonsSold(const TradingPanel &p) { return p.tonsSold; }
-	static int64_t Profit(const TradingPanel &p) { return p.profit; }
-	static bool CanSellOutfits(const TradingPanel &p) { return p.canSellOutfits; }
-	static bool CanStoreOutfits(const TradingPanel &p) { return p.canStoreOutfits; }
-
-	// Bank.
-	static int SelectedRow(const BankPanel &p) { return p.selectedRow; }
-	static int MortgageRows(const BankPanel &p) { return p.mortgageRows; }
-	static int64_t Qualify(const BankPanel &p) { return p.qualify; }
-
-	// Hiring.
-	static int MaxHire(const HiringPanel &p) { return p.maxHire; }
-	static int MaxFire(const HiringPanel &p) { return p.maxFire; }
-
-	// Spaceport.
-	static std::string SpaceportDescription(const SpaceportPanel &p)
-	{
-		return p.description ? p.description->GetText() : std::string();
-	}
-	static bool HasNews(const SpaceportPanel &p) { return p.hasNews; }
-	static std::string NewsText(const SpaceportPanel &p)
-	{
-		return p.newsMessage ? p.newsMessage->GetText() : std::string();
-	}
-	static const Information &NewsInfo(const SpaceportPanel &p) { return p.newsInfo; }
 
 	// Shops.
 	static const Ship *SelectedShip(const ShopPanel &p) { return p.selectedShip; }

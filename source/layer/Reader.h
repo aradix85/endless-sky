@@ -29,6 +29,10 @@ class Reader {
 public:
 	// The screen comes on top, with this name; it may have been there before.
 	void Open(const std::string &screen);
+	// The game got a key that does something. What comes of it is said, and if that is nothing then this.
+	void Ask(const std::string &refusal);
+	// It got one that only moves: if another row stands there now, it is another one also when it has the same name.
+	void Move();
 	// To be called with every picture of it. What there is to say now, as one text.
 	std::string Step(const Read &now);
 	// Where the player is, what is chosen, and what can be done here.
@@ -66,8 +70,14 @@ private:
 	State Now(const Read &now) const;
 	// The value that is kept as it is among these, or the end.
 	std::vector<Read::Value>::const_iterator Kept(const std::vector<Read::Value> &among) const;
+	// What there is to say of it that was not said yet.
+	std::string News(const Read &now, const State &state);
 	// What to say of the row that was chosen in place of another: with the value that is kept, only that one.
 	std::string Other(const Read &now);
+	// What to say of the row that a key has changed.
+	std::string Changed(const Read &now) const;
+	// What to say of all that stands outside the row.
+	std::string Beside(const Read &now, bool isOther, bool isSamePage);
 
 
 private:
@@ -80,7 +90,15 @@ private:
 	// Not if the whole of what is chosen was said after it.
 	bool isKeptLast = false;
 
+	// What to say if nothing comes of the key that the game was given; nothing once the answer to it was said. And how
+	// many pictures are still to come before all is there that a key or another screen brings, for the first is from
+	// before.
+	std::optional<std::string> asked;
+	int wait = 0;
+	bool isMoved = false;
+
 	State said;
+	double height = 0.;
 	// Those of the picture that was said.
 	std::vector<Read::Value> values;
 	// That of the picture before this one.

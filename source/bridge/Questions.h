@@ -34,8 +34,9 @@ public:
 	// A line with only this name, if it is so.
 	static void Flag(DataWriter &out, bool isSet, const std::string &name);
 	// The panels from the bottom of the stack to the top, each with everything
-	// that was drawn on it in the last frame, as in Picture:
-	//   text <text> <x> <y> <brightness> <whether it is in sight>
+	// that was drawn on it in the last frame, as in Picture. Behind the name of
+	// one that lies under the last and is in sight beside it stands "under":
+	//   text <text> <x> <y> <brightness> <whether it is in sight> <whether the interface has a place for it>
 	//   area <x> <y> <width> <height> <name of its colour>
 	//   button <label> <key> <whether it works> <x> <y> <width> <height> <whether it is chosen>
 	//   sprite <name> <x> <y> <width> <height>

@@ -15,13 +15,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
-#include "../Command.h"
 #include "../GameData.h"
 #include "../Interface.h"
 #include "Keys.h"
 #include "../Message.h"
 #include "../Panel.h"
 #include "Picture.h"
+#include "../PlayerInfo.h"
 #include "../Point.h"
 #include "Read.h"
 #include "../UI.h"
@@ -29,6 +29,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <optional>
+#include <utility>
 
 using namespace std;
 
@@ -48,6 +50,13 @@ namespace {
 	string NameOf(const Panel &panel)
 	{
 		return string("screen: ") + panel.AccessibilityId();
+	}
+
+	// What stands on this screen, or nothing if it was not drawn.
+	optional<Read> Now(const Capture &capture, const Panel *panel)
+	{
+		const Picture *picture = capture.Of(panel);
+		return picture ? optional<Read>(in_place, *picture, Words, capture.Under(panel)) : nullopt;
 	}
 
 	void Type(UI &ui, SDL_Keycode key)
@@ -98,15 +107,18 @@ bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
 
 bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel, UI &ui)
 {
-	const Picture *picture = place == Place::SCREEN && panel && Reads(*panel) ? capture.Of(panel) : nullptr;
+	if(isHeld && panel != pressedOn)
+		return true;
+	pressedOn = panel;
+	const optional<Read> now = place == Place::SCREEN && panel && Reads(*panel) ? Now(capture, panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key);
 	const bool isOfScreen = !command.Has(Command::READ_BACK) && !command.Has(Command::READ_FORWARD);
-	if(!command || (isOfScreen && !picture))
+	if(!command || (isOfScreen && !now))
 	{
 		// Steering may not silence every warning.
 		if(!Keys::IsAside(key) && (!isHeld || place != Place::FLIGHT))
 			voice.Stop();
-		const bool isOurs = picture && Walk(key, panel, ui);
+		const bool isOurs = now && Walk(key, panel, ui);
 		if(isOurs && !isHeld)
 			voice.Key(SDL_GetKeyName(key));
 		return isOurs;
@@ -118,17 +130,10 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 		voice.Back();
 	else if(command.Has(Command::READ_FORWARD))
 		voice.Forward();
-	else if(!isHeld || !command.Has(Command::WHERE | Command::EXPLAIN))
+	else if(now && (!isHeld || !command.Has(Command::WHERE | Command::EXPLAIN)))
 	{
 		voice.Stop();
-		const Read now(*picture, Words);
-		Reader &reader = readers[screen];
-		if(command.Has(Command::WHERE))
-			Say(reader.Where(now));
-		else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
-			Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
-		else if(const Picture::Place *spot = reader.Place(now))
-			Say(Read::Plain(pointer.Explain(*spot, *panel, capture, ui)));
+		Answer(command, *now, *panel, ui);
 	}
 	return true;
 }
@@ -137,21 +142,21 @@ bool Layer::Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel,
 
 bool Layer::Walk(SDL_Keycode key, const Panel *panel, UI &ui)
 {
-	const Picture *picture = capture.Of(panel);
 	const Keys::Way way = Keys::WayOf(key);
-	if(!picture || way == Keys::Way::NONE)
-		return false;
-	const Read now(*picture, Words);
-	if(!now.row.empty())
+	const optional<Read> now = way == Keys::Way::NONE ? nullopt : Now(capture, panel);
+	if(!now || now->isList)
 		return false;
 
 	Reader &reader = readers[screen];
-	const Read::Thing *thing = reader.At(now);
+	const Read::Thing *thing = reader.At(*now);
 	if(way == Keys::Way::UP || way == Keys::Way::DOWN)
-		Say(reader.Go(now, way == Keys::Way::DOWN));
+		Say(reader.Go(*now, way == Keys::Way::DOWN));
 	else if(thing && way == Keys::Way::ENTER && thing->key)
+	{
+		Passed(thing->key, panel);
 		Type(ui, thing->key);
-	else if(thing && way != Keys::Way::ENTER && !now.bars.empty())
+	}
+	else if(thing && way != Keys::Way::ENTER && !now->bars.empty())
 		Fill(ui, *thing, way == Keys::Way::RIGHT);
 	else
 		return false;
@@ -160,7 +165,25 @@ bool Layer::Walk(SDL_Keycode key, const Panel *panel, UI &ui)
 
 
 
-void Layer::Step(const shared_ptr<const Panel> &panel, bool isWaiting, bool isPaused, bool isFastForward)
+void Layer::Passed(SDL_Keycode key, const Panel *panel)
+{
+	const optional<Read> now = Reads(*panel) ? Now(capture, panel) : nullopt;
+	if(!now || Keys::IsAside(key))
+		return;
+	if(Keys::IsMovement(key))
+	{
+		readers[screen].Move();
+		return;
+	}
+	const auto it = ranges::find(now->buttons, key, &Read::Thing::key);
+	const string nothing = Keys::IsOfGame(key) ? string() : Words("layer: nothing", {});
+	readers[screen].Ask(it == now->buttons.end() || it->isActive ? nothing : it->text);
+}
+
+
+
+void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
+	bool isFastForward)
 {
 	for(const string &text : events.Step(isPaused, isFastForward))
 		Say(text);
@@ -170,14 +193,17 @@ void Layer::Step(const shared_ptr<const Panel> &panel, bool isWaiting, bool isPa
 	{
 		screen = panel;
 		erase_if(readers, [](const auto &it) { return it.first.expired(); });
-		readers[screen].Open(isRead ? Words(NameOf(*panel), {}) : string());
+		// A planet is called by its name.
+		map<string, string> places;
+		if(player.GetPlanet())
+			player.AddPlayerSubstitutions(places);
+		readers[screen].Open(isRead ? Words(NameOf(*panel), places) : string());
 	}
-	if(const Picture *picture = isRead ? capture.Of(panel.get()) : nullptr)
+	if(optional<Read> now = isRead ? Now(capture, panel.get()) : nullopt)
 	{
-		Read now(*picture, Words);
 		if(isWaiting)
-			now.row = Words("layer: waiting", {{"<row>", now.row}});
-		Say(readers[screen].Step(now));
+			now->row = Words("layer: waiting", {{"<row>", now->row}});
+		Say(readers[screen].Step(*now));
 	}
 	voice.Step();
 }
@@ -194,4 +220,17 @@ void Layer::Return()
 void Layer::Say(const string &text)
 {
 	voice.Say(Read::Named(text, Words));
+}
+
+
+
+void Layer::Answer(const Command &command, const Read &now, const Panel &panel, UI &ui)
+{
+	Reader &reader = readers[screen];
+	if(command.Has(Command::WHERE))
+		Say(reader.Where(now));
+	else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
+		Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
+	else if(const Picture::Place *spot = reader.Place(now))
+		Say(Read::Plain(pointer.Explain(*spot, panel, capture, ui)));
 }

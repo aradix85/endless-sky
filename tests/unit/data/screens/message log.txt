@@ -98,7 +98,6 @@ opened
 		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1
 		text "Hide less _important messages" -261 512 0.5 1
 		text _Clear -274 462 0.75 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -910 -550 570 1100 "message log background"
 		button _Clear c 1 -273.5 462 35 16 0
 		sprite "ui/right edge" -340 -550 30 1000
@@ -206,7 +205,6 @@ down
 		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1
 		text "Hide less _important messages" -261 512 0.5 1
 		text _Clear -274 462 0.75 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -910 -550 570 1100 "message log background"
 		button _Clear c 1 -273.5 462 35 16 0
 		sprite "ui/right edge" -340 -550 30 1000

@@ -23,9 +23,10 @@ Flight
 
 Screens
 - Some screens rely partly on the generic screen-text review (for example parts of
-  player info, the logbook and the bank table). Their content is complete but less
+  player info and the logbook). Their content is complete but less
   structured.
-- Planet descriptions are read in full when landing; press Control to interrupt.
+- The description of a planet waits behind the period, and so does that of a spaceport when
+  there is news, which is read first.
 - The game's first-time help dialogs mention the mouse; keyboard equivalents exist and
   are listed by F2.
 - In the shipyard, outfitter, trading and hiring screens, some Control combinations belong

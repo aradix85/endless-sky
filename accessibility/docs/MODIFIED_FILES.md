@@ -73,5 +73,5 @@ No gameplay code (physics, AI, combat, economy, missions, saving) was changed.
 - AccessInspector.h: read access to private game state.
 - AccessReader.h, AccessReaders.h/.cpp, AccessContext.h, AccessPanelId.h: reader
   framework and generic/flight readers.
-- ReadersMenu.cpp, ReadersDialog.cpp, ReadersPlanet.cpp, ReadersShop.cpp,
+- ReadersMenu.cpp, ReadersDialog.cpp, ReadersShop.cpp,
   ReadersMap.cpp, ReadersInfo.cpp: screen readers.

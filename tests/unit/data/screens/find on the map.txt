@@ -112,7 +112,6 @@ opened
 		text OK 79 37 0.75 1
 		text Cancel -13 37 0.5 1
 		text "Search for:" -115 -50 0.5 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -115 -10 230 20 faint
 		area -108.5 -8 1 16 medium
 		button OK " " 1 79 37 0 0 1
@@ -234,7 +233,6 @@ down
 		text OK 79 37 0.75 1
 		text Cancel -13 37 0.5 1
 		text "Search for:" -115 -50 0.5 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -115 -10 230 20 faint
 		area -108.5 -8 1 16 medium
 		button OK " " 1 79 37 0 0 1

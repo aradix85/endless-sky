@@ -1,11 +1,11 @@
 opened
 	panel MainPanel
-		text "New Boston" 721 -29 0.067536362 1
-		text (Republic) 735 -10 0.067536362 1
-		text `Merchant ship "Flare Hunter": Mining asteroids can be very worthwhile and meditative.` -790 531 0.66200006 1
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.53100002 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.53100002 1
-		text "You receive 750 credits salary." -790 474 0.53100002 1
+		text "New Boston" 503 -652 0.027668571 1
+		text (Republic) 517 -633 0.027668571 1
+		text `Merchant ship "Souls and Legends": A few of my clients puked up their dinner once we got into hyperspace. I've got no choice but to leave them at my next stop, but I wish I could just dump them out the airlock!` -790 531 0.64500004 1
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.523 1
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.523 1
+		text "You receive 750 credits salary." -790 474 0.523 1
 		text Rutilicus 834 -533 0.5 1
 		text "Fri, 26 Nov 3013" 794 -513 0.5 1
 		text "4.878M credits" 795 -493 0.5 1
@@ -21,7 +21,7 @@ opened
 		bar "disabled hull" 0.366 780 -450 110 110
 		bar fuel 1 856.5 -317 0 192
 		bar energy 1 876.5 -327 0 192
-		bar heat 0.2093245 896.5 -339 0 192
+		bar heat 0.21030414 896.5 -339 0 192
 		bar overheat 0 896.5 -339 0 192
 		bar "overheat blink" 0 896.5 -339 0 192
 		bar "target shields" 0 -895 -295 120 120
@@ -30,50 +30,47 @@ opened
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.19992683 -870 533.5 65 0
+		bar "heat high" 0.20612864 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
 		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.12897055 -870 503.5 65 0
+		bar "heat high" 0.12687538 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel BoardingPanel
-		text "Cargo Scanner" -306 -168 0.75 1
-		text 18,000 -102 -168 0.75 1
-		text "9 x 1" -19 -168 0.75 1
-		text "Blaster Turret" -306 -148 0.5 1
-		text 50,000 -104 -148 0.5 1
-		text "2 x 15" -26 -148 0.5 1
-		text "Heavy Anti-Missile Turret" -306 -128 0.5 1
-		text 37,500 -102 -128 0.5 1
+		text "Blaster Turret" -306 -168 0.75 1
+		text 50,000 -104 -168 0.75 1
+		text "2 x 15" -26 -168 0.75 1
+		text "Heavy Anti-Missile Turret" -306 -148 0.5 1
+		text 37,500 -102 -148 0.5 1
+		text 30 -7 -148 0.5 1
+		text "Scram Drive" -306 -128 0.5 1
+		text 22,500 -104 -128 0.5 1
 		text 30 -7 -128 0.5 1
-		text "Heavy Metals" -306 -108 0.5 1
-		text 66,600 -105 -108 0.5 1
-		text "72 x 1" -26 -108 0.5 1
-		text "Scram Drive" -306 -88 0.5 1
-		text 22,500 -104 -88 0.5 1
-		text 30 -7 -88 0.5 1
-		text "nGVF-DD Fuel Cell" -306 -68 0.25 1
-		text 29,500 -104 -68 0.25 1
-		text 60 -8 -68 0.25 1
-		text Plastic -306 -48 0.5 1
-		text 8,300 -96 -48 0.5 1
-		text "20 x 1" -27 -48 0.5 1
-		text "D14-RN Shield Generator" -306 -28 0.5 1
-		text 5,000 -96 -28 0.5 1
-		text 15 -4 -28 0.5 1
-		text "X2200 Ion Steering" -306 -8 0.5 1
-		text 5,250 -95 -8 0.5 1
-		text 20 -8 -8 0.5 1
-		text "X2700 Ion Thruster" -306 12 0.5 1
-		text 6,500 -96 12 0.5 1
-		text 27 -7 12 0.5 1
-		text "X1100 Ion Reverse Thruster" -306 32 0.5 1
-		text 3,000 -96 32 0.5 1
-		text 16 -5 32 0.5 1
-		text "LP072a Battery Pack" -306 52 0.5 1
-		text 3,500 -95 52 0.5 1
-		text 20 -8 52 0.5 1
+		text "nGVF-DD Fuel Cell" -306 -108 0.25 1
+		text 29,500 -104 -108 0.25 1
+		text 60 -8 -108 0.25 1
+		text "D14-RN Shield Generator" -306 -88 0.5 1
+		text 5,000 -96 -88 0.5 1
+		text 15 -4 -88 0.5 1
+		text Food -306 -68 0.5 1
+		text 12,240 -102 -68 0.5 1
+		text "40 x 1" -27 -68 0.5 1
+		text "X2200 Ion Steering" -306 -48 0.5 1
+		text 5,250 -95 -48 0.5 1
+		text 20 -8 -48 0.5 1
+		text "X2700 Ion Thruster" -306 -28 0.5 1
+		text 6,500 -96 -28 0.5 1
+		text 27 -7 -28 0.5 1
+		text "X1100 Ion Reverse Thruster" -306 -8 0.5 1
+		text 3,000 -96 -8 0.5 1
+		text 16 -5 -8 0.5 1
+		text "X1700 Ion Thruster" -306 12 0.5 1
+		text 18,000 -102 12 0.5 1
+		text "6 x 16" -27 12 0.5 1
+		text "LP072a Battery Pack" -306 32 0.5 1
+		text 3,500 -95 32 0.5 1
+		text 20 -8 32 0.5 1
 		text item -320 -197 0.5 1
 		text value -96 -197 0.5 1
 		text size -18 -197 0.5 1
@@ -87,15 +84,15 @@ opened
 		text 1.0 242 -100 0.75 1
 		text 2.0 309 -100 0.75 1
 		text "enemy ship:" 50 -80 0.5 1
-		text 6 180 -80 0.75 1
-		text 6.0 239 -80 0.75 1
-		text 12.0 304 -80 0.75 1
+		text 4 180 -80 0.75 1
+		text 4.0 239 -80 0.75 1
+		text 8.0 309 -80 0.75 1
 		text "capture odds (attacking):" 50 -50 0.5 1
 		text 0.0% 297 -50 0.75 1
 		text "expected casualties:" 50 -30 0.5 1
 		text 0.0 309 -30 0.75 1
 		text "survival odds (defending):" 50 0 0.5 1
-		text 0.4% 297 0 0.75 1
+		text 6.6% 297 0 0.75 1
 		text "expected casualties:" 50 20 0.5 1
 		text 0.9 309 20 0.75 1
 		text _Take -251 107 0.75 1
@@ -103,7 +100,6 @@ opened
 		text "Attempt _Capture" -96 107 0.25 1
 		text _Attack 98 177 0.25 1
 		text __Defend 185 177 0.25 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -330 -180 350 240 "panel background"
 		area -330 -170 350 20 faint
 		button _Take t 1 -251 107 32 16 0
@@ -111,27 +107,26 @@ opened
 		button "Attempt _Capture" c 0 -95.5 107 111 16 0
 		button _Attack a 0 97.5 177 45 16 0
 		button __Defend D 0 185 177 50 16 0
-		sprite "ui/in cargo" -326 -170 20 20
+		sprite ui/installed -326 -170 20 20
 		sprite ui/installed -326 -150 20 20
 		sprite ui/installed -326 -130 20 20
-		sprite "ui/in cargo" -326 -110 20 20
+		sprite ui/installed -326 -110 20 20
 		sprite ui/installed -326 -90 20 20
-		sprite ui/installed -326 -70 20 20
-		sprite "ui/in cargo" -326 -50 20 20
+		sprite "ui/in cargo" -326 -70 20 20
+		sprite ui/installed -326 -50 20 20
 		sprite ui/installed -326 -30 20 20
 		sprite ui/installed -326 -10 20 20
-		sprite ui/installed -326 10 20 20
+		sprite "ui/in cargo" -326 10 20 20
 		sprite ui/installed -326 30 20 20
-		sprite ui/installed -326 50 20 20
 		sprite "ui/boarding dialog" -350 -210 700 420
 down
 	panel MainPanel
-		text "New Boston" 721 -29 0.067536362 1
-		text (Republic) 735 -10 0.067536362 1
-		text `Merchant ship "Flare Hunter": Mining asteroids can be very worthwhile and meditative.` -790 531 0.64900005 1
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.51800001 1
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.51800001 1
-		text "You receive 750 credits salary." -790 474 0.51800001 1
+		text "New Boston" 503 -652 0.027668571 1
+		text (Republic) 517 -633 0.027668571 1
+		text `Merchant ship "Souls and Legends": A few of my clients puked up their dinner once we got into hyperspace. I've got no choice but to leave them at my next stop, but I wish I could just dump them out the airlock!` -790 531 0.63200003 1
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.51000005 1
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.51000005 1
+		text "You receive 750 credits salary." -790 474 0.51000005 1
 		text Rutilicus 834 -533 0.5 1
 		text "Fri, 26 Nov 3013" 794 -513 0.5 1
 		text "4.878M credits" 795 -493 0.5 1
@@ -147,7 +142,7 @@ down
 		bar "disabled hull" 0.366 780 -450 110 110
 		bar fuel 1 856.5 -317 0 192
 		bar energy 1 876.5 -327 0 192
-		bar heat 0.2093245 896.5 -339 0 192
+		bar heat 0.21030414 896.5 -339 0 192
 		bar overheat 0 896.5 -339 0 192
 		bar "overheat blink" 0 896.5 -339 0 192
 		bar "target shields" 0 -895 -295 120 120
@@ -156,50 +151,47 @@ down
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.19992683 -870 533.5 65 0
+		bar "heat high" 0.20612864 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
 		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.12897055 -870 503.5 65 0
+		bar "heat high" 0.12687538 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel BoardingPanel
-		text "Cargo Scanner" -306 -168 0.5 1
-		text 18,000 -102 -168 0.5 1
-		text "9 x 1" -19 -168 0.5 1
-		text "Blaster Turret" -306 -148 0.75 1
-		text 50,000 -104 -148 0.75 1
-		text "2 x 15" -26 -148 0.75 1
-		text "Heavy Anti-Missile Turret" -306 -128 0.5 1
-		text 37,500 -102 -128 0.5 1
+		text "Blaster Turret" -306 -168 0.5 1
+		text 50,000 -104 -168 0.5 1
+		text "2 x 15" -26 -168 0.5 1
+		text "Heavy Anti-Missile Turret" -306 -148 0.75 1
+		text 37,500 -102 -148 0.75 1
+		text 30 -7 -148 0.75 1
+		text "Scram Drive" -306 -128 0.5 1
+		text 22,500 -104 -128 0.5 1
 		text 30 -7 -128 0.5 1
-		text "Heavy Metals" -306 -108 0.5 1
-		text 66,600 -105 -108 0.5 1
-		text "72 x 1" -26 -108 0.5 1
-		text "Scram Drive" -306 -88 0.5 1
-		text 22,500 -104 -88 0.5 1
-		text 30 -7 -88 0.5 1
-		text "nGVF-DD Fuel Cell" -306 -68 0.25 1
-		text 29,500 -104 -68 0.25 1
-		text 60 -8 -68 0.25 1
-		text Plastic -306 -48 0.5 1
-		text 8,300 -96 -48 0.5 1
-		text "20 x 1" -27 -48 0.5 1
-		text "D14-RN Shield Generator" -306 -28 0.5 1
-		text 5,000 -96 -28 0.5 1
-		text 15 -4 -28 0.5 1
-		text "X2200 Ion Steering" -306 -8 0.5 1
-		text 5,250 -95 -8 0.5 1
-		text 20 -8 -8 0.5 1
-		text "X2700 Ion Thruster" -306 12 0.5 1
-		text 6,500 -96 12 0.5 1
-		text 27 -7 12 0.5 1
-		text "X1100 Ion Reverse Thruster" -306 32 0.5 1
-		text 3,000 -96 32 0.5 1
-		text 16 -5 32 0.5 1
-		text "LP072a Battery Pack" -306 52 0.5 1
-		text 3,500 -95 52 0.5 1
-		text 20 -8 52 0.5 1
+		text "nGVF-DD Fuel Cell" -306 -108 0.25 1
+		text 29,500 -104 -108 0.25 1
+		text 60 -8 -108 0.25 1
+		text "D14-RN Shield Generator" -306 -88 0.5 1
+		text 5,000 -96 -88 0.5 1
+		text 15 -4 -88 0.5 1
+		text Food -306 -68 0.5 1
+		text 12,240 -102 -68 0.5 1
+		text "40 x 1" -27 -68 0.5 1
+		text "X2200 Ion Steering" -306 -48 0.5 1
+		text 5,250 -95 -48 0.5 1
+		text 20 -8 -48 0.5 1
+		text "X2700 Ion Thruster" -306 -28 0.5 1
+		text 6,500 -96 -28 0.5 1
+		text 27 -7 -28 0.5 1
+		text "X1100 Ion Reverse Thruster" -306 -8 0.5 1
+		text 3,000 -96 -8 0.5 1
+		text 16 -5 -8 0.5 1
+		text "X1700 Ion Thruster" -306 12 0.5 1
+		text 18,000 -102 12 0.5 1
+		text "6 x 16" -27 12 0.5 1
+		text "LP072a Battery Pack" -306 32 0.5 1
+		text 3,500 -95 32 0.5 1
+		text 20 -8 32 0.5 1
 		text item -320 -197 0.5 1
 		text value -96 -197 0.5 1
 		text size -18 -197 0.5 1
@@ -213,15 +205,15 @@ down
 		text 1.0 242 -100 0.75 1
 		text 2.0 309 -100 0.75 1
 		text "enemy ship:" 50 -80 0.5 1
-		text 6 180 -80 0.75 1
-		text 6.0 239 -80 0.75 1
-		text 12.0 304 -80 0.75 1
+		text 4 180 -80 0.75 1
+		text 4.0 239 -80 0.75 1
+		text 8.0 309 -80 0.75 1
 		text "capture odds (attacking):" 50 -50 0.5 1
 		text 0.0% 297 -50 0.75 1
 		text "expected casualties:" 50 -30 0.5 1
 		text 0.0 309 -30 0.75 1
 		text "survival odds (defending):" 50 0 0.5 1
-		text 0.4% 297 0 0.75 1
+		text 6.6% 297 0 0.75 1
 		text "expected casualties:" 50 20 0.5 1
 		text 0.9 309 20 0.75 1
 		text _Take -251 107 0.75 1
@@ -229,7 +221,6 @@ down
 		text "Attempt _Capture" -96 107 0.25 1
 		text _Attack 98 177 0.25 1
 		text __Defend 185 177 0.25 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -330 -180 350 240 "panel background"
 		area -330 -150 350 20 faint
 		button _Take t 1 -251 107 32 16 0
@@ -237,16 +228,15 @@ down
 		button "Attempt _Capture" c 0 -95.5 107 111 16 0
 		button _Attack a 0 97.5 177 45 16 0
 		button __Defend D 0 185 177 50 16 0
-		sprite "ui/in cargo" -326 -170 20 20
+		sprite ui/installed -326 -170 20 20
 		sprite ui/installed -326 -150 20 20
 		sprite ui/installed -326 -130 20 20
-		sprite "ui/in cargo" -326 -110 20 20
+		sprite ui/installed -326 -110 20 20
 		sprite ui/installed -326 -90 20 20
-		sprite ui/installed -326 -70 20 20
-		sprite "ui/in cargo" -326 -50 20 20
+		sprite "ui/in cargo" -326 -70 20 20
+		sprite ui/installed -326 -50 20 20
 		sprite ui/installed -326 -30 20 20
 		sprite ui/installed -326 -10 20 20
-		sprite ui/installed -326 10 20 20
+		sprite "ui/in cargo" -326 10 20 20
 		sprite ui/installed -326 30 20 20
-		sprite ui/installed -326 50 20 20
 		sprite "ui/boarding dialog" -350 -210 700 420

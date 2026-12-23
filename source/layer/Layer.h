@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Capture.h"
+#include "../Command.h"
 #include "Events.h"
 #include "Pointer.h"
 #include "Reader.h"
@@ -28,6 +29,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <string>
 
 class Panel;
+class PlayerInfo;
 class UI;
 
 
@@ -60,14 +62,23 @@ public:
 	bool Press(SDL_Keycode key, bool isHeld, Place place, const Panel *panel, UI &ui);
 	// The same key on a screen where the game has no list: it goes through the bars or the buttons, and uses them.
 	bool Walk(SDL_Keycode key, const Panel *panel, UI &ui);
+	// The game got this key on this screen: say what comes of it, or that nothing does. But one that only moves is silent
+	// where it can go no further.
+	void Passed(SDL_Keycode key, const Panel *panel);
 	// To be called every frame, once the panels have been stepped. The screen is the one that gets the keys, and it may be
 	// waiting for a key that it takes over.
-	void Step(const std::shared_ptr<const Panel> &panel, bool isWaiting, bool isPaused, bool isFastForward);
+	void Step(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
+		bool isFastForward);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
 	// Say this once it is its turn. It may be called on any thread.
 	void Say(const std::string &text);
+
+
+private:
+	// Say what this command of ours asks of the screen.
+	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
 
 
 public:
@@ -78,4 +89,6 @@ public:
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
 	std::weak_ptr<const Panel> screen;
+	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use.
+	const Panel *pressedOn = nullptr;
 };

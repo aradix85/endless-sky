@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../Color.h"
 #include "../Rectangle.h"
+#include "../Screen.h"
 
 #include <algorithm>
 #include <cmath>
@@ -69,7 +70,14 @@ void Capture::Begin()
 
 void Capture::On(const Panel *panel)
 {
-	pictures.emplace_back(panel, Picture());
+	pictures.push_back({panel, {}});
+}
+
+
+
+void Capture::Cover()
+{
+	pictures.back().isCover = true;
 }
 
 
@@ -106,14 +114,14 @@ void Capture::Forget(const RenderBuffer *buffer)
 
 
 
-Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color)
+Capture::Whole Capture::Text(const string &text, const Point &corner, const Color &color, bool isPlaced)
 {
 	const float *red = color.Get();
 	const float brightness = max({*red, *next(red), *next(red, 2)});
 	// The game also draws what is empty, such as the name of a system that the player does not know; and what is black
 	// is the shadow of the same text that comes over it.
 	if(!depth && !text.empty() && brightness > 0.f)
-		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text});
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced});
 	return Whole(depth);
 }
 
@@ -129,7 +137,10 @@ Capture::Whole Capture::Explanation(const string &text)
 
 void Capture::Area(const Rectangle &area, const Color &color)
 {
-	if(!depth)
+	// What a dialog lays over all of the screen darkens the rest, and is no part of a list.
+	if(!depth && area.Dimensions() == Screen::Dimensions())
+		Cover();
+	else if(!depth)
 		Current().areas.push_back({Place(area), color.TrueName()});
 }
 
@@ -137,8 +148,7 @@ void Capture::Area(const Rectangle &area, const Color &color)
 
 void Capture::Button(const string &label, char key, bool isActive, const Rectangle &area, bool isChosen)
 {
-	if(!label.empty())
-		Current().buttons.push_back({Place(area), label, key, isActive, isChosen});
+	Current().buttons.push_back({Place(area), label, key, isActive, isChosen});
 }
 
 
@@ -159,13 +169,34 @@ void Capture::Bar(const string &name, double value, const Rectangle &area)
 
 const Picture *Capture::Of(const Panel *panel) const
 {
-	const auto it = ranges::find(pictures, panel, &pair<const Panel *, Picture>::first);
-	return it == pictures.end() ? nullptr : &it->second;
+	const auto it = Find(panel);
+	return it == pictures.end() ? nullptr : &it->picture;
+}
+
+
+
+vector<const Picture *> Capture::Under(const Panel *panel) const
+{
+	vector<const Picture *> found;
+	for(auto it = Find(panel); it != pictures.end() && !it->isCover && it != pictures.begin(); )
+	{
+		--it;
+		if(it->panel)
+			found.push_back(&it->picture);
+	}
+	return found;
 }
 
 
 
 Picture &Capture::Current()
 {
-	return filling ? *filling : pictures.back().second;
+	return filling ? *filling : pictures.back().picture;
+}
+
+
+
+vector<Capture::Drawn>::const_iterator Capture::Find(const Panel *panel) const
+{
+	return ranges::find(pictures, panel, &Drawn::panel);
 }

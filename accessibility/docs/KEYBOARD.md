@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the preferences, the gamerules and the list of controls profiles, in
+- ; (semicolon): in the preferences, the gamerules, the list of controls profiles and on a planet, in
   place of F2: the screen, what is chosen, and what you can do there.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -184,13 +184,14 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - Up / Down arrows (added): move through the planet's options; Enter selects the
   option.
 - T trading, J job board, B bank, P spaceport, S shipyard, O outfitter,
-  H hire crew, I player info, M map, D depart. (Only services that exist on
-  the planet are offered; F2 tells you which.)
+  H hire crew, I player info, M map, D depart, and L back to the planet from trading, the
+  bank, hiring or the spaceport. (Only services that exist on
+  the planet are offered; the semicolon tells you which.)
 
 ### Trading
 
-- Up / Down: choose a commodity (announced with price, price level, amount held,
-  profit per ton and how many you can afford).
+- Up / Down: choose a commodity (announced with price, price level, profit per ton and
+  amount held). The free space and your credits are behind the period.
 - Plus, Enter or Space: buy one ton. Minus, Backspace or Delete: sell one ton.
   Shift x5, Alt x500, Control with Plus or Minus x20.
 - U or Shift+B: buy as much as possible. E or Shift+S: sell all commodities.
@@ -234,7 +235,8 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Hire crew
 
-- H, plus, Enter or Space: hire. F, minus, Backspace or Delete: fire.
+- H, plus or Space: hire. F, minus, Backspace or Delete: fire. Up / Down go through these
+  buttons and those of the planet, and Enter presses the one that was said last.
 
 ### Map
 

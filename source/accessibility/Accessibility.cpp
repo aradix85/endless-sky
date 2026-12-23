@@ -1212,6 +1212,8 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	}
 	if(!event.key.repeat)
 		logKey(reader ? "passed to the game" : "passed to the game, no reader");
+	if(place == Layer::Place::SCREEN && top)
+		Layer::Get().Passed(key, top);
 	return false;
 }
 
@@ -1285,7 +1287,7 @@ void Accessibility::Step(bool isFastForward)
 
 	RunPending();
 	const Engine *engine = AccessContext::GetEngine();
-	Layer::Get().Step(FindShared(top), AccessContext::ActiveUI().CaptureAllKeyboardInput(), engine && engine->IsPaused(),
+	Layer::Get().Step(FindShared(top), *player, AccessContext::ActiveUI().CaptureAllKeyboardInput(), engine && engine->IsPaused(),
 		isFastForward);
 }
 

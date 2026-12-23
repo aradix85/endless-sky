@@ -126,14 +126,14 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 		{"sets of rules", "Gamerule Presets: / Default, in use", "Gamerule Presets: / Default, in use"},
 		{"sets of keys", "Select a saved controls profile: / Default: Screen reader (WASD)",
 			"Select a saved controls profile: / Default: Classic (Arrow Keys)"},
-		{"trading", "Commodity / Clothing, Price 182, (very low), Profit -5, [buy], [sell], In Hold 1",
-			"Commodity / Metal, Price 471, (high), Profit 4, [buy], [sell], In Hold 1"},
-		{"bank", "Type / Mortgage, Principal 474,668, Interest 0.400%, Term 356, Payment 2,503, [pay extra]",
-			"Type / You qualify for a new loan of up to 1.981M credits., [apply]"},
+		{"trading", "Clothing, Price 182, (very low), Profit -5, In Hold 1",
+			"Metal, Price 471, (high), Profit 4, In Hold 1"},
+		{"bank", "Mortgage, Principal 474,668, Interest 0.400%, Term 356, Payment 2,503",
+			"You qualify for a new loan of up to 1.981M credits."},
 		{"job board", "Missions available here: / Wanted interceptor near Rutilicus",
 			"Missions available here: / Bulk delivery to Amazon"},
 		{"new pilot", "Endless Sky", "Deep Desire"},
-		{"boarding", "Cargo Scanner, 18,000, 9 x 1", "Blaster Turret, 50,000, 2 x 15"},
+		{"boarding", "Blaster Turret, 50,000, 2 x 15", "Heavy Anti-Missile Turret, 37,500, 30"},
 		{"conversation", "1: \"Yes, my name's Captain Test.\"", "2: \"Depends on what you want.\""},
 	};
 	for(const auto &[screen, opened, down] : lists)
@@ -145,7 +145,7 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 }
 
 TEST_CASE( "A list that has nothing chosen as it opens has after the first arrow", "[layer][read]" ) {
-	const std::string ship = "ship / Calico Doubt, Star Barge, Rutilicus, shields 100%, hull 100%, fuel 300, crew 1";
+	const std::string ship = "Calico Doubt, Star Barge, Rutilicus, shields 100%, hull 100%, fuel 300, crew 1";
 	CHECK( Chosen("player information", "down") == ship );
 	CHECK( Chosen("map of ships", "down") == "Shuttle, 338,000 credits, 500 shields / 600 hull, 1 ship parked" );
 	const std::string outfit = "Energy Blaster, 16,000 credits, 5 tons of weapon space, 2 units in storage";
@@ -248,7 +248,8 @@ TEST_CASE( "A row and a value have the place where they begin, or that of the pi
 	const auto name = std::ranges::find(settings.texts, "Main zoom factor", &Picture::Text::text);
 	CHECK( Place("settings", "opened", "") == Place4{name->x, name->y, 0., 0.} );
 	// Under a heading the value begins there.
-	CHECK( Place("player information", "opened", "combat rating: rank: 0 - harmless") == Place4{-490., -190., 0., 0.} );
+	const std::string threat = "piracy threat: 0%. cargo: minimal, (+0.0)";
+	CHECK( Place("player information", "opened", threat) == Place4{-490., -95., 0., 0.} );
 	const Picture plugins = Kept("plugins", "opened");
 	const auto box = std::ranges::find(plugins.sprites, "ui/checked", &Picture::Sprite::name);
 	CHECK( Place("plugins", "opened", "on") == Place4{box->x, box->y, box->width, box->height} );
@@ -256,13 +257,135 @@ TEST_CASE( "A row and a value have the place where they begin, or that of the pi
 
 TEST_CASE( "The same rule finds the values on screens that are not read yet", "[layer][read]" ) {
 	using Texts = std::vector<std::string>;
-	const Texts metal = {"Price 471", "(high)", "Profit 4", "[buy]", "[sell]", "In Hold 1", "38 tons of mission cargo.",
-		"free: 45"};
-	CHECK( Values("trading", "down") == metal );
 	const Texts pilot = {"pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston", "system: Rutilicus",
 		"credits: 4.880M", "date: Thu, 25 Nov 3013", "playtime: 0s"};
 	CHECK( Values("main menu") == pilot );
 	CHECK( Values("boarding").back() == "cargo space free: 45" );
+}
+
+TEST_CASE( "What a click does with a row is no part of it, and tells which rows there are", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read trading(Kept("trading", "down"), Words);
+	CHECK( trading.uses == Texts{"buy x 1, Enter", "sell x 1"} );
+	CHECK( trading.title.empty() );
+	CHECK( trading.columns == Texts{"Commodity", "Price", "Profit", "In Hold"} );
+	const Texts metal = {"Price 471", "(high)", "Profit 4", "In Hold 1", "38 tons of mission cargo.", "free: 45"};
+	CHECK( Said(trading.values) == metal );
+	// The salaries stand between two rows that can be chosen, and cannot be themselves.
+	const Texts below = {"Crew Salaries, Payment 200", "Your Salary Income, Payment -750", "total: 1,953",
+		"Your credit score is 409."};
+	Texts debt = {"Principal 474,668", "Interest 0.400%", "Term 356", "Payment 2,503"};
+	debt.insert(debt.end(), below.begin(), below.end());
+	CHECK( Values("bank") == debt );
+	CHECK( Values("bank", "down") == below );
+	Picture large = Kept("bank", "opened");
+	std::ranges::find(large.texts, "474,668", &Picture::Text::text)->text = "74.746M";
+	CHECK( Said(Read(large, Words).values).front() == "Principal 74.746M" );
+	CHECK( Read(Kept("bank", "opened"), Words).uses == Texts{"pay extra, Enter"} );
+	CHECK( Read(Kept("bank", "down"), Words).uses == Texts{"apply, Enter"} );
+}
+
+TEST_CASE( "A good that is not for sale is a row, and salaries that are overdue are none", "[layer][read]" ) {
+	Picture trading = Kept("trading", "opened");
+	const std::vector<std::string> before = Said(Read(trading, Words).values);
+	for(const auto &[x, text] : {std::pair(-230., "Water"), std::pair(-110., "----"), std::pair(-70., "(not for sale)")})
+		trading.texts.push_back({x, 305., .5, text});
+	CHECK( Said(Read(trading, Words).values) == before );
+	// The area behind the last row lies behind the next text as well.
+	trading.areas.front().y = 303.;
+	CHECK( Read(trading, Words).row == "Water, ----, (not for sale)" );
+	Picture bank = Kept("bank", "opened");
+	bank.texts.push_back({-120., 125., .5, "900"});
+	bank.texts.push_back({-40., 125., .5, "(overdue)"});
+	const std::vector<std::string> values = Said(Read(bank, Words).values);
+	CHECK( std::ranges::count(values, "Crew Salaries, Principal 900, (overdue), Payment 200") == 1 );
+}
+
+TEST_CASE( "A list of the game can be there without a chosen row", "[layer][read]" ) {
+	Picture picture = Kept("trading", "opened");
+	erase_if(picture.areas, [](const Picture::Area &area) { return area.height == 20.; });
+	const Read trading(picture, Words);
+	CHECK( trading.isList );
+	CHECK( trading.row == "nothing chosen" );
+	CHECK( trading.thing.empty() );
+	CHECK( trading.uses.empty() );
+	CHECK( Said(trading.values) == std::vector<std::string>{"38 tons of mission cargo.", "free: 45"} );
+}
+
+TEST_CASE( "A table that the arrows do not go through is no list", "[layer][read]" ) {
+	CHECK( Read(Kept("settings", "opened"), Words).isList );
+	CHECK( Read(Kept("bank", "opened"), Words).isList );
+	CHECK_FALSE( Read(Kept("hiring", "opened"), Words).isList );
+}
+
+TEST_CASE( "In a table without a chosen row the numbers have the names of their columns too", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read hiring(Kept("hiring", "opened"), Words);
+	CHECK( hiring.title.empty() );
+	CHECK( hiring.columns == Texts{"flagship", "entire fleet", "salary"} );
+	const Texts crew = {"bunks, flagship 3, entire fleet 12", "required crew, flagship 1, entire fleet 3, salary 200",
+		"extra crew, flagship 0, salary 0", "passenger space, flagship 2, entire fleet 9", "passengers, entire fleet 3"};
+	Texts values = Said(hiring.values);
+	// A sentence goes on in the next row.
+	const std::string advice = "(Extra crew for your flagship increases your odds of capturing ships, "
+		"and once you capture a ship you need crew members to serve on it.)";
+	CHECK( values.back() == advice );
+	values.pop_back();
+	CHECK( values == crew );
+}
+
+TEST_CASE( "Labels alone in a row stand over their values", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	Picture picture;
+	picture.texts = {{-340., -108., 1., "Merchant:"}, {-340., -80., 1., "Buy low."}, {500., -100., 1., "Sol"}};
+	CHECK( Said(Read(picture, Words).values) == Texts{"Merchant: Buy low.", "Sol"} );
+	picture.texts = {{0., 0., 1., "free:"}, {100., 0., 1., "bunks:"}, {0., 20., 1., "45 tons"}, {100., 20., 1., "6"}};
+	CHECK( Said(Read(picture, Words).values) == Texts{"free: 45 tons", "bunks: 6"} );
+	// This one stands over other labels, and this one over a list.
+	picture.texts = {{0., 0., 1., "speed:"}, {0., 20., 1., "top:"}, {50., 20., 1., "7"}};
+	CHECK( Said(Read(picture, Words).values) == Texts{"speed:", "top: 7"} );
+	picture.texts = {{0., 0., 1., "prices:"}, {0., 20., 1., "Food"}, {50., 20., 1., "307"}};
+	CHECK( Said(Read(picture, Words).values) == Texts{"prices:", "Food, 307"} );
+}
+
+TEST_CASE( "What lies under a screen and is in sight belongs to it", "[layer][read]" ) {
+	const Read bank = Whole(KeptAll("bank", "opened"));
+	const auto Has = [&bank](const std::string &text, bool isUnder) {
+		const auto it = std::ranges::find(bank.values, text, &Read::Value::text);
+		return it != bank.values.end() && it->isUnder == isUnder;
+	};
+	CHECK( Has("Your credit score is 409.", false) );
+	CHECK( Has("4.880M credits", true) );
+	CHECK( Has("Landed on: New Boston", true) );
+	// The preferences hide the menu that they were opened from.
+	CHECK( KeptAll("settings", "opened").size() == 1 );
+}
+
+TEST_CASE( "The buttons under a screen come after its own, and its bars are left out", "[layer][read]" ) {
+	const Read bank = Whole(KeptAll("bank", "opened"));
+	const std::vector<std::string> buttons = {"Pay All, A", "Back, L", "Trading, T", "Job Board, J", "Player Info, I",
+		"Bank, B", "Spaceport, P", "Shipyard, S", "Outfitter, O", "Hire Crew, H", "Depart, D"};
+	CHECK( Said(bank.buttons) == buttons );
+	CHECK( bank.bars.empty() );
+	// Both have an H, and the first screen gets it.
+	const Read hiring = Whole(KeptAll("hiring", "opened"));
+	CHECK( std::ranges::count(hiring.buttons, 'h', &Read::Thing::key) == 1 );
+	CHECK( hiring.buttons.front().text == "Hire, H" );
+}
+
+TEST_CASE( "Of what lies under a screen only that counts for which the interface has a place", "[layer][read]" ) {
+	Picture flight;
+	flight.texts = {{0., 0., 1., "213 credits", true, true}, {0., 50., 1., "New Boston"}, {0., 90., 1., "You were paid."}};
+	flight.bars = {{{0., 20., 50., 50.}, "shields", 1.}};
+	const Read planet({}, Words, {&flight});
+	CHECK( Said(planet.values) == std::vector<std::string>{"213 credits"} );
+	CHECK( planet.bars.empty() );
+}
+
+TEST_CASE( "A screen with nothing of its own but texts is told from one with buttons", "[layer][read]" ) {
+	CHECK( Whole(KeptAll("spaceport", "opened")).isText );
+	CHECK_FALSE( Whole(KeptAll("planet", "opened")).isText );
+	CHECK_FALSE( Whole(KeptAll("trading", "opened")).isText );
 }
 
 TEST_CASE( "A list is as long as its rows follow each other, also while it scrolls", "[layer][read]" ) {
@@ -289,8 +412,7 @@ TEST_CASE( "A value has the name of its column or its label, and a number where 
 	};
 	CHECK( Named("Price", 0) == "Price 471" );
 	CHECK( Named("Price", 1) == "(high)" );
-	CHECK( Named("x 1", 0) == "[buy]" );
-	CHECK( Named("x 1", 1) == "[sell]" );
+	CHECK( Named("In Hold", 0) == "In Hold 1" );
 	CHECK( Named("free:", 0) == "free: 45" );
 }
 

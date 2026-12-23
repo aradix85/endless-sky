@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "controls.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/Panel.h"
+#include "../../../../source/PlayerInfo.h"
 #include "../../../../source/Point.h"
 #include "../../../../source/Rectangle.h"
 #include "../../../../source/Screen.h"
@@ -86,6 +87,8 @@ void Listen(Layer &layer)
 {
 	LoadControls(SCREEN_READER);
 	layer.voice.Through(Voice::Nvda{Cancel, Speak, Braille});
+	// What another test left.
+	Taken();
 }
 
 void Begin(Layer &layer)
@@ -160,12 +163,20 @@ private:
 	std::string text;
 };
 
-// Two frames of the game with this screen on top: then what stands there is said.
+// Some frames of the game with this screen on top: then what stands there is said.
 std::wstring Frames(Layer &layer, const std::shared_ptr<Panel> &screen, bool isWaiting = false)
 {
-	layer.Step(screen, isWaiting, false, false);
-	layer.Step(screen, isWaiting, false, false);
+	const PlayerInfo player;
+	for(int i = 0; i < 4; ++i)
+		layer.Step(screen, player, isWaiting, false, false);
 	return Taken();
+}
+
+// What comes of a key that the game got on this screen.
+std::wstring Passed(Layer &layer, SDL_Keycode key, const std::shared_ptr<Panel> &screen)
+{
+	layer.Passed(key, screen.get());
+	return Frames(layer, screen);
 }
 
 // The layer that the game draws to, with this screen open. What other tests have left to be said is taken away.
@@ -248,9 +259,81 @@ TEST_CASE( "On a screen of buttons the arrows go through them, and Enter types t
 	CHECK( Frames(layer, screen) == L"Game rules. Quit, Q. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. Load, L. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. " );
-	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Game rules. Load, L. Quit, Q. Load, L. " );
-	CHECK( Pressed(layer, SDLK_RETURN, screen, ui) == L"ours: stop. " );
+	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Game rules. Load, L. Quit, Q. " );
+	CHECK( Pressed(layer, SDLK_RETURN, screen, ui) == L"ours: stop. Nothing changes here.. " );
 	CHECK( screen->Typed() == "l" );
+}
+
+TEST_CASE( "A key that does nothing says so, but for one that moves or that is for the whole game", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	const auto screen = std::make_shared<Kept>("HiringPanel");
+	layer.capture.On(screen.get());
+	layer.capture.Button("_Hire", 'h', true, Rectangle());
+	layer.capture.Button("_Fire", 'f', false, Rectangle());
+	Frames(layer, screen);
+	CHECK( Passed(layer, 'h', screen) == L"Nothing changes here.. " );
+	CHECK( Passed(layer, 'f', screen) == L"Fire, F, unavailable. " );
+	CHECK( Passed(layer, SDLK_RETURN, screen) == L"Nothing changes here.. " );
+	// Also one that means something in flight: space buys and hires.
+	CHECK( Passed(layer, SDLK_SPACE, screen) == L"Nothing changes here.. " );
+	for(const SDL_Keycode key : {SDLK_UP, SDLK_END, SDLK_LSHIFT, SDLK_F12})
+		CHECK( Passed(layer, key, screen).empty() );
+}
+
+TEST_CASE( "Enter on a button that does nothing now says so, as its key does", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>("HiringPanel");
+	ui.Push(screen);
+	ui.StepAll();
+	layer.capture.On(screen.get());
+	layer.capture.Button("_Hire", 'h', true, Rectangle());
+	layer.capture.Button("_Fire", 'f', false, Rectangle());
+	Frames(layer, screen);
+	Pressed(layer, SDLK_DOWN, screen, ui);
+	CHECK( Pressed(layer, SDLK_RETURN, screen, ui) == L"ours: stop. Fire, F, unavailable. " );
+}
+
+TEST_CASE( "A key that opened a screen does nothing there as long as it is held", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const Kept planet("PlanetPanel");
+	const Kept trading("TradingPanel");
+	CHECK_FALSE( layer.Press(SDLK_RETURN, false, Layer::Place::SCREEN, &planet, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, true, Layer::Place::SCREEN, &planet, ui) );
+	CHECK( layer.Press(SDLK_RETURN, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, false, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press(SDLK_RETURN, true, Layer::Place::SCREEN, &trading, ui) );
+}
+
+TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>("TradingPanel");
+	layer.capture.On(screen.get());
+	layer.capture.Area(Rectangle(Point(50., 10.), Point(100., 1.)), Color(1.f));
+	layer.capture.Button("_Sell All", 'e', true, Rectangle());
+	CHECK( Pressed(layer, SDLK_DOWN, screen, ui).starts_with(L"ours: ") );
+	{
+		const auto whole = layer.capture.Text("[buy]", Point(5., 30.), Color(1.f));
+	}
+	CHECK( Pressed(layer, SDLK_DOWN, screen, ui).starts_with(L"game: ") );
 }
 
 TEST_CASE( "To go aside does nothing to a button, nor does Enter once it is gone", "[layer]" ) {

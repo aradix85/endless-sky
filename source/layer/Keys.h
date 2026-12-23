@@ -43,5 +43,9 @@ public:
 	static bool AreAllSet();
 	// Whether a key does nothing by itself: it is held with another one, or changes the volume.
 	static bool IsAside(SDL_Keycode key);
+	// Whether a key only moves through what is there.
+	static bool IsMovement(SDL_Keycode key);
+	// Whether a key does something with the whole game, which no screen shows.
+	static bool IsOfGame(SDL_Keycode key);
 	static Way WayOf(SDL_Keycode key);
 };

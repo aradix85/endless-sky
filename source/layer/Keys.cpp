@@ -56,6 +56,22 @@ bool Keys::IsAside(SDL_Keycode key)
 
 
 
+bool Keys::IsMovement(SDL_Keycode key)
+{
+	const Way way = WayOf(key);
+	return (way != Way::NONE && way != Way::ENTER)
+		|| key == SDLK_HOME || key == SDLK_END || key == SDLK_PAGEUP || key == SDLK_PAGEDOWN;
+}
+
+
+
+bool Keys::IsOfGame(SDL_Keycode key)
+{
+	return Command(key).Has(Command::FULLSCREEN | Command::FASTFORWARD | Command::PERFORMANCE_DISPLAY);
+}
+
+
+
 Keys::Way Keys::WayOf(SDL_Keycode key)
 {
 	switch(key)

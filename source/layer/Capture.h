@@ -20,7 +20,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <map>
 #include <string>
-#include <utility>
 #include <vector>
 
 class Color;
@@ -54,6 +53,8 @@ public:
 	void Begin();
 	// What is drawn from now on is on this panel; on none if it is nullptr.
 	void On(const Panel *panel);
+	// What was drawn before this panel is out of sight: the stars are drawn over it.
+	void Cover();
 	// The game draws what scrolls into a buffer, and only when it changes; the buffer itself is drawn every frame.
 	// What is drawn from now on is in this buffer, in place of what was in it; until nullptr.
 	void Into(const RenderBuffer *buffer);
@@ -61,7 +62,7 @@ public:
 	void Buffer(const RenderBuffer *buffer, const Rectangle &shown, const Point &middle = Point());
 	void Forget(const RenderBuffer *buffer);
 
-	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color);
+	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color, bool isPlaced = false);
 	// An explanation is no part of what stands on the screen.
 	[[nodiscard]] Whole Explanation(const std::string &text);
 	void Area(const Rectangle &area, const Color &color);
@@ -71,15 +72,27 @@ public:
 
 	// Nothing if this panel was not drawn.
 	const Picture *Of(const Panel *panel) const;
+	// What lies under this panel and is in sight beside it, from the top down.
+	std::vector<const Picture *> Under(const Panel *panel) const;
+
+
+private:
+	struct Drawn {
+		const Panel *panel = nullptr;
+		Picture picture;
+		// It hides or darkens what lies under it.
+		bool isCover = false;
+	};
 
 
 private:
 	Picture &Current();
+	std::vector<Drawn>::const_iterator Find(const Panel *panel) const;
 
 
 private:
 	// There is always one, for the game also draws outside its panels.
-	std::vector<std::pair<const Panel *, Picture>> pictures{1};
+	std::vector<Drawn> pictures{1};
 	std::map<const RenderBuffer *, Picture> buffers;
 	// The buffer that is being filled.
 	Picture *filling = nullptr;

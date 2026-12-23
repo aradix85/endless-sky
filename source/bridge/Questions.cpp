@@ -46,7 +46,7 @@ namespace {
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness, it.isInSight ? 1 : 0);
+			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness, it.isInSight ? 1 : 0, it.isPlaced ? 1 : 0);
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)
@@ -170,11 +170,18 @@ void Questions::Flag(DataWriter &out, bool isSet, const string &name)
 string Questions::Screen(const UI &ui)
 {
 	DataWriter out;
+	const Capture &capture = Layer::Get().capture;
+	const vector<const Picture *> under = ui.Stack().empty() ? vector<const Picture *>()
+		: capture.Under(ui.Stack().back().get());
 	for(const shared_ptr<Panel> &panel : ui.Stack())
 	{
-		out.Write("panel", panel->AccessibilityId());
+		const Picture *picture = capture.Of(panel.get());
+		if(ranges::count(under, picture))
+			out.Write("panel", panel->AccessibilityId(), "under");
+		else
+			out.Write("panel", panel->AccessibilityId());
 		out.BeginChild();
-		if(const Picture *picture = Layer::Get().capture.Of(panel.get()))
+		if(picture)
 			Drawn(out, *picture);
 		out.EndChild();
 	}

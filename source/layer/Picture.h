@@ -39,6 +39,8 @@ struct Picture {
 		std::string text;
 		// Not if it begins where a list that scrolls does not show it.
 		bool isInSight = true;
+		// The interface has a place for it. Other texts stand where the things are that they are about.
+		bool isPlaced = false;
 	};
 
 	// Filled with a colour, by the name that it has in the data of the game. The chosen row of a list has one behind it,
@@ -47,7 +49,7 @@ struct Picture {
 		std::string color;
 	};
 
-	// Its place is that of its label, which is one of the texts as well.
+	// Its place is that of its label, which is one of the texts as well. Some have none, but a picture to click on.
 	struct Button : Place {
 		std::string label;
 		// None in a dialog: there one button is chosen, and the key that confirms presses that one.

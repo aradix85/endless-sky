@@ -1,11 +1,11 @@
 opened
-	panel MainPanel
-		text Rutilicus 834 -533 0.5 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1
-		text "4.880M credits" 794 -493 0.5 1
-		text "Landed on:" -695 -538 0.5 1
-		text "New Boston" -680 -518 0.5 1
-		text "no target" -866 -163 0.75 1
+	panel MainPanel under
+		text Rutilicus 834 -533 0.5 1 1
+		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1
+		text "4.880M credits" 794 -493 0.5 1 1
+		text "Landed on:" -695 -538 0.5 1 1
+		text "New Boston" -680 -518 0.5 1 1
+		text "no target" -866 -163 0.75 1 1
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
@@ -31,16 +31,17 @@ opened
 		bar "energy high" 1 -870 499.5 65 0
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
-	panel PlanetPanel
-		text _Trading -400 81 0.75 1
-		text "_Job Board" -400 136 0.75 1
-		text "Player _Info" -400 191 0.75 1
-		text _Bank -400 246 0.75 1
-		text Space_port -400 301 0.75 1
-		text _Shipyard 332 81 0.75 1
-		text _Outfitter 329 136 0.75 1
-		text "_Hire Crew" 323 191 0.75 1
-		text _Depart 345 301 0.75 1
+	panel PlanetPanel under
+		text _Trading -400 81 0.75 1 1
+		text "_Job Board" -400 136 0.75 1 1
+		text "Player _Info" -400 191 0.75 1 1
+		text _Bank -400 246 0.75 1 1
+		text Space_port -400 301 0.75 1 1
+		text _Shipyard 332 81 0.75 1 1
+		text _Outfitter 329 136 0.75 1 1
+		text "_Hire Crew" 323 191 0.75 1 1
+		text _Depart 345 301 0.75 1 1
+		button "" l 1 0 -148 0 16 0
 		button _Trading t 1 -400 81 60 18 0
 		button "_Job Board" j 1 -400 136 80 18 0
 		button "Player _Info" i 1 -400 191 81 18 0
@@ -62,41 +63,41 @@ opened
 		sprite "ui/planet dialog button" 260 170 160 60
 		sprite "ui/planet dialog button" 260 280 160 60
 	panel HiringPanel
-		text flagship -63 77 0.75 1
-		text "entire fleet" 35 77 0.75 1
-		text salary 190 77 0.75 1
-		text bunks -230 102 0.5 1
-		text 3 -19 102 0.75 1
-		text 12 95 102 0.75 1
-		text "required crew" -230 122 0.5 1
-		text 1 -17 122 0.75 1
-		text 3 101 122 0.75 1
-		text 200 204 122 0.75 1
-		text "extra crew" -230 142 0.5 1
-		text 0 -20 142 0.75 1
-		text 0 220 142 0.75 1
-		text _Hire 187 347 0.75 1
-		text _Fire 108 347 0.25 1
-		text "passenger space" -230 172 0.5 1
-		text 2 -20 172 0.75 1
-		text 9 100 172 0.75 1
-		text passengers -230 192 0.5 1
-		text 3 101 192 0.75 1
-		text "(Extra crew for your flagship increases your odds of capturing ships," -215 282 0.5 1
-		text "and once you capture a ship you need crew members to serve on it.)" -214 302 0.5 1
+		text flagship -63 77 0.75 1 1
+		text "entire fleet" 35 77 0.75 1 1
+		text salary 190 77 0.75 1 1
+		text bunks -230 102 0.5 1 1
+		text 3 -19 102 0.75 1 1
+		text 12 95 102 0.75 1 1
+		text "required crew" -230 122 0.5 1 1
+		text 1 -17 122 0.75 1 1
+		text 3 101 122 0.75 1 1
+		text 200 204 122 0.75 1 1
+		text "extra crew" -230 142 0.5 1 1
+		text 0 -20 142 0.75 1 1
+		text 0 220 142 0.75 1 1
+		text _Hire 187 347 0.75 1 1
+		text _Fire 108 347 0.25 1 1
+		text "passenger space" -230 172 0.5 1 1
+		text 2 -20 172 0.75 1 1
+		text 9 100 172 0.75 1 1
+		text passengers -230 192 0.5 1 1
+		text 3 101 192 0.75 1 1
+		text "(Extra crew for your flagship increases your odds of capturing ships," -215 282 0.5 1 1
+		text "and once you capture a ship you need crew members to serve on it.)" -214 302 0.5 1 1
 		area -240 94.5 480 1 medium
 		button _Hire h 1 186.5 347 27 16 0
 		button _Fire f 0 107.5 347 25 16 0
 		sprite "ui/dialog cancel" 155 330 90 50
 		sprite "ui/dialog cancel" 75 330 90 50
 down
-	panel MainPanel
-		text Rutilicus 834 -533 0.5 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1
-		text "4.880M credits" 794 -493 0.5 1
-		text "Landed on:" -695 -538 0.5 1
-		text "New Boston" -680 -518 0.5 1
-		text "no target" -866 -163 0.75 1
+	panel MainPanel under
+		text Rutilicus 834 -533 0.5 1 1
+		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1
+		text "4.880M credits" 794 -493 0.5 1 1
+		text "Landed on:" -695 -538 0.5 1 1
+		text "New Boston" -680 -518 0.5 1 1
+		text "no target" -866 -163 0.75 1 1
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
@@ -122,16 +123,17 @@ down
 		bar "energy high" 1 -870 499.5 65 0
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
-	panel PlanetPanel
-		text _Trading -400 81 0.75 1
-		text "_Job Board" -400 136 0.75 1
-		text "Player _Info" -400 191 0.75 1
-		text _Bank -400 246 0.75 1
-		text Space_port -400 301 0.75 1
-		text _Shipyard 332 81 0.75 1
-		text _Outfitter 329 136 0.75 1
-		text "_Hire Crew" 323 191 0.75 1
-		text _Depart 345 301 0.75 1
+	panel PlanetPanel under
+		text _Trading -400 81 0.75 1 1
+		text "_Job Board" -400 136 0.75 1 1
+		text "Player _Info" -400 191 0.75 1 1
+		text _Bank -400 246 0.75 1 1
+		text Space_port -400 301 0.75 1 1
+		text _Shipyard 332 81 0.75 1 1
+		text _Outfitter 329 136 0.75 1 1
+		text "_Hire Crew" 323 191 0.75 1 1
+		text _Depart 345 301 0.75 1 1
+		button "" l 1 0 -148 0 16 0
 		button _Trading t 1 -400 81 60 18 0
 		button "_Job Board" j 1 -400 136 80 18 0
 		button "Player _Info" i 1 -400 191 81 18 0
@@ -153,28 +155,28 @@ down
 		sprite "ui/planet dialog button" 260 170 160 60
 		sprite "ui/planet dialog button" 260 280 160 60
 	panel HiringPanel
-		text flagship -63 77 0.75 1
-		text "entire fleet" 35 77 0.75 1
-		text salary 190 77 0.75 1
-		text bunks -230 102 0.5 1
-		text 3 -19 102 0.75 1
-		text 12 95 102 0.75 1
-		text "required crew" -230 122 0.5 1
-		text 1 -17 122 0.75 1
-		text 3 101 122 0.75 1
-		text 200 204 122 0.75 1
-		text "extra crew" -230 142 0.5 1
-		text 0 -20 142 0.75 1
-		text 0 220 142 0.75 1
-		text _Hire 187 347 0.75 1
-		text _Fire 108 347 0.25 1
-		text "passenger space" -230 172 0.5 1
-		text 2 -20 172 0.75 1
-		text 9 100 172 0.75 1
-		text passengers -230 192 0.5 1
-		text 3 101 192 0.75 1
-		text "(Extra crew for your flagship increases your odds of capturing ships," -215 282 0.5 1
-		text "and once you capture a ship you need crew members to serve on it.)" -214 302 0.5 1
+		text flagship -63 77 0.75 1 1
+		text "entire fleet" 35 77 0.75 1 1
+		text salary 190 77 0.75 1 1
+		text bunks -230 102 0.5 1 1
+		text 3 -19 102 0.75 1 1
+		text 12 95 102 0.75 1 1
+		text "required crew" -230 122 0.5 1 1
+		text 1 -17 122 0.75 1 1
+		text 3 101 122 0.75 1 1
+		text 200 204 122 0.75 1 1
+		text "extra crew" -230 142 0.5 1 1
+		text 0 -20 142 0.75 1 1
+		text 0 220 142 0.75 1 1
+		text _Hire 187 347 0.75 1 1
+		text _Fire 108 347 0.25 1 1
+		text "passenger space" -230 172 0.5 1 1
+		text 2 -20 172 0.75 1 1
+		text 9 100 172 0.75 1 1
+		text passengers -230 192 0.5 1 1
+		text 3 101 192 0.75 1 1
+		text "(Extra crew for your flagship increases your odds of capturing ships," -215 282 0.5 1 1
+		text "and once you capture a ship you need crew members to serve on it.)" -214 302 0.5 1 1
 		area -240 94.5 480 1 medium
 		button _Hire h 1 186.5 347 27 16 0
 		button _Fire f 0 107.5 347 25 16 0

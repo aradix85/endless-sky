@@ -14,7 +14,7 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 - Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. After every arrival a hint says what to do next, and the game can pause on arrival (Control+P) so you have time to listen.
 - Shops: ship and outfit values one at a time with Space, compared with your own ship, or all at once with A.
 - Information commands at any time: location (Control+L), status (Control+S), target (Control+T), destination (Control+D), nearby planets (Control+N), hostiles (Control+H), fleet (Control+F), missions (Control+M), cargo (Control+K) and more.
-- F2 describes the current screen and then reads its keys one at a time. In the preferences and the gamerules the semicolon does that at once.
+- F2 describes the current screen and then reads its keys one at a time. In the preferences, the gamerules and on a planet the semicolon does that at once.
 - The game's own keys and mechanics are unchanged. Nothing hidden is revealed: unexplored systems stay unexplored.
 
 ## Download and install (Windows 10 or 11)

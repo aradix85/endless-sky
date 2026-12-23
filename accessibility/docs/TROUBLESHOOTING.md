@@ -56,7 +56,7 @@ the source folder can be applied to a newer version by a developer).
 ## A key does nothing
 
 - The game's own keys are those in Preferences, Controls. F2 tells you the keys for the
-  current screen, in the preferences and the gamerules the semicolon.
+  current screen, in the preferences, the gamerules and on a planet the semicolon.
 - If you bind F2 (or any unmodified accessibility key) to a game command, the game command
   wins. You are told at start-up. Change "context help" in accessibility keys.txt, for
   example to: "context help" ctrl "F1"

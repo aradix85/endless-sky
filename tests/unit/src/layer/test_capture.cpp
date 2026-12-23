@@ -22,6 +22,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Color.h"
 #include "../../../../source/Point.h"
 #include "../../../../source/Rectangle.h"
+#include "../../../../source/Screen.h"
 
 #include <string>
 
@@ -72,6 +73,7 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	Write(capture, "Food", Point(100., 50.));
 	Write(capture, "");
 	capture.Bar("fuel", .25, Rectangle(Point(10., 20.), Point(6., 4.)));
+	CHECK_FALSE( capture.Of(PANEL)->texts.front().isPlaced );
 	capture.On(OTHER);
 	Write(capture, "Title");
 	Write(capture, "Title");
@@ -96,6 +98,28 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	capture.On(OTHER);
 	CHECK( capture.Of(PANEL) == nullptr );
 	CHECK( capture.Of(OTHER)->texts.empty() );
+}
+
+TEST_CASE( "What lies under a panel is in sight until something is laid over it", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Write(capture, "Sol");
+	capture.On(OTHER);
+	REQUIRE( capture.Under(OTHER).size() == 1 );
+	CHECK( capture.Under(OTHER).front() == capture.Of(PANEL) );
+	CHECK( capture.Under(PANEL).empty() );
+	SECTION( "The stars" ) {
+		capture.Cover();
+	}
+	SECTION( "What a dialog darkens it with, which is no area of its own" ) {
+		Screen::SetRaw(1000, 800, true);
+		capture.Area(Rectangle(Point(), Screen::Dimensions()), Color(0.f, .5f));
+		CHECK( capture.Of(OTHER)->areas.empty() );
+		Screen::SetRaw(0, 0, true);
+	}
+	CHECK( capture.Under(OTHER).empty() );
+	capture.Begin();
+	CHECK( capture.Under(OTHER).empty() );
 }
 
 TEST_CASE( "What is drawn in pieces is caught once, as a whole", "[layer][capture]" ) {
@@ -147,7 +171,7 @@ TEST_CASE( "Areas, buttons and sprites are caught by their top left corner", "[l
 	CHECK( picture.areas[0].width == 6. );
 	CHECK( picture.areas[0].height == 4. );
 	CHECK( picture.areas[0].color == "warning" );
-	REQUIRE( picture.buttons.size() == 2 );
+	REQUIRE( picture.buttons.size() == 3 );
 	CHECK( picture.buttons[0].label == "Buy" );
 	CHECK( picture.buttons[0].key == 'b' );
 	CHECK_FALSE( picture.buttons[0].isActive );

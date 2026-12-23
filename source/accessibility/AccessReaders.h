@@ -31,7 +31,6 @@ class Panel;
 // the panel is not one of its types.
 std::unique_ptr<AccessReader> CreateMenuReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateDialogReader(Panel &panel, const std::string &id);
-std::unique_ptr<AccessReader> CreatePlanetReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateShopReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateMapReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const std::string &id);

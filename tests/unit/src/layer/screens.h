@@ -19,23 +19,29 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/DataNode.h"
 #include "../../../../source/text/Format.h"
 #include "../../../../source/layer/Picture.h"
+#include "../../../../source/layer/Read.h"
 
 #include <map>
 #include <string>
+#include <vector>
 
 
 
-// A screen of the game as it was drawn, kept by tools/tour.py: as it opened, or after one press of Down. It is the
-// panel that has the keys.
-inline Picture Kept(const std::string &screen, const std::string &moment)
+// A screen of the game as it was drawn, kept by tools/tour.py: as it opened, or after one press of Down. First the
+// panel that has the keys, then those under it that are in sight beside it.
+inline std::vector<Picture> KeptAll(const std::string &screen, const std::string &moment)
 {
-	Picture picture;
+	std::vector<Picture> pictures;
+	bool isUnder = false;
 	for(const DataNode &node : DataFile("unit/data/screens/" + screen + ".txt"))
 		for(const DataNode &panel : node)
 		{
 			if(node.Token(0) != moment || panel.Token(1).empty())
 				continue;
-			picture = {};
+			if(!isUnder)
+				pictures.clear();
+			isUnder = panel.Size() > 2 && panel.Token(2) == "under";
+			Picture &picture = *pictures.emplace(pictures.begin());
 			for(const DataNode &it : panel)
 			{
 				const auto Place = [&it](int first) -> Picture::Place {
@@ -43,7 +49,8 @@ inline Picture Kept(const std::string &screen, const std::string &moment)
 				};
 				const std::string &kind = it.Token(0);
 				if(kind == "text")
-					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.});
+					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.,
+						it.Size() > 6 && it.Value(6) != 0.});
 				else if(kind == "area")
 					picture.areas.push_back({Place(1), it.Token(5)});
 				else if(kind == "button")
@@ -55,7 +62,13 @@ inline Picture Kept(const std::string &screen, const std::string &moment)
 					picture.bars.push_back({Place(3), it.Token(1), it.Value(2)});
 			}
 		}
-	return picture;
+	return pictures;
+}
+
+// Of these only the panel that has the keys.
+inline Picture Kept(const std::string &screen, const std::string &moment)
+{
+	return KeptAll(screen, moment).front();
 }
 
 // Our words, by their name in the data file.
@@ -70,4 +83,14 @@ inline std::string Words(const std::string &name, const std::map<std::string, st
 	}();
 	const auto it = TEXTS.find(name);
 	return it == TEXTS.end() ? std::string() : Format::Replace(it->second, places);
+}
+
+// What these pictures say together: the first is that of the panel that has the keys.
+inline Read Whole(const std::vector<Picture> &pictures)
+{
+	std::vector<const Picture *> under;
+	for(const Picture &picture : pictures)
+		under.push_back(&picture);
+	under.erase(under.begin());
+	return {pictures.front(), Words, under};
 }

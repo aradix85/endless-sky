@@ -137,7 +137,6 @@ opened
 		text City-Ship -490 75 0.5 1
 		text Navy -490 95 0.5 1
 		text Pilot's -490 115 0.5 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -490 -175.5 230 1 medium
 		area -490 -80.5 230 1 medium
 		area -490 -8 230 1 medium
@@ -292,7 +291,6 @@ down
 		text City-Ship -490 75 0.5 1
 		text Navy -490 95 0.5 1
 		text Pilot's -490 115 0.5 1
-		area -910 -550 1820 1100 "dialog backdrop"
 		area -490 -175.5 230 1 medium
 		area -490 -80.5 230 1 medium
 		area -490 -8 230 1 medium

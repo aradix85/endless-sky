@@ -103,6 +103,20 @@ TEST_CASE( "A key that is held with another, or changes the volume, does nothing
 	const auto others = {SDLK_RETURN, SDLK_UP, SDLK_F12, SDLK_a, SDLK_LEFTBRACKET};
 	CHECK( std::ranges::none_of(others, &Keys::IsAside) );
 }
+
+TEST_CASE( "A key that only moves is told from one that does something", "[layer][keys]" ) {
+	const auto movement = {SDLK_UP, SDLK_LEFT, SDLK_HOME, SDLK_END, SDLK_PAGEUP, SDLK_PAGEDOWN};
+	CHECK( std::ranges::all_of(movement, &Keys::IsMovement) );
+	const auto others = {SDLK_RETURN, SDLK_SPACE, SDLK_DELETE, SDLK_a};
+	CHECK( std::ranges::none_of(others, &Keys::IsMovement) );
+}
+
+TEST_CASE( "A key for the whole game is told from one for the screen", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( Keys::IsOfGame(SDLK_F12) );
+	CHECK_FALSE( Keys::IsOfGame(SDLK_SPACE) );
+	CHECK_FALSE( Keys::IsOfGame(SDLK_RETURN) );
+}
 // #endregion unit tests
 
 

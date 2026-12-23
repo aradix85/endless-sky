@@ -19,6 +19,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cctype>
 #include <cmath>
 #include <iterator>
+#include <map>
+#include <ranges>
+#include <set>
 #include <utility>
 
 using namespace std;
@@ -28,6 +31,17 @@ namespace {
 	bool IsLine(const Picture::Area &area)
 	{
 		return area.height == 1. && area.width > 1.;
+	}
+
+	bool IsLabel(const Picture::Text &text)
+	{
+		return text.text.ends_with(':');
+	}
+
+	// What a click does with a row stands in that row, between square brackets.
+	bool IsUse(const Picture::Text &text)
+	{
+		return text.text.size() > 2 && text.text.starts_with('[') && text.text.ends_with(']');
 	}
 
 	// Between the left and the right side. The font rounds the place of a text, the rest is not rounded.
@@ -104,6 +118,58 @@ namespace {
 		return rows.empty() ? vector<Picture::Text>() : rows.back();
 	}
 
+	vector<vector<Picture::Text>> Under(const Picture &picture, const Picture::Area &line)
+	{
+		return RowsOf(picture, [&line](const Picture::Text &text) { return IsWithin(line, text.x) && text.y > line.y; });
+	}
+
+	const Picture::Text &Nearest(const vector<Picture::Text> &names, const Picture::Text &text)
+	{
+		return *ranges::min_element(names, {}, [&text](const Picture::Text &name) { return abs(name.x - text.x); });
+	}
+
+	// What stands over a line: the title of the list under it, and the names of the columns.
+	struct Heading {
+		string title;
+		vector<Picture::Text> columns;
+	};
+
+	Heading HeadingOf(const Picture &picture, const Picture::Area *line)
+	{
+		Heading heading;
+		if(line)
+			heading.columns = Over(picture, *line);
+		// Beside a title stands the name of one column at most; where there are more the first is one as well.
+		if(!heading.columns.empty() && heading.columns.size() <= 2)
+		{
+			heading.title = Read::Plain(heading.columns.front().text);
+			// What stands behind a label is its value.
+			if(IsLabel(heading.columns.front()))
+				heading.columns.clear();
+			else
+				heading.columns.erase(heading.columns.begin());
+		}
+		return heading;
+	}
+
+	// Everything that a click can do with a row of the list under this line.
+	vector<Picture::Text> Uses(const Picture &picture, const Picture::Area *line)
+	{
+		vector<Picture::Text> uses;
+		if(line)
+			ranges::copy_if(picture.texts, back_inserter(uses), [line](const Picture::Text &text) {
+				return IsUse(text) && IsWithin(*line, text.x) && text.y > line->y; });
+		return uses;
+	}
+
+	// Over it may stand how many at once.
+	string UseOf(const Picture::Text &use, const vector<Picture::Text> &columns)
+	{
+		const string name = use.text.substr(1, use.text.size() - 2);
+		const auto over = ranges::find(columns, use.x, &Picture::Text::x);
+		return over == columns.end() ? name : name + ' ' + over->text;
+	}
+
 	// The rows of a list, from this one up and down: each stands as far from the next as the chosen one is high.
 	void AddRows(vector<Picture::Place> &rows, const Picture &picture, const Picture::Area &width, double y, double step)
 	{
@@ -122,31 +188,56 @@ namespace {
 		}
 	}
 
+	// Where a click can do something with the rows, the arrows go through those that say so, and through those that have
+	// a text in each column in which all of these have one: a good that is not for sale here.
+	void AddUsable(vector<Picture::Place> &rows, const Picture &picture, const Picture::Area &line)
+	{
+		const auto list = Under(picture, line);
+		map<string, set<double>> columns;
+		for(const vector<Picture::Text> &row : list)
+		{
+			set<double> here;
+			for(const Picture::Text &text : row)
+				if(!IsUse(text))
+					here.insert(text.x);
+			for(const Picture::Text &use : row | views::filter(IsUse))
+				erase_if(columns.try_emplace(use.text, here).first->second, [&here](double x) { return !here.contains(x); });
+		}
+		for(const vector<Picture::Text> &row : list)
+			if(ranges::any_of(row, IsUse) || ranges::any_of(columns | views::values, [&row](const set<double> &all) {
+					return all.size() > 1 && ranges::all_of(all, [&row](double x) {
+						return ranges::find(row, x, &Picture::Text::x) != row.end(); }); }))
+				rows.push_back({line.x, row.front().y, line.width, 1.});
+	}
+
 	// What the arrows go through, and the titles over it. The lists that stand beside the one with the chosen row, or on
-	// from it, are under a line just as long.
-	vector<Picture::Place> Reached(const Picture &picture, const Picture::Area *chosen, const Picture::Area *line)
+	// from it, are under a line just as long; without one only the first list has its title said.
+	vector<Picture::Place> Reached(const Picture &picture, const Picture::Area *chosen, const Picture::Area *line,
+		bool hasUses)
 	{
 		vector<Picture::Place> rows;
 		const double step = chosen ? ceil(chosen->height) : 0.;
+		if(hasUses)
+			AddUsable(rows, picture, *line);
 		if(chosen && !line)
 			AddRows(rows, picture, *chosen, RowsAt(picture, *chosen).front().front().y, step);
 		for(const Picture::Area &area : picture.areas)
-			if(line && IsLine(area) && area.width == line->width)
+			if(line && IsLine(area) && area.width == line->width && (chosen || &area == line))
 			{
 				for(const Picture::Text &title : Over(picture, area))
 					rows.push_back({area.x, title.y, area.width, 1.});
-				const auto under = RowsOf(picture, [&area](const Picture::Text &text) {
-					return IsWithin(area, text.x) && text.y > area.y; });
-				if(chosen && !under.empty())
+				const auto under = Under(picture, area);
+				if(chosen && !hasUses && !under.empty())
 					AddRows(rows, picture, area, under.front().front().y, step);
 			}
 		return rows;
 	}
 
+	// The game shortens a large one, with a letter at the end: 74.746M.
 	bool IsNumber(const string &text)
 	{
 		return ranges::any_of(text, [](unsigned char c) { return isdigit(c); })
-			&& ranges::none_of(text, [](unsigned char c) { return isalpha(c) || isspace(c); });
+			&& none_of(text.begin(), prev(text.end()), [](unsigned char c) { return isalpha(c) || isspace(c); });
 	}
 
 	string Sign(const string &sign, const Read::Words &words)
@@ -166,23 +257,24 @@ namespace {
 
 	// The texts of a row, and in words what its pictures and colours mean. Before a number that stands bare comes the
 	// name of its column.
-	vector<Read::Value> Row(const Picture &picture, const Picture::Area &chosen, const vector<Picture::Text> &heading,
+	vector<Read::Value> Row(const Picture &picture, const Picture::Area &chosen, const vector<Picture::Text> &columns,
 		const Read::Words &words)
 	{
 		const Picture::Area &width = *Width(picture, chosen);
+		auto rows = RowsAt(picture, chosen);
+		// In a table a row is one line; what else its area lies behind is not of that row.
+		if(!columns.empty())
+			rows.resize(1);
 		vector<Read::Value> values;
-		for(const vector<Picture::Text> &row : RowsAt(picture, chosen))
+		for(const vector<Picture::Text> &row : rows)
 			for(const Picture::Text &text : row)
 			{
-				string part = Read::Named(Read::Plain(text.text), words);
-				if(values.empty() || heading.size() <= 1)
-				{
-					Add(values, {}, true, part, {text.x, text.y});
+				if(IsUse(text))
 					continue;
-				}
-				const string column = Read::Plain(ranges::min_element(heading.begin() + 1, heading.end(), {},
-					[&text](const Picture::Text &name) { return abs(name.x - text.x); })->text);
-				if(IsNumber(part))
+				string part = Read::Named(Read::Plain(text.text), words);
+				const bool isName = values.empty() || columns.empty();
+				const string column = isName ? string() : Read::Plain(Nearest(columns, text).text);
+				if(!isName && IsNumber(part))
 					part.insert(0, column + ' ');
 				Add(values, column, true, part, {text.x, text.y});
 			}
@@ -212,7 +304,7 @@ namespace {
 		const string name = over ? Read::Plain(over->text) : words("bar: " + bar.name, {});
 		const string percent = to_string(lround(bar.value * 100.));
 		const Picture::Place &place = bar;
-		return {bar.name, words("layer: bar", {{"<name>", name}, {"<percent>", percent}}), '\0', bar.value, place};
+		return {bar.name, words("layer: bar", {{"<name>", name}, {"<percent>", percent}}), '\0', true, bar.value, place};
 	}
 
 	Read::Thing Button(const Picture::Button &button, const Read::Words &words)
@@ -223,17 +315,15 @@ namespace {
 		if(!button.isActive)
 			parts.push_back(words("layer: unavailable", {}));
 		const Picture::Place &place = button;
-		return {button.label, Read::Together(parts), button.key, 0., place};
+		return {button.label, Read::Together(parts), button.key, button.isActive, 0., place};
 	}
 
-	// What is said in no other way: not in a list or over it, on a button, or as the name of a bar.
-	bool IsLoose(const Picture &picture, const vector<Picture::Place> &reached, const Picture::Text &text)
+	// What is said in no other way: not in one of these places, or on a button.
+	bool IsLoose(const Picture &picture, const vector<Picture::Place> &said, const Picture::Text &text)
 	{
-		return ranges::none_of(reached, [&text](const Picture::Place &place) {
+		return ranges::none_of(said, [&text](const Picture::Place &place) {
 				return IsWithin(place, text.x) && IsBeside(place, text.y); })
-			&& ranges::find(picture.buttons, text.text, &Picture::Button::label) == picture.buttons.end()
-			&& ranges::none_of(picture.bars, [&picture, &text](const Picture::Bar &bar) {
-				return NameOver(picture, bar) == &text; });
+			&& ranges::find(picture.buttons, text.text, &Picture::Button::label) == picture.buttons.end();
 	}
 
 	bool IsTitle(const Picture &picture, const Picture::Text &text)
@@ -243,23 +333,59 @@ namespace {
 			return !over.empty() && over.front().x == text.x && over.front().y == text.y; });
 	}
 
+	// Labels with nothing beside them stand over their values: the nearest row under them, if that has one for each.
+	void JoinLabels(vector<vector<Picture::Text>> &rows)
+	{
+		for(auto row = rows.begin(); row != rows.end(); ++row)
+		{
+			const Picture::Text &label = row->front();
+			const auto found = ranges::min_element(next(row), rows.end(), {}, [&label](const vector<Picture::Text> &under) {
+				const Picture::Text &text = Nearest(under, label);
+				return hypot(text.x - label.x, text.y - label.y); });
+			if(!ranges::all_of(*row, IsLabel) || found == rows.end() || found->size() != row->size()
+					|| ranges::any_of(*found, IsLabel))
+				continue;
+			vector<Picture::Text> joined;
+			for(size_t i = 0; i < row->size(); ++i)
+			{
+				joined.push_back((*row)[i]);
+				joined.push_back((*found)[i]);
+			}
+			*row = std::move(joined);
+			rows.erase(found);
+		}
+	}
+
+	// The name of the column that this number stands in, or nothing.
+	string ColumnOf(const Picture &picture, const Picture::Text &number)
+	{
+		const Picture::Area place = {{number.x, number.y}, {}};
+		const Picture::Area *line = LineOver(picture, place);
+		const vector<Picture::Text> columns = line && line->y < number.y ? HeadingOf(picture, line).columns
+			: vector<Picture::Text>();
+		return columns.empty() ? string() : Read::Plain(Nearest(columns, number).text) + ' ';
+	}
+
 	// All that is loose, from top to bottom. What stands over a line is the title of the first thing under it, and there
-	// that begins.
-	void AddLoose(vector<Read::Value> &values, const Picture &picture, const vector<Picture::Place> &reached,
+	// that begins; and what ends with a comma goes on in the next row.
+	void AddLoose(vector<Read::Value> &values, const Picture &picture, const vector<Picture::Place> &said,
 		const Read::Words &words)
 	{
 		string title;
 		Picture::Place place;
-		for(const vector<Picture::Text> &row : RowsOf(picture, [&picture, &reached](const Picture::Text &text) {
-				return IsLoose(picture, reached, text); }))
+		auto rows = RowsOf(picture, [&picture, &said](const Picture::Text &text) { return IsLoose(picture, said, text); });
+		JoinLabels(rows);
+		for(const vector<Picture::Text> &row : rows)
 		{
 			// Two things may stand at the same height: each begins at its label.
 			vector<pair<Picture::Place, vector<string>>> things;
 			for(const Picture::Text &text : row)
 			{
-				const string part = Read::Named(Read::Plain(text.text), words);
+				string part = Read::Named(Read::Plain(text.text), words);
 				if(things.empty() || part.ends_with(':'))
 					things.push_back({{text.x, text.y}, {}});
+				else if(IsNumber(part) && !things.back().second.back().ends_with(':'))
+					part.insert(0, ColumnOf(picture, text));
 				things.back().second.push_back(part);
 			}
 			for(const auto &[start, thing] : things)
@@ -267,7 +393,7 @@ namespace {
 				if(title.empty())
 					place = start;
 				title = Read::Sentences({title, Read::Together(thing)});
-				if(!IsTitle(picture, row.front()))
+				if(!IsTitle(picture, row.front()) && !title.ends_with(','))
 					Add(values, thing.front().ends_with(':') ? thing.front() : string(), false, exchange(title, {}),
 						place);
 			}
@@ -334,7 +460,7 @@ string Read::Sentences(const vector<string> &parts)
 	{
 		const char end = text.empty() ? ' ' : text.back();
 		if(!text.empty() && !part.empty())
-			text += end == '.' || end == ':' || end == '?' || end == '!' ? " " : ". ";
+			text += end == '.' || end == ',' || end == ':' || end == '?' || end == '!' ? " " : ". ";
 		text += part;
 	}
 	return text;
@@ -356,19 +482,26 @@ string Read::Together(const vector<string> &parts)
 
 
 
-Read::Read(const Picture &picture, const Words &words)
+Read::Read(const Picture &picture, const Words &words, const vector<const Picture *> &under)
 {
 	const Picture::Area *chosen = Chosen(picture);
 	const auto first = ranges::find_if(picture.areas, IsLine);
 	const Picture::Area *line = chosen ? LineOver(picture, *chosen) : first == picture.areas.end() ? nullptr : &*first;
-	const vector<Picture::Text> over = line ? Over(picture, *line) : vector<Picture::Text>();
-	for(const Picture::Text &text : over)
-		if(title.empty())
-			title = Plain(text.text);
-		else
-			columns.push_back(Plain(text.text));
+	const Heading heading = HeadingOf(picture, line);
+	const vector<Picture::Text> found = Uses(picture, line);
+	title = heading.title;
+	isList = chosen || !found.empty();
+	for(const Picture::Text &use : found)
+		if(chosen && IsBeside(*chosen, use.y))
+			uses.push_back(UseOf(use, heading.columns));
+	// The game does the first of them with Enter.
+	if(!uses.empty())
+		uses.front() = words("layer: enter", {{"<use>", uses.front()}});
+	for(const Picture::Text &column : heading.columns)
+		if(ranges::find(found, column.x, &Picture::Text::x) == found.end())
+			columns.push_back(Plain(column.text));
 	if(chosen)
-		values = Row(picture, *chosen, over, words);
+		values = Row(picture, *chosen, heading.columns, words);
 	if(!values.empty())
 	{
 		vector<string> parts(values.size());
@@ -378,17 +511,41 @@ Read::Read(const Picture &picture, const Words &words)
 		place = values.front().place;
 		values.erase(values.begin());
 	}
-	AddLoose(values, picture, Reached(picture, chosen, line), words);
+	else if(isList)
+		row = words("layer: none", {});
 
+	vector<Picture::Place> said = Reached(picture, chosen, line, !found.empty());
+	for(const Picture::Bar &bar : picture.bars)
+		if(const Picture::Text *name = NameOver(picture, bar))
+			said.push_back({name->x, name->y, 1., 1.});
+	AddLoose(values, picture, said, words);
+	AddThings(picture, words);
+	for(const Picture *it : under)
+		AddUnder(*it, words);
+}
+
+
+
+const vector<Read::Thing> &Read::Things() const
+{
+	return bars.empty() ? buttons : bars;
+}
+
+
+
+void Read::AddThings(const Picture &picture, const Words &words)
+{
 	for(const Picture::Bar &bar : picture.bars)
 	{
 		bars.push_back(Bar(picture, bar, words));
 		// Beside a list of the game the arrows do not come there.
-		if(chosen)
+		if(isList)
 			Add(values, bar.name, false, bars.back().text, bar);
 	}
 	for(const Picture::Button &it : picture.buttons)
 	{
+		if(it.label.empty())
+			continue;
 		buttons.push_back(Button(it, words));
 		if(it.isChosen && it.key)
 			page = Plain(it.label);
@@ -398,11 +555,25 @@ Read::Read(const Picture &picture, const Words &words)
 			buttons.back().text = Together({button, words("layer: chosen", {})});
 		}
 	}
+	isText = !isList && bars.empty() && buttons.empty();
 }
 
 
 
-const vector<Read::Thing> &Read::Things() const
+void Read::AddUnder(Picture picture, const Words &words)
 {
-	return bars.empty() ? buttons : bars;
+	// What stands there in space is told in another way, and so are the messages.
+	erase_if(picture.texts, [](const Picture::Text &text) { return !text.isPlaced; });
+	const size_t before = values.size();
+	AddLoose(values, picture, {}, words);
+	for(Value &value : values | views::drop(before))
+		value.isUnder = true;
+	// The first screen that has the key gets it. A button without a label is the way back.
+	for(Picture::Button &it : picture.buttons)
+	{
+		if(it.label.empty())
+			it.label = words("layer: back", {});
+		if(ranges::find(buttons, it.key, &Thing::key) == buttons.end())
+			buttons.push_back(Button(it, words));
+	}
 }
