@@ -30,7 +30,7 @@ public:
 
 
 public:
-	// The game shortens a large one, with a letter at the end: 74.746M.
+	// The game shortens a large one, with a letter at the end: 74.746M. So many times a number is one as well: 58 x 1.
 	static bool IsNumber(const std::string &text);
 	// Without the underscores, and with one space between two words.
 	static std::string Bare(const std::string &line);

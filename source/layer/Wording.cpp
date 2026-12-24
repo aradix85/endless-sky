@@ -24,6 +24,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+	bool IsOneNumber(const string &text)
+	{
+		return ranges::any_of(text, [](unsigned char c) { return isdigit(c); })
+			&& none_of(text.begin(), prev(text.end()), [](unsigned char c) { return isalpha(c) || isspace(c); });
+	}
+
 	string Sign(const string &sign, const Wording::Words &words)
 	{
 		const string name = words("sign" + sign, {});
@@ -35,8 +41,10 @@ namespace {
 
 bool Wording::IsNumber(const string &text)
 {
-	return ranges::any_of(text, [](unsigned char c) { return isdigit(c); })
-		&& none_of(text.begin(), prev(text.end()), [](unsigned char c) { return isalpha(c) || isspace(c); });
+	const size_t first = text.find(' ');
+	const size_t last = text.rfind(' ');
+	return first != string::npos && last == first + 2
+		? IsOneNumber(text.substr(0, first)) && IsOneNumber(text.substr(last + 1)) : IsOneNumber(text);
 }
 
 

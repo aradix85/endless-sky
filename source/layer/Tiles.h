@@ -35,6 +35,11 @@ public:
 		const Wording::Words &words) const;
 
 
+private:
+	// The names of the columns belong to the list as well: they stand over a line as wide as its rows.
+	void AddColumns(const Picture &picture);
+
+
 public:
 	// Otherwise the list is the whole screen, and the others are empty.
 	bool isTold = false;

@@ -507,6 +507,39 @@ TEST_CASE( "What is added to a row is said with it, also when the same key chang
 	CHECK( Answered(reader, now, Read(both, Words)) == "Jump, K, used twice" );
 }
 
+TEST_CASE( "What the game tells in words comes first, and of the numbers only the one followed", "[layer][reader]" ) {
+	const Picture start = Kept("boarding", "opened");
+	const auto isOdds = [](const Picture::Text &text) { return text.y == 0. && text.text.ends_with('%'); };
+	REQUIRE( std::ranges::count_if(start.texts, isOdds) == 1 );
+	// The messages scroll in a part of the screen by themselves, so that they stand anywhere.
+	const auto After = [&start, &isOdds](const std::string &messages, const std::string &odds) {
+		Picture picture = start;
+		std::ranges::find_if(picture.texts, isOdds)->text = odds;
+		picture.texts.push_back({45., 0., .75, messages, true, false, {}, false, {}, 1000});
+		return picture;
+	};
+	const std::string first = "The airlock blasts open. Combat has begun!\n"
+		"(It will end if you both choose to \"defend.\")";
+	const Picture begun = After(first, "50.0%");
+	const Picture round = After(first + "\nThey attack. You lose 1 crew.", "0.2%");
+	Reader reader;
+	reader.Open("Boarding");
+	Shown(reader, start);
+	CHECK( Answered(reader, start, begun) == first );
+	CHECK( Answered(reader, begun, round) == "They attack. You lose 1 crew." );
+	// The one that was said last is followed.
+	Reader other;
+	other.Open("Boarding");
+	Shown(other, begun);
+	const Read now(begun, Words);
+	for(std::string said; !said.starts_with("survival odds"); )
+	{
+		said = other.Value(now, true);
+		REQUIRE( !said.empty() );
+	}
+	CHECK( Answered(other, begun, round) == "They attack. You lose 1 crew. survival odds (defending): 0.2%" );
+}
+
 TEST_CASE( "A key that changes nothing is said to do nothing, once", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");

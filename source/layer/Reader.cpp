@@ -81,6 +81,24 @@ namespace {
 		return found;
 	}
 
+	// What the game tells of a key in words: a text without a name that came up beside the list, or that went on under
+	// what stood there. Of that only what is new.
+	string Told(const vector<Read::Value> &before, const vector<Read::Value> &fresh)
+	{
+		vector<string> told;
+		for(const Read::Value &value : fresh)
+		{
+			if(!value.name.empty() || value.isUnder || !IsElsewhere(value))
+				continue;
+			const auto it = ranges::find_if(before, [&value](const Read::Value &old) { return IsSame(old, value); });
+			if(it == before.end())
+				told.push_back(value.text);
+			else if(value.text.starts_with(it->text + '\n'))
+				told.push_back(value.text.substr(it->text.size() + 1));
+		}
+		return Wording::Sentences(told);
+	}
+
 	// What comes up by itself beside the row, if nothing went away for it. What lies under the screen tells its news
 	// in another way.
 	string Appeared(const vector<Read::Value> &before, const vector<Read::Value> &now)
@@ -457,6 +475,12 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 		erase_if(fresh, [this](const Read::Value &value) {
 			return changes.contains(value.name) && changes.at(value.name) > 1; });
 		parts = Texts(fresh, is);
+		// Then that is the answer, and of the rest only the value is said that was said last.
+		if(const string told = Told(values, fresh); !told.empty())
+		{
+			const auto it = Kept(fresh);
+			parts = {told, it == fresh.end() || it->name.empty() ? string() : it->text};
+		}
 	}
 	else if(!isOther)
 		parts.push_back(Appeared(values, now.values));

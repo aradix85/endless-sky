@@ -45,6 +45,9 @@ color "fighter elsewhere" .25 .25 .25 0.
 # Behind a weapon that is being moved to another place on the ship.
 color "picked up" .25 .25 .25 0.
 
+# What the player boards for and has no room for.
+color "no room" .25 .25 .25 0.
+
 # In the corner of a chosen ship of the player that is parked.
 color "parked" .75 .75 .75 0.
 
@@ -140,6 +143,9 @@ message "screen: LogbookPanel"
 message "screen: MessageLogPanel"
 	text "Message log"
 
+message "screen: BoardingPanel"
+	text "Boarding"
+
 message "screen: ConversationPanel"
 	text "Conversation"
 
@@ -230,6 +236,16 @@ message "picture: left"
 
 message "picture: right"
 	text "right"
+
+# Of what can be taken from a ship that was boarded.
+message "picture: ui/installed"
+	text "installed"
+
+message "picture: ui/in cargo"
+	text "in cargo"
+
+message "color: no room"
+	text "no room"
 
 message "color: flagship"
 	text "flagship"

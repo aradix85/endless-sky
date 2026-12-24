@@ -26,10 +26,8 @@ class Panel;
 
 
 
-// Factories for the readers of each group of screens. Each returns nullptr if
-// the panel is not one of its types.
+// Factory for the readers of the maps. It returns nullptr if the panel is none of them.
 std::unique_ptr<AccessReader> CreateMapReader(Panel &panel, const std::string &id);
-std::unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const std::string &id);
 
 // Shared helpers for readers.
 namespace AccessText {

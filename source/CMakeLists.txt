@@ -32,7 +32,6 @@ target_sources(EndlessSkyLib PRIVATE
 	accessibility/AccessReaders.h
 	accessibility/Accessibility.cpp
 	accessibility/Accessibility.h
-	accessibility/ReadersInfo.cpp
 	accessibility/ReadersMap.cpp
 	bridge/Bridge.cpp
 	bridge/Bridge.h

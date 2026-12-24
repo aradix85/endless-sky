@@ -6,6 +6,12 @@ the help of an AI assistant.
 
 **mod**: the accessibility layer. **game**: a fault of the game itself. **tool**: nothing changes for a player.
 
+## 25 December 2026
+
+- **mod**: The one reader reads boarding. Of each thing its value, its size, whether it is installed, and whether there is no room for it. The odds of a capture are behind the period before you begin one. In the fight it is
+  said what happened, and of the numbers only the one that you asked for last.
+- **game**: At boarding a line stands under the names of the columns, and the list follows the arrows at once. What explains the last thing in the list no longer shows on the free cargo space under it.
+
 ## 24 December 2026
 
 - **mod**: The one reader reads the logbook. An arrow says the month or the subject, and the year when that changes; the period goes through the entries a paragraph at a time, each with its date or its name.

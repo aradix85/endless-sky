@@ -234,7 +234,8 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 		{"job board", "Missions available here: / Wanted interceptor near Rutilicus",
 			"Missions available here: / Bulk delivery to Amazon"},
 		{"new pilot", "Endless Sky", "Deep Desire"},
-		{"boarding", "Blaster Turret, 50,000, 2 x 15", "Heavy Anti-Missile Turret, 37,500, 30"},
+		{"boarding", "Blaster Turret, value 50,000, size 2 x 15, installed",
+			"Heavy Anti-Missile Turret, value 37,500, size 30, installed"},
 		{"conversation", "1: \"Yes, my name's Captain Test.\"", "2: \"Depends on what you want.\""},
 	};
 	for(const auto &[screen, opened, down] : lists)
@@ -532,8 +533,60 @@ TEST_CASE( "At a new pilot the description comes first, and what is not known ha
 	CHECK( std::ranges::count(read.values, "planet: unknown", &Read::Value::text) == 1 );
 }
 
-TEST_CASE( "The same rule finds the values on screens that are not read yet", "[layer][read]" ) {
-	CHECK( Values("boarding").back() == "cargo space free: 45" );
+TEST_CASE( "At boarding what can be taken is the list, and beside it stand the odds of a capture", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read boarding(Kept("boarding", "opened"), Words);
+	CHECK( boarding.title.empty() );
+	CHECK( boarding.columns == Texts{"item", "value", "size"} );
+	CHECK( Loose(boarding).front() == "value 50,000" );
+	// Nothing of the other things that can be taken.
+	Texts names;
+	for(const Read::Value &value : boarding.values)
+		if(!value.isInRow && !value.isButton)
+			names.push_back(value.name);
+	const Texts expected = {"your ship", "enemy ship", "capture odds", "expected casualties", "survival odds",
+		"expected casualties", "cargo space free"};
+	CHECK( names == expected );
+	CHECK( std::ranges::count(Loose(boarding), "your ship: crew 1, attack 1.0, defense 2.0") == 1 );
+}
+
+TEST_CASE( "What there is no room for has another colour, and that is said", "[layer][read]" ) {
+	Picture full = Kept("boarding", "opened");
+	for(Picture::Text &text : full.texts)
+		if(text.isChosen)
+			text.color = "no room";
+	CHECK( Read(full, Words).thing == "Blaster Turret, no room" );
+}
+
+TEST_CASE( "A ship with nothing left to take still has its list, and the odds", "[layer][read]" ) {
+	Picture picture = Kept("boarding", "opened");
+	erase_if(picture.texts, [](const Picture::Text &text) { return text.list.has_value(); });
+	erase_if(picture.sprites, [](const Picture::Sprite &sprite) { return sprite.list.has_value(); });
+	erase_if(picture.areas, [](const Picture::Area &area) { return area.color == "faint"; });
+	picture.lists.front().count.rows = 0;
+	const Read read(picture, Words);
+	CHECK( read.isList );
+	CHECK( read.row == "nothing chosen" );
+	CHECK( read.position.empty() );
+	CHECK( Loose(read).front() == "your ship: crew 1, attack 1.0, defense 2.0" );
+	CHECK( Loose(read).back() == "cargo space free: 45" );
+}
+
+TEST_CASE( "Of a ship that cannot be captured nothing is said of the odds", "[layer][read]" ) {
+	Picture picture = Kept("boarding", "opened");
+	for(Picture::Text &text : picture.texts)
+		if(text.isPlaced && text.x > 100. && Wording::IsNumber(text.text))
+			text.text.clear();
+	std::vector<Read::Value> values = Read(picture, Words).values;
+	erase_if(values, [](const Read::Value &value) { return value.isInRow || value.isButton; });
+	CHECK( Said(values) == std::vector<std::string>{"cargo space free: 45"} );
+}
+
+TEST_CASE( "So many times a number is a number as well", "[layer][read]" ) {
+	for(const std::string number : {"30", "50,000", "74.746M", "2 x 15", "58 x 1"})
+		CHECK( Wording::IsNumber(number) );
+	for(const std::string text : {"", "x", "2 x", "x 15", "2 tons", "F1", "10 x y", "Thu, 25 Nov 3013"})
+		CHECK_FALSE( Wording::IsNumber(text) );
 }
 
 TEST_CASE( "What a click does with a row is no part of it, and tells which rows there are", "[layer][read]" ) {

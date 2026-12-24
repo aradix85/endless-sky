@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the logbook, the message log, in dialogs, hails and conversations, in
+- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the logbook, the message log, at boarding, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -292,7 +292,9 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 ### Boarding
 
 - Up / Down, Page Up / Page Down, Home / End: choose loot. T: take it.
-- C: try to capture the ship. During a capture: A attack, D defend.
+- Behind the period: the crew, strength and odds of both sides, before you try to capture.
+- C: try to capture the ship. During a capture: A attack, D defend. The number that you
+  asked for last is said again after each round.
 - X or D: leave.
 
 ### Player info and ship info

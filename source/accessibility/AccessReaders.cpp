@@ -173,12 +173,8 @@ unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 	string id = panel.AccessibilityId();
 	if(id == "MainPanel")
 		return make_unique<FlightReader>(panel);
-	for(auto factory : {CreateMapReader, CreateInfoReader})
-	{
-		unique_ptr<AccessReader> reader = factory(panel, id);
-		if(reader)
-			return reader;
-	}
+	if(unique_ptr<AccessReader> reader = CreateMapReader(panel, id))
+		return reader;
 	return make_unique<GenericReader>(panel);
 }
 

@@ -86,10 +86,12 @@ namespace {
 			return text.IsLabel() || Wording::IsNumber(text.text); });
 	}
 
+	// Some may not be there now.
 	bool HaveNames(const vector<Picture::Text> &row, const vector<Picture::Text> &names)
 	{
 		return !names.empty() && row.size() == names.size() + 1 && row.front().IsLabel()
-			&& all_of(next(row.begin()), row.end(), [](const Picture::Text &text) { return Wording::IsNumber(text.text); });
+			&& all_of(next(row.begin()), row.end(), [](const Picture::Text &text) {
+				return text.text.empty() || Wording::IsNumber(text.text); });
 	}
 
 	// What the pictures mean at which a text begins: that its checkbox is on.
@@ -144,7 +146,8 @@ namespace {
 			}
 			if(HaveNames(row, names))
 				for(size_t i = 0; i < names.size(); ++i)
-					row[i + 1].text.insert(0, names[i].text + ' ');
+					if(!row[i + 1].text.empty())
+						row[i + 1].text.insert(0, names[i].text + ' ');
 			for(const Thing &thing : ThingsIn(picture, row, words))
 			{
 				if(title.empty())

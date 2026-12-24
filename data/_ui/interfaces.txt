@@ -1814,6 +1814,9 @@ interface "boarding"
 	label "size"
 		from 10 -189
 		align right
+	fill
+		center -155 -180
+		dimensions 350 1
 	
 	label "cargo space free:"
 		from -320 75

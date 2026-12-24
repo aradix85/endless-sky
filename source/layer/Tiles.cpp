@@ -112,6 +112,7 @@ Tiles::Tiles(const Picture &picture, const Wording::Words &words)
 			list.areas.push_back(area);
 			over = Over(picture, *from, area);
 		}
+	AddColumns(picture);
 }
 
 
@@ -123,7 +124,7 @@ void Tiles::AddIcons(string &name, Picture::Place &place, const Picture &picture
 	int number = 0;
 	for(const Picture::Area &icon : list.areas)
 	{
-		if(&icon == &chosen)
+		if(&icon == &chosen || words("tile: " + icon.color, {}).empty())
 			continue;
 		const Picture::Place &spot = icon;
 		const vector<string> meanings = On(spot, picture, list, words);
@@ -141,5 +142,26 @@ void Tiles::AddIcons(string &name, Picture::Place &place, const Picture &picture
 			name = Wording::Together({name, several});
 		else if(state != words("tile: " + list.areas.back().color, {}))
 			name = Wording::Together({name, state});
+	}
+}
+
+
+
+void Tiles::AddColumns(const Picture &picture)
+{
+	const auto line = ranges::find_if(picture.areas, [this](const Picture::Area &area) {
+		return area.IsLine() && ranges::any_of(list.areas, [&area](const Picture::Area &row) {
+			return row.x == area.x && row.width == area.width; }); });
+	if(line == picture.areas.end())
+		return;
+	const auto names = rest.RowsOf([&line](const Picture::Text &text) {
+		return line->SpansX(text.x) && text.y < line->y; });
+	if(names.empty())
+		return;
+	list.areas.push_back(*line);
+	for(const Picture::Text &name : names.back())
+	{
+		list.texts.push_back(name);
+		erase_if(rest.texts, [&name](const Picture::Text &text) { return text.x == name.x && text.y == name.y; });
 	}
 }

@@ -16,7 +16,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "../AI.h"
-#include "../BoardingPanel.h"
 #include "../Engine.h"
 #include "../MainPanel.h"
 #include "../MapDetailPanel.h"
@@ -82,42 +81,4 @@ public:
 	static std::list<Mission>::const_iterator AvailableIt(const MissionPanel &p) { return p.availableIt; }
 	static std::list<Mission>::const_iterator AcceptedIt(const MissionPanel &p) { return p.acceptedIt; }
 	static bool CanAccept(const MissionPanel &p) { return p.CanAccept(); }
-
-	// Boarding.
-	static int BoardingSelected(const BoardingPanel &p) { return p.selected; }
-	static const std::string &BoardingMessages(const BoardingPanel &p) { return p.messages; }
-	static bool IsCapturing(const BoardingPanel &p) { return p.isCapturing; }
-	static bool CanTake(const BoardingPanel &p) { return p.CanTake() == BoardingPanel::CanTakeResult::CAN_TAKE; }
-	static std::string CannotTakeReason(const BoardingPanel &p)
-	{
-		switch(p.CanTake())
-		{
-			case BoardingPanel::CanTakeResult::TARGET_YOURS: return "This ship is yours.";
-			case BoardingPanel::CanTakeResult::NO_SELECTION: return "Nothing selected.";
-			case BoardingPanel::CanTakeResult::NO_CARGO_SPACE: return "Not enough cargo space.";
-			case BoardingPanel::CanTakeResult::CAN_TAKE: return "";
-			default: return "Cannot take this.";
-		}
-	}
-	static bool CanCapture(const BoardingPanel &p) { return p.CanCapture(); }
-	static bool CanAttack(const BoardingPanel &p) { return p.CanAttack(); }
-	static bool CanExit(const BoardingPanel &p) { return p.CanExit(); }
-	static const std::shared_ptr<Ship> &You(const BoardingPanel &p) { return p.you; }
-	static const CaptureOdds &AttackOdds(const BoardingPanel &p) { return p.attackOdds; }
-	static const CaptureOdds &DefenseOdds(const BoardingPanel &p) { return p.defenseOdds; }
-	static const std::shared_ptr<Ship> &Victim(const BoardingPanel &p) { return p.victim; }
-	static std::string PlunderLine(const BoardingPanel &p, int index)
-	{
-		if(index < 0 || index >= static_cast<int>(p.plunder.size()))
-			return std::string();
-		const auto &item = p.plunder[static_cast<size_t>(index)];
-		std::string line = item.Name() + ", " + std::to_string(item.Count()) + (item.Count() == 1 ? " unit" : " units");
-		if(!item.Size().empty())
-			line += ", size " + item.Size();
-		line += ", value " + item.Value();
-		if(item.InCargo())
-			line += ", in cargo";
-		return line;
-	}
-	static int PlunderCount(const BoardingPanel &p) { return static_cast<int>(p.plunder.size()); }
 };

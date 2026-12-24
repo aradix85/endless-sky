@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Government.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "Messages.h"
 #include "PlayerInfo.h"
 #include "Preferences.h"
@@ -147,7 +148,7 @@ void BoardingPanel::Draw()
 	const Interface *boarding = GameData::Interfaces().Get("boarding");
 	const Color &opaque = *GameData::Colors().Get("panel background");
 	const Color &back = *GameData::Colors().Get("faint");
-	const Color &dim = *GameData::Colors().Get("dim");
+	const Color &noRoom = *GameData::Colors().Get("no room");
 	const Color &medium = *GameData::Colors().Get("medium");
 	const Color &bright = *GameData::Colors().Get("bright");
 	const Sprite *cargo = SpriteSet::Get("ui/in cargo");
@@ -169,6 +170,7 @@ void BoardingPanel::Draw()
 	double fontOff = .5 * (20 - font.Height());
 	tooltip.DecrementCount();
 	tooltip.Clear();
+	Capture &capture = Layer::Get().capture;
 	for( ; y < endY && static_cast<unsigned>(index) < plunder.size(); y += 20, ++index)
 	{
 		const Plunder &item = plunder[index];
@@ -178,6 +180,8 @@ void BoardingPanel::Draw()
 
 		// Check if this is the selected row.
 		bool isSelected = (index == selected);
+		capture.About(isSelected ? "plunder" : "other plunder");
+		capture.Row(isSelected);
 		if(isSelected)
 			FillShader::Fill(plunderZone, back);
 
@@ -185,7 +189,8 @@ void BoardingPanel::Draw()
 		// determine if the player is hovering over this item.
 		const Sprite *icon = item.InCargo() ? cargo : installed;
 		SpriteShader::Draw(icon, pos + Point(-icon->Width() / 2., 8.));
-		if(plunderZone.Contains(hoverPoint))
+		// The last one can go on under the frame.
+		if(plunderZone.Contains(hoverPoint) && plunderTableFrame.Contains(hoverPoint))
 		{
 			// The tooltip counter is decremented on every frame for this class,
 			// so double-increment the counter when hovering on a zone.
@@ -196,11 +201,13 @@ void BoardingPanel::Draw()
 		}
 
 		// Color the item based on whether you have space for it.
-		const Color &color = item.CanTake(*you) ? isSelected ? bright : medium : dim;
+		const Color &color = item.CanTake(*you) ? isSelected ? bright : medium : noRoom;
 		font.Draw(item.Name(), pos, color);
 		font.Draw({item.Value(), {tableWidth - sizeColWidth - iconOffset, Alignment::RIGHT}}, pos, color);
 		font.Draw({item.Size(), {tableWidth - iconOffset, Alignment::RIGHT}}, pos, color);
 	}
+	capture.About({});
+	capture.List("plunder", plunderTableFrame, true, {selected + 1, static_cast<int>(plunder.size())});
 
 	// Set which buttons are active.
 	Information info;
@@ -264,6 +271,9 @@ void BoardingPanel::Draw()
 	const Rectangle plunderListScrollbar = boarding->GetBox("plunder table: scrollbar");
 	if(scroll.Scrollable())
 		scrollBar.SyncDraw(scroll, plunderListScrollbar.TopRight(), plunderListScrollbar.BottomRight());
+
+	// The messages are drawn after this, and scroll past the height of the rest.
+	capture.About({});
 }
 
 
@@ -907,7 +917,8 @@ void BoardingPanel::DoKeyboardNavigation(SDL_Keycode key)
 	// Scroll down at least far enough to view the current item.
 	double minimumScroll = max(0., 20. * selected - 200.);
 	double maximumScroll = 20. * selected;
-	scroll.Set(clamp<double>(scroll, minimumScroll, maximumScroll));
+	// At once, for until then the selected one is not drawn.
+	scroll.Set(clamp<double>(scroll, minimumScroll, maximumScroll), 0);
 }
 
 
