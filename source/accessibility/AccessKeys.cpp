@@ -74,7 +74,6 @@ namespace {
 			{'a', static_cast<uint16_t>(C | S)}},
 		{AccessAction::MISSIONS, "missions", "Active missions (repeat to go to the next one)", {'m', C}},
 		{AccessAction::CARGO, "cargo", "Cargo, passengers and credits", {'k', C}},
-		{AccessAction::MESSAGES, "messages", "Recent game messages (repeat for older ones)", {'e', C}},
 		{AccessAction::WEAPONS, "weapons", "Weapons, ammunition, energy and heat", {'g', C}},
 		{AccessAction::MOTION, "motion", "Heading, speed and drift", {'o', C}},
 		{AccessAction::BEACON, "beacon", "Toggle the audio beacon toward the current target or destination",

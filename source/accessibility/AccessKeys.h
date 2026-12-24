@@ -53,7 +53,6 @@ enum class AccessAction : int {
 	FLEET,
 	MISSIONS,
 	CARGO,
-	MESSAGES,
 	WEAPONS,
 	MOTION,
 	BEACON,

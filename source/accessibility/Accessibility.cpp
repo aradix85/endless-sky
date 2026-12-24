@@ -111,11 +111,8 @@ namespace {
 	// Speak the chatter of other ships ("Merchant ship ...: ...").
 	bool shipChatter = true;
 	int missionIndex = -1;
-	int messageIndex = 0;
-	chrono::steady_clock::time_point lastMessageCommand;
 
 	mutex messageMutex;
-	deque<string> recentMessages;
 
 	filesystem::path SettingsPath()
 	{
@@ -665,27 +662,6 @@ namespace {
 		return text;
 	}
 
-	string MessagesReport()
-	{
-		vector<string> messages = AccessContext::RecentMessages();
-		if(messages.empty())
-			return "No recent messages.";
-		auto now = chrono::steady_clock::now();
-		if(now - lastMessageCommand > chrono::seconds(8))
-			messageIndex = 0;
-		lastMessageCommand = now;
-		if(messageIndex >= static_cast<int>(messages.size()))
-		{
-			messageIndex = 0;
-			return "End of recent messages. " + messages.front();
-		}
-		string text = messages[static_cast<size_t>(messageIndex)];
-		if(messageIndex == 0)
-			text = "Latest: " + text;
-		++messageIndex;
-		return text;
-	}
-
 	// Run an information or review command. The engine must be idle.
 	void Execute(AccessAction action)
 	{
@@ -723,9 +699,6 @@ namespace {
 				break;
 			case AccessAction::CARGO:
 				AccessContext::Say(AccessFlight::Cargo());
-				break;
-			case AccessAction::MESSAGES:
-				AccessContext::Say(MessagesReport());
 				break;
 			case AccessAction::WEAPONS:
 				AccessContext::Say(AccessFlight::Weapons());
@@ -1032,14 +1005,6 @@ int AccessContext::Verbosity()
 
 
 
-vector<string> AccessContext::RecentMessages()
-{
-	lock_guard<mutex> lock(messageMutex);
-	return vector<string>(recentMessages.begin(), recentMessages.end());
-}
-
-
-
 void AccessContext::Say(const string &text)
 {
 	Layer::Get().Say(AccessFormat::Clean(text));
@@ -1312,16 +1277,6 @@ void Accessibility::OnMessage(const string &text, const string &category)
 {
 	if(!initialized || text.empty())
 		return;
-	{
-		lock_guard<mutex> lock(messageMutex);
-		if(recentMessages.empty() || recentMessages.front() != text)
-		{
-			recentMessages.push_front(text);
-			if(recentMessages.size() > 100)
-				recentMessages.pop_back();
-		}
-	}
-
 	if(AccessFlight::OnGameMessage(text))
 		return;
 	// Ship and planet chatter: "<government> ship "<name>": <text>".
@@ -1329,7 +1284,7 @@ void Accessibility::OnMessage(const string &text, const string &category)
 			&& text.find("\": ") != string::npos)
 		return;
 	// Long normal messages (first-time help repeated on every arrival) are
-	// spoken twice per session; they stay in the message log (Control+E).
+	// spoken twice per session; they stay in the message log.
 	if(category == "normal" && text.size() >= 60)
 	{
 		lock_guard<mutex> lock(messageMutex);

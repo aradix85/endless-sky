@@ -90,7 +90,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   direction of movement compared with where the nose points (forward, backward,
   drifting left or right) and the compass direction of travel, then where the ship
   faces: compass direction and heading in degrees (0 is north, 90 east).
-- Control+E: recent game messages. Press again for older ones.
 - Control+B: audio beacon on or off. The beacon pings from the direction of your
   target ship, landing target, asteroid or hyperspace destination. It is panned left
   or right relative to your ship's nose, and its pitch is high when the object is

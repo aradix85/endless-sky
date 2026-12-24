@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: Control+E is gone. The left bracket repeats what was said, and the message log, on the slash, has every message.
 - **mod**: The one reader reads boarding. Of each thing its value, its size, whether it is installed, and whether there is no room for it. The odds of a capture are behind the period before you begin one. In the fight it is
   said what happened, and of the numbers only the one that you asked for last.
 - **game**: At boarding a line stands under the names of the columns, and the list follows the arrows at once. What explains the last thing in the list no longer shows on the free cargo space under it.
