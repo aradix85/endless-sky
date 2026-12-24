@@ -11,6 +11,8 @@ the help of an AI assistant.
 - **mod**: The one reader reads the ship information. Left and Right go from ship to ship, with the value that was said last, and Up and Down go through what is aboard: outfits, weapons with their place on the ship, also the
   empty ones, and cargo. An outfit or cargo that is chosen there C jettisons, and W moves a weapon, with a button that says so; Tab and Space no longer do. Mission cargo is said by its name.
 - **game**: When several of an installed outfit are jettisoned the game proposes all of them; it proposed none.
+- **game**: When you make the chosen ships a group, with Control and a digit, a message says how many it has; nothing told that it was done.
+- **game**: In the player information Page Up, Page Down, Home and End choose a ship; they only moved the list, so that the chosen one could be out of sight.
 - **mod**: What a key brings is told from what changes by itself, such as the time that you have played. Where the game tells it, the semicolon says which row it is, "2 of 4".
 - **mod**: The one reader reads the player information. Of each ship its fuel is said too, and what only its colour told: your flagship, a disabled or destroyed one, a fighter, and one that is not where you are; and when
   more are chosen, how many. What stands of the pilot is behind the period, with its explanation on the apostrophe, and the two tabs are buttons.

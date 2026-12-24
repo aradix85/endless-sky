@@ -3654,6 +3654,10 @@ void PlayerInfo::SetEscortGroup(int group, const set<Ship *> *newShips)
 				groups[ship.get()] |= bit;
 		}
 	}
+	const auto count = ranges::count_if(ships, [this, bit](const shared_ptr<Ship> &ship) {
+		return groups[ship.get()] & bit; });
+	Messages::Add({"Group " + to_string(group) + " has " + to_string(count) + (count == 1 ? " ship now." : " ships now."),
+		GameData::MessageCategories().Get("normal")});
 }
 
 

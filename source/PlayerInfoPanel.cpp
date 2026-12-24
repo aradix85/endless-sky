@@ -295,15 +295,16 @@ bool PlayerInfoPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comman
 			GetUI().Push(new ShipInfoPanel(player, std::move(panelState)));
 		}
 	}
-	else if(key == SDLK_PAGEUP || key == SDLK_PAGEDOWN)
+	else if(key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_HOME || key == SDLK_END)
 	{
-		int direction = (key == SDLK_PAGEDOWN) - (key == SDLK_PAGEUP);
-		Scroll((LINES_PER_PAGE - 2) * direction);
+		// The selection goes along, for a ship that is out of sight is not read.
+		const int last = panelState.Ships().size() - 1;
+		const int page = (LINES_PER_PAGE - 2) * ((key == SDLK_PAGEDOWN) - (key == SDLK_PAGEUP));
+		const int index = key == SDLK_HOME ? 0 : key == SDLK_END ? last : panelState.SelectedIndex() + page;
+		if(last >= 0)
+			panelState.SelectOnly(clamp(index, 0, last));
+		ScrollAbsolute(panelState.SelectedIndex() - LINES_PER_PAGE / 2);
 	}
-	else if(key == SDLK_HOME)
-		Scroll(-static_cast<int>(player.Ships().size()));
-	else if(key == SDLK_END)
-		Scroll(player.Ships().size());
 	else if(key == SDLK_UP || key == SDLK_DOWN)
 	{
 		if(panelState.AllSelected().empty())

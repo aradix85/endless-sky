@@ -299,7 +299,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 - Up / Down: select ships. Shift extends the selection, and says how many are chosen.
   Control+Shift+Up/Down move ships in the fleet order, and say where the ship stands now.
-  S or Enter: ship info. The pilot
+  Page Up, Page Down, Home, End: further on in the list. S or Enter: ship info. The pilot
   (net worth, time played, combat rating, licenses...) is behind the period.
 - Logbook (L): Up / Down choose a month or a category (Factions, People...). Each page
   is announced with its number of entries and the first entry. Control+Down reads the
