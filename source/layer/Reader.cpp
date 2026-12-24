@@ -111,9 +111,10 @@ void Reader::Ask(const string &refusal)
 
 
 
-void Reader::Move()
+void Reader::Move(bool isArrow)
 {
 	isMoved = true;
+	this->isArrow = isArrow;
 }
 
 
@@ -157,6 +158,7 @@ string Reader::Step(const Read &now, bool isAnswered)
 		text = *asked;
 	said = state;
 	place = now.place;
+	position = now.position;
 	list = now.list;
 	input = now.input.value_or(string());
 	sign = now.sign;
@@ -310,7 +312,8 @@ string Reader::News(const Read &now, const State &state)
 	const bool isHere = isSamePage && !isNew;
 	const string about = About(now);
 	const bool isOther = state.thing != said.thing
-		|| (isMoved && (state.chosen != said.chosen || now.place.x != place.x || now.place.y != place.y));
+		|| (isMoved && (state.chosen != said.chosen || now.position != position
+			|| (isArrow && (now.place.x != place.x || now.place.y != place.y))));
 	if(isOther)
 		isMoved = false;
 	vector<string> parts;
@@ -372,17 +375,19 @@ string Reader::About(const Read &now)
 
 string Reader::Other(const Read &now)
 {
-	// The same one at another place: a key has moved it.
+	// The same one at another place, for a key has moved it; or another one with the same text.
 	if(now.row == said.chosen && !now.position.empty())
-		return Wording::Together({now.thing, now.position});
+		return Wording::Sentences({now.thing, now.position});
 	if(!kept || now.thing.empty())
 		return Now(now).chosen;
 	const auto it = Kept(now.values);
 	if(it == now.values.end())
 		return now.thing;
-	// What stands outside the row and is still the same tells nothing about it, nor does the story so far.
+	// What stands outside the row and is still the same tells nothing about it, nor does the story so far. And what a key
+	// has changed there is said after the row.
 	const auto before = Kept(values);
-	if(it->isAbout || (!it->isInRow && !it->isOfRow && before != values.end() && it->text == before->text))
+	if(it->isAbout || (IsElsewhere(*it) && (asked || isNew))
+			|| (!it->isInRow && !it->isOfRow && before != values.end() && it->text == before->text))
 		return now.row;
 	isKeptLast = true;
 	paragraph = 0;

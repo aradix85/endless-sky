@@ -8,6 +8,10 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: The one reader reads the message log. The arrows go from message to message, Page Up and Page Down from day to day, Home and End to the oldest and the newest. The filter on I is a checkbox that says
+  whether it is on, and the arrows go by it; both went unnoticed.
+- **mod**: A row with the same text as the one before it is said with its number, "32 of 33", also where the list scrolls; the arrow was silent there. What a key changes beside the list is said once, also if you
+  had asked for that last.
 - **mod**: The one reader reads the ship information. Left and Right go from ship to ship, with the value that was said last, and Up and Down go through what is aboard: outfits, weapons with their place on the ship, also the
   empty ones, and cargo. An outfit or cargo that is chosen there C jettisons, and W moves a weapon, with a button that says so; Tab and Space no longer do. Mission cargo is said by its name.
 - **game**: When several of an installed outfit are jettisoned the game proposes all of them; it proposed none.

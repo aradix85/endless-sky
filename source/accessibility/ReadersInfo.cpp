@@ -13,7 +13,7 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Readers for the logbook, the message log and boarding.
+// Readers for the logbook and boarding.
 
 #include "AccessReaders.h"
 
@@ -24,8 +24,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../CaptureOdds.h"
 #include "../CargoHold.h"
-#include "../Message.h"
-#include "../Messages.h"
 #include "../PlayerInfo.h"
 #include "../SDL.h"
 #include "../Ship.h"
@@ -35,64 +33,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
-	class MessageLogReader : public AccessReader {
-	public:
-		using AccessReader::AccessReader;
-
-		string Title() override { return "Message log"; }
-
-		void OnOpen() override
-		{
-			const auto &log = Messages::GetLog();
-			index = 0;
-			string text = "Message log, " + AccessFormat::Plural(static_cast<int64_t>(log.size()), "message") + ".";
-			if(!log.empty())
-				text += " Latest: " + log.front().first;
-			text += " Up and Down arrows read messages, Home and End jump.";
-			Say(text);
-		}
-
-		vector<string> Keys() override
-		{
-			return {"Up arrow older message, Down arrow newer message", "Home oldest, End newest",
-				"I toggles showing only important messages", "C clears the log", "D or Escape close"};
-		}
-
-		bool PreKey(int32_t key, uint16_t mod) override
-		{
-			const auto &log = Messages::GetLog();
-			if(log.empty())
-				return false;
-			int count = static_cast<int>(log.size());
-			if(key == SDLK_UP)
-				index = min(count - 1, index + 1);
-			else if(key == SDLK_DOWN)
-				index = max(0, index - 1);
-			else if(key == SDLK_HOME)
-				index = count - 1;
-			else if(key == SDLK_END)
-				index = 0;
-			else
-				return false;
-			Say(to_string(index + 1) + ": " + log[static_cast<size_t>(index)].first);
-			// Let the game scroll its view as usual.
-			return false;
-		}
-
-		void BuildReview(vector<ReviewGroup> &groups) override
-		{
-			ReviewGroup log{"Messages, newest first", {}};
-			for(const auto &it : Messages::GetLog())
-				log.items.emplace_back(it.first);
-			groups.push_back(std::move(log));
-		}
-
-	private:
-		int index = 0;
-	};
-
-
-
 	class LogbookReader : public AccessReader {
 	public:
 		LogbookReader(Panel &panel) : AccessReader(panel), logbook(static_cast<LogbookPanel &>(panel)) {}
@@ -295,8 +235,6 @@ namespace {
 
 unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const string &id)
 {
-	if(id == "MessageLogPanel")
-		return make_unique<MessageLogReader>(panel);
 	if(id == "LogbookPanel")
 		return make_unique<LogbookReader>(panel);
 	if(id == "BoardingPanel")

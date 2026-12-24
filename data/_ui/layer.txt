@@ -134,6 +134,9 @@ message "screen: PlayerInfoPanel"
 message "screen: ShipInfoPanel"
 	text ""
 
+message "screen: MessageLogPanel"
+	text "Message log"
+
 message "screen: ConversationPanel"
 	text "Conversation"
 

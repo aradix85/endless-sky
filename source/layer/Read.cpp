@@ -141,9 +141,17 @@ namespace {
 		return {bar.name, words("layer: bar", {{"<name>", name}, {"<percent>", percent}}), '\0', true, bar.value, place};
 	}
 
-	Read::Thing Button(const Picture::Button &button, const Wording::Words &words)
+	// Whether it is on, if a checkbox stands right before its label.
+	string StateOf(const Picture &picture, const Picture::Button &button, const Wording::Words &words)
 	{
-		vector<string> parts = {Wording::Plain(button.label)};
+		const auto box = ranges::find_if(picture.sprites, [&button](const Picture::Sprite &sprite) {
+			return abs(sprite.x + sprite.width - button.x) <= 1. && sprite.SpansY(button.y); });
+		return box == picture.sprites.end() ? string() : words("picture: " + box->name, {});
+	}
+
+	Read::Thing Button(const Picture &picture, const Picture::Button &button, const Wording::Words &words)
+	{
+		vector<string> parts = {Wording::Plain(button.label), StateOf(picture, button, words)};
 		const auto letter = static_cast<unsigned char>(button.key);
 		const string key(letter ? 1 : 0, static_cast<char>(toupper(letter)));
 		parts.push_back(isupper(letter) ? words("layer: shift", {{"<key>", key}}) : key);
@@ -400,7 +408,7 @@ void Read::AddThings(const Picture &picture, const Wording::Words &words)
 			page = Wording::Plain(it.label);
 			continue;
 		}
-		buttons.push_back(Button(it, words));
+		buttons.push_back(Button(picture, it, words));
 		if(it.isChosen)
 		{
 			button = buttons.back().text;
@@ -409,7 +417,8 @@ void Read::AddThings(const Picture &picture, const Wording::Words &words)
 		if(isList && it.key)
 		{
 			Add(values, buttons.back().name, false, buttons.back().text, it);
-			values.back().isButton = true;
+			// A checkbox tells something by itself.
+			values.back().isButton = StateOf(picture, it, words).empty();
 		}
 	}
 	isText = !isList && bars.empty() && buttons.empty();
@@ -431,6 +440,6 @@ void Read::AddUnder(Picture picture, const Wording::Words &words)
 		if(it.label.empty())
 			it.label = words("layer: back", {});
 		if(ranges::find(buttons, it.key, &Thing::key) == buttons.end())
-			buttons.push_back(Button(it, words));
+			buttons.push_back(Button(picture, it, words));
 	}
 }

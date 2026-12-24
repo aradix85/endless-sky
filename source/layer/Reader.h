@@ -33,8 +33,9 @@ public:
 	void Open(const std::string &screen);
 	// The game got a key that does something. What comes of it is said, and if that is nothing then this.
 	void Ask(const std::string &refusal);
-	// It got one that only moves: if another row stands there now, it is another one also when it has the same name.
-	void Move();
+	// It got one that only moves: if another row stands there now, it is another one also when it has the same name. Its
+	// place tells that only after an arrow, for the other keys can scroll the rows themselves.
+	void Move(bool isArrow);
 	// To be called with every picture of it. What there is to say now, as one text.
 	// Something else may have been said since the key, such as a message of the game: then that is what came of it.
 	std::string Step(const Read &now, bool isAnswered = false);
@@ -113,10 +114,12 @@ private:
 	std::optional<std::string> asked;
 	int wait = 0;
 	bool isMoved = false;
+	bool isArrow = false;
 
 	State said;
-	// Where the row stood, and in which list.
+	// Where the row stood, which one it was, and in which list.
 	Picture::Place place;
+	std::string position;
 	std::string list;
 	// What was typed on the picture that was said, the name of its last sign, and the values there.
 	std::string input;

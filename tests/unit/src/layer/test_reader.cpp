@@ -298,18 +298,18 @@ TEST_CASE( "A value stays from one article to the next, and over to her own ship
 	Reader reader;
 	reader.Open("Shipyard");
 	CHECK( Shown(reader, Kept("shipyard", "opened")) == "Shipyard. Articles. nothing chosen" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, shuttle) == "Transport, 1. Shuttle" );
 	const Read now(shuttle, Words);
 	while(reader.Value(now, true) != "cost: 338,000") {}
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, mine) == "Your Ships: Calico Doubt, cost (99%): 333,732" );
 	// It is about the article also if the next one costs the same.
 	Picture other = shuttle;
 	std::ranges::find(other.texts, "Shuttle", &Picture::Text::text)->text = "Skiff";
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, shuttle) == "Transport, 1. Shuttle, cost: 338,000" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, other) == "Skiff, cost: 338,000" );
 }
 
@@ -370,11 +370,11 @@ TEST_CASE( "Another article is said also when it came with an arrow among her sh
 	// How many the next ship has is not another article.
 	Change("Calico Doubt", "Echo Marquis");
 	Change("in storage: 2", "installed: 1");
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture) == "Echo Marquis" );
 	Change("Echo Marquis", "Late Test");
 	Change("Energy Blaster", "Javelin");
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture) == "Late Test. Javelin, installed: 1" );
 }
 
@@ -408,8 +408,43 @@ TEST_CASE( "A row that a key moved says where it stands now", "[layer][reader]" 
 			text.y = text.y == -255. ? -255. + height : -255.;
 	std::ranges::find(picture.areas, "dimmer", &Picture::Area::color)->y += height;
 	picture.lists.front().count.number = 2;
-	reader.Move();
-	CHECK( Shown(reader, picture) == "Calico Doubt, flagship, 2 of 4" );
+	reader.Move(true);
+	CHECK( Shown(reader, picture) == "Calico Doubt, flagship. 2 of 4" );
+}
+
+TEST_CASE( "The next row can have the same text at the same place, where a list scrolls", "[layer][reader]" ) {
+	Picture log = Kept("message log", "opened");
+	Reader reader;
+	reader.Open("Message log");
+	const std::string newest = "(Response to your hail) Republic planet \"New Boston\": "
+		"You are cleared to land, Calico Doubt.";
+	CHECK( Shown(reader, log) == "Message log. " + newest );
+	log.lists.front().count.number = 32;
+	reader.Move(true);
+	CHECK( Shown(reader, log) == newest + " 32 of 33" );
+	CHECK( Shown(reader, log).empty() );
+	// So can the first one, which another key goes to at once.
+	log.lists.front().count.number = 1;
+	reader.Move(false);
+	CHECK( Shown(reader, log) == newest + " 1 of 33" );
+}
+
+TEST_CASE( "What a key changes beside the list is said once, also if that value was said last", "[layer][reader]" ) {
+	const Picture before = Kept("message log", "opened");
+	Picture after = before;
+	std::ranges::find(after.sprites, "ui/unchecked", &Picture::Sprite::name)->name = "ui/checked";
+	Reader reader;
+	reader.Open("Message log");
+	Shown(reader, before);
+	CHECK( reader.Value(Read(before, Words), true) == "Hide less important messages, off, I" );
+	CHECK( Answered(reader, before, after) == "Hide less important messages, on, I" );
+	// The message that was chosen is hidden now, and another one has taken its place.
+	Reader other;
+	other.Open("Message log");
+	Shown(other, before);
+	other.Value(Read(before, Words), true);
+	std::ranges::find(after.texts, true, &Picture::Text::isChosen)->text = "Landing.";
+	CHECK( Answered(other, before, after) == "Landing. Hide less important messages, on, I" );
 }
 
 TEST_CASE( "After a message of the game a key is not said to do nothing", "[layer][reader]" ) {
@@ -435,11 +470,11 @@ TEST_CASE( "A value stays from ship to ship, but not for what is aboard", "[laye
 	CHECK( Shown(reader, first) == "Ship Info. ship: Calico Doubt" );
 	const Read now(first, Words);
 	while(reader.Value(now, true) != "cost (99%): 333,732") {}
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, second) == "ship: Fuzzy Sir, cost (99%): 442,000" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, first) == "ship: Calico Doubt, cost (99%): 333,732" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, Kept("ship information", "down")) == "Systems. Hyperdrive, 1" );
 }
 
@@ -546,7 +581,7 @@ TEST_CASE( "A story is said whole, and the values go through its paragraphs", "[
 	CHECK( reader.Value(now, false).empty() );
 	CHECK( reader.Value(now, true) == "It rains." );
 	// Another answer is said whole, and the place in the story stays.
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, Story({first}, {"Wait.", "Leave."}, 1)) == "2: Leave." );
 	CHECK( reader.Value(now, true) == "You wait." );
 	// When the map has been open it is not told again.
@@ -704,17 +739,17 @@ TEST_CASE( "After a key that moves a row with the same name is another one", "[l
 	const Picture first = Goods("Mortgage", "307", "1");
 	Shown(reader, first);
 	reader.Value(Read(first, Words), true);
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, Goods("Mortgage", "471", "1")) == "Mortgage, Price 471" );
 	// Even if all of it is the same.
 	Picture third = Goods("Mortgage", "471", "1");
 	for(Picture::Text &text : third.texts)
 		text.y += text.y > 20. ? 20. : 0.;
 	third.areas.back().y += 20.;
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, third) == "Mortgage, Price 471" );
 	// At the end of the list.
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, third).empty() );
 }
 
@@ -725,9 +760,9 @@ TEST_CASE( "When the game chooses nothing any more, that is said", "[layer][read
 	Shown(reader, picture);
 	reader.Value(Read(picture, Words), true);
 	erase_if(picture.areas, [](const Picture::Area &area) { return area.height == 20.; });
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture) == "nothing chosen" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture).empty() );
 	CHECK( reader.Place(Read(picture, Words)) == nullptr );
 }
@@ -862,15 +897,15 @@ TEST_CASE( "Another list of the screen is said by its name, also if the row look
 	const std::string where = "Manage pilots. Saved games. Rich Test. another list: Pilots. New Pilot, N. Delete, D. "
 		"Open Saves, O. Add Snapshot, A. Remove, Shift R, unavailable. Back to Menu, B. Load Game, L";
 	CHECK( reader.Where(Read(picture, Words)) == where );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, Kept("load and save", "down")) == "before the loan" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture) == "Rich Test" );
 	for(Picture::List &list : picture.lists)
 		list.isChosen = !list.isChosen;
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture) == "Pilots. Rich Test" );
-	reader.Move();
+	reader.Move(true);
 	CHECK( Shown(reader, picture).empty() );
 }
 

@@ -299,6 +299,29 @@ TEST_CASE( "Of two lists the one is read that the arrows go through, and it has 
 	CHECK( Loose(saves) == Pilot() );
 }
 
+TEST_CASE( "Of the messages in the log only the chosen one is read, and whether the filter is on", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read newest(Kept("message log", "opened"), Words);
+	CHECK( newest.isList );
+	CHECK( newest.title.empty() );
+	CHECK( newest.row.starts_with("(Response to your hail) Republic planet") );
+	CHECK( newest.position == "33 of 33" );
+	CHECK( Said(newest.values) == Texts{"Hide less important messages, off, I", "Clear, C"} );
+	// The first is a value, for it is a checkbox as well.
+	CHECK_FALSE( newest.values.front().isButton );
+	CHECK( newest.values.back().isButton );
+	CHECK( Said(newest.buttons) == Said(newest.values) );
+}
+
+TEST_CASE( "A filter that hides all messages leaves a list with nothing chosen", "[layer][read]" ) {
+	Picture none = Kept("message log", "opened");
+	erase_if(none.texts, [](const Picture::Text &text) { return text.list.has_value(); });
+	none.areas.clear();
+	none.lists.front().count = {};
+	CHECK( Read(none, Words).row == "nothing chosen" );
+	CHECK( Read(none, Words).isList );
+}
+
 TEST_CASE( "The other list can have a row with the same text, or none that is chosen", "[layer][read]" ) {
 	Picture picture = Pilots();
 	const Read pilots(picture, Words);

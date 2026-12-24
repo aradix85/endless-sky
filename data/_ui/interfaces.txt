@@ -2582,15 +2582,12 @@ interface "message log"
 	sprite "ui/checked"
 		center 640 -30 bottom left
 	visible
-	active if "important messages only"
-	button i ""
-		center 706 -20 bottom left
-		dimensions 142 40
-	"wrapped label" "Hide less _important messages"
+	"wrapped button" i "Hide less _important messages"
 		center 714 -16 bottom left
-		width 130
-		color active
-		inactive medium
+		dimensions 130 40
+	button i ""
+		center 640 -20 bottom left
+		dimensions 20 40
 	sprite "ui/dialog cancel"
 		center 654 -80 bottom left
 	active if "!empty"

@@ -26,7 +26,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../MapOutfitterPanel.h"
 #include "../MapSalesPanel.h"
 #include "../MapShipyardPanel.h"
-#include "../MessageLogPanel.h"
 #include "../MissionPanel.h"
 #include "../Panel.h"
 
@@ -123,7 +122,7 @@ public:
 	}
 	static int PlunderCount(const BoardingPanel &p) { return static_cast<int>(p.plunder.size()); }
 
-	// Logbook and message log.
+	// Logbook.
 	static std::string LogbookSelection(const LogbookPanel &p) { return p.selection.first + " " + p.selection.second; }
 	// Heading and text of each entry on the selected logbook page.
 	static std::vector<std::pair<std::string, std::string>> LogbookPage(const LogbookPanel &p)
