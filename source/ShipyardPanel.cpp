@@ -107,7 +107,9 @@ void ShipyardPanel::DrawItem(const string &name, const Point &point)
 {
 	const Ship *ship = GameData::Ships().Get(name);
 	zones.emplace_back(point, Point(SHIP_SIZE, SHIP_SIZE), ship);
-	if(point.Y() + SHIP_SIZE / 2 < Screen::Top() || point.Y() - SHIP_SIZE / 2 > Screen::Bottom())
+	// The selected one is always drawn, for the layer reads it also while it is still scrolling into view.
+	if(ship != selectedShip
+			&& (point.Y() + SHIP_SIZE / 2 < Screen::Top() || point.Y() - SHIP_SIZE / 2 > Screen::Bottom()))
 		return;
 
 	DrawShip(*ship, point, ship == selectedShip);

@@ -233,13 +233,25 @@ TEST_CASE( "The values are walked to the end, and back to the whole row", "[laye
 	const std::string hint = "Additional info. Press 'x' over a setting to reset it to its default value.";
 	CHECK( reader.Value(settings, true) == hint );
 	CHECK( reader.Value(settings, true) == "Master volume, 13 percent" );
-	CHECK( reader.Value(settings, true).empty() );
 	CHECK( reader.Value(settings, false) == hint );
 	CHECK( reader.Value(settings, false) == "100" );
 	CHECK( reader.Value(settings, false) == "Main zoom factor, 100" );
 	CHECK( reader.Value(settings, false).empty() );
 	// The answers to the keys were all there is to say.
 	CHECK( Shown(reader, Kept("settings", "opened")).empty() );
+}
+
+TEST_CASE( "After the values come the buttons, and then nothing", "[layer][reader]" ) {
+	Reader reader;
+	reader.Open("Preferences");
+	const Picture settings = Kept("settings", "opened");
+	Shown(reader, settings);
+	CHECK( Last(reader, settings) == "Back to Menu..., B" );
+	CHECK( reader.Value(Read(settings, Words), true).empty() );
+	// That one of them works again is no news.
+	Picture other = settings;
+	other.buttons.back().isActive = !other.buttons.back().isActive;
+	CHECK( Answered(reader, settings, other) == "Nothing." );
 }
 
 TEST_CASE( "A value of the row stays for the next one, also after one that has none", "[layer][reader]" ) {

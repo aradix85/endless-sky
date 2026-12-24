@@ -100,6 +100,12 @@ message "screen: HiringPanel"
 message "screen: SpaceportPanel"
 	text "Spaceport"
 
+message "screen: ShipyardPanel"
+	text "Shipyard"
+
+message "screen: OutfitterPanel"
+	text "Outfitter"
+
 message "screen: ConversationPanel"
 	text "Conversation"
 

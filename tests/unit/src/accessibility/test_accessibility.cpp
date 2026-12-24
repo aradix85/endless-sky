@@ -121,14 +121,6 @@ TEST_CASE( "Speech text cleaning", "[accessibility][format]" ) {
 	CHECK( AccessFormat::Clean("_underlined_ text") == "underlined text" );
 	CHECK( AccessFormat::Clean("") == "" );
 }
-
-TEST_CASE( "Paragraph splitting", "[accessibility][text]" ) {
-	std::vector<std::string> paragraphs = AccessText::Paragraphs("First.\n\n  \nSecond line\nThird");
-	REQUIRE( paragraphs.size() == 3 );
-	CHECK( paragraphs[0] == "First." );
-	CHECK( paragraphs[1] == "Second line" );
-	CHECK( paragraphs[2] == "Third" );
-}
 // #endregion unit tests
 
 

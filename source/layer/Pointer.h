@@ -32,9 +32,11 @@ class Pointer {
 public:
 	// Where it stands in place of the real one, or nothing.
 	const std::optional<Point> &At() const;
+	// Whether it is meant for something that other things may lie over.
+	bool IsBehind() const;
 	// What the game explains of the thing in this place, or nothing. For this the screen is drawn with the pointer
 	// there, and then again without it, so that nothing stays lit up.
-	std::string Explain(const Picture::Place &place, const Panel &panel, const Capture &capture, UI &ui);
+	std::string Explain(const Picture::Place &place, bool isBehind, const Panel &panel, const Capture &capture, UI &ui);
 	static void Click(const Point &point, UI &ui);
 
 
@@ -44,4 +46,5 @@ private:
 
 private:
 	std::optional<Point> at;
+	bool isBehind = false;
 };

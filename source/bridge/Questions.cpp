@@ -44,18 +44,23 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+	// What has a list behind it only if the game tells one.
+	void Line(DataWriter &out, const string &kind, const string &name, const vector<double> &values,
+		const optional<string> &list)
+	{
+		out.WriteToken(kind);
+		out.WriteToken(Questions::Token(name));
+		for(const double value : values)
+			out.WriteToken(value);
+		if(list)
+			out.WriteToken(*list);
+		out.Write();
+	}
+
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-		{
-			out.WriteToken("text");
-			out.WriteToken(Questions::Token(it.text));
-			for(const double value : {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.})
-				out.WriteToken(value);
-			if(const optional<string> &list = it.list)
-				out.WriteToken(*list);
-			out.Write();
-		}
+			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.}, it.list);
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)
@@ -64,7 +69,7 @@ namespace {
 		for(const Picture::List &it : picture.lists)
 			out.Write("list", it.name, it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
 		for(const Picture::Sprite &it : picture.sprites)
-			out.Write("sprite", it.name, it.x, it.y, it.width, it.height);
+			Line(out, "sprite", it.name, {it.x, it.y, it.width, it.height}, it.list);
 		for(const Picture::Bar &it : picture.bars)
 			out.Write("bar", it.name, it.value, it.x, it.y, it.width, it.height);
 	}

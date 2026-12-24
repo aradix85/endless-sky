@@ -119,6 +119,12 @@ namespace {
 			return IsWithin(width, text.x) && IsBeside(place, text.y); });
 	}
 
+	// Also what has scrolled out of sight over it.
+	bool IsIn(const Picture::List &list, double x, double y)
+	{
+		return IsWithin(list, x) && y < list.y + list.height;
+	}
+
 	// The one that the arrows go through, or nothing where the game does not say so.
 	const Picture::List *ListOf(const Picture &picture)
 	{
@@ -145,24 +151,23 @@ namespace {
 		Parts parts;
 		parts.isTold = true;
 		parts.list.lists = picture.lists;
-		parts.list.sprites = picture.sprites;
+		ranges::copy_if(picture.sprites, back_inserter(parts.list.sprites), [list](const Picture::Sprite &sprite) {
+			return sprite.list == list->name; });
 		parts.rest.areas = picture.areas;
 		parts.rest.buttons = picture.buttons;
 		parts.rest.bars = picture.bars;
-		for(const Picture::Sprite &sprite : picture.sprites)
+		for(const Picture::Sprite &sprite : parts.list.sprites)
 		{
 			const Picture::Place &tile = sprite;
-			if(IsWithin(*list, tile.x) && IsBeside(*list, Middle(tile)) && !words("tile: " + sprite.name, {}).empty())
+			if(IsIn(*list, tile.x, Middle(tile)) && !words("tile: " + sprite.name, {}).empty())
 				parts.list.areas.push_back({tile, sprite.name});
 		}
 		for(const Picture::Text &text : picture.texts)
 		{
-			// What has scrolled out of sight stands over the list or under it.
-			const bool isInList = IsWithin(*list, text.x) && text.y < list->y + list->height;
 			if(!text.list)
 				parts.rest.texts.push_back(text);
 			else if(text.list == list->name)
-				(isInList ? parts.list : parts.about).texts.push_back(text);
+				(IsIn(*list, text.x, text.y) ? parts.list : parts.about).texts.push_back(text);
 		}
 		return parts;
 	}
@@ -188,7 +193,7 @@ namespace {
 		const Picture::Area *found = nullptr;
 		for(const Picture::Area &area : picture.areas)
 		{
-			if(list && !(IsWithin(*list, area.x) && IsBeside(*list, Middle(area))))
+			if(list && !IsIn(*list, area.x, Middle(area)))
 				continue;
 			const auto rows = RowsAt(picture, area);
 			if(!rows.empty() && !IsLine(area) && IsWithin(area, rows.front().front().x)
@@ -709,7 +714,7 @@ string Read::Together(const vector<string> &parts)
 
 Read::Read(const Picture &picture, const Words &words, const vector<const Picture *> &under)
 {
-	const Parts parts = Split(picture, words);
+	Parts parts = Split(picture, words);
 	const Picture &main = parts.list;
 	const Picture::Area *field = Field(main);
 	const Picture::Area *chosen = field ? nullptr : Chosen(main);
@@ -722,9 +727,11 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 		AddField(main, *field, words);
 	else
 		AddRow(main, words);
+	// Over it stands its name again.
+	const auto top = ranges::min_element(parts.about.texts, {}, &Picture::Text::y);
+	if(top != parts.about.texts.end() && Plain(top->text) == thing)
+		parts.about.texts.erase(top);
 	AddLoose(values, parts.about, {}, words);
-	// Its name stands there again.
-	erase_if(values, [this](const Value &value) { return !value.isInRow && value.text == thing; });
 	for(Value &value : values)
 		value.isOfRow = !value.isInRow;
 	const Picture &rest = parts.isTold ? parts.rest : main;
@@ -867,6 +874,11 @@ void Read::AddThings(const Picture &picture, const Words &words)
 		{
 			button = buttons.back().text;
 			buttons.back().text = Together({button, words("layer: chosen", {})});
+		}
+		if(isList && it.key)
+		{
+			Add(values, buttons.back().name, false, buttons.back().text, it);
+			values.back().isButton = true;
 		}
 	}
 	isText = !isList && bars.empty() && buttons.empty();

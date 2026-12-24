@@ -28,7 +28,6 @@ class Panel;
 
 // Factories for the readers of each group of screens. Each returns nullptr if
 // the panel is not one of its types.
-std::unique_ptr<AccessReader> CreateShopReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateMapReader(Panel &panel, const std::string &id);
 std::unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const std::string &id);
 
@@ -38,6 +37,4 @@ namespace AccessText {
 	Picture Drawn(const Panel &panel);
 	// Its texts row by row, without those of the buttons.
 	std::vector<std::string> Lines(const Panel &panel);
-	// Lines of a long text, split at paragraph breaks.
-	std::vector<std::string> Paragraphs(const std::string &text);
 }

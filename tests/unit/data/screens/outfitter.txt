@@ -147,51 +147,51 @@ opened
 		button _Leave l 1 827.5 510 73 30 0
 		list articles -910 -550 1265 1894 1
 		list ships 655 -540 255 374 0
-		sprite "ui/outfitter unselected" -895 -510 180 180
-		sprite outfit/blaster -880 -480 150 120
-		sprite ui/expanded -905 -539 20 20
-		sprite "ui/outfitter unselected" -895 -249 180 180
-		sprite outfit/javelin -875 -219 140 120
-		sprite "ui/outfitter unselected" -685 -249 180 180
-		sprite outfit/meteor -675 -224 160 130
-		sprite "ui/outfitter unselected" -475 -249 180 180
-		sprite outfit/rocket -480 -234 190 150
-		sprite ui/expanded -905 -278 20 20
-		sprite "ui/outfitter unselected" -895 12 180 180
-		sprite outfit/hyperdrive -880 27 150 150
-		sprite "ui/outfitter unselected" -685 12 180 180
-		sprite "outfit/tiny shield" -650 37 110 130
-		sprite "ui/outfitter unselected" -475 12 180 180
-		sprite "outfit/cooling ducts" -435 42 100 120
-		sprite "ui/outfitter unselected" -265 12 180 180
-		sprite "outfit/cargo scanner" -225 42 100 120
-		sprite ui/expanded -905 -17 20 20
-		sprite "ui/outfitter unselected" -895 273 180 180
-		sprite "outfit/tiny fuel cell" -855 318 100 90
-		sprite "ui/outfitter unselected" -685 273 180 180
-		sprite "outfit/small fuel cell" -650 313 110 100
-		sprite "ui/outfitter unselected" -475 273 180 180
-		sprite "outfit/tiny battery" -435 318 100 90
-		sprite "ui/outfitter unselected" -265 273 180 180
-		sprite "outfit/small battery" -225 308 100 110
-		sprite ui/expanded -905 244 20 20
-		sprite "ui/outfitter unselected" -895 534 180 180
-		sprite "outfit/tiny ion steering" -870 574 130 100
-		sprite "ui/outfitter unselected" -685 534 180 180
-		sprite "outfit/tiny ion thruster" -655 574 120 100
-		sprite "ui/outfitter unselected" -475 534 180 180
-		sprite "outfit/small ion steering" -450 569 130 110
-		sprite "ui/outfitter unselected" -265 534 180 180
-		sprite "outfit/small ion thruster" -240 569 130 110
-		sprite ui/expanded -905 505 20 20
-		sprite ui/expanded -905 766 20 20
-		sprite ui/expanded -905 1027 20 20
-		sprite "ui/icon selected" 657 -508 60 60
-		sprite "ui/icon unselected" 719 -508 60 60
-		sprite "ui/icon unselected" 781 -508 60 60
-		sprite "ui/icon unselected" 843 -508 60 60
-		sprite "ui/shipyard selected" 655 -416 250 250
-		sprite "thumbnail/star barge" 715 -346 130 130
+		sprite "ui/outfitter unselected" -895 -510 180 180 articles
+		sprite outfit/blaster -880 -480 150 120 articles
+		sprite ui/expanded -905 -539 20 20 articles
+		sprite "ui/outfitter unselected" -895 -249 180 180 articles
+		sprite outfit/javelin -875 -219 140 120 articles
+		sprite "ui/outfitter unselected" -685 -249 180 180 articles
+		sprite outfit/meteor -675 -224 160 130 articles
+		sprite "ui/outfitter unselected" -475 -249 180 180 articles
+		sprite outfit/rocket -480 -234 190 150 articles
+		sprite ui/expanded -905 -278 20 20 articles
+		sprite "ui/outfitter unselected" -895 12 180 180 articles
+		sprite outfit/hyperdrive -880 27 150 150 articles
+		sprite "ui/outfitter unselected" -685 12 180 180 articles
+		sprite "outfit/tiny shield" -650 37 110 130 articles
+		sprite "ui/outfitter unselected" -475 12 180 180 articles
+		sprite "outfit/cooling ducts" -435 42 100 120 articles
+		sprite "ui/outfitter unselected" -265 12 180 180 articles
+		sprite "outfit/cargo scanner" -225 42 100 120 articles
+		sprite ui/expanded -905 -17 20 20 articles
+		sprite "ui/outfitter unselected" -895 273 180 180 articles
+		sprite "outfit/tiny fuel cell" -855 318 100 90 articles
+		sprite "ui/outfitter unselected" -685 273 180 180 articles
+		sprite "outfit/small fuel cell" -650 313 110 100 articles
+		sprite "ui/outfitter unselected" -475 273 180 180 articles
+		sprite "outfit/tiny battery" -435 318 100 90 articles
+		sprite "ui/outfitter unselected" -265 273 180 180 articles
+		sprite "outfit/small battery" -225 308 100 110 articles
+		sprite ui/expanded -905 244 20 20 articles
+		sprite "ui/outfitter unselected" -895 534 180 180 articles
+		sprite "outfit/tiny ion steering" -870 574 130 100 articles
+		sprite "ui/outfitter unselected" -685 534 180 180 articles
+		sprite "outfit/tiny ion thruster" -655 574 120 100 articles
+		sprite "ui/outfitter unselected" -475 534 180 180 articles
+		sprite "outfit/small ion steering" -450 569 130 110 articles
+		sprite "ui/outfitter unselected" -265 534 180 180 articles
+		sprite "outfit/small ion thruster" -240 569 130 110 articles
+		sprite ui/expanded -905 505 20 20 articles
+		sprite ui/expanded -905 766 20 20 articles
+		sprite ui/expanded -905 1027 20 20 articles
+		sprite "ui/icon selected" 657 -508 60 60 ships
+		sprite "ui/icon unselected" 719 -508 60 60 ships
+		sprite "ui/icon unselected" 781 -508 60 60 ships
+		sprite "ui/icon unselected" 843 -508 60 60 ships
+		sprite "ui/shipyard selected" 655 -416 250 250 ships
+		sprite "thumbnail/star barge" 715 -346 130 130 ships
 		sprite "ui/outfitter key" -910 440 205 110
 		sprite ui/checked -905 462 20 20
 		sprite ui/checked -905 482 20 20
@@ -385,53 +385,53 @@ down
 		button _Leave l 1 827.5 510 73 30 0
 		list articles -910 -550 1265 1894 1
 		list ships 655 -540 255 374 0
-		sprite "ui/outfitter selected" -895 -510 180 180
-		sprite outfit/blaster -880 -480 150 120
-		sprite ui/expanded -905 -539 20 20
-		sprite "ui/outfitter unselected" -895 -249 180 180
-		sprite outfit/javelin -875 -219 140 120
-		sprite "ui/outfitter unselected" -685 -249 180 180
-		sprite outfit/meteor -675 -224 160 130
-		sprite "ui/outfitter unselected" -475 -249 180 180
-		sprite outfit/rocket -480 -234 190 150
-		sprite ui/expanded -905 -278 20 20
-		sprite "ui/outfitter unselected" -895 12 180 180
-		sprite outfit/hyperdrive -880 27 150 150
-		sprite "ui/outfitter unselected" -685 12 180 180
-		sprite "outfit/tiny shield" -650 37 110 130
-		sprite "ui/outfitter unselected" -475 12 180 180
-		sprite "outfit/cooling ducts" -435 42 100 120
-		sprite "ui/outfitter unselected" -265 12 180 180
-		sprite "outfit/cargo scanner" -225 42 100 120
-		sprite ui/expanded -905 -17 20 20
-		sprite "ui/outfitter unselected" -895 273 180 180
-		sprite "outfit/tiny fuel cell" -855 318 100 90
-		sprite "ui/outfitter unselected" -685 273 180 180
-		sprite "outfit/small fuel cell" -650 313 110 100
-		sprite "ui/outfitter unselected" -475 273 180 180
-		sprite "outfit/tiny battery" -435 318 100 90
-		sprite "ui/outfitter unselected" -265 273 180 180
-		sprite "outfit/small battery" -225 308 100 110
-		sprite ui/expanded -905 244 20 20
-		sprite "ui/outfitter unselected" -895 534 180 180
-		sprite "outfit/tiny ion steering" -870 574 130 100
-		sprite "ui/outfitter unselected" -685 534 180 180
-		sprite "outfit/tiny ion thruster" -655 574 120 100
-		sprite "ui/outfitter unselected" -475 534 180 180
-		sprite "outfit/small ion steering" -450 569 130 110
-		sprite "ui/outfitter unselected" -265 534 180 180
-		sprite "outfit/small ion thruster" -240 569 130 110
-		sprite ui/expanded -905 505 20 20
-		sprite ui/expanded -905 766 20 20
-		sprite ui/expanded -905 1027 20 20
-		sprite "ui/icon selected" 657 -508 60 60
-		sprite "ui/icon unselected" 719 -508 60 60
-		sprite "ui/icon unselected" 781 -508 60 60
-		sprite "ui/icon unselected" 843 -508 60 60
-		sprite "ui/shipyard selected" 655 -416 250 250
-		sprite "thumbnail/star barge" 715 -346 130 130
-		sprite "ui/outfitter unselected" 415 -519 180 180
-		sprite outfit/blaster 430 -489 150 120
+		sprite "ui/outfitter selected" -895 -510 180 180 articles
+		sprite outfit/blaster -880 -480 150 120 articles
+		sprite ui/expanded -905 -539 20 20 articles
+		sprite "ui/outfitter unselected" -895 -249 180 180 articles
+		sprite outfit/javelin -875 -219 140 120 articles
+		sprite "ui/outfitter unselected" -685 -249 180 180 articles
+		sprite outfit/meteor -675 -224 160 130 articles
+		sprite "ui/outfitter unselected" -475 -249 180 180 articles
+		sprite outfit/rocket -480 -234 190 150 articles
+		sprite ui/expanded -905 -278 20 20 articles
+		sprite "ui/outfitter unselected" -895 12 180 180 articles
+		sprite outfit/hyperdrive -880 27 150 150 articles
+		sprite "ui/outfitter unselected" -685 12 180 180 articles
+		sprite "outfit/tiny shield" -650 37 110 130 articles
+		sprite "ui/outfitter unselected" -475 12 180 180 articles
+		sprite "outfit/cooling ducts" -435 42 100 120 articles
+		sprite "ui/outfitter unselected" -265 12 180 180 articles
+		sprite "outfit/cargo scanner" -225 42 100 120 articles
+		sprite ui/expanded -905 -17 20 20 articles
+		sprite "ui/outfitter unselected" -895 273 180 180 articles
+		sprite "outfit/tiny fuel cell" -855 318 100 90 articles
+		sprite "ui/outfitter unselected" -685 273 180 180 articles
+		sprite "outfit/small fuel cell" -650 313 110 100 articles
+		sprite "ui/outfitter unselected" -475 273 180 180 articles
+		sprite "outfit/tiny battery" -435 318 100 90 articles
+		sprite "ui/outfitter unselected" -265 273 180 180 articles
+		sprite "outfit/small battery" -225 308 100 110 articles
+		sprite ui/expanded -905 244 20 20 articles
+		sprite "ui/outfitter unselected" -895 534 180 180 articles
+		sprite "outfit/tiny ion steering" -870 574 130 100 articles
+		sprite "ui/outfitter unselected" -685 534 180 180 articles
+		sprite "outfit/tiny ion thruster" -655 574 120 100 articles
+		sprite "ui/outfitter unselected" -475 534 180 180 articles
+		sprite "outfit/small ion steering" -450 569 130 110 articles
+		sprite "ui/outfitter unselected" -265 534 180 180 articles
+		sprite "outfit/small ion thruster" -240 569 130 110 articles
+		sprite ui/expanded -905 505 20 20 articles
+		sprite ui/expanded -905 766 20 20 articles
+		sprite ui/expanded -905 1027 20 20 articles
+		sprite "ui/icon selected" 657 -508 60 60 ships
+		sprite "ui/icon unselected" 719 -508 60 60 ships
+		sprite "ui/icon unselected" 781 -508 60 60 ships
+		sprite "ui/icon unselected" 843 -508 60 60 ships
+		sprite "ui/shipyard selected" 655 -416 250 250 ships
+		sprite "thumbnail/star barge" 715 -346 130 130 ships
+		sprite "ui/outfitter unselected" 415 -519 180 180 articles
+		sprite outfit/blaster 430 -489 150 120 articles
 		sprite "ui/outfitter key" -910 440 205 110
 		sprite ui/checked -905 462 20 20
 		sprite ui/checked -905 482 20 20

@@ -60,7 +60,8 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 				else if(kind == "list")
 					picture.lists.push_back({Place(2), it.Token(1), it.Value(6) != 0.});
 				else if(kind == "sprite")
-					picture.sprites.push_back({Place(2), it.Token(1)});
+					picture.sprites.push_back({Place(2), it.Token(1),
+						it.Size() > 6 ? std::optional(it.Token(6)) : std::nullopt});
 				else
 					picture.bars.push_back({Place(3), it.Token(1), it.Value(2)});
 			}

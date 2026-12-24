@@ -39,7 +39,7 @@ namespace {
 
 	bool IsBeside(const Read::Value &value)
 	{
-		return !value.isInRow && !value.isAbout;
+		return !value.isInRow && !value.isAbout && !value.isButton;
 	}
 
 	bool IsElsewhere(const Read::Value &value)
@@ -246,6 +246,13 @@ const Picture::Place *Reader::Place(const Read &now) const
 		return &it->place;
 	const Read::Thing *thing = At(now);
 	return !now.thing.empty() ? &now.place : thing ? &thing->place : nullptr;
+}
+
+
+
+bool Reader::IsBehind() const
+{
+	return isKeptLast && kept && kept->isOfRow;
 }
 
 

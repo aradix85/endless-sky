@@ -71,13 +71,10 @@ idle, so it can safely read ship positions.
 
 ## Shipyard and outfitter
 
-- The selected item with price; for outfits also the number installed on the selected
-  ship, in cargo and in storage, its category and any license cost.
-- The selected ship of yours with free outfit, weapon and engine space.
-- Results of buying, selling, installing, uninstalling, storing.
-- Review lists: every category of the store, your ships here, and the full
-  specifications of the selection (all attributes, energy and heat table, outfits,
-  sale value, description).
+- The articles and your own ships as two lists: the kind, the name, how many are installed, in cargo and in storage.
+- Every value that the screen shows of the chosen one, with the price that is really asked; the same value of your own
+  ship with one key.
+- What buying, selling, installing, uninstalling and storing changes, and why one cannot.
 
 ## Galaxy map
 

@@ -69,7 +69,7 @@ public:
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
 	void List(const std::string &name, const Rectangle &area, bool isChosen);
-	// The texts from now on stand in the list with this name, or are about what is chosen there; until none.
+	// The texts and sprites from now on stand in the list with this name, or are about what is chosen there; until none.
 	void About(const std::optional<std::string> &list);
 	void Sprite(const std::string &name, const Rectangle &area);
 	void Bar(const std::string &name, double value, const Rectangle &area);

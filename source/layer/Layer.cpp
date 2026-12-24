@@ -243,5 +243,5 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 	else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
 		Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
 	else if(const Picture::Place *spot = reader.Place(now))
-		Say(Read::Plain(pointer.Explain(*spot, panel, capture, ui)));
+		Say(Read::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
 }

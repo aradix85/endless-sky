@@ -22,7 +22,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "screens.h"
 
 #include <algorithm>
+#include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -60,9 +62,17 @@ std::vector<std::string> Said(const Things &things)
 	return texts;
 }
 
+// The values without the buttons, which come after them where the game has a list.
+std::vector<std::string> Loose(const Read &read)
+{
+	std::vector<Read::Value> loose = read.values;
+	erase_if(loose, [](const Read::Value &value) { return value.isButton; });
+	return Said(loose);
+}
+
 std::vector<std::string> Values(const std::string &screen, const std::string &moment = "opened")
 {
-	return Said(Read(Kept(screen, moment), Words).values);
+	return Loose(Read(Kept(screen, moment), Words));
 }
 
 // What the screen is about.
@@ -247,7 +257,7 @@ TEST_CASE( "Of two lists the one is read that the arrows go through, and it has 
 	CHECK( saves.others == std::vector<std::string>{"another list: Pilots"} );
 	CHECK( Chosen("load and save", "down") == "Saved games / before the loan" );
 	// All that is said of the rest: nothing of either list.
-	CHECK( Said(saves.values) == Pilot() );
+	CHECK( Loose(saves) == Pilot() );
 }
 
 TEST_CASE( "The other list can have a row with the same text, or none that is chosen", "[layer][read]" ) {
@@ -256,7 +266,7 @@ TEST_CASE( "The other list can have a row with the same text, or none that is ch
 	CHECK( pilots.title == "Pilots" );
 	CHECK( pilots.row == "Rich Test" );
 	CHECK( pilots.place.x == Read(Kept("load and save", "opened"), Words).place.x - 360. );
-	CHECK( Said(pilots.values) == Pilot() );
+	CHECK( Loose(pilots) == Pilot() );
 	erase_if(picture.areas, [](const Picture::Area &area) { return area.x < -400.; });
 	const Read none(picture, Words);
 	CHECK( none.isList );
@@ -433,7 +443,7 @@ TEST_CASE( "What a click does with a row is no part of it, and tells which rows 
 	CHECK( trading.title.empty() );
 	CHECK( trading.columns == Texts{"Commodity", "Price", "Profit", "In Hold"} );
 	const Texts metal = {"Price 471", "(high)", "Profit 4", "In Hold 1", "38 tons of mission cargo.", "free: 45"};
-	CHECK( Said(trading.values) == metal );
+	CHECK( Loose(trading) == metal );
 	// The salaries stand between two rows that can be chosen, and cannot be themselves.
 	const Texts below = {"Crew Salaries, Payment 200", "Your Salary Income, Payment -750", "total: 1,953",
 		"Your credit score is 409."};
@@ -472,7 +482,24 @@ TEST_CASE( "A list of the game can be there without a chosen row", "[layer][read
 	CHECK( trading.row == "nothing chosen" );
 	CHECK( trading.thing.empty() );
 	CHECK( trading.uses.empty() );
-	CHECK( Said(trading.values) == std::vector<std::string>{"38 tons of mission cargo.", "free: 45"} );
+	CHECK( Loose(trading) == std::vector<std::string>{"38 tons of mission cargo.", "free: 45"} );
+}
+
+TEST_CASE( "Beside a list of the game the buttons come after the values", "[layer][read]" ) {
+	const Read bank(Kept("bank", "opened"), Words);
+	CHECK( bank.values.back().isButton );
+	CHECK( bank.values.back().text == "Pay All, A" );
+	CHECK( std::ranges::count(Read(Kept("hiring", "opened"), Words).values, true, &Read::Value::isButton) == 0 );
+}
+
+TEST_CASE( "No two values have the same name and number", "[layer][read]" ) {
+	// Or the player would go round in a circle.
+	for(const std::string screen : {"outfitter", "shipyard", "trading", "settings", "main menu"})
+	{
+		std::set<std::tuple<std::string, std::size_t, bool>> names;
+		for(const Read::Value &value : Read(Kept(screen, "down"), Words).values)
+			CHECK( names.emplace(value.name, value.number, value.isInRow).second );
+	}
 }
 
 TEST_CASE( "A table that the arrows do not go through is no list", "[layer][read]" ) {
@@ -626,7 +653,7 @@ TEST_CASE( "In a shop nothing is chosen at first, and that is said under the nam
 
 TEST_CASE( "What is about the chosen article comes first, and nothing of the other list", "[layer][read]" ) {
 	const std::vector<Read::Value> values = Read(Kept("shipyard", "down"), Words).values;
-	const std::vector<std::string> said = Said(values);
+	const std::vector<std::string> said = Values("shipyard", "down");
 	CHECK( said.front().starts_with("Although Betelgeuse Shipyards produces") );
 	CHECK( said[1] == "model: Shuttle" );
 	CHECK( said.back() == "Quantity: 1" );

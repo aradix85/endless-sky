@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in dialogs, hails and conversations, in
+- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -206,23 +206,15 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Shipyard and outfitter
 
-- Arrow keys: move through the items. Each ship is announced with its name, category,
-  price and position in the list (such as 2 of 3).
-- Shipyard, Space: read the ship's values one at a time (1 of 13: shields, hull, max
-  speed, acceleration, turning, cargo space, bunks and crew, fuel, mass, free outfit
-  space, weapons, installed outfits, description). Each value is followed by the same
-  value of the ship you fly now. Shift+Space goes back. When you move to another ship,
-  the value you were listening to is read for that ship too, so you can compare ships
-  value by value with the arrow keys.
-- Outfitter, Space: read the outfit's values one at a time (mass, outfit space needed,
-  range, damage per second and so on, then the description). Shift+Space goes back.
-  When you move to another outfit, the value you were on is read for it too, or "No
-  range" if it does not have one.
-- A: read all values of the selected ship or outfit at once, without stopping.
+- Arrow keys: move through the articles. The kind is said when it changes, then the name, how many are
+  installed on your ship, in cargo and in storage.
+- . and , (period and comma): what is about the chosen one, one value at a time, the price among them; then the
+  credits, and the buttons. When you move to another one, the same value of that is said.
+- Tab: go to your own ships and back. The value stays, so Tab alone lays your ship beside the article.
+- ' (apostrophe): what the game explains of the value or the button that was said last.
 - Maps in the outfitter (such as Local Map) are not installed on a ship. Buying one
   adds the systems it covers to your star map, with their planets and trade prices.
-- Tab: switch between the store and your ships.
-- Shipyard: B buy, S sell, R or U sell but keep the outfits in storage.
+- Shipyard: B buy, S sell, U sell but keep the outfits in storage, R rewire a locked ship.
 - Outfitter: B buy and install, S sell, I install from cargo or storage,
   U uninstall, C buy into cargo, R move to storage.
 - F: search by name. K: park or unpark escorts. Digits: escort groups.

@@ -72,6 +72,8 @@ struct Picture {
 
 	struct Sprite : Place {
 		std::string name;
+		// As that of a text.
+		std::optional<std::string> list = std::nullopt;
 	};
 
 	// A bar or a ring, and how full it is: from 0 to 1.

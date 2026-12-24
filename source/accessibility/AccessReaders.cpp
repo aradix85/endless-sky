@@ -173,7 +173,7 @@ unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 	string id = panel.AccessibilityId();
 	if(id == "MainPanel")
 		return make_unique<FlightReader>(panel);
-	for(auto factory : {CreateShopReader, CreateMapReader, CreateInfoReader})
+	for(auto factory : {CreateMapReader, CreateInfoReader})
 	{
 		unique_ptr<AccessReader> reader = factory(panel, id);
 		if(reader)
@@ -204,27 +204,4 @@ vector<string> AccessText::Lines(const Panel &panel)
 	for(const vector<Picture::Text> &row : Read::Rows(picture.texts))
 		lines.push_back(Joined(row));
 	return lines;
-}
-
-
-
-vector<string> AccessText::Paragraphs(const string &text)
-{
-	vector<string> result;
-	string current;
-	for(size_t i = 0; i < text.size(); ++i)
-	{
-		char c = text[i];
-		if(c == '\n')
-		{
-			if(!current.empty() && current.find_first_not_of(" \t") != string::npos)
-				result.push_back(AccessFormat::Clean(current));
-			current.clear();
-		}
-		else
-			current += c;
-	}
-	if(!current.empty() && current.find_first_not_of(" \t") != string::npos)
-		result.push_back(AccessFormat::Clean(current));
-	return result;
 }

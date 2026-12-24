@@ -58,6 +58,8 @@ public:
 		bool isAbout = false;
 		// It stands outside the row, but is about what is chosen there.
 		bool isOfRow = false;
+		// A button of the screen, last of all: beside a list of the game the arrows do not come there.
+		bool isButton = false;
 		// It stands on a screen that lies under this one.
 		bool isUnder = false;
 	};

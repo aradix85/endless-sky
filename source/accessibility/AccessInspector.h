@@ -29,14 +29,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../MapShipyardPanel.h"
 #include "../MessageLogPanel.h"
 #include "../MissionPanel.h"
-#include "../OutfitInfoDisplay.h"
-#include "../OutfitterPanel.h"
 #include "../Panel.h"
 #include "../PlayerInfoPanel.h"
 #include "../ShipInfoDisplay.h"
 #include "../ShipInfoPanel.h"
-#include "../ShipyardPanel.h"
-#include "../ShopPanel.h"
 
 #include <list>
 #include <memory>
@@ -49,11 +45,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // needs to change how those classes work.
 class AccessInspector {
 public:
-	// Panel internals.
-	static bool DoKey(Panel &panel, SDL_Keycode key, Uint16 mod = 0) { return panel.DoKey(key, mod); }
-	static UI &GetUI(Panel &panel) { return panel.GetUI(); }
-	static const std::vector<std::shared_ptr<Panel>> &Children(Panel &panel) { return panel.GetChildren(); }
-
 	// Engine (only while the calculation thread is idle).
 	static const std::list<std::shared_ptr<Ship>> &Ships(const Engine &engine) { return engine.ships; }
 	static const AsteroidField &Asteroids(const Engine &engine) { return engine.asteroids; }
@@ -61,19 +52,14 @@ public:
 	static const std::vector<Projectile> &Projectiles(const Engine &engine) { return engine.projectiles; }
 	static const Information &HudInfo(const Engine &engine) { return engine.info; }
 	static bool &TimePaused(Engine &engine) { return engine.timePaused; }
-	static const Command &AutoPilot(const Engine &engine) { return engine.ai.autoPilot; }
-	static Command &ActiveCommands(Engine &engine) { return engine.activeCommands; }
 	static AI &GetAI(Engine &engine) { return engine.ai; }
 
 	// Main panel.
 	static Engine &GetEngine(MainPanel &panel) { return panel.engine; }
 
-	// Item info displays (shop and info panels).
+	// Item info displays.
 	static const std::vector<std::string> &AttributeLabels(const ItemInfoDisplay &d) { return d.attributeLabels; }
 	static const std::vector<std::string> &AttributeValues(const ItemInfoDisplay &d) { return d.attributeValues; }
-	static const std::string &DescriptionText(const ItemInfoDisplay &d) { return d.description.OriginalText(); }
-	static const ShipInfoDisplay &ShipInfo(const ShopPanel &p) { return p.shipInfo; }
-	static const OutfitInfoDisplay &OutfitInfo(const ShopPanel &p) { return p.outfitInfo; }
 	static std::vector<std::string> EnergyHeatLines(const ShipInfoDisplay &d)
 	{
 		std::vector<std::string> lines;
@@ -83,16 +69,9 @@ public:
 			lines.push_back(d.tableLabels[i] + ": energy " + d.energyTable[i] + ", heat " + d.heatTable[i]);
 		return lines;
 	}
-	static const std::vector<std::string> &SaleLabels(const ShipInfoDisplay &d) { return d.saleLabels; }
-	static const std::vector<std::string> &SaleValues(const ShipInfoDisplay &d) { return d.saleValues; }
-	static const std::vector<std::string> &OutfitLabels(const ShipInfoDisplay &d) { return d.outfitLabels; }
-	static const std::vector<std::string> &OutfitValues(const ShipInfoDisplay &d) { return d.outfitValues; }
-	static const std::vector<std::string> &RequirementLabels(const OutfitInfoDisplay &d) { return d.requirementLabels; }
-	static const std::vector<std::string> &RequirementValues(const OutfitInfoDisplay &d) { return d.requirementValues; }
 
 	// Map panels.
 	static const System *SelectedSystem(const MapPanel &p) { return p.selectedSystem; }
-	static const Planet *SelectedPlanet(const MapPanel &p) { return p.selectedPlanet; }
 	static const DistanceMap &Distances(const MapPanel &p) { return p.distance; }
 	// The map's colouring value for a system (in outfitter and shipyard maps,
 	// 1 means the selected item is sold there).
@@ -100,16 +79,13 @@ public:
 	static const Outfit *MapOutfit(const MapOutfitterPanel &p) { return p.selected; }
 	static const Ship *MapShipModel(const MapShipyardPanel &p) { return p.selected; }
 	static int Commodity(const MapPanel &p) { return p.commodity; }
-	static bool IsSimplified(const MapPanel &p) { return p.isSimplified; }
 	static void Select(MapPanel &p, const System *system) { p.Select(system); }
-	static void CenterOn(MapPanel &p, const System *system) { p.CenterOnSystem(system); }
 	static void SetSelectedSystem(MapPanel &p, const System *system)
 	{
 		p.selectedSystem = system;
 		p.UpdateCache();
 		p.CenterOnSystem(system);
 	}
-	static const std::string &ButtonCondition(const MapPanel &p) { return p.buttonCondition; }
 	static bool PlanetViewSelected(const MapDetailPanel &p) { return p.isPlanetViewSelected; }
 	static const Planet *SelectedCard(const MapDetailPanel &p)
 	{
@@ -125,25 +101,6 @@ public:
 	static std::list<Mission>::const_iterator AvailableIt(const MissionPanel &p) { return p.availableIt; }
 	static std::list<Mission>::const_iterator AcceptedIt(const MissionPanel &p) { return p.acceptedIt; }
 	static bool CanAccept(const MissionPanel &p) { return p.CanAccept(); }
-
-	// Shops.
-	static const Ship *SelectedShip(const ShopPanel &p) { return p.selectedShip; }
-	static const Outfit *SelectedOutfit(const ShopPanel &p) { return p.selectedOutfit; }
-	static Ship *PlayerShip(const ShopPanel &p) { return p.playerShip; }
-	static const std::set<Ship *> &PlayerShips(const ShopPanel &p) { return p.playerShips; }
-	static bool SidebarActive(const ShopPanel &p) { return p.activePane == ShopPanel::ShopPane::Sidebar; }
-	static bool IsOutfitter(const ShopPanel &p) { return p.isOutfitter; }
-	static const std::map<std::string, std::vector<std::string>> &Catalog(const ShopPanel &p) { return p.catalog; }
-	static const CategoryList &Categories(const ShopPanel &p) { return p.categories; }
-	static const std::set<std::string> &Collapsed(const ShopPanel &p) { return p.collapsed; }
-	static bool HasItem(const ShopPanel &p, const std::string &name) { return p.HasItem(name); }
-	static int64_t LicenseCost(const ShopPanel &p, const Outfit *outfit) { return p.LicenseCost(outfit); }
-	static const Planet *ShopPlanet(const ShopPanel &p) { return p.planet; }
-	static void SelectShipModel(ShopPanel &p, const Ship *ship) { p.selectedShip = ship; p.selectedOutfit = nullptr; }
-	static void SelectOutfitItem(ShopPanel &p, const Outfit *outfit) { p.selectedOutfit = outfit; p.selectedShip = nullptr; }
-	static void SelectPlayerShip(ShopPanel &p, Ship *ship) { p.SideSelect(ship); }
-	static void ShopCheckSelection(ShopPanel &p) { p.CheckSelection(); }
-	static void ShopAutoScroll(ShopPanel &p) { p.delayedAutoScroll = true; }
 
 	// Boarding.
 	static int BoardingSelected(const BoardingPanel &p) { return p.selected; }
@@ -223,5 +180,4 @@ public:
 		return result;
 	}
 
-	static const std::string &Empty() { static const std::string empty; return empty; }
 };

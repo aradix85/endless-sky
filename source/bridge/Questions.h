@@ -41,7 +41,7 @@ public:
 	//   area <x> <y> <width> <height> <name of its colour>
 	//   button <label> <key> <whether it works> <x> <y> <width> <height> <whether it is chosen>
 	//   list <name> <x> <y> <width> <height> <whether the arrows go through it>
-	//   sprite <name> <x> <y> <width> <height>
+	//   sprite <name> <x> <y> <width> <height>, and that list
 	//   bar <name> <fraction> <x> <y> <width> <height>
 	static std::string Screen(const UI &ui);
 	// Everything in the player's system with its place, seen or not:

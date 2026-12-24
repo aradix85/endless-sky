@@ -48,12 +48,21 @@ const optional<Point> &Pointer::At() const
 
 
 
-string Pointer::Explain(const Picture::Place &place, const Panel &panel, const Capture &capture, UI &ui)
+bool Pointer::IsBehind() const
 {
+	return isBehind;
+}
+
+
+
+string Pointer::Explain(const Picture::Place &place, bool isBehind, const Panel &panel, const Capture &capture, UI &ui)
+{
+	this->isBehind = isBehind;
 	// In the middle, but at least a point inside: the font rounds the place of a text.
 	Move(Point(place.x + max(1., place.width / 2.), place.y + max(1., place.height / 2.)), ui);
 	ui.DrawAll();
 	string text = capture.Of(&panel)->explanation;
+	this->isBehind = false;
 	// Where nothing is.
 	Move(2. * Screen::TopLeft(), ui);
 	at.reset();

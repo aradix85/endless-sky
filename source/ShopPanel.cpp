@@ -702,7 +702,9 @@ bool ShopPanel::Hover(int x, int y)
 	sidebarScrollbar.Hover(x, y);
 
 	// Check that the point is not in the button area.
-	hoverButton = CheckButton(x, y);
+	// Pointed at from the keyboard, a value of the ship may lie behind the buttons.
+	const Pointer &pointer = Layer::Get().pointer;
+	hoverButton = pointer.IsBehind() ? '\0' : CheckButton(x, y);
 	if(hoverButton)
 	{
 		shipInfo.ClearHover();
@@ -713,6 +715,9 @@ bool ShopPanel::Hover(int x, int y)
 		shipInfo.Hover();
 		outfitInfo.Hover();
 	}
+
+	if(pointer.At())
+		return true;
 
 	activePane = ShopPane::Main;
 	if(x > Screen::Right() - SIDEBAR_WIDTH)

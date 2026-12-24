@@ -189,7 +189,9 @@ void OutfitterPanel::DrawItem(const string &name, const Point &point)
 {
 	const Outfit *outfit = GameData::Outfits().Get(name);
 	zones.emplace_back(point, Point(OUTFIT_SIZE, OUTFIT_SIZE), outfit);
-	if(point.Y() + OUTFIT_SIZE / 2 < Screen::Top() || point.Y() - OUTFIT_SIZE / 2 > Screen::Bottom())
+	// The selected one is always drawn, for the layer reads it also while it is still scrolling into view.
+	if(outfit != selectedOutfit
+			&& (point.Y() + OUTFIT_SIZE / 2 < Screen::Top() || point.Y() - OUTFIT_SIZE / 2 > Screen::Bottom()))
 		return;
 
 	bool isSelected = (outfit == selectedOutfit);

@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: The one reader reads the shipyard and the outfitter. An arrow says the kind when it changes, the name and how many you have, in at most 8 words in place of 20. Every value of
+  the article is behind the period, with the price that is really asked, and Tab says the same value of your own ship, of which the outfitter said nothing.
+- **mod**: Where the arrows go through a list, the period goes on to the buttons, so that the apostrophe explains those too.
 - **mod**: In the shops it is caught which list a text belongs to, the articles or the own ships, for the one reader; nothing changes for a player yet.
 - **mod**: After a sentence that ends with a quote or a bracket no second full stop follows any more, which was to be seen on the braille display.
 - **mod**: In the controls a command always says that it waits for its new key; it left that out where the old one was used more than once.

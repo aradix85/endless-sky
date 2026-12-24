@@ -172,7 +172,7 @@ void Capture::About(const optional<string> &list)
 
 void Capture::Sprite(const string &name, const Rectangle &area)
 {
-	Current().sprites.push_back({Place(area), name});
+	Current().sprites.push_back({Place(area), name, list});
 }
 
 

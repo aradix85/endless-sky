@@ -31,6 +31,9 @@ source/endless-sky-accessibility-1.0.16.patch.
   chosen saved game, and what is chosen is scrolled into view; deleting a pilot asks for no name.
 - source/LoadPanel.cpp, source/StartConditionsPanel.cpp, source/ConversationPanel.cpp: the colour behind
   a chosen row that is locked, or an answer that cannot be given, has a name.
+- source/ShopPanel.cpp: says what belongs to the articles and what to your own ships, and which of them the arrows go
+  through; its buttons are captured; the pointer of the layer changes neither.
+- source/ShipyardPanel.cpp, source/OutfitterPanel.cpp: the selected article is drawn also while it scrolls into view.
 - source/MenuPanel.cpp: the scrolling credits are captured as one text.
 - source/BookEntry.h: friend AccessInspector, to read the text of logbook entries.
 - source/PreferencesPanel.cpp: Up, Down and Enter on the plugins page no longer crash
@@ -76,4 +79,4 @@ No gameplay code (physics, AI, combat, economy, missions, saving) was changed.
 - AccessInspector.h: read access to private game state.
 - AccessReader.h, AccessReaders.h/.cpp, AccessContext.h, AccessPanelId.h: reader
   framework and generic/flight readers.
-- ReadersShop.cpp, ReadersMap.cpp, ReadersInfo.cpp: screen readers.
+- ReadersMap.cpp, ReadersInfo.cpp: screen readers.

@@ -50,6 +50,8 @@ public:
 
 	// Where that stands which was said last: the value, or else what is chosen; or nothing.
 	const Picture::Place *Place(const Read &now) const;
+	// Whether that is a value of what is chosen that stands beside the list: there it can lie behind other things.
+	bool IsBehind() const;
 
 
 private:
