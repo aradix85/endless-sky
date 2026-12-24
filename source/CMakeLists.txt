@@ -50,6 +50,9 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Keys.h
 	layer/Layer.cpp
 	layer/Layer.h
+	layer/Loose.cpp
+	layer/Loose.h
+	layer/Picture.cpp
 	layer/Picture.h
 	layer/Pointer.cpp
 	layer/Pointer.h
@@ -57,8 +60,14 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Read.h
 	layer/Reader.cpp
 	layer/Reader.h
+	layer/Table.cpp
+	layer/Table.h
+	layer/Tiles.cpp
+	layer/Tiles.h
 	layer/Voice.cpp
 	layer/Voice.h
+	layer/Wording.cpp
+	layer/Wording.h
 	AI.cpp
 	AI.h
 	Account.cpp

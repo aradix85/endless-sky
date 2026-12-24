@@ -15,6 +15,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Reader.h"
 
+#include "Wording.h"
+
 #include <algorithm>
 #include <iterator>
 #include <utility>
@@ -79,7 +81,7 @@ namespace {
 	string Appeared(const vector<Read::Value> &before, const vector<Read::Value> &now)
 	{
 		const auto IsHere = [](const Read::Value &value) { return IsBeside(value) && !value.isUnder; };
-		return New(now, before, IsHere).empty() ? Read::Sentences(Texts(New(before, now, IsHere), IsHere)) : string();
+		return New(now, before, IsHere).empty() ? Wording::Sentences(Texts(New(before, now, IsHere), IsHere)) : string();
 	}
 }
 
@@ -163,7 +165,7 @@ string Reader::Where(const Read &now)
 	asideAt.reset();
 	const string chosen = Now(now).chosen;
 	// Without a name it is known by what it asks.
-	vector<string> parts = {name.empty() ? Read::Sentences(Texts(now.values, IsAbout)) : name, now.page, now.title};
+	vector<string> parts = {name.empty() ? Wording::Sentences(Texts(now.values, IsAbout)) : name, now.page, now.title};
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(chosen);
 	parts.insert(parts.end(), now.uses.begin(), now.uses.end());
@@ -171,7 +173,7 @@ string Reader::Where(const Read &now)
 	for(const Read::Thing &button : now.buttons)
 		if(button.text != chosen)
 			parts.push_back(button.text);
-	return Read::Sentences(parts);
+	return Wording::Sentences(parts);
 }
 
 
@@ -211,7 +213,7 @@ string Reader::Value(const Read &now, bool isForward)
 	const auto it = Kept(now.values);
 	const bool isHere = it != now.values.end();
 	// Its text may be another one by now, with fewer of them.
-	const size_t last = isHere ? Read::Paragraphs(it->text).size() - 1 : 0;
+	const size_t last = isHere ? Wording::Paragraphs(it->text).size() - 1 : 0;
 	paragraph = min(paragraph, last);
 	if(exchange(isFirst, false) && isForward && isHere)
 		return Paragraph(now);
@@ -233,12 +235,12 @@ string Reader::Value(const Read &now, bool isForward)
 	{
 		kept.reset();
 		const State state = Now(now);
-		return Read::Sentences({state.chosen, state.button});
+		return Wording::Sentences({state.chosen, state.button});
 	}
 	else
 	{
 		kept = *prev(it);
-		paragraph = Read::Paragraphs(kept->text).size() - 1;
+		paragraph = Wording::Paragraphs(kept->text).size() - 1;
 	}
 	return Paragraph(now);
 }
@@ -284,7 +286,7 @@ string Reader::Paragraph(const Read &now)
 {
 	isKeptLast = true;
 	asideAt.reset();
-	return Read::Paragraphs(Kept(now.values)->text)[paragraph];
+	return Wording::Paragraphs(Kept(now.values)->text)[paragraph];
 }
 
 
@@ -308,9 +310,9 @@ string Reader::News(const Read &now, const State &state)
 	if(isNew || state.button != said.button)
 		parts.push_back(state.button);
 	parts.push_back(Beside(now, isOther, isSamePage));
-	const string opening = Read::Sentences({Heading(state), about});
-	const string rest = Read::Sentences(parts);
-	return about.empty() || rest.empty() ? Read::Sentences({opening, rest}) : opening + '\n' + rest;
+	const string opening = Wording::Sentences({Heading(state), about});
+	const string rest = Wording::Sentences(parts);
+	return about.empty() || rest.empty() ? Wording::Sentences({opening, rest}) : opening + '\n' + rest;
 }
 
 
@@ -324,7 +326,7 @@ string Reader::Heading(const State &state) const
 		parts.push_back(state.page);
 	if(isNew || state.title != said.title)
 		parts.push_back(state.title);
-	return Read::Sentences(parts);
+	return Wording::Sentences(parts);
 }
 
 
@@ -368,7 +370,7 @@ string Reader::Other(const Read &now)
 		return now.row;
 	isKeptLast = true;
 	paragraph = 0;
-	return Read::Together({now.thing, it->text});
+	return Wording::Together({now.thing, it->text});
 }
 
 
@@ -389,7 +391,7 @@ string Reader::Changed(const Read &now) const
 		return Now(now).chosen;
 	vector<string> parts = Texts(fresh, IsInRow);
 	parts.insert(parts.begin(), now.thing);
-	return Read::Together(parts);
+	return Wording::Together(parts);
 }
 
 
@@ -411,7 +413,7 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 				parts.push_back(row.text);
 				asideAt = row.place;
 			}
-		return Read::Sentences(parts);
+		return Wording::Sentences(parts);
 	}
 	return isSamePage && !isNew && !isOther ? Appeared(values, now.values) : string();
 }

@@ -16,23 +16,21 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Picture.h"
+#include "Wording.h"
 
 #include <cstddef>
-#include <functional>
-#include <map>
 #include <optional>
 #include <span>
 #include <string>
 #include <vector>
+
+class Table;
 
 
 
 // What a picture says to somebody who goes through it by ear.
 class Read {
 public:
-	// Words of ours, by their name in the data file and with these places filled in; nothing if it has none.
-	using Words = std::function<std::string(const std::string &name, const std::map<std::string, std::string> &places)>;
-
 	// What the arrows go through on a screen where the game has no list for them.
 	struct Thing {
 		// This stays the same when the text changes, or when another one comes before it: the key of a button.
@@ -66,21 +64,8 @@ public:
 
 
 public:
-	// The texts as they stand on the screen: from top to bottom the rows, in each from left to right. The game draws
-	// what belongs to one row at exactly the same height; what differs a little stands in another list beside it.
-	static std::vector<std::vector<Picture::Text>> Rows(std::vector<Picture::Text> texts);
-	// As it is seen, with each paragraph on a line: an underscore only marks the letter after it. Between paragraphs
-	// stands a blank line, and where there is none every line is one, unless it goes on with a small letter.
-	static std::string Plain(const std::string &text);
-	static std::vector<std::string> Paragraphs(const std::string &plain);
-	// Signs that stand by themselves, or one between quotes, become their name: a screen reader leaves most of them out.
-	static std::string Named(std::string text, const Words &words);
-	// One text of all that is not empty: of things that stand by themselves, and of the parts of one thing.
-	static std::string Sentences(const std::vector<std::string> &parts);
-	static std::string Together(const std::vector<std::string> &parts);
-
 	// Under it lie the others: the player sees them as well, and presses their buttons.
-	Read(const Picture &picture, const Words &words, const std::vector<const Picture *> &under = {});
+	Read(const Picture &picture, const Wording::Words &words, const std::vector<const Picture *> &under = {});
 	// Something is so of the chosen row that is not drawn there.
 	void AddToRow(const std::string &text);
 	// The bars, or where there are none the buttons; but nothing where the game goes through them itself, in a dialog.
@@ -88,14 +73,15 @@ public:
 
 
 private:
-	void AddList(const Picture &picture, const Picture::Area *chosen, const Picture::Area *line, const Words &words);
-	void AddOthers(const Picture &picture, const Words &words);
-	void AddRow(const Picture &picture, const Words &words);
-	void AddField(const Picture &picture, const Picture::Area &field, const Words &words);
+	void AddList(const Table &table, const Wording::Words &words);
+	void AddOthers(const Picture &picture, const Wording::Words &words);
+	void AddLoose(const Picture &picture, const std::vector<Picture::Place> &said, const Wording::Words &words);
+	void AddRow(const Picture &picture, const Wording::Words &words);
+	void AddField(const Picture &picture, const Picture::Area &field, const Wording::Words &words);
 	void MarkAbout(const Picture::Area *chosen);
-	void AddShip(const Picture::Sprite &ship, const Words &words);
-	void AddThings(const Picture &picture, const Words &words);
-	void AddUnder(Picture picture, const Words &words);
+	void AddShip(const Picture::Sprite &ship, const Wording::Words &words);
+	void AddThings(const Picture &picture, const Wording::Words &words);
+	void AddUnder(Picture picture, const Wording::Words &words);
 
 
 public:

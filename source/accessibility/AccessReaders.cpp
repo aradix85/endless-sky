@@ -22,7 +22,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../Command.h"
 #include "../layer/Layer.h"
-#include "../layer/Read.h"
+#include "../layer/Picture.h"
 #include "../Panel.h"
 #include "../PlayerInfo.h"
 #include "../Ship.h"
@@ -201,7 +201,7 @@ vector<string> AccessText::Lines(const Panel &panel)
 	erase_if(picture.texts, [&picture](const Picture::Text &text)
 		{ return ranges::count(picture.buttons, text.text, &Picture::Button::label); });
 	vector<string> lines;
-	for(const vector<Picture::Text> &row : Read::Rows(picture.texts))
+	for(const vector<Picture::Text> &row : Picture::Rows(picture.texts))
 		lines.push_back(Joined(row));
 	return lines;
 }

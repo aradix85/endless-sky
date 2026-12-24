@@ -36,7 +36,7 @@ using Rows = std::vector<std::vector<std::string>>;
 Rows Texts(const std::vector<Picture::Text> &texts)
 {
 	Rows rows;
-	for(const auto &row : Read::Rows(texts))
+	for(const auto &row : Picture::Rows(texts))
 	{
 		rows.emplace_back();
 		for(const Picture::Text &text : row)
@@ -166,7 +166,7 @@ Picture List()
 
 // #region unit tests
 TEST_CASE( "Texts are read by row, and from left to right", "[layer][read]" ) {
-	CHECK( Read::Rows({}).empty() );
+	CHECK( Picture::Rows({}).empty() );
 	const Rows rows = Texts({
 		{200., 50., 1., "335"},
 		{100., 50., 1., "Food"},
@@ -250,12 +250,12 @@ TEST_CASE( "A key that is a sign gets its name, and a colour behind it its meani
 	// Behind the key alone, it does not make another row the chosen one.
 	list.areas.push_back({{190., 23., 50., 20.}, "warning conflict"});
 	CHECK( Read(list, Words).row == "Hold position, left bracket, used more than once" );
-	const std::string named = Read::Named("Press \"[\" or \"M\", not \"].\"", Words);
+	const std::string named = Wording::Named("Press \"[\" or \"M\", not \"].\"", Words);
 	CHECK( named == "Press \"left bracket\" or \"M\", not \"].\"" );
-	CHECK( Read::Named("???", Words) == "unknown" );
-	CHECK( Read::Named("Who???", Words) == "Who???" );
-	CHECK( Read::Named("----", Words) == "----" );
-	CHECK( Read::Named("\"[\"", Words) == "\"left bracket\"" );
+	CHECK( Wording::Named("???", Words) == "unknown" );
+	CHECK( Wording::Named("Who???", Words) == "Who???" );
+	CHECK( Wording::Named("----", Words) == "----" );
+	CHECK( Wording::Named("\"[\"", Words) == "\"left bracket\"" );
 }
 
 TEST_CASE( "Of two lists the one is read that the arrows go through, and it has a name of ours", "[layer][read]" ) {
@@ -629,17 +629,17 @@ TEST_CASE( "A value has the name of its column or its label, and a number where 
 }
 
 TEST_CASE( "Each line is a paragraph, but where there are blank lines those stand between them", "[layer][read]" ) {
-	CHECK( Read::Plain("\tIt _rains.\n\tYou  wait.\n") == "It rains.\nYou wait." );
+	CHECK( Wording::Plain("\tIt _rains.\n\tYou  wait.\n") == "It rains.\nYou wait." );
 	// A line that goes on is no other one.
 	const std::string author = "This makes\r\nso much possible\r\n  tibetiroka\r\n";
-	CHECK( Read::Plain(author) == "This makes so much possible\ntibetiroka" );
+	CHECK( Wording::Plain(author) == "This makes so much possible\ntibetiroka" );
 	const std::string plugin = "\n \nVersion: 1.2 \nAuthors: Ann, Bob\r\nRequires:\n  - Another\n\t\n\n"
 		"\tDoes nothing!\n\n";
-	CHECK( Read::Plain(plugin) == "Version: 1.2. Authors: Ann, Bob. Requires: - Another\nDoes nothing!" );
-	CHECK( Read::Plain("Sold\n\nand bought") == "Sold and bought" );
-	CHECK( Read::Plain(" \n\n").empty() );
-	CHECK( Read::Paragraphs("One.\nTwo.") == std::vector<std::string>{"One.", "Two."} );
-	CHECK( Read::Paragraphs("").empty() );
+	CHECK( Wording::Plain(plugin) == "Version: 1.2. Authors: Ann, Bob. Requires: - Another\nDoes nothing!" );
+	CHECK( Wording::Plain("Sold\n\nand bought") == "Sold and bought" );
+	CHECK( Wording::Plain(" \n\n").empty() );
+	CHECK( Wording::Paragraphs("One.\nTwo.") == std::vector<std::string>{"One.", "Two."} );
+	CHECK( Wording::Paragraphs("").empty() );
 }
 
 TEST_CASE( "In a shop the chosen tile is the row, and its kind the title", "[layer][read]" ) {
@@ -741,9 +741,9 @@ TEST_CASE( "Her own ship has the same values under the same names", "[layer][rea
 }
 
 TEST_CASE( "Between two texts comes a full stop, but not after one that ends by itself", "[layer][read]" ) {
-	CHECK( Read::Sentences({"Bank", "Food", "", "Metal"}) == "Bank. Food. Metal" );
-	CHECK( Read::Sentences({"Sold.", "News:", "It rains!", "End"}) == "Sold. News: It rains! End" );
-	CHECK( Read::Sentences({"\"Yes.\"", "(He goes.)", "\"a\"", "b"}) == "\"Yes.\" (He goes.) \"a\". b" );
+	CHECK( Wording::Sentences({"Bank", "Food", "", "Metal"}) == "Bank. Food. Metal" );
+	CHECK( Wording::Sentences({"Sold.", "News:", "It rains!", "End"}) == "Sold. News: It rains! End" );
+	CHECK( Wording::Sentences({"\"Yes.\"", "(He goes.)", "\"a\"", "b"}) == "\"Yes.\" (He goes.) \"a\". b" );
 }
 
 TEST_CASE( "A conversation is about its story, and the arrows go through the answers", "[layer][read]" ) {

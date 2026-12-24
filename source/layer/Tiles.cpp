@@ -1,0 +1,134 @@
+/* Tiles.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "Tiles.h"
+
+#include <algorithm>
+#include <iterator>
+#include <map>
+#include <ranges>
+#include <vector>
+
+using namespace std;
+
+namespace {
+	// The chosen ones of a list whose rows are tiles.
+	vector<Picture::Sprite> Chosen(const Picture &picture, const Picture::List &list, const Wording::Words &words)
+	{
+		vector<Picture::Sprite> tiles;
+		ranges::copy_if(picture.sprites, back_inserter(tiles), [&list, &words](const Picture::Sprite &sprite) {
+			return sprite.list == list.name && list.Holds(sprite.x, sprite.MiddleY())
+				&& !words("tile: " + sprite.name, {}).empty(); });
+		return tiles;
+	}
+
+	// What stands over the tiles in which this one is: the kind that they are of. It stands beside none of them.
+	string KindOf(const Picture &picture, const Picture::List &list, const Picture::Place &chosen)
+	{
+		const Picture::Text *found = nullptr;
+		for(const Picture::Text &text : picture.texts)
+			if(text.list == list.name && list.Holds(text.x, text.y) && text.y < chosen.y && (!found || text.y > found->y)
+					&& ranges::none_of(picture.sprites, [&text, &list, &chosen](const Picture::Sprite &tile) {
+						return tile.list == list.name && tile.width == chosen.width && tile.height == chosen.height
+							&& tile.SpansY(text.y); }))
+				found = &text;
+		return found ? Wording::Plain(found->text) : string();
+	}
+
+	// What the pictures and colours in this place mean.
+	vector<string> On(const Picture::Place &place, const Picture &picture, const Picture &list,
+		const Wording::Words &words)
+	{
+		const auto IsOn = [&place](const Picture::Place &it) {
+			return place.SpansX(it.x) && place.SpansY(it.y); };
+		vector<string> meanings;
+		for(const Picture::Sprite &sprite : list.sprites | views::filter(IsOn))
+			meanings.push_back(words("picture: " + sprite.name, {}));
+		for(const Picture::Area &area : picture.areas | views::filter(IsOn))
+			meanings.push_back(words("color: " + area.color, {}));
+		erase(meanings, string());
+		return meanings;
+	}
+}
+
+
+
+Tiles::Tiles(const Picture &picture, const Wording::Words &words)
+{
+	const Picture::List *from = picture.ChosenList();
+	isTold = from && ranges::find(picture.texts, from->name, &Picture::Text::list) != picture.texts.end();
+	if(!isTold)
+	{
+		list = picture;
+		return;
+	}
+	list.lists = picture.lists;
+	ranges::copy_if(picture.sprites, back_inserter(list.sprites), [from](const Picture::Sprite &sprite) {
+		return sprite.list == from->name; });
+	rest.buttons = picture.buttons;
+	rest.bars = picture.bars;
+	for(const Picture::Text &text : picture.texts)
+	{
+		if(!text.list)
+			rest.texts.push_back(text);
+		else if(text.list == from->name && text.isChosen)
+			list.texts.push_back(text);
+		// It stands to the right of the list or under it; a long text of a row can begin before the list.
+		else if(text.list == from->name && (text.x > from->x + from->width || text.y >= from->y + from->height))
+			about.texts.push_back(text);
+	}
+	for(const Picture::Sprite &sprite : Chosen(picture, *from, words))
+	{
+		const Picture::Place &tile = sprite;
+		list.areas.push_back({tile, sprite.name});
+		for(Picture::Text &text : list.texts)
+			if(tile.SpansY(text.y))
+			{
+				kind = KindOf(picture, *from, tile);
+				// A long one begins before its tile.
+				text.x = max(text.x, tile.x);
+			}
+	}
+}
+
+
+
+void Tiles::AddIcons(string &name, Picture::Place &place, const Picture &picture, const Picture::Area &chosen,
+	const Wording::Words &words) const
+{
+	map<string, int> counts;
+	int number = 0;
+	for(const Picture::Area &icon : list.areas)
+	{
+		if(&icon == &chosen)
+			continue;
+		const Picture::Place &spot = icon;
+		const vector<string> meanings = On(spot, picture, list, words);
+		if(!number || (counts.size() == 1 && !meanings.empty()))
+			place = spot;
+		++number;
+		++counts[words("tile: " + icon.color, {})];
+		for(const string &meaning : meanings)
+			++counts[meaning];
+	}
+	for(const auto &[state, count] : counts)
+	{
+		const string several = words("layer: several", {{"<number>", to_string(count)}, {"<state>", state}});
+		if(number > 1)
+			name = Wording::Together({name, several});
+		else if(state != words("tile: " + list.areas.back().color, {}))
+			name = Wording::Together({name, state});
+	}
+}

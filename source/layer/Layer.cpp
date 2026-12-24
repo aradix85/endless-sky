@@ -27,6 +27,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Ship.h"
 #include "../image/Sprite.h"
 #include "../UI.h"
+#include "Wording.h"
 
 #include <algorithm>
 #include <cmath>
@@ -248,8 +249,8 @@ void Layer::Return()
 
 void Layer::Say(const string &text)
 {
-	for(const string &paragraph : Read::Paragraphs(text))
-		voice.Say(Read::Named(paragraph, Words));
+	for(const string &paragraph : Wording::Paragraphs(text))
+		voice.Say(Wording::Named(paragraph, Words));
 }
 
 
@@ -262,5 +263,5 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 	else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
 		Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
 	else if(const Picture::Place *spot = reader.Place(now))
-		Say(Read::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
+		Say(Wording::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
 }

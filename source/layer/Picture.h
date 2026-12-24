@@ -15,20 +15,26 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
 
 
 
-// What is drawn on one screen, as plain data: Capture fills it, Read reads it. All of it stands in the order in which
-// it was drawn, and its place is that of its top left corner.
+// What is drawn on one screen, as plain data, and where it stands. Capture fills it, and Read and the parts before that
+// read it. All of it stands in the order in which it was drawn, and its place is that of its top left corner.
 struct Picture {
 	struct Place {
 		double x = 0.;
 		double y = 0.;
 		double width = 0.;
 		double height = 0.;
+
+		// From the left to the right side. The font rounds the place of a text, the rest is not rounded.
+		bool SpansX(double at) const;
+		bool SpansY(double at) const;
+		double MiddleY() const;
 	};
 
 	struct Text {
@@ -47,12 +53,19 @@ struct Picture {
 		std::optional<std::string> list = std::nullopt;
 		// It stands in the chosen row there.
 		bool isChosen = false;
+
+		bool IsLabel() const;
+		// What a click does with a row stands in that row, between square brackets.
+		bool IsUse() const;
 	};
 
 	// Filled with a colour, by the name that it has in the data of the game. The chosen row of a list has one behind it,
 	// and that may be a black one.
 	struct Area : Place {
 		std::string color;
+
+		// A heading stands on a line, and the list under it is as wide as that line.
+		bool IsLine() const;
 	};
 
 	// Its place is that of its label, which is one of the texts as well. Some have none, but a picture to click on.
@@ -70,6 +83,9 @@ struct Picture {
 	struct List : Place {
 		std::string name;
 		bool isChosen = false;
+
+		// Also what has scrolled out of sight over it.
+		bool Holds(double atX, double atY) const;
 	};
 
 	struct Sprite : Place {
@@ -83,6 +99,15 @@ struct Picture {
 		std::string name;
 		double value = 0.;
 	};
+
+
+	// The texts as they stand on the screen: from top to bottom the rows, in each from left to right. The game draws
+	// what belongs to one row at exactly the same height; what differs a little stands in another list beside it.
+	static std::vector<std::vector<Text>> Rows(std::vector<Text> texts);
+	// The rows of those texts for which this is so, without the empty ones.
+	std::vector<std::vector<Text>> RowsOf(const std::function<bool(const Text &)> &is) const;
+	// The list that the arrows go through, or nothing where the game does not say so.
+	const List *ChosenList() const;
 
 
 	std::vector<Text> texts;
