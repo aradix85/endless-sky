@@ -773,6 +773,8 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 	const Picture &rest = parts.isTold ? parts.rest : main;
 	AddLoose(values, rest, Said(rest, parts.isTold ? nullptr : chosen, line, field), words);
 	MarkAbout(chosen);
+	for(const Picture::Sprite &ship : picture.outlines)
+		AddShip(ship, words);
 	AddThings(picture, words);
 	for(const Picture *it : under)
 		AddUnder(*it, words);
@@ -887,6 +889,18 @@ void Read::AddField(const Picture &picture, const Picture::Area &field, const Wo
 	row = Together({thing, input->empty() ? words("layer: empty", {}) : Named(*input, words)});
 	const Picture::Place &spot = field;
 	place = spot;
+}
+
+
+
+void Read::AddShip(const Picture::Sprite &ship, const Words &words)
+{
+	const size_t count = values.size();
+	Add(values, {}, false, words("layer: picture", {{"<shown>", ship.name}}), ship);
+	// It comes after what stands beside it.
+	if(values.size() > count)
+		rotate(find_if(values.begin(), prev(values.end()), [&ship](const Value &value) {
+			return !value.isInRow && value.place.y > ship.y + ship.height; }), prev(values.end()), values.end());
 }
 
 

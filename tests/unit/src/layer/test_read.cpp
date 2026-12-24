@@ -148,8 +148,8 @@ Picture Mine()
 // What the main menu and the saved games tell of the pilot.
 std::vector<std::string> Pilot()
 {
-	return {"pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston", "system: Rutilicus", "credits: 4.880M",
-		"date: Thu, 25 Nov 3013", "playtime: 0s"};
+	return {"picture: ship/star barge", "pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston",
+		"system: Rutilicus", "credits: 4.880M", "date: Thu, 25 Nov 3013", "playtime: 0s"};
 }
 
 // A list of one row under a line, as the screens for the preferences draw it.
@@ -305,8 +305,8 @@ TEST_CASE( "A label without its value says nothing", "[layer][read]" ) {
 		std::ranges::find(picture.texts, text, &Picture::Text::text)->text.clear();
 	Texts values = Said(Read(picture, Words).values);
 	values.pop_back();
-	const Texts pilot = {"pilot: Rich Test", "ship: Calico Doubt", "system: Rutilicus", "credits: 4.880M",
-		"date: Thu, 25 Nov 3013"};
+	const Texts pilot = {"picture: ship/star barge", "pilot: Rich Test", "ship: Calico Doubt", "system: Rutilicus",
+		"credits: 4.880M", "date: Thu, 25 Nov 3013"};
 	CHECK( values == pilot );
 	// Of two in a row only the one that is empty; and a text that is no label stays.
 	picture = {};
@@ -420,9 +420,11 @@ TEST_CASE( "At the main menu the pilot comes first, and all of the credits last"
 	const Read menu(Kept("main menu", "opened"), Words);
 	const std::vector<std::string> values = Said(menu.values);
 	CHECK( About(menu) == std::vector<std::string>{"pilot: Rich Test"} );
-	REQUIRE( values.size() == 8 );
-	CHECK( values[6] == "playtime: 0s" );
-	CHECK( values[7].starts_with("Welcome to Endless Sky! version") );
+	REQUIRE( values.size() == 9 );
+	// Over it is her ship, which is only drawn.
+	CHECK( values[0] == "picture: ship/star barge" );
+	CHECK( values[7] == "playtime: 0s" );
+	CHECK( values[8].starts_with("Welcome to Endless Sky! version") );
 	CHECK( Values("main menu", "down") == values );
 }
 

@@ -177,6 +177,13 @@ void Capture::Sprite(const string &name, const Rectangle &area)
 
 
 
+void Capture::Outline(const string &name, const Rectangle &area)
+{
+	Current().outlines.push_back({Place(area), name, list});
+}
+
+
+
 void Capture::Bar(const string &name, double value, const Rectangle &area)
 {
 	Current().bars.push_back({Place(area), name, value});

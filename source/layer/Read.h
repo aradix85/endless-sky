@@ -93,6 +93,7 @@ private:
 	void AddRow(const Picture &picture, const Words &words);
 	void AddField(const Picture &picture, const Picture::Area &field, const Words &words);
 	void MarkAbout(const Picture::Area *chosen);
+	void AddShip(const Picture::Sprite &ship, const Words &words);
 	void AddThings(const Picture &picture, const Words &words);
 	void AddUnder(Picture picture, const Words &words);
 

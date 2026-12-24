@@ -70,6 +70,8 @@ namespace {
 			out.Write("list", it.name, it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
 		for(const Picture::Sprite &it : picture.sprites)
 			Line(out, "sprite", it.name, {it.x, it.y, it.width, it.height}, it.list);
+		for(const Picture::Sprite &it : picture.outlines)
+			Line(out, "outline", it.name, {it.x, it.y, it.width, it.height}, it.list);
 		for(const Picture::Bar &it : picture.bars)
 			out.Write("bar", it.name, it.value, it.x, it.y, it.width, it.height);
 	}

@@ -62,6 +62,8 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 				else if(kind == "sprite")
 					picture.sprites.push_back({Place(2), it.Token(1),
 						it.Size() > 6 ? std::optional(it.Token(6)) : std::nullopt});
+				else if(kind == "outline")
+					picture.outlines.push_back({Place(2), it.Token(1)});
 				else
 					picture.bars.push_back({Place(3), it.Token(1), it.Value(2)});
 			}

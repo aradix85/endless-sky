@@ -46,6 +46,7 @@ opened
 		sprite "_menu/side panel" -130 -200 260 400
 		sprite "_menu/side panel" 230 -200 260 400
 		sprite "ui/wide button" -490 170 110 50
+		outline "ship/star barge" 316.25 -155 87.5 100
 down
 	panel LoadPanel
 		text "_New Pilot" -451 147 0.75 1 1
@@ -94,3 +95,4 @@ down
 		sprite "_menu/side panel" -130 -200 260 400
 		sprite "_menu/side panel" 230 -200 260 400
 		sprite "ui/wide button" -490 170 110 50
+		outline "ship/star barge" 316.25 -155 87.5 100

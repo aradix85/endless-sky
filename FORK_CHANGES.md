@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: In the main menu and at a saved game the model of the ship is said, which was only drawn there.
 - **mod**: In the shops your own ship says that it is parked, or cannot fly, and how many are chosen; the apostrophe says why it cannot. When you take out its engine you hear that at once.
 - **game**: After finding an article in a shop the arrows go on from it, also when they went through your own ships before.
 - **mod**: The one reader reads the shipyard and the outfitter. An arrow says the kind when it changes, the name and how many you have, in at most 8 words in place of 20. Every value of

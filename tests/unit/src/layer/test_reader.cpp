@@ -661,7 +661,8 @@ TEST_CASE( "A button and a value beside the buttons have their place as well", "
 	Shown(menu, Kept("main menu", "opened"));
 	CHECK( menu.Place(now) == &now.buttons.front().place );
 	menu.Value(now, true);
-	CHECK( menu.Place(now) == &now.values.front().place );
+	// Over it stands her ship.
+	CHECK( menu.Place(now) == &now.values[1].place );
 	menu.Go(now, true);
 	CHECK( menu.Place(now) == &now.buttons[1].place );
 }
@@ -692,6 +693,7 @@ TEST_CASE( "On another page no value stays, and the buttons are said whole", "[l
 	CHECK( Shown(menu, Kept("main menu", "opened")).empty() );
 	CHECK( menu.Value(now, true) == "ship: Calico Doubt" );
 	menu.Value(now, false);
+	CHECK( menu.Value(now, false) == "picture: ship/star barge" );
 	CHECK( menu.Value(now, false) == "Manage Pilots..., M" );
 }
 

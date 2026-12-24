@@ -72,6 +72,7 @@ public:
 	// The texts and sprites from now on stand in the list with this name, or are about what is chosen there; until none.
 	void About(const std::optional<std::string> &list);
 	void Sprite(const std::string &name, const Rectangle &area);
+	void Outline(const std::string &name, const Rectangle &area);
 	void Bar(const std::string &name, double value, const Rectangle &area);
 
 	// Nothing if this panel was not drawn.

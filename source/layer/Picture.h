@@ -88,6 +88,8 @@ struct Picture {
 	std::vector<Button> buttons;
 	std::vector<List> lists;
 	std::vector<Sprite> sprites;
+	// Ships of which only the outline is drawn.
+	std::vector<Sprite> outlines;
 	std::vector<Bar> bars;
 	// What the game explains of the thing under the pointer, or nothing.
 	std::string explanation;

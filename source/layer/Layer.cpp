@@ -24,6 +24,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../PlayerInfo.h"
 #include "../Point.h"
 #include "Read.h"
+#include "../Ship.h"
+#include "../image/Sprite.h"
 #include "../UI.h"
 
 #include <algorithm>
@@ -41,8 +43,23 @@ namespace {
 		return GameData::IsLoaded() ? GameData::Messages().Find(name) : nullptr;
 	}
 
-	string Words(const string &name, const map<string, string> &places)
+	// The model of a ship, by the name of its picture.
+	string ModelOf(const string &picture)
 	{
+		for(const auto &[name, ship] : GameData::Ships())
+			if(ship.GetSprite() && ship.GetSprite()->Name() == picture)
+				return ship.DisplayModelName();
+		return {};
+	}
+
+	string Words(const string &name, map<string, string> places)
+	{
+		if(const auto it = places.find("<shown>"); it != places.end())
+		{
+			it->second = ModelOf(it->second);
+			if(it->second.empty())
+				return {};
+		}
 		const Message *message = Find(name);
 		return message ? message->Text(places) : string();
 	}

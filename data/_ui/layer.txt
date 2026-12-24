@@ -221,6 +221,10 @@ message "layer: waiting"
 message "bar: volume"
 	text "Master volume"
 
+# A ship of which only the outline is drawn.
+message "layer: picture"
+	text "picture: <shown>"
+
 message "picture: ui/checked"
 	text "on"
 

@@ -30,6 +30,7 @@ opened
 		sprite _menu/title -150 -220 300 40
 		sprite "_menu/side panel" -490 -200 260 400
 		sprite "_menu/side panel" 230 -200 260 400
+		outline "ship/star barge" 316.25 -155 87.5 100
 down
 	panel MenuPanel under
 		text "_Enter Ship" 402 147 0.75 1 1
@@ -62,3 +63,4 @@ down
 		sprite _menu/title -150 -220 300 40
 		sprite "_menu/side panel" -490 -200 260 400
 		sprite "_menu/side panel" 230 -200 260 400
+		outline "ship/star barge" 316.25 -155 87.5 100

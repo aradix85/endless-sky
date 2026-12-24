@@ -498,6 +498,7 @@ void Interface::ImageElement::Draw(const Rectangle &rect, const Information &inf
 	if(isOutline)
 	{
 		Color color = (isColored ? info.GetOutlineColor() : Color(1.f, 1.f));
+		Layer::Get().capture.Outline(sprite->Name(), rect);
 		OutlineShader::Draw(sprite, rect.Center(), rect.Dimensions(), color, unit, frame);
 	}
 	else
