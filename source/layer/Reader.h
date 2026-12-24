@@ -111,11 +111,13 @@ private:
 	bool isMoved = false;
 
 	State said;
-	double height = 0.;
+	// Where the row stood.
+	Picture::Place place;
 	// What was typed on the picture that was said, the name of its last sign, and the values there.
 	std::string input;
 	std::string sign;
 	std::vector<Read::Value> values;
+	std::vector<std::string> aside;
 	// That of the picture before this one.
 	State last;
 };

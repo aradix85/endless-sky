@@ -211,7 +211,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - . and , (period and comma): what is about the chosen one, one value at a time, the price among them; then the
   credits, and the buttons. When you move to another one, the same value of that is said.
 - Tab: go to your own ships and back. The value stays, so Tab alone lays your ship beside the article.
-- ' (apostrophe): what the game explains of the value or the button that was said last.
+- ' (apostrophe): what the game explains of the value or the button that was said last, and why a ship of yours cannot fly.
 - Maps in the outfitter (such as Local Map) are not installed on a ship. Buying one
   adds the systems it covers to your star map, with their planets and trade prices.
 - Shipyard: B buy, S sell, U sell but keep the outfits in storage, R rewire a locked ship.

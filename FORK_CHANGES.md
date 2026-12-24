@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: In the shops your own ship says that it is parked, or cannot fly, and how many are chosen; the apostrophe says why it cannot. When you take out its engine you hear that at once.
+- **game**: After finding an article in a shop the arrows go on from it, also when they went through your own ships before.
 - **mod**: The one reader reads the shipyard and the outfitter. An arrow says the kind when it changes, the name and how many you have, in at most 8 words in place of 20. Every value of
   the article is behind the period, with the price that is really asked, and Tab says the same value of your own ship, of which the outfitter said nothing.
 - **mod**: Where the arrows go through a list, the period goes on to the buttons, so that the apostrophe explains those too.

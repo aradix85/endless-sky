@@ -311,6 +311,19 @@ TEST_CASE( "A value stays from one article to the next, and over to her own ship
 	CHECK( Shown(reader, other) == "Skiff, cost: 338,000" );
 }
 
+TEST_CASE( "What a key changes at her ship is said also while the articles have the keys", "[layer][reader]" ) {
+	const Picture before = Kept("shipyard", "down");
+	Picture after = before;
+	const auto icon = std::ranges::find(before.sprites, "ui/icon selected", &Picture::Sprite::name);
+	REQUIRE( icon != before.sprites.end() );
+	after.sprites.push_back({{icon->x + 10., icon->y + 10., 9., 9.}, "ui/error", "ships"});
+	Reader reader;
+	reader.Open("Shipyard");
+	Shown(reader, before);
+	CHECK( Answered(reader, before, after) == "Calico Doubt, cannot fly" );
+	CHECK( Shown(reader, after).empty() );
+}
+
 TEST_CASE( "What is added to a row is said with it, also when the same key changes the rest", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");

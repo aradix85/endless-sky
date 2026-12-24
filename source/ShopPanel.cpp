@@ -804,6 +804,7 @@ void ShopPanel::DoFind(const string &text)
 			selectedOutfit = best->GetOutfit();
 
 		previousX = best->Center().X();
+		activePane = ShopPane::Main;
 
 		MainAutoScroll(best);
 	}
@@ -961,7 +962,8 @@ void ShopPanel::DrawShipsSidebar()
 		{
 			static const Point CORNER = .35 * Point(ICON_TILE, ICON_TILE);
 			FillShader::Fill(point + CORNER, Point(6., 6.), dark);
-			FillShader::Fill(point + CORNER, Point(4., 4.), isSelected ? bright : medium);
+			FillShader::Fill(point + CORNER, Point(4., 4.),
+				isSelected ? *GameData::Colors().Get("parked") : medium);
 		}
 
 		point.X() += ICON_TILE;

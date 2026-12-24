@@ -136,6 +136,15 @@ Picture Pilots()
 	return picture;
 }
 
+// The shipyard, with the own ships as the list that the arrows go through.
+Picture Mine()
+{
+	Picture picture = Kept("shipyard", "down");
+	for(Picture::List &list : picture.lists)
+		list.isChosen = !list.isChosen;
+	return picture;
+}
+
 // What the main menu and the saved games tell of the pilot.
 std::vector<std::string> Pilot()
 {
@@ -637,7 +646,7 @@ TEST_CASE( "In a shop the chosen tile is the row, and its kind the title", "[lay
 	CHECK( shuttle.isList );
 	CHECK( shuttle.title == "Transport" );
 	CHECK( shuttle.row == "Shuttle" );
-	CHECK( shuttle.others == Texts{"another list: Your ships"} );
+	CHECK( shuttle.others == Texts{"another list: Your ships, Calico Doubt"} );
 	const Read blaster(Kept("outfitter", "down"), Words);
 	CHECK( blaster.title == "Guns" );
 	CHECK( blaster.row == "Energy Blaster, in storage: 2" );
@@ -665,6 +674,26 @@ TEST_CASE( "What is about the chosen article comes first, and nothing of the oth
 	CHECK_FALSE( IsOfRow("You have: 4.880M credits") );
 }
 
+TEST_CASE( "What stands on the small picture of her ship is said with its name", "[layer][read]" ) {
+	const Picture before = Mine();
+	const auto icon = std::ranges::find(before.sprites, "ui/icon selected", &Picture::Sprite::name);
+	REQUIRE( icon != before.sprites.end() );
+	const Picture::Sprite &first = *icon;
+	Picture picture = before;
+	picture.sprites.push_back({{first.x + 10., first.y + 10., 9., 9.}, "ui/error", "ships"});
+	picture.areas.push_back({{first.x + 40., first.y + 40., 4., 4.}, "parked"});
+	const Read ship(picture, Words);
+	CHECK( ship.thing == "Calico Doubt, cannot fly, parked" );
+	// There the game explains it.
+	CHECK( ship.place.x == first.x );
+	CHECK( ship.place.width == first.width );
+	// With another one chosen beside it only their number is known.
+	Picture::Sprite second = first;
+	second.x += first.width;
+	picture.sprites.push_back(second);
+	CHECK( Read(picture, Words).thing == "Calico Doubt, 2 chosen" );
+}
+
 TEST_CASE( "Numbers have the names that stand over them, also without a line between", "[layer][read]" ) {
 	const std::vector<std::string> said = Values("shipyard", "down");
 	CHECK( std::ranges::count(said, "idle: energy 72, heat 114") == 1 );
@@ -672,13 +701,10 @@ TEST_CASE( "Numbers have the names that stand over them, also without a line bet
 }
 
 TEST_CASE( "Her own ship has the same values under the same names", "[layer][read]" ) {
-	Picture picture = Kept("shipyard", "down");
-	for(Picture::List &list : picture.lists)
-		list.isChosen = !list.isChosen;
-	const Read ship(picture, Words);
+	const Read ship(Mine(), Words);
 	CHECK( ship.title == "Your Ships:" );
 	CHECK( ship.row == "Calico Doubt" );
-	CHECK( ship.others == std::vector<std::string>{"another list: Articles"} );
+	CHECK( ship.others == std::vector<std::string>{"another list: Articles, Shuttle"} );
 	CHECK( Said(ship.values).front().starts_with("The Syndicate CT-50 Star Barge") );
 	// Of what stands between brackets the name knows nothing.
 	const auto cost = std::ranges::find(ship.values, "cost", &Read::Value::name);

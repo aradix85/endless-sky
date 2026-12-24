@@ -132,6 +132,16 @@ namespace {
 		return it == picture.lists.end() ? nullptr : &*it;
 	}
 
+	// The chosen ones of a list whose rows are tiles.
+	vector<Picture::Sprite> Tiles(const Picture &picture, const Picture::List &list, const Read::Words &words)
+	{
+		vector<Picture::Sprite> tiles;
+		ranges::copy_if(picture.sprites, back_inserter(tiles), [&list, &words](const Picture::Sprite &sprite) {
+			return sprite.list == list.name && IsIn(list, sprite.x, Middle(sprite))
+				&& !words("tile: " + sprite.name, {}).empty(); });
+		return tiles;
+	}
+
 	// A screen of which the game tells what stands in the list with the keys, and what is about its chosen row. There the
 	// rows are tiles, and the chosen one is a picture whose name says so. Of the other lists nothing is left: the player
 	// reaches them with their own keys.
@@ -156,11 +166,10 @@ namespace {
 		parts.rest.areas = picture.areas;
 		parts.rest.buttons = picture.buttons;
 		parts.rest.bars = picture.bars;
-		for(const Picture::Sprite &sprite : parts.list.sprites)
+		for(const Picture::Sprite &sprite : Tiles(picture, *list, words))
 		{
 			const Picture::Place &tile = sprite;
-			if(IsIn(*list, tile.x, Middle(tile)) && !words("tile: " + sprite.name, {}).empty())
-				parts.list.areas.push_back({tile, sprite.name});
+			parts.list.areas.push_back({tile, sprite.name});
 		}
 		for(const Picture::Text &text : picture.texts)
 		{
@@ -413,6 +422,30 @@ namespace {
 			if(IsBeside(chosen, Middle(sprite)) && sprite.x <= width.x + width.width && sprite.x + sprite.width >= width.x)
 				Add(values, {}, true, words("picture: " + sprite.name, {}), sprite);
 		return values;
+	}
+
+	// Beside the large tile with the name of the chosen one stand small ones without: what stands on that one is about it
+	// as well, and there the game explains it. If more are chosen their number is said.
+	void AddIcon(Read::Value &name, const Picture &picture, const Picture &list, const Picture::Area &chosen,
+		const Read::Words &words)
+	{
+		vector<Picture::Place> icons;
+		for(const Picture::Area &tile : list.areas)
+			if(&tile != &chosen)
+				icons.push_back(tile);
+		if(icons.size() > 1)
+			name.text = Read::Together({name.text, words("layer: several", {{"<number>", to_string(icons.size())}})});
+		if(icons.size() != 1)
+			return;
+		name.place = icons.front();
+		const auto IsOn = [&name](const Picture::Place &it) {
+			return IsWithin(name.place, it.x) && IsBeside(name.place, it.y); };
+		for(const Picture::Sprite &sprite : list.sprites)
+			if(IsOn(sprite))
+				name.text = Read::Together({name.text, words("picture: " + sprite.name, {})});
+		for(const Picture::Area &area : picture.areas)
+			if(IsOn(area))
+				name.text = Read::Together({name.text, words("color: " + area.color, {})});
 	}
 
 	// The name of a bar stands over it.
@@ -721,8 +754,11 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 	const auto first = ranges::find_if(main.areas, IsLine);
 	const Picture::Area *line = chosen ? LineOver(main, *chosen) : first == main.areas.end() ? nullptr : &*first;
 	AddList(main, chosen, line, words);
+	AddOthers(picture, words);
 	if(chosen)
 		values = Row(main, *chosen, HeadingOf(main, line).columns, words);
+	if(chosen && parts.isTold)
+		AddIcon(values.front(), picture, main, *chosen, words);
 	if(field)
 		AddField(main, *field, words);
 	else
@@ -770,9 +806,6 @@ void Read::AddList(const Picture &picture, const Picture::Area *chosen, const Pi
 	if(title.empty())
 		title = list ? words("list: " + list->name, {}) : heading.title;
 	isList = list || chosen || (line && !found.empty());
-	for(const Picture::List &it : picture.lists)
-		if(!it.isChosen)
-			others.push_back(words("layer: other list", {{"<list>", words("list: " + it.name, {})}}));
 	for(const Picture::Text &use : found)
 		if(chosen ? IsBeside(*chosen, use.y) : !line)
 			uses.push_back(UseOf(use, heading.columns));
@@ -787,6 +820,30 @@ void Read::AddList(const Picture &picture, const Picture::Area *chosen, const Pi
 	for(const Picture::Text &column : heading.columns)
 		if(ranges::find(found, column.x, &Picture::Text::x) == found.end())
 			columns.push_back(Plain(column.text));
+}
+
+
+
+void Read::AddOthers(const Picture &picture, const Words &words)
+{
+	for(const Picture::List &list : picture.lists)
+	{
+		if(list.isChosen)
+			continue;
+		others.push_back(words("layer: other list", {{"<list>", words("list: " + list.name, {})}}));
+		// As it would be with the keys in that one.
+		Picture other = picture;
+		for(Picture::List &it : other.lists)
+			it.isChosen = it.name == list.name;
+		const Parts parts = Split(other, words);
+		if(const Picture::Area *chosen = parts.isTold ? Chosen(parts.list) : nullptr)
+		{
+			Value row = Row(parts.list, *chosen, {}, words).front();
+			AddIcon(row, picture, parts.list, *chosen, words);
+			others.back() = Together({others.back(), row.text});
+			aside.push_back(row.text);
+		}
+	}
 }
 
 

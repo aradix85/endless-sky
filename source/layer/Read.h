@@ -89,6 +89,7 @@ public:
 
 private:
 	void AddList(const Picture &picture, const Picture::Area *chosen, const Picture::Area *line, const Words &words);
+	void AddOthers(const Picture &picture, const Words &words);
 	void AddRow(const Picture &picture, const Words &words);
 	void AddField(const Picture &picture, const Picture::Area &field, const Words &words);
 	void MarkAbout(const Picture::Area *chosen);
@@ -111,6 +112,8 @@ public:
 	bool isList = false;
 	std::vector<std::string> uses;
 	std::vector<std::string> others;
+	// The rows that are chosen in those, where the game tells what stands in them: they are seen as well.
+	std::vector<std::string> aside;
 	// What is typed so far, if the keys type something here, and the name of its last sign. Then the field is the row.
 	std::optional<std::string> input;
 	std::string sign;

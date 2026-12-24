@@ -142,10 +142,11 @@ string Reader::Step(const Read &now)
 	if(text.empty() && asked)
 		text = *asked;
 	said = state;
-	height = now.place.y;
+	place = now.place;
 	input = now.input.value_or(string());
 	sign = now.sign;
 	values = now.values;
+	aside = now.aside;
 	isNew = false;
 	asked.reset();
 	return text;
@@ -286,7 +287,7 @@ string Reader::News(const Read &now, const State &state)
 	const bool isHere = isSamePage && !isNew;
 	const string about = About(now);
 	const bool isOther = !isNew && (state.thing != said.thing
-		|| (isMoved && (state.chosen != said.chosen || now.place.y != height)));
+		|| (isMoved && (state.chosen != said.chosen || now.place.x != place.x || now.place.y != place.y)));
 	if(isOther)
 		isMoved = false;
 	vector<string> parts;
@@ -394,6 +395,11 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage) const
 	// changed while another screen lay over this one.
 	const auto is = isOther ? IsElsewhere : IsBeside;
 	if(isSamePage && (asked || (isNew && !values.empty())))
-		return Read::Sentences(Texts(New(values, now.values, is), is));
+	{
+		vector<string> parts = Texts(New(values, now.values, is), is);
+		ranges::copy_if(now.aside, back_inserter(parts), [this](const string &row) {
+			return ranges::find(aside, row) == aside.end(); });
+		return Read::Sentences(parts);
+	}
 	return isSamePage && !isNew && !isOther ? Appeared(values, now.values) : string();
 }

@@ -34,6 +34,9 @@ color "locked" .1 .1 .1 0.
 # The same behind a chosen answer in a conversation that cannot be given.
 color "unavailable" .1 .1 .1 0.
 
+# In the corner of a chosen ship of the player that is parked.
+color "parked" .75 .75 .75 0.
+
 
 
 tip "Say where you are"
@@ -151,6 +154,26 @@ message "tile: ui/shipyard selected"
 
 message "tile: ui/outfitter selected"
 	text "chosen"
+
+message "tile: ui/icon selected"
+	text "chosen"
+
+# Of the own ships more than one can be chosen, and only the last has its name there.
+message "layer: several"
+	text "<number> chosen"
+
+# At a ship of the player in a shop. The game explains why.
+message "picture: ui/error"
+	text "cannot fly"
+
+message "picture: ui/warning"
+	text "warning"
+
+message "picture: ui/lock"
+	text "locked"
+
+message "color: parked"
+	text "parked"
 
 # The one beside the list that the player is in.
 message "layer: other list"
