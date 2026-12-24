@@ -91,6 +91,8 @@ public:
 	// its other columns.
 	std::string title;
 	std::string count;
+	// The name of that list, where the title is that of a kind in it: then another title is no other page.
+	std::string list;
 	std::vector<std::string> columns;
 	// The row that is chosen, or that none is; and what it begins with, which is its name, and where that stands.
 	std::string row;
@@ -101,7 +103,8 @@ public:
 	bool isList = false;
 	std::vector<std::string> uses;
 	std::vector<std::string> others;
-	// The rows that are chosen in those, where the game tells what stands in them: they are seen as well.
+	// The rows that are chosen in those, each by its name, where the game tells what stands in them: for they are seen as
+	// well.
 	std::vector<Value> aside;
 	// What is typed so far, if the keys type something here, and the name of its last sign. Then the field is the row.
 	std::optional<std::string> input;

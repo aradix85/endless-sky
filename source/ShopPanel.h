@@ -35,6 +35,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 class CategoryList;
@@ -128,6 +129,8 @@ protected:
 
 	void DrawButton(const std::string &name, const Rectangle &buttonShape, bool isActive, bool hovering, char keyCode);
 	void CheckSelection();
+	// Whether the player has the credits for this price and for the licenses that it takes.
+	bool IsAffordable(int64_t cost, const Outfit *attributes) const;
 
 
 protected:
@@ -208,6 +211,9 @@ protected:
 	std::vector<ClickZone<std::string>> categoryZones;
 
 	std::map<std::string, std::vector<std::string>> catalog;
+	// Toggles for what is shown, with the names that they have in the list where the player chooses.
+	std::vector<std::pair<std::string, bool *>> filters;
+	bool showExpensive = true;
 	const CategoryList &categories;
 	std::set<std::string> &collapsed;
 	bool hasFleetCapacity;
@@ -245,6 +251,8 @@ private:
 	void MainDown();
 	void MainCategory(bool isNext);
 	void CategoryAdvance(const std::string &category);
+	void DrawFilters();
+	void SelectFilters();
 	std::vector<Zone>::const_iterator Selected() const;
 	// Check if the given point is within the button zone, and if so return the
 	// letter of the button (or ' ' if it's not on a button).

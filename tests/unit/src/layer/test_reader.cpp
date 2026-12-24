@@ -333,6 +333,49 @@ TEST_CASE( "What was found while another screen lay over it is another article",
 	CHECK( Shown(reader, found) == "Shipyard. Transport, 1. Skiff" );
 }
 
+TEST_CASE( "When an article goes from the list, what else the key has changed is still said", "[layer][reader]" ) {
+	const Picture before = Kept("shipyard", "down");
+	// Nothing is left that the player can pay.
+	Picture after = Kept("shipyard", "opened");
+	std::ranges::find(after.texts, "4.880M credits", &Picture::Text::text)->text = "9 credits";
+	for(Picture::Text &text : after.texts)
+		if(text.text == "Calico Doubt" && text.isChosen)
+			text.text = "Echo Marquis";
+	Reader reader;
+	reader.Open("Shipyard");
+	Shown(reader, before);
+	CHECK( Answered(reader, before, after) == "Articles. nothing chosen. You have: 9 credits. Echo Marquis" );
+	// With another list nothing has changed.
+	Picture next = after;
+	for(Picture::List &list : next.lists)
+		list.isChosen = !list.isChosen;
+	reader.Ask("Nothing.");
+	CHECK( Shown(reader, next) == "Your Ships: Echo Marquis" );
+}
+
+TEST_CASE( "Another article is said also when it came with an arrow among her ships", "[layer][reader]" ) {
+	Picture picture = Kept("outfitter", "down");
+	for(Picture::List &list : picture.lists)
+		list.isChosen = !list.isChosen;
+	const auto Change = [&picture](const std::string &before, const std::string &after) {
+		for(Picture::Text &text : picture.texts)
+			if(text.isChosen && text.text == before)
+				text.text = after;
+	};
+	Reader reader;
+	reader.Open("Outfitter");
+	Shown(reader, picture);
+	// How many the next ship has is not another article.
+	Change("Calico Doubt", "Echo Marquis");
+	Change("in storage: 2", "installed: 1");
+	reader.Move();
+	CHECK( Shown(reader, picture) == "Echo Marquis" );
+	Change("Echo Marquis", "Late Test");
+	Change("Energy Blaster", "Javelin");
+	reader.Move();
+	CHECK( Shown(reader, picture) == "Late Test. Javelin, installed: 1" );
+}
+
 TEST_CASE( "What a key changes at her ship is said also while the articles have the keys", "[layer][reader]" ) {
 	const Picture before = Kept("shipyard", "down");
 	Picture after = before;

@@ -28,6 +28,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Gamerules.h"
 #include "Government.h"
 #include "layer/Layer.h"
+#include "ListDialogPanel.h"
 #include "MapOutfitterPanel.h"
 #include "MapShipyardPanel.h"
 #include "Mission.h"
@@ -81,6 +82,7 @@ namespace {
 ShopPanel::ShopPanel(PlayerInfo &player, bool isOutfitter)
 	: player(player), day(player.GetDate().DaysSinceEpoch()),
 	planet(player.GetPlanet()), isOutfitter(isOutfitter), playerShip(player.Flagship()),
+	filters{{"too expensive", &showExpensive}},
 	categories(GameData::GetCategory(isOutfitter ? CategoryType::OUTFIT : CategoryType::SHIP)),
 	collapsed(player.Collapsed(isOutfitter ? "outfitter" : "shipyard")),
 	hasFleetCapacity(GameData::GetGamerules().GetFleetSizeLimitation() != Gamerules::FleetSizeLimitation::NONE),
@@ -127,6 +129,8 @@ void ShopPanel::Step()
 {
 	++step;
 	loadingCircle.Step();
+	// Anything that changes the credits can take the selected item out of the list.
+	CheckSelection();
 	if(!checkedHelp && GetUI().IsTop(this) && player.Ships().size() > 1)
 	{
 		if(!Preferences::Has("help: locked ships"))
@@ -203,6 +207,7 @@ void ShopPanel::Draw()
 	buttonZones.emplace_back(Rectangle(findCenter, {findIcon->Width(), findIcon->Height()}), 'f');
 	static const string FIND = "_Find";
 	capture.Button(FIND, 'f', true, buttonZones.back());
+	DrawFilters();
 
 	shipInfo.DrawTooltips();
 	outfitInfo.DrawTooltips();
@@ -590,6 +595,8 @@ bool ShopPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 		activePane = (activePane == ShopPane::Main ? ShopPane::Sidebar : ShopPane::Main);
 	else if(key == 'f')
 		GetUI().Push(DialogPanel::RequestString(this, &ShopPanel::DoFind, "Search for:"));
+	else if(key == 'v')
+		SelectFilters();
 	else
 	{
 		TransactionResult result = HandleShortcuts(key);
@@ -831,14 +838,12 @@ int64_t ShopPanel::LicenseCost(const Outfit *outfit, bool onlyOwned) const
 	if((owned && onlyOwned) || player.Stock(outfit) > 0)
 		return 0;
 
-	const Sale<Outfit> &available = player.GetPlanet()->OutfitterStock();
-
 	int64_t cost = 0;
 	for(const string &name : outfit->Licenses())
 		if(!player.HasLicense(name))
 		{
 			const Outfit *license = GameData::Outfits().Find(name + " License");
-			if(!license || !license->Cost() || !available.Has(license))
+			if(!license || !license->Cost() || !player.GetPlanet()->OutfitterStock().Has(license))
 				return -1;
 			cost += license->Cost();
 		}
@@ -1583,6 +1588,46 @@ void ShopPanel::CheckSelection()
 	selectedShip = it->GetShip();
 	selectedOutfit = it->GetOutfit();
 	MainAutoScroll(it);
+}
+
+
+
+bool ShopPanel::IsAffordable(int64_t cost, const Outfit *attributes) const
+{
+	return cost + max<int64_t>(0, LicenseCost(attributes)) <= player.Accounts().Credits();
+}
+
+
+
+// The button that leads to the filters names those that are off.
+void ShopPanel::DrawFilters()
+{
+	string off;
+	for(const auto &[name, isShown] : filters)
+		if(!*isShown)
+			off += (off.empty() ? ", off: " : ", ") + name;
+	const string text = "_View" + off;
+	const Point size(FontSet::Get(18).Width(text) + 20., BUTTON_HEIGHT);
+	DrawButton(text, Rectangle(Screen::BottomRight() - Point(600. + .5 * size.X(), 20.), size), true,
+		hoverButton == 'v', 'v');
+}
+
+
+
+void ShopPanel::SelectFilters()
+{
+	vector<string> names;
+	ranges::copy(filters | views::keys, back_inserter(names));
+	const auto IsShown = [this](const string &name) -> bool & {
+		return *ranges::find(filters, name, &pair<string, bool *>::first)->second;
+	};
+	const auto Toggle = [this, IsShown](const string &name) {
+		IsShown(name) = !IsShown(name);
+		delayedAutoScroll = true;
+		return false;
+	};
+	GetUI().Push(ListDialogPanel::ShowList("Show:", names, names.front(),
+		DialogPanel::FunctionButton("Toggle", SDLK_SPACE, Toggle, nullptr), {}, IsShown));
 }
 
 

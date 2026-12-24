@@ -47,6 +47,8 @@ public:
 	static bool IsMovement(SDL_Keycode key);
 	// Whether a key does something with the whole game, which no screen shows.
 	static bool IsOfGame(SDL_Keycode key, Uint16 mod);
+	// Whether a key uses what is chosen, as the game has it for its lists and its buttons.
+	static bool IsUse(SDL_Keycode key, Uint16 mod);
 	// With Control or Alt it is another key.
 	static Way WayOf(SDL_Keycode key, Uint16 mod);
 	// As a button of the game has it: with Shift a letter is a capital.

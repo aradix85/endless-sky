@@ -90,6 +90,16 @@ namespace {
 			&& all_of(next(row.begin()), row.end(), [](const Picture::Text &text) { return Wording::IsNumber(text.text); });
 	}
 
+	// What the picture means at which a text begins: that its checkbox is on.
+	string MeaningAt(const Picture &picture, const Picture::Text &text, const Wording::Words &words)
+	{
+		string meaning;
+		for(const Picture::Sprite &sprite : picture.sprites)
+			if(meaning.empty() && sprite.SpansX(text.x) && sprite.SpansY(text.y))
+				meaning = words("picture: " + sprite.name, {});
+		return meaning;
+	}
+
 	// Two may stand at the same height: each begins at its label.
 	vector<Thing> ThingsIn(const Picture &picture, const vector<Picture::Text> &row, const Wording::Words &words)
 	{
@@ -107,7 +117,7 @@ namespace {
 				things.push_back({{text.x, text.y}, text.IsLabel() ? part : string(), {}});
 			else if(Wording::IsNumber(part) && !isAfterLabel)
 				part.insert(0, Table::ColumnOf(picture, text));
-			things.back().parts.push_back(part);
+			things.back().parts.push_back(Wording::Together({part, MeaningAt(picture, text, words)}));
 		}
 		return things;
 	}

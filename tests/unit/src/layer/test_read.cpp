@@ -216,6 +216,7 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 		{"sets of rules", "Gamerule Presets: / Default, in use", "Gamerule Presets: / Default, in use"},
 		{"sets of keys", "Select a saved controls profile: / Default: Screen reader (WASD)",
 			"Select a saved controls profile: / Default: Classic (Arrow Keys)"},
+		{"filters of a shop", "Show: / for sale, on", "Show: / installed, on"},
 		{"trading", "Clothing, Price 182, (very low), Profit -5, In Hold 1",
 			"Metal, Price 471, (high), Profit 4, In Hold 1"},
 		{"bank", "Mortgage, Principal 474,668, Interest 0.400%, Term 356, Payment 2,503",
@@ -654,6 +655,20 @@ TEST_CASE( "In a shop the chosen tile is the row, and its kind the title", "[lay
 	CHECK( blaster.title == "Guns" );
 	CHECK( blaster.row == "Energy Blaster, in storage: 2" );
 	CHECK( Said(blaster.buttons).front() == "Buy, B, unavailable" );
+}
+
+TEST_CASE( "A text that begins at a checkbox says whether it is on", "[layer][read]" ) {
+	Picture picture = Kept("outfitter", "opened");
+	const auto Count = [&picture](const std::string &text) {
+		return std::ranges::count(Loose(Read(picture, Words)), text);
+	};
+	CHECK( Count("Show outfits in cargo, on") == 1 );
+	for(Picture::Sprite &sprite : picture.sprites)
+		if(sprite.name == "ui/checked")
+			sprite.name = "ui/unchecked";
+	CHECK( Count("Show outfits in cargo, off") == 1 );
+	// What stands on another height is about another text.
+	CHECK( Count("You have: 4.880M credits") == 1 );
 }
 
 TEST_CASE( "In a shop nothing is chosen at first, and that is said under the name of the list", "[layer][read]" ) {

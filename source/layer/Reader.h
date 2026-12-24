@@ -111,8 +111,9 @@ private:
 	bool isMoved = false;
 
 	State said;
-	// Where the row stood.
+	// Where the row stood, and in which list.
 	Picture::Place place;
+	std::string list;
 	// What was typed on the picture that was said, the name of its last sign, and the values there.
 	std::string input;
 	std::string sign;

@@ -36,9 +36,11 @@ public:
 		const std::vector<std::string> &options, const std::string &initialSelection,
 		const DialogPanel::FunctionButton &buttonOne, const DialogPanel::FunctionButton &buttonThree,
 		std::string (T::*hoverFun)(const std::string&));
+	// If a function tells which options are checked, each has a checkbox. The first button is for the selected one then.
 	static ListDialogPanel *ShowList(const std::string &title,
 		const std::vector<std::string> &options, const std::string &initialSelection,
-		const DialogPanel::FunctionButton &buttonOne, const DialogPanel::FunctionButton &buttonThree);
+		const DialogPanel::FunctionButton &buttonOne, const DialogPanel::FunctionButton &buttonThree,
+		std::function<bool(const std::string &)> isChecked = nullptr);
 
 	void UpdateList(const std::vector<std::string> &newOptions);
 
@@ -52,6 +54,7 @@ protected:
 		std::vector<std::string> options;
 		std::function<std::string (const std::string &)> hoverFun;
 		Tooltip tooltip;
+		std::function<bool(const std::string &)> isChecked = nullptr;
 	};
 
 
@@ -87,6 +90,7 @@ private:
 	int inputIndex = 0;
 	std::string hoverItem;
 	std::function<std::string (const std::string &)> hoverFun;
+	std::function<bool(const std::string &)> isChecked;
 
 	Tooltip tooltip;
 

@@ -404,6 +404,10 @@ TEST_CASE( "A key that opened a screen does nothing there as long as it is held"
 	CHECK( Taken() == L"stop. " );
 	CHECK( layer.Press(SDLK_RETURN, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
 	CHECK( Taken().empty() );
+	// So does Space, for it would switch a checkbox on and off; but where it is typed it goes on.
+	CHECK_FALSE( layer.Press(SDLK_SPACE, KMOD_NONE, false, Layer::Place::SCREEN, &trading, ui) );
+	CHECK( layer.Press(SDLK_SPACE, KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
+	CHECK_FALSE( layer.Press(SDLK_SPACE, KMOD_NONE, true, Layer::Place::FIELD, &trading, ui) );
 }
 
 TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {

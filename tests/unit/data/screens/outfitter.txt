@@ -132,6 +132,7 @@ opened
 		text "Show outfits installed" -885 484 0.75 1 0
 		text "Show outfits in cargo" -885 504 0.75 1 0
 		text "Show outfits in storage" -885 524 0.75 1 0
+		text _View 259 521 0.75 1 0
 		text 1 732 517 0.75 1 0
 		area 829.7 -459.3 6 6 dark
 		area 830.7 -458.3 4 4 medium
@@ -144,6 +145,7 @@ opened
 		area 745.5 471 73 30 "panel background"
 		area 827.5 471 73 30 "panel background"
 		area 827.5 510 73 30 "panel background"
+		area 249 515 61 30 "panel background"
 		area 732 515 86 20 "panel background"
 		button _Buy b 0 663.5 432 73 30 0
 		button _Install i 0 745.5 432 73 30 0
@@ -153,6 +155,7 @@ opened
 		button Sto_re r 0 827.5 471 73 30 0
 		button _Leave l 1 827.5 510 73 30 0
 		button _Find f 1 317 517 26 26 0
+		button _View v 1 249 515 61 30 0
 		list articles -910 -550 1265 1894 1
 		list ships 655 -540 255 374 0
 		sprite "ui/outfitter unselected" -895 -510 180 180 articles
@@ -378,6 +381,7 @@ down
 		text "Show outfits installed" -885 484 0.75 1 0
 		text "Show outfits in cargo" -885 504 0.75 1 0
 		text "Show outfits in storage" -885 524 0.75 1 0
+		text _View 259 521 0.75 1 0
 		text 1 732 517 0.75 1 0
 		area 829.7 -459.3 6 6 dark
 		area 830.7 -458.3 4 4 medium
@@ -390,6 +394,7 @@ down
 		area 745.5 471 73 30 "panel background"
 		area 827.5 471 73 30 "panel background"
 		area 827.5 510 73 30 "panel background"
+		area 249 515 61 30 "panel background"
 		area 732 515 86 20 "panel background"
 		button _Buy b 0 663.5 432 73 30 0
 		button _Install i 0 745.5 432 73 30 0
@@ -399,6 +404,7 @@ down
 		button Sto_re r 1 827.5 471 73 30 0
 		button _Leave l 1 827.5 510 73 30 0
 		button _Find f 1 317 517 26 26 0
+		button _View v 1 249 515 61 30 0
 		list articles -910 -550 1265 1894 1
 		list ships 655 -540 255 374 0
 		sprite "ui/outfitter selected" -895 -510 180 180 articles

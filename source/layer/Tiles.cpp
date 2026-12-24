@@ -78,6 +78,8 @@ Tiles::Tiles(const Picture &picture, const Wording::Words &words)
 		return sprite.list == from->name; });
 	rest.buttons = picture.buttons;
 	rest.bars = picture.bars;
+	ranges::copy_if(picture.sprites, back_inserter(rest.sprites), [](const Picture::Sprite &sprite) {
+		return !sprite.list; });
 	for(const Picture::Text &text : picture.texts)
 	{
 		if(!text.list)

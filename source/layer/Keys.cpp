@@ -75,6 +75,13 @@ bool Keys::IsOfGame(SDL_Keycode key, Uint16 mod)
 
 
 
+bool Keys::IsUse(SDL_Keycode key, Uint16 mod)
+{
+	return WayOf(key, mod) == Way::ENTER || key == SDLK_SPACE;
+}
+
+
+
 Keys::Way Keys::WayOf(SDL_Keycode key, Uint16 mod)
 {
 	if(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI))

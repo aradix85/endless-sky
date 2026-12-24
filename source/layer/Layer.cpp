@@ -125,7 +125,8 @@ bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
 
 bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui)
 {
-	if(isHeld && (panel != pressedOn || Keys::WayOf(key, mod) == Keys::Way::ENTER))
+	const bool isUse = place == Place::SCREEN ? Keys::IsUse(key, mod) : Keys::WayOf(key, mod) == Keys::Way::ENTER;
+	if(isHeld && (panel != pressedOn || isUse))
 		return true;
 	pressedOn = panel;
 	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(capture, panel) : nullopt;
@@ -197,8 +198,8 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, const Panel *panel)
 		return;
 	}
 	const string nothing = Keys::IsOfGame(key, mod) ? string() : Words("layer: nothing", {});
-	// In a dialog Enter is for the button that is chosen.
-	if(Keys::WayOf(key, mod) == Keys::Way::ENTER && !now->button.empty())
+	// In a dialog this is for the button that is chosen.
+	if(Keys::IsUse(key, mod) && !now->button.empty())
 	{
 		readers[screen].Ask(now->button);
 		return;

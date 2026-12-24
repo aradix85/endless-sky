@@ -91,6 +91,7 @@ public:
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
 	std::weak_ptr<const Panel> screen;
 	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use. So
-	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen.
+	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
+	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
 };

@@ -161,6 +161,8 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	const Picture &main = tiles.list;
 	const Table table(main, words);
 	AddList(table, words);
+	if(tiles.isTold)
+		list = picture.ChosenList()->name;
 	if(!tiles.over.empty())
 	{
 		title = Wording::Plain(tiles.over.front().text);
@@ -255,6 +257,7 @@ void Read::AddOthers(const Picture &picture, const Wording::Words &words)
 		{
 			tiles.AddIcons(there.front().text, there.front().place, picture, *table.chosen, words);
 			aside.push_back(there.front());
+			aside.back().name = there.front().text;
 			for(const Value &value : there | views::drop(1))
 				aside.back().text = Wording::Together({aside.back().text, value.text});
 			others.back() = Wording::Together({others.back(), aside.back().text});

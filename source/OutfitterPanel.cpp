@@ -117,6 +117,9 @@ namespace {
 OutfitterPanel::OutfitterPanel(PlayerInfo &player, const Sale<Outfit> &stock)
 	: ShopPanel(player, true), outfitter(stock)
 {
+	filters.insert(filters.begin(), {{"for sale", &showForSale}, {"installed", &showInstalled},
+		{"in cargo", &showCargo}, {"in storage", &showStorage}});
+
 	for(const auto &[name, outfit] : GameData::Outfits())
 		catalog[outfit.Category()].push_back(name);
 
@@ -164,7 +167,8 @@ int OutfitterPanel::VisibilityCheckboxesSize() const
 bool OutfitterPanel::HasItem(const string &name) const
 {
 	const Outfit *outfit = GameData::Outfits().Get(name);
-	if(showForSale && (outfitter.Has(outfit) || player.Stock(outfit) > 0))
+	if(showForSale && (outfitter.Has(outfit) || player.Stock(outfit) > 0)
+			&& (showExpensive || IsAffordable(player.StockDepreciation().Value(outfit, day), outfit)))
 		return true;
 
 	if(showCargo && player.Cargo().Get(outfit))

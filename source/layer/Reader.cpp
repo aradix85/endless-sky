@@ -148,6 +148,7 @@ string Reader::Step(const Read &now)
 		text = *asked;
 	said = state;
 	place = now.place;
+	list = now.list;
 	input = now.input.value_or(string());
 	sign = now.sign;
 	values = now.values;
@@ -294,7 +295,8 @@ string Reader::Paragraph(const Read &now)
 
 string Reader::News(const Read &now, const State &state)
 {
-	const bool isSamePage = state.page == said.page && state.title == said.title;
+	const bool isSameList = state.title == said.title || (!now.list.empty() && now.list == list);
+	const bool isSamePage = state.page == said.page && isSameList;
 	const bool isHere = isSamePage && !isNew;
 	const string about = About(now);
 	const bool isOther = state.thing != said.thing
@@ -405,16 +407,24 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 	// What comes with another row, page or title belongs to that. What a key has changed is said, and so is what has
 	// changed while another screen lay over this one.
 	const auto is = isOther ? IsElsewhere : IsBeside;
-	if(isSamePage && (asked || (isNew && !values.empty())))
-	{
-		vector<string> parts = Texts(New(values, now.values, is), is);
-		for(const Read::Value &row : now.aside)
-			if(ranges::find(aside, row.text, &Read::Value::text) == aside.end())
-			{
-				parts.push_back(row.text);
-				asideAt = row.place;
-			}
-		return Wording::Sentences(parts);
-	}
-	return isSamePage && !isNew && !isOther ? Appeared(values, now.values) : string();
+	if(!isSamePage || (isNew && values.empty()))
+		return {};
+	const bool isAnswer = asked || isNew;
+	vector<string> parts;
+	if(isAnswer)
+		parts = Texts(New(values, now.values, is), is);
+	else if(!isOther)
+		parts.push_back(Appeared(values, now.values));
+	// A key that only moves can choose another article: one that no other ship has goes from the list with this one.
+	const auto IsKnown = [this, isAnswer](const Read::Value &row) {
+		return ranges::any_of(aside, [&row, isAnswer](const Read::Value &it) {
+			return it.name == row.name && (!isAnswer || it.text == row.text); });
+	};
+	for(const Read::Value &row : now.aside)
+		if(!IsKnown(row))
+		{
+			parts.push_back(row.text);
+			asideAt = row.place;
+		}
+	return Wording::Sentences(parts);
 }

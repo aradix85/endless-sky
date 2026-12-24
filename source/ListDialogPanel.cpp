@@ -26,6 +26,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Preferences.h"
 #include "RenderBuffer.h"
 #include "Screen.h"
+#include "image/Sprite.h"
+#include "image/SpriteSet.h"
+#include "shader/SpriteShader.h"
 #include "text/Table.h"
 #include "TextArea.h"
 #include "UI.h"
@@ -36,8 +39,10 @@ using namespace std;
 
 ListDialogPanel::ListDialogPanel(DialogInit &init, const ListDialogInit &listInit)
 	: DialogPanel(init), title(listInit.title),
-	hoverFun(listInit.hoverFun), tooltip(listInit.tooltip)
+	hoverFun(listInit.hoverFun), isChecked(listInit.isChecked), tooltip(listInit.tooltip)
 {
+	if(isChecked)
+		cancelText = "Done";
 	ListDialogPanel::Resize();
 	UpdateList(listInit.options);
 }
@@ -46,7 +51,7 @@ ListDialogPanel::ListDialogPanel(DialogInit &init, const ListDialogInit &listIni
 
 ListDialogPanel *ListDialogPanel::ShowList(const string &title, const vector<string> &options,
 	const string &initialSelection, const DialogPanel::FunctionButton &buttonOne,
-	const DialogPanel::FunctionButton &buttonThree)
+	const DialogPanel::FunctionButton &buttonThree, function<bool(const string &)> isChecked)
 {
 	DialogInit init;
 	init.buttonOne = buttonOne;
@@ -58,7 +63,8 @@ ListDialogPanel *ListDialogPanel::ShowList(const string &title, const vector<str
 		options,
 		nullptr,
 		{130, Alignment::CENTER, Tooltip::Direction::DOWN_LEFT, Tooltip::Corner::TOP_LEFT,
-			GameData::Colors().Get("tooltip background"), GameData::Colors().Get("medium")}
+			GameData::Colors().Get("tooltip background"), GameData::Colors().Get("medium")},
+		std::move(isChecked)
 	};
 
 	return new ListDialogPanel(init, listInit);
@@ -124,7 +130,9 @@ void ListDialogPanel::Draw()
 	// Begin local coordinates.
 	// Create a table, leave room for the scroll bar on the right.
 	Table table;
-	table.AddColumn(listClip->Left(), Layout(selectionListBox.Width() - 7, Truncate::MIDDLE));
+	const Sprite *box[2] = {SpriteSet::Get("ui/unchecked"), SpriteSet::Get("ui/checked")};
+	const float boxWidth = isChecked ? box[0]->Width() : 0.f;
+	table.AddColumn(listClip->Left() + boxWidth, Layout(selectionListBox.Width() - 7 - boxWidth, Truncate::MIDDLE));
 	table.SetUnderline(listClip->Left(), listClip->Right() - 7);
 
 	int firstY = listClip->Top();
@@ -138,6 +146,9 @@ void ListDialogPanel::Draw()
 			table.DrawHighlight(faint);
 
 		Rectangle zoneBounds = table.GetRowBounds();
+		if(isChecked)
+			SpriteShader::Draw(box[isChecked(display)],
+				{listClip->Left() + .5 * boxWidth, zoneBounds.Center().Y()});
 
 		// Only include the zone as clickable if it's within the drawing area.
 		bool displayed = table.GetPoint().Y() > listClip->Top() - 20 &&
@@ -211,7 +222,7 @@ bool ListDialogPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comman
 		activeButton = 1;
 		key = SDLK_RETURN;
 	}
-	else if(key == buttonThree.buttonKey)
+	else if(numButtons == 3 && key == buttonThree.buttonKey)
 	{
 		activeButton = 3;
 		key = SDLK_RETURN;

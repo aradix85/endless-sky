@@ -98,7 +98,8 @@ int ShipyardPanel::TileSize() const
 bool ShipyardPanel::HasItem(const string &name) const
 {
 	const Ship *ship = GameData::Ships().Get(name);
-	return shipyard.Has(ship);
+	return shipyard.Has(ship)
+		&& (showExpensive || IsAffordable(player.StockDepreciation().Value(*ship, day), &ship->Attributes()));
 }
 
 

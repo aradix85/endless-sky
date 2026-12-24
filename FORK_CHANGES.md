@@ -8,6 +8,10 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: In the shops V opens a list of checkboxes for what they show: for sale, installed, in cargo, in storage, and too expensive. Enter or Space switches one, Escape closes, and the semicolon says which
+  are off. The first four could only be switched with the mouse, and whether they were on was not said; the last is new, and the only one in the shipyard.
+- **mod**: In the shops it is said when an arrow among your own ships chooses another article, because the next ship has not got the one that was chosen; the next key worked on it unheard. Space works once, however
+  long it is held, as Enter does.
 - **mod**: In the shops Page Down and Page Up go to the first article of the next kind and of the one before, in place of only scrolling, and beside each kind stands how many articles it has: "Guns, 12".
 - **mod**: The shops crashed with a ship whose name stands between square brackets, such as "[Calico]", or is nothing but an underscore. The main menu took the first for a button,
   and now says it as a name.
