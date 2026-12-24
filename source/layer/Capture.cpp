@@ -124,7 +124,7 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 	// only where the interface has a place for it. And what is black is the shadow of the same text that comes over it.
 	if(!depth && (isPlaced || !text.empty()) && brightness > 0.f)
 		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced, list,
-			isRow});
+			isRow, color.TrueName()});
 	return Whole(depth);
 }
 

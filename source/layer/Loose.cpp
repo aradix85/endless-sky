@@ -128,8 +128,8 @@ namespace {
 vector<Loose> Loose::In(const Picture &picture, const vector<Picture::Place> &said, const Wording::Words &words)
 {
 	vector<Loose> found;
-	// What stands over a line is the title of the first thing under it, and there that begins; and what ends with a comma
-	// goes on in the next row.
+	// What stands over a line is the title of the first thing under it, and there that begins; but if it is a label or
+	// has a value it says something by itself. And what ends with a comma goes on in the next row.
 	string title;
 	Picture::Place place;
 	vector<Picture::Text> loose;
@@ -154,7 +154,8 @@ vector<Loose> Loose::In(const Picture &picture, const vector<Picture::Place> &sa
 			if(title.empty())
 				place = thing.place;
 			title = Wording::Sentences({title, Wording::Together(thing.parts)});
-			if(!title.empty() && !title.ends_with(',') && !IsTitle(picture, row.front()))
+			const bool isOnlyTitle = thing.label.empty() && thing.parts.size() == 1 && IsTitle(picture, row.front());
+			if(!title.empty() && !title.ends_with(',') && !isOnlyTitle)
 				found.push_back({NameOf(thing.label), exchange(title, {}), place});
 		}
 	}

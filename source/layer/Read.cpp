@@ -48,8 +48,8 @@ namespace {
 			values.push_back({name, static_cast<size_t>(number), isInRow, text, place});
 	}
 
-	// What the colour behind a text means, in words. It is said with the first text that stands on it, but for a label:
-	// behind the whole row it is about its name, behind one value about that.
+	// What the colour of a text or behind it means, in words. It is said with the first text that has it or stands on it,
+	// but for a label: behind the whole row it is about its name, behind one value about that.
 	string Meaning(const Picture &picture, const vector<Picture::Text> &row, const Picture::Text &text,
 		const Wording::Words &words)
 	{
@@ -61,6 +61,8 @@ namespace {
 			if(first != row.end() && first->x == text.x)
 				meanings.push_back(words("color: " + area.color, {}));
 		}
+		if(text.color && ranges::find(row, text.color, &Picture::Text::color)->x == text.x)
+			meanings.push_back(words("color: " + *text.color, {}));
 		return Wording::Together(meanings);
 	}
 
@@ -172,6 +174,7 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	AddOthers(picture, words);
 	if(table.chosen)
 		values = Row(table, words);
+	AddAlsoChosen(main, words);
 	if(tiles.isTold && !values.empty())
 		tiles.AddIcons(values.front().text, values.front().place, picture, *table.chosen, words);
 	if(table.field)
@@ -269,6 +272,16 @@ void Read::AddOthers(const Picture &picture, const Wording::Words &words)
 			others.back() = Wording::Together({others.back(), none});
 		}
 	}
+}
+
+
+
+void Read::AddAlsoChosen(const Picture &picture, const Wording::Words &words)
+{
+	const auto number = ranges::count(picture.areas, "also chosen", &Picture::Area::color);
+	if(number && !values.empty())
+		values.front().text = Wording::Together({values.front().text, words("layer: several",
+			{{"<number>", to_string(number + 1)}, {"<state>", words("layer: chosen", {})}})});
 }
 
 
@@ -372,10 +385,14 @@ void Read::AddThings(const Picture &picture, const Wording::Words &words)
 	{
 		if(it.label.empty())
 			continue;
-		buttons.push_back(Button(it, words));
+		// The page that the player is on is nothing to go to.
 		if(it.isChosen && it.key)
+		{
 			page = Wording::Plain(it.label);
-		else if(it.isChosen)
+			continue;
+		}
+		buttons.push_back(Button(it, words));
+		if(it.isChosen)
 		{
 			button = buttons.back().text;
 			buttons.back().text = Wording::Together({button, words("layer: chosen", {})});

@@ -8,6 +8,10 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: The one reader reads the player information. Of each ship its fuel is said too, and what only its colour told: your flagship, a disabled or destroyed one, a fighter, and one that is not where you are; and when
+  more are chosen, how many. What stands of the pilot is behind the period, with its explanation on the apostrophe, and the two tabs are buttons.
+- **mod**: A heading that has a value of its own, such as "piracy threat: 0%", is said by itself, and the button of the page that is open is no longer among what you can do there. If a key only changes a button, such as "Park All", that is said
+  in place of "Nothing changes here."
 - **mod**: In the shops V opens a list of checkboxes for what they show: for sale, installed, in cargo, in storage, and too expensive. Enter or Space switches one, Escape closes, and the semicolon says which
   are off. The first four could only be switched with the mouse, and whether they were on was not said; the last is new, and the only one in the shipyard.
 - **mod**: In the shops it is said when an arrow among your own ships chooses another article, because the next ship has not got the one that was chosen; the next key worked on it unheard. Space works once, however

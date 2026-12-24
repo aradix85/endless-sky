@@ -28,6 +28,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "InfoPanelState.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "text/Layout.h"
 #include "LogbookPanel.h"
 #include "MissionPanel.h"
@@ -727,14 +728,18 @@ void PlayerInfoPanel::DrawFleet(const Rectangle &bounds)
 		return;
 
 	// Colors to draw with.
-	const Color &back = *GameData::Colors().Get("faint");
+	const Color &back = *GameData::Colors().Get("also chosen");
 	const Color &selectedBack = *GameData::Colors().Get("dimmer");
 	const Color &dim = *GameData::Colors().Get("medium");
 	const Color &bright = *GameData::Colors().Get("bright");
-	const Color &elsewhere = *GameData::Colors().Get("dim");
+	const Color &elsewhere = *GameData::Colors().Get("elsewhere");
+	const Color &fighter = *GameData::Colors().Get("fighter");
+	const Color &fighterElsewhere = *GameData::Colors().Get("fighter elsewhere");
 	const Color &dead = *GameData::Colors().Get("dead");
 	const Color &flagship = *GameData::Colors().Get("flagship");
 	const Color &disabled = *GameData::Colors().Get("disabled");
+
+	Layer::Get().capture.List("fleet", bounds, true);
 
 	// Table attributes.
 	Table table;
@@ -800,8 +805,8 @@ void PlayerInfoPanel::DrawFleet(const Rectangle &bounds)
 			: isHovered ? bright
 			: isFlagship ? flagship
 			: isDisabled ? disabled
-			: isElsewhere ? elsewhere
-			: dim
+			: isElsewhere ? (ship.CanBeCarried() ? fighterElsewhere : elsewhere)
+			: (ship.CanBeCarried() ? fighter : dim)
 		);
 
 		// Indent the ship name if it is a fighter or drone.

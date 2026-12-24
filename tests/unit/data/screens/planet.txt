@@ -1,18 +1,21 @@
 opened
 	panel MainPanel under
-		text Rutilicus 834 -533 0.5 1 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1
-		text "4.880M credits" 794 -493 0.5 1 1
-		text "Landed on:" -695 -538 0.5 1 1
-		text "New Boston" -680 -518 0.5 1 1
-		text "no target" -866 -163 0.75 1 1
-		text "" -835 -143 0.5 1 1
-		text "" -835 -123 0.5 1 1
-		text "" -835 -103 0.5 1 1
+		text Rutilicus 834 -533 0.5 1 1 medium
+		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1 medium
+		text "4.880M credits" 794 -493 0.5 1 1 medium
+		text "Landed on:" -695 -538 0.5 1 1 medium
+		text "New Boston" -680 -518 0.5 1 1 medium
+		text "no target" -866 -163 0.75 1 1 bright
+		text "" -835 -143 0.5 1 1 medium
+		text "" -835 -123 0.5 1 1 medium
+		text "" -835 -103 0.5 1 1 medium
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
 		sprite ui/target -910 -310 150 150
+		outline "ship/star barge" 804.375 -430 61.25 70
+		outline ship/sparrow -898.75 520 17.5 20
+		outline ship/shuttle -897.14286 490 14.285714 20
 		bar shields 1 775 -455 120 120
 		bar hull 1 780 -450 110 110
 		bar "disabled hull" 0.366 780 -450 110 110
@@ -35,17 +38,17 @@ opened
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel PlanetPanel
-		text "" 0 -148 0.75 1 1
-		text _Trading -400 81 0.75 1 1
-		text "_Job Board" -400 136 0.75 1 1
-		text "Player _Info" -400 191 0.75 1 1
-		text _Bank -400 246 0.75 1 1
-		text Space_port -400 301 0.75 1 1
-		text _Shipyard 332 81 0.75 1 1
-		text _Outfitter 329 136 0.75 1 1
-		text "_Hire Crew" 323 191 0.75 1 1
-		text _Depart 345 301 0.75 1 1
-		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1 0
+		text "" 0 -148 0.75 1 1 active
+		text _Trading -400 81 0.75 1 1 active
+		text "_Job Board" -400 136 0.75 1 1 active
+		text "Player _Info" -400 191 0.75 1 1 active
+		text _Bank -400 246 0.75 1 1 active
+		text Space_port -400 301 0.75 1 1 active
+		text _Shipyard 332 81 0.75 1 1 active
+		text _Outfitter 329 136 0.75 1 1 active
+		text "_Hire Crew" 323 191 0.75 1 1 active
+		text _Depart 345 301 0.75 1 1 active
+		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1 0 bright
 		button "" l 1 0 -148 0 16 0
 		button _Trading t 1 -400 81 60 18 0
 		button "_Job Board" j 1 -400 136 80 18 0
@@ -69,19 +72,22 @@ opened
 		sprite "ui/planet dialog button" 260 280 160 60
 down
 	panel MainPanel under
-		text Rutilicus 834 -533 0.5 1 1
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1
-		text "4.880M credits" 794 -493 0.5 1 1
-		text "Landed on:" -695 -538 0.5 1 1
-		text "New Boston" -680 -518 0.5 1 1
-		text "no target" -866 -163 0.75 1 1
-		text "" -835 -143 0.5 1 1
-		text "" -835 -123 0.5 1 1
-		text "" -835 -103 0.5 1 1
+		text Rutilicus 834 -533 0.5 1 1 medium
+		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1 medium
+		text "4.880M credits" 794 -493 0.5 1 1 medium
+		text "Landed on:" -695 -538 0.5 1 1 medium
+		text "New Boston" -680 -518 0.5 1 1 medium
+		text "no target" -866 -163 0.75 1 1 bright
+		text "" -835 -143 0.5 1 1 medium
+		text "" -835 -123 0.5 1 1 medium
+		text "" -835 -103 0.5 1 1 medium
 		sprite ui/status 690 -550 220 450
 		sprite ui/radar -910 -550 256 256
 		sprite ui/navigation -710 -550 180 60
 		sprite ui/target -910 -310 150 150
+		outline "ship/star barge" 804.375 -430 61.25 70
+		outline ship/sparrow -898.75 520 17.5 20
+		outline ship/shuttle -897.14286 490 14.285714 20
 		bar shields 1 775 -455 120 120
 		bar hull 1 780 -450 110 110
 		bar "disabled hull" 0.366 780 -450 110 110
@@ -104,17 +110,17 @@ down
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel PlanetPanel
-		text "" 0 -148 0.75 1 1
-		text _Trading -400 81 0.75 1 1
-		text "_Job Board" -400 136 0.75 1 1
-		text "Player _Info" -400 191 0.75 1 1
-		text _Bank -400 246 0.75 1 1
-		text Space_port -400 301 0.75 1 1
-		text _Shipyard 332 81 0.75 1 1
-		text _Outfitter 329 136 0.75 1 1
-		text "_Hire Crew" 323 191 0.75 1 1
-		text _Depart 345 301 0.75 1 1
-		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1 0
+		text "" 0 -148 0.75 1 1 active
+		text _Trading -400 81 0.75 1 1 active
+		text "_Job Board" -400 136 0.75 1 1 active
+		text "Player _Info" -400 191 0.75 1 1 active
+		text _Bank -400 246 0.75 1 1 active
+		text Space_port -400 301 0.75 1 1 active
+		text _Shipyard 332 81 0.75 1 1 active
+		text _Outfitter 329 136 0.75 1 1 active
+		text "_Hire Crew" 323 191 0.75 1 1 active
+		text _Depart 345 301 0.75 1 1 active
+		text "New Boston is a completely unremarkable world... except, of course, for the fact that you happen to have been born here.  Most of the land is wet and marshy, and the coastal regions are prone to flooding. Some food crops are grown here, but most of the farmers instead plant flax and jute, which grow well in wet soil and are used to make linen and burlap cloth. The textile mills are hot and poorly ventilated, but they offer higher and more reliable income than farming. " -240 80 0.75 1 0 bright
 		button "" l 1 0 -148 0 16 0
 		button _Trading t 1 -400 81 60 18 0
 		button "_Job Board" j 1 -400 136 80 18 0

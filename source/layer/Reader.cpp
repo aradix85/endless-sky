@@ -44,6 +44,11 @@ namespace {
 		return !value.isInRow && !value.isAbout && !value.isButton;
 	}
 
+	bool IsButton(const Read::Value &value)
+	{
+		return value.isButton;
+	}
+
 	bool IsElsewhere(const Read::Value &value)
 	{
 		return IsBeside(value) && !value.isOfRow;
@@ -144,6 +149,9 @@ string Reader::Step(const Read &now)
 		paragraph = 0;
 		isFirst = true;
 	}
+	// If nothing else came of the key it may have changed a button: "Park All" to "Unpark All".
+	if(text.empty() && asked)
+		text = Wording::Sentences(Texts(New(values, now.values, IsButton), IsButton));
 	if(text.empty() && asked)
 		text = *asked;
 	said = state;

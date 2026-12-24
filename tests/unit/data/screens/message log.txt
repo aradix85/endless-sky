@@ -1,43 +1,43 @@
 opened
 	panel MessageLogPanel
-		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1 0
-		text "Landing on New Boston." -900 481 0.75 1 0
-		text "Unable to send hail: no target selected." -900 456 1 1 0
-		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1 0
-		text "You receive 750 credits salary." -900 381 0.75 1 0
-		text "Landing on New Boston." -900 356 0.75 1 0
-		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 306 0.75 1 0
-		text "Landing on New Boston." -900 281 0.75 1 0
-		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 231 0.75 1 0
-		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1 0
-		text "Landing on New Boston." -900 181 0.75 1 0
-		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 131 0.75 1 0
-		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1 0
-		text "Disengaging autopilot." -900 81 0.75 1 0
-		text "Landing on New Greenland." -900 56 0.75 1 0
-		text "Disengaging autopilot." -900 31 0.75 1 0
-		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1 0
-		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1 0
-		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1 0
-		text "Landing on New Greenland." -900 -94 0.75 1 0
-		text "Unable to send hail: no target selected." -900 -119 1 1 0
-		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1 0
-		text "Unable to send hail: no target selected." -900 -188 1 1 0
-		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1 0
-		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1 0
-		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1 0
-		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1 0
-		text "" 285 -8 0.75 1 1
-		text "" -200 512 0.75 1 1
-		text "" -204 522 0.25 1 1
-		text "Hide less _important messages" -261 512 0.5 1 0
-		text _Clear -274 462 0.75 1 1
+		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 481 0.75 1 0 "message log category normal"
+		text "Unable to send hail: no target selected." -900 456 1 1 0 "message log category high"
+		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1 0 "message log category daily"
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1 0 "message log category normal"
+		text "You receive 750 credits salary." -900 381 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 356 0.75 1 0 "message log category normal"
+		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 306 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 281 0.75 1 0 "message log category normal"
+		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 231 0.75 1 0 "message log category normal"
+		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 181 0.75 1 0 "message log category normal"
+		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 131 0.75 1 0 "message log category normal"
+		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1 0 "message log category normal"
+		text "Disengaging autopilot." -900 81 0.75 1 0 "message log category normal"
+		text "Landing on New Greenland." -900 56 0.75 1 0 "message log category normal"
+		text "Disengaging autopilot." -900 31 0.75 1 0 "message log category normal"
+		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1 0 "message log category normal"
+		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1 0 "message log category normal"
+		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1 0 "message log category normal"
+		text "Landing on New Greenland." -900 -94 0.75 1 0 "message log category normal"
+		text "Unable to send hail: no target selected." -900 -119 1 1 0 "message log category high"
+		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1 0 "message log category normal"
+		text "Unable to send hail: no target selected." -900 -188 1 1 0 "message log category high"
+		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1 0 "message log category normal"
+		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1 0 "message log category normal"
+		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1 0 "message log category normal"
+		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1 0 "message log category normal"
+		text "" 285 -8 0.75 1 1 active
+		text "" -200 512 0.75 1 1 active
+		text "" -204 522 0.25 1 1 inactive
+		text "Hide less _important messages" -261 512 0.5 1 0 medium
+		text _Clear -274 462 0.75 1 1 active
 		button "" d 1 285 -8 0 16 0
 		button "" A 1 -200 512 0 16 0
 		button "" i 0 -204 522 0 16 0
@@ -49,44 +49,44 @@ opened
 		sprite "ui/dialog cancel" -301 445 90 50
 down
 	panel MessageLogPanel
-		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1 0
-		text "Landing on New Boston." -900 481 0.75 1 0
-		text "Unable to send hail: no target selected." -900 456 1 1 0
-		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1 0
-		text "You receive 750 credits salary." -900 381 0.75 1 0
-		text "Landing on New Boston." -900 356 0.75 1 0
-		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 306 0.75 1 0
-		text "Landing on New Boston." -900 281 0.75 1 0
-		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 231 0.75 1 0
-		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1 0
-		text "Landing on New Boston." -900 181 0.75 1 0
-		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 131 0.75 1 0
-		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1 0
-		text "Disengaging autopilot." -900 81 0.75 1 0
-		text "Landing on New Greenland." -900 56 0.75 1 0
-		text "Disengaging autopilot." -900 31 0.75 1 0
-		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1 0
-		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1 0
-		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1 0
-		text "Landing on New Greenland." -900 -94 0.75 1 0
-		text "Unable to send hail: no target selected." -900 -119 1 1 0
-		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1 0
-		text "Unable to send hail: no target selected." -900 -188 1 1 0
-		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1 0
-		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1 0
-		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1 0
-		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1 0
-		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1 0
-		text "" 285 -8 0.75 1 1
-		text "" -200 512 0.75 1 1
-		text "" -204 522 0.25 1 1
-		text "Hide less _important messages" -261 512 0.5 1 0
-		text _Clear -274 462 0.75 1 1
+		text `(Response to your hail) Republic planet "New Boston": You are cleared to land, Calico Doubt.` -900 506 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 481 0.75 1 0 "message log category normal"
+		text "Unable to send hail: no target selected." -900 456 1 1 0 "message log category high"
+		text "Entering the Rutilicus system on Thu, 25 Nov 3013." -900 431 1 1 0 "message log category daily"
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -900 406 0.75 1 0 "message log category normal"
+		text "You receive 750 credits salary." -900 381 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 356 0.75 1 0 "message log category normal"
+		text "Entering the Rutilicus system on Wed, 24 Nov 3013." -900 331 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 306 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 281 0.75 1 0 "message log category normal"
+		text "Entering the Rutilicus system on Tue, 23 Nov 3013." -900 256 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 231 0.75 1 0 "message log category normal"
+		text `Merchant ship "Jolene": Life as a freelancer merchant has really opened my mind.` -900 206 0.75 1 0 "message log category normal"
+		text "Landing on New Boston." -900 181 0.75 1 0 "message log category normal"
+		text "Entering the Rutilicus system on Mon, 22 Nov 3013." -900 156 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 131 0.75 1 0 "message log category normal"
+		text "Engaging autopilot to jump to the Rutilicus system." -900 106 0.75 1 0 "message log category normal"
+		text "Disengaging autopilot." -900 81 0.75 1 0 "message log category normal"
+		text "Landing on New Greenland." -900 56 0.75 1 0 "message log category normal"
+		text "Disengaging autopilot." -900 31 0.75 1 0 "message log category normal"
+		text "Engaging autopilot to jump to the Rutilicus system." -900 6 0.75 1 0 "message log category normal"
+		text "Entering the Arcturus system on Sun, 21 Nov 3013." -900 -19 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 -44 0.75 1 0 "message log category normal"
+		text `Merchant ship "Cloudflare": Check out the race in Syndicate space. ` -900 -69 0.75 1 0 "message log category normal"
+		text "Landing on New Greenland." -900 -94 0.75 1 0 "message log category normal"
+		text "Unable to send hail: no target selected." -900 -119 1 1 0 "message log category high"
+		text `Merchant ship "Cloudflare": The Thundergods obliterated the Redeemers, as usual. You shoulda seen it!` -900 -163 0.75 1 0 "message log category normal"
+		text "Unable to send hail: no target selected." -900 -188 1 1 0 "message log category high"
+		text `To see a help message again, press "F1". To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."` -900 -251 0.75 1 0 "message log category normal"
+		text `For the main menu, press "Escape". The control key bindings can be viewed and changed in the preferences.` -900 -295 0.75 1 0 "message log category normal"
+		text `Press "M" to bring up your map. Select a destination, then close the map and press "J" to jump. Press "L" to land.` -900 -339 0.75 1 0 "message log category normal"
+		text "Entering the Arcturus system on Sat, 20 Nov 3013." -900 -364 1 1 0 "message log category daily"
+		text "You paid 2,503 credits in mortgages." -900 -389 0.75 1 0 "message log category normal"
+		text "" 285 -8 0.75 1 1 active
+		text "" -200 512 0.75 1 1 active
+		text "" -204 522 0.25 1 1 inactive
+		text "Hide less _important messages" -261 512 0.5 1 0 medium
+		text _Clear -274 462 0.75 1 1 active
 		button "" d 1 285 -8 0 16 0
 		button "" A 1 -200 512 0 16 0
 		button "" i 0 -204 522 0 16 0

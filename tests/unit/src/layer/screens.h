@@ -51,7 +51,8 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 				const std::string &kind = it.Token(0);
 				if(kind == "text")
 					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.,
-						it.Value(6) != 0., it.Size() > 7 ? std::optional(it.Token(7)) : std::nullopt, it.Size() > 8});
+						it.Value(6) != 0., it.Size() > 8 ? std::optional(it.Token(8)) : std::nullopt, it.Size() > 9,
+						it.Token(7)});
 				else if(kind == "area")
 					picture.areas.push_back({Place(1), it.Token(5)});
 				else if(kind == "button")

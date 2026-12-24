@@ -53,6 +53,8 @@ struct Picture {
 		std::optional<std::string> list = std::nullopt;
 		// It stands in the chosen row there.
 		bool isChosen = false;
+		// The name of its colour in the data of the game, if it has one.
+		std::optional<std::string> color = std::nullopt;
 
 		bool IsLabel() const;
 	};

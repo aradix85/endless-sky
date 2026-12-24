@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, in dialogs, hails and conversations, in
+- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops and the player info, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -297,15 +297,15 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Player info and ship info
 
-- Up / Down: select ships. Shift extends the selection. Control+Shift+Up/Down move ships
-  in the fleet order. S or Enter: ship info. Control+Down reviews the ships, then the
-  pilot details (net worth, time played, combat rating, licenses...), one per line.
+- Up / Down: select ships. Shift extends the selection, and says how many are chosen.
+  Control+Shift+Up/Down move ships in the fleet order. S or Enter: ship info. The pilot
+  (net worth, time played, combat rating, licenses...) is behind the period.
 - Logbook (L): Up / Down choose a month or a category (Factions, People...). Each page
   is announced with its number of entries and the first entry. Control+Down reads the
   entries one by one.
-- While landed: K (or Shift+P) parks or unparks the selected ships and says which are
-  parked; A parks or unparks all ships; C the ships in this system (both say how many
-  are parked). V saves a sorted order. Parked ships stay behind and do not follow you.
+- While landed: K (or Shift+P) parks or unparks the selected ships, A all ships and C the
+  ships in this system. V saves a sorted order. Parked ships stay behind and do not
+  follow you.
 - Ship info: Left / Right (or P / N): previous / next ship. Each ship is announced with
   its cargo. R rename, Shift+P or K park, Shift+D disown, L logbook, M map, I back to
   player info. Control+Down reviews attributes, installed outfits and cargo.

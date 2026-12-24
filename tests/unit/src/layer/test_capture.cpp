@@ -101,6 +101,17 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	CHECK( capture.Of(OTHER)->texts.empty() );
 }
 
+TEST_CASE( "A text has the name of its colour", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Color color(.5f, .5f, .1f);
+	color.SetTrueName("flagship");
+	{
+		const auto whole = capture.Text("Calico Doubt", Point(), color);
+	}
+	CHECK( capture.Of(PANEL)->texts.front().color == "flagship" );
+}
+
 TEST_CASE( "What is empty is kept where the interface has a place for it", "[layer][capture]" ) {
 	Capture capture;
 	Frame(capture);

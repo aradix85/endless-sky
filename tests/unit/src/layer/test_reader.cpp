@@ -248,10 +248,12 @@ TEST_CASE( "After the values come the buttons, and then nothing", "[layer][reade
 	Shown(reader, settings);
 	CHECK( Last(reader, settings) == "Back to Menu..., B" );
 	CHECK( reader.Value(Read(settings, Words), true).empty() );
-	// That one of them works again is no news.
+	// That one of them changes is only news if nothing else came of a key.
 	Picture other = settings;
-	other.buttons.back().isActive = !other.buttons.back().isActive;
-	CHECK( Answered(reader, settings, other) == "Nothing." );
+	other.buttons.back().isActive = false;
+	CHECK( Shown(reader, other).empty() );
+	CHECK( Answered(reader, other, settings) == "Back to Menu..., B" );
+	CHECK( Answered(reader, settings, settings) == "Nothing." );
 }
 
 TEST_CASE( "A value of the row stays for the next one, also after one that has none", "[layer][reader]" ) {
@@ -782,7 +784,7 @@ TEST_CASE( "Where the player is, with everything that can be done there", "[laye
 	Reader reader;
 	reader.Open("Preferences");
 	Shown(reader, Kept("controls", "opened"));
-	const std::string where = "Preferences. Controls. Keyboard Navigation. Key. Forward thrust, W. Controls, C. "
+	const std::string where = "Preferences. Controls. Keyboard Navigation. Key. Forward thrust, W. "
 		"Settings, S. Plugins, P. Audio, A. Next, N. Previous, R, unavailable. Select Profile, E. Back to Menu..., B";
 	CHECK( reader.Where(Read(Kept("controls", "opened"), Words)) == where );
 }

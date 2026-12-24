@@ -1,70 +1,70 @@
 opened
 	panel BoardingPanel
-		text "Blaster Turret" -306 -168 0.75 1 0
-		text 50,000 -104 -168 0.75 1 0
-		text "2 x 15" -26 -168 0.75 1 0
-		text "Heavy Anti-Missile Turret" -306 -148 0.5 1 0
-		text 37,500 -102 -148 0.5 1 0
-		text 30 -7 -148 0.5 1 0
-		text "Luxury Goods" -306 -128 0.5 1 0
-		text 92,826 -105 -128 0.5 1 0
-		text "81 x 1" -24 -128 0.5 1 0
-		text "Scram Drive" -306 -108 0.5 1 0
-		text 22,500 -104 -108 0.5 1 0
-		text 30 -7 -108 0.5 1 0
-		text "nGVF-DD Fuel Cell" -306 -88 0.25 1 0
-		text 29,500 -104 -88 0.25 1 0
-		text 60 -8 -88 0.25 1 0
-		text Metal -306 -68 0.5 1 0
-		text 6,328 -96 -68 0.5 1 0
-		text "14 x 1" -25 -68 0.5 1 0
-		text "D14-RN Shield Generator" -306 -48 0.5 1 0
-		text 5,000 -96 -48 0.5 1 0
-		text 15 -4 -48 0.5 1 0
-		text Food -306 -28 0.5 1 0
-		text 14,716 -99 -28 0.5 1 0
-		text "52 x 1" -26 -28 0.5 1 0
-		text "X2200 Ion Steering" -306 -8 0.5 1 0
-		text 5,250 -95 -8 0.5 1 0
-		text 20 -8 -8 0.5 1 0
-		text "X2700 Ion Thruster" -306 12 0.5 1 0
-		text 6,500 -96 12 0.5 1 0
-		text 27 -7 12 0.5 1 0
-		text "X1100 Ion Reverse Thruster" -306 32 0.5 1 0
-		text 3,000 -96 32 0.5 1 0
-		text 16 -5 32 0.5 1 0
-		text "LP072a Battery Pack" -306 52 0.5 1 0
-		text 3,500 -95 52 0.5 1 0
-		text 20 -8 52 0.5 1 0
-		text item -320 -197 0.5 1 1
-		text value -96 -197 0.5 1 1
-		text size -18 -197 0.5 1 1
-		text "cargo space free:" -320 67 0.5 1 1
-		text 45 -7 67 0.75 1 1
-		text crew 157 -120 0.5 1 1
-		text attack 218 -120 0.5 1 1
-		text defense 275 -120 0.5 1 1
-		text "your ship:" 50 -100 0.5 1 1
-		text 1 183 -100 0.75 1 1
-		text 1.0 242 -100 0.75 1 1
-		text 2.0 309 -100 0.75 1 1
-		text "enemy ship:" 50 -80 0.5 1 1
-		text 5 181 -80 0.75 1 1
-		text 5.0 240 -80 0.75 1 1
-		text 10.0 304 -80 0.75 1 1
-		text "capture odds (attacking):" 50 -50 0.5 1 1
-		text 0.0% 297 -50 0.75 1 1
-		text "expected casualties:" 50 -30 0.5 1 1
-		text 0.0 309 -30 0.75 1 1
-		text "survival odds (defending):" 50 0 0.5 1 1
-		text 1.9% 300 0 0.75 1 1
-		text "expected casualties:" 50 20 0.5 1 1
-		text 0.9 309 20 0.75 1 1
-		text _Take -251 107 0.75 1 1
-		text _Done -173 107 0.75 1 1
-		text "Attempt _Capture" -96 107 0.25 1 1
-		text _Attack 98 177 0.25 1 1
-		text __Defend 185 177 0.25 1 1
+		text "Blaster Turret" -306 -168 0.75 1 0 bright
+		text 50,000 -104 -168 0.75 1 0 bright
+		text "2 x 15" -26 -168 0.75 1 0 bright
+		text "Heavy Anti-Missile Turret" -306 -148 0.5 1 0 medium
+		text 37,500 -102 -148 0.5 1 0 medium
+		text 30 -7 -148 0.5 1 0 medium
+		text "Heavy Metals" -306 -128 0.5 1 0 medium
+		text 37,280 -103 -128 0.5 1 0 medium
+		text "40 x 1" -27 -128 0.5 1 0 medium
+		text Electronics -306 -108 0.5 1 0 medium
+		text 11,550 -97 -108 0.5 1 0 medium
+		text "14 x 1" -25 -108 0.5 1 0 medium
+		text "Scram Drive" -306 -88 0.5 1 0 medium
+		text 22,500 -104 -88 0.5 1 0 medium
+		text 30 -7 -88 0.5 1 0 medium
+		text "nGVF-DD Fuel Cell" -306 -68 0.25 1 0 dim
+		text 29,500 -104 -68 0.25 1 0 dim
+		text 60 -8 -68 0.25 1 0 dim
+		text "nGVF-BB Fuel Cell" -306 -48 0.5 1 0 medium
+		text 35,250 -102 -48 0.5 1 0 medium
+		text "3 x 30" -28 -48 0.5 1 0 medium
+		text "D14-RN Shield Generator" -306 -28 0.5 1 0 medium
+		text 5,000 -96 -28 0.5 1 0 medium
+		text 15 -4 -28 0.5 1 0 medium
+		text "X2200 Ion Steering" -306 -8 0.5 1 0 medium
+		text 5,250 -95 -8 0.5 1 0 medium
+		text 20 -8 -8 0.5 1 0 medium
+		text "X2700 Ion Thruster" -306 12 0.5 1 0 medium
+		text 6,500 -96 12 0.5 1 0 medium
+		text 27 -7 12 0.5 1 0 medium
+		text "X1100 Ion Reverse Thruster" -306 32 0.5 1 0 medium
+		text 3,000 -96 32 0.5 1 0 medium
+		text 16 -5 32 0.5 1 0 medium
+		text "LP072a Battery Pack" -306 52 0.5 1 0 medium
+		text 3,500 -95 52 0.5 1 0 medium
+		text 20 -8 52 0.5 1 0 medium
+		text item -320 -197 0.5 1 1 medium
+		text value -96 -197 0.5 1 1 medium
+		text size -18 -197 0.5 1 1 medium
+		text "cargo space free:" -320 67 0.5 1 1 medium
+		text 45 -7 67 0.75 1 1 bright
+		text crew 157 -120 0.5 1 1 medium
+		text attack 218 -120 0.5 1 1 medium
+		text defense 275 -120 0.5 1 1 medium
+		text "your ship:" 50 -100 0.5 1 1 medium
+		text 1 183 -100 0.75 1 1 bright
+		text 1.0 242 -100 0.75 1 1 bright
+		text 2.0 309 -100 0.75 1 1 bright
+		text "enemy ship:" 50 -80 0.5 1 1 medium
+		text 4 180 -80 0.75 1 1 bright
+		text 4.0 239 -80 0.75 1 1 bright
+		text 8.0 309 -80 0.75 1 1 bright
+		text "capture odds (attacking):" 50 -50 0.5 1 1 medium
+		text 0.0% 297 -50 0.75 1 1 bright
+		text "expected casualties:" 50 -30 0.5 1 1 medium
+		text 0.0 309 -30 0.75 1 1 bright
+		text "survival odds (defending):" 50 0 0.5 1 1 medium
+		text 6.6% 297 0 0.75 1 1 bright
+		text "expected casualties:" 50 20 0.5 1 1 medium
+		text 0.9 309 20 0.75 1 1 bright
+		text _Take -251 107 0.75 1 1 active
+		text _Done -173 107 0.75 1 1 active
+		text "Attempt _Capture" -96 107 0.25 1 1 inactive
+		text _Attack 98 177 0.25 1 1 inactive
+		text __Defend 185 177 0.25 1 1 inactive
 		area -330 -180 350 240 "panel background"
 		area -330 -170 350 20 faint
 		button _Take t 1 -251 107 32 16 0
@@ -75,11 +75,11 @@ opened
 		sprite ui/installed -326 -170 20 20
 		sprite ui/installed -326 -150 20 20
 		sprite "ui/in cargo" -326 -130 20 20
-		sprite ui/installed -326 -110 20 20
+		sprite "ui/in cargo" -326 -110 20 20
 		sprite ui/installed -326 -90 20 20
-		sprite "ui/in cargo" -326 -70 20 20
-		sprite ui/installed -326 -50 20 20
-		sprite "ui/in cargo" -326 -30 20 20
+		sprite ui/installed -326 -70 20 20
+		sprite "ui/in cargo" -326 -50 20 20
+		sprite ui/installed -326 -30 20 20
 		sprite ui/installed -326 -10 20 20
 		sprite ui/installed -326 10 20 20
 		sprite ui/installed -326 30 20 20
@@ -87,71 +87,71 @@ opened
 		sprite "ui/boarding dialog" -350 -210 700 420
 down
 	panel BoardingPanel
-		text "Blaster Turret" -306 -168 0.5 1 0
-		text 50,000 -104 -168 0.5 1 0
-		text "2 x 15" -26 -168 0.5 1 0
-		text "Heavy Anti-Missile Turret" -306 -148 0.75 1 0
-		text 37,500 -102 -148 0.75 1 0
-		text 30 -7 -148 0.75 1 0
-		text "Luxury Goods" -306 -128 0.5 1 0
-		text 92,826 -105 -128 0.5 1 0
-		text "81 x 1" -24 -128 0.5 1 0
-		text "Scram Drive" -306 -108 0.5 1 0
-		text 22,500 -104 -108 0.5 1 0
-		text 30 -7 -108 0.5 1 0
-		text "nGVF-DD Fuel Cell" -306 -88 0.25 1 0
-		text 29,500 -104 -88 0.25 1 0
-		text 60 -8 -88 0.25 1 0
-		text Metal -306 -68 0.5 1 0
-		text 6,328 -96 -68 0.5 1 0
-		text "14 x 1" -25 -68 0.5 1 0
-		text "D14-RN Shield Generator" -306 -48 0.5 1 0
-		text 5,000 -96 -48 0.5 1 0
-		text 15 -4 -48 0.5 1 0
-		text Food -306 -28 0.5 1 0
-		text 14,716 -99 -28 0.5 1 0
-		text "52 x 1" -26 -28 0.5 1 0
-		text "X2200 Ion Steering" -306 -8 0.5 1 0
-		text 5,250 -95 -8 0.5 1 0
-		text 20 -8 -8 0.5 1 0
-		text "X2700 Ion Thruster" -306 12 0.5 1 0
-		text 6,500 -96 12 0.5 1 0
-		text 27 -7 12 0.5 1 0
-		text "X1100 Ion Reverse Thruster" -306 32 0.5 1 0
-		text 3,000 -96 32 0.5 1 0
-		text 16 -5 32 0.5 1 0
-		text "LP072a Battery Pack" -306 52 0.5 1 0
-		text 3,500 -95 52 0.5 1 0
-		text 20 -8 52 0.5 1 0
-		text item -320 -197 0.5 1 1
-		text value -96 -197 0.5 1 1
-		text size -18 -197 0.5 1 1
-		text "cargo space free:" -320 67 0.5 1 1
-		text 45 -7 67 0.75 1 1
-		text crew 157 -120 0.5 1 1
-		text attack 218 -120 0.5 1 1
-		text defense 275 -120 0.5 1 1
-		text "your ship:" 50 -100 0.5 1 1
-		text 1 183 -100 0.75 1 1
-		text 1.0 242 -100 0.75 1 1
-		text 2.0 309 -100 0.75 1 1
-		text "enemy ship:" 50 -80 0.5 1 1
-		text 5 181 -80 0.75 1 1
-		text 5.0 240 -80 0.75 1 1
-		text 10.0 304 -80 0.75 1 1
-		text "capture odds (attacking):" 50 -50 0.5 1 1
-		text 0.0% 297 -50 0.75 1 1
-		text "expected casualties:" 50 -30 0.5 1 1
-		text 0.0 309 -30 0.75 1 1
-		text "survival odds (defending):" 50 0 0.5 1 1
-		text 1.9% 300 0 0.75 1 1
-		text "expected casualties:" 50 20 0.5 1 1
-		text 0.9 309 20 0.75 1 1
-		text _Take -251 107 0.75 1 1
-		text _Done -173 107 0.75 1 1
-		text "Attempt _Capture" -96 107 0.25 1 1
-		text _Attack 98 177 0.25 1 1
-		text __Defend 185 177 0.25 1 1
+		text "Blaster Turret" -306 -168 0.5 1 0 medium
+		text 50,000 -104 -168 0.5 1 0 medium
+		text "2 x 15" -26 -168 0.5 1 0 medium
+		text "Heavy Anti-Missile Turret" -306 -148 0.75 1 0 bright
+		text 37,500 -102 -148 0.75 1 0 bright
+		text 30 -7 -148 0.75 1 0 bright
+		text "Heavy Metals" -306 -128 0.5 1 0 medium
+		text 37,280 -103 -128 0.5 1 0 medium
+		text "40 x 1" -27 -128 0.5 1 0 medium
+		text Electronics -306 -108 0.5 1 0 medium
+		text 11,550 -97 -108 0.5 1 0 medium
+		text "14 x 1" -25 -108 0.5 1 0 medium
+		text "Scram Drive" -306 -88 0.5 1 0 medium
+		text 22,500 -104 -88 0.5 1 0 medium
+		text 30 -7 -88 0.5 1 0 medium
+		text "nGVF-DD Fuel Cell" -306 -68 0.25 1 0 dim
+		text 29,500 -104 -68 0.25 1 0 dim
+		text 60 -8 -68 0.25 1 0 dim
+		text "nGVF-BB Fuel Cell" -306 -48 0.5 1 0 medium
+		text 35,250 -102 -48 0.5 1 0 medium
+		text "3 x 30" -28 -48 0.5 1 0 medium
+		text "D14-RN Shield Generator" -306 -28 0.5 1 0 medium
+		text 5,000 -96 -28 0.5 1 0 medium
+		text 15 -4 -28 0.5 1 0 medium
+		text "X2200 Ion Steering" -306 -8 0.5 1 0 medium
+		text 5,250 -95 -8 0.5 1 0 medium
+		text 20 -8 -8 0.5 1 0 medium
+		text "X2700 Ion Thruster" -306 12 0.5 1 0 medium
+		text 6,500 -96 12 0.5 1 0 medium
+		text 27 -7 12 0.5 1 0 medium
+		text "X1100 Ion Reverse Thruster" -306 32 0.5 1 0 medium
+		text 3,000 -96 32 0.5 1 0 medium
+		text 16 -5 32 0.5 1 0 medium
+		text "LP072a Battery Pack" -306 52 0.5 1 0 medium
+		text 3,500 -95 52 0.5 1 0 medium
+		text 20 -8 52 0.5 1 0 medium
+		text item -320 -197 0.5 1 1 medium
+		text value -96 -197 0.5 1 1 medium
+		text size -18 -197 0.5 1 1 medium
+		text "cargo space free:" -320 67 0.5 1 1 medium
+		text 45 -7 67 0.75 1 1 bright
+		text crew 157 -120 0.5 1 1 medium
+		text attack 218 -120 0.5 1 1 medium
+		text defense 275 -120 0.5 1 1 medium
+		text "your ship:" 50 -100 0.5 1 1 medium
+		text 1 183 -100 0.75 1 1 bright
+		text 1.0 242 -100 0.75 1 1 bright
+		text 2.0 309 -100 0.75 1 1 bright
+		text "enemy ship:" 50 -80 0.5 1 1 medium
+		text 4 180 -80 0.75 1 1 bright
+		text 4.0 239 -80 0.75 1 1 bright
+		text 8.0 309 -80 0.75 1 1 bright
+		text "capture odds (attacking):" 50 -50 0.5 1 1 medium
+		text 0.0% 297 -50 0.75 1 1 bright
+		text "expected casualties:" 50 -30 0.5 1 1 medium
+		text 0.0 309 -30 0.75 1 1 bright
+		text "survival odds (defending):" 50 0 0.5 1 1 medium
+		text 6.6% 297 0 0.75 1 1 bright
+		text "expected casualties:" 50 20 0.5 1 1 medium
+		text 0.9 309 20 0.75 1 1 bright
+		text _Take -251 107 0.75 1 1 active
+		text _Done -173 107 0.75 1 1 active
+		text "Attempt _Capture" -96 107 0.25 1 1 inactive
+		text _Attack 98 177 0.25 1 1 inactive
+		text __Defend 185 177 0.25 1 1 inactive
 		area -330 -180 350 240 "panel background"
 		area -330 -150 350 20 faint
 		button _Take t 1 -251 107 32 16 0
@@ -162,11 +162,11 @@ down
 		sprite ui/installed -326 -170 20 20
 		sprite ui/installed -326 -150 20 20
 		sprite "ui/in cargo" -326 -130 20 20
-		sprite ui/installed -326 -110 20 20
+		sprite "ui/in cargo" -326 -110 20 20
 		sprite ui/installed -326 -90 20 20
-		sprite "ui/in cargo" -326 -70 20 20
-		sprite ui/installed -326 -50 20 20
-		sprite "ui/in cargo" -326 -30 20 20
+		sprite ui/installed -326 -70 20 20
+		sprite "ui/in cargo" -326 -50 20 20
+		sprite ui/installed -326 -30 20 20
 		sprite ui/installed -326 -10 20 20
 		sprite ui/installed -326 10 20 20
 		sprite ui/installed -326 30 20 20

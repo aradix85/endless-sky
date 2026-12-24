@@ -75,6 +75,8 @@ public:
 private:
 	void AddList(const Table &table, const Wording::Words &words);
 	void AddOthers(const Picture &picture, const Wording::Words &words);
+	// How many rows are chosen, if there are more than this one.
+	void AddAlsoChosen(const Picture &picture, const Wording::Words &words);
 	void AddLoose(const Picture &picture, const std::vector<Picture::Place> &said, const Wording::Words &words);
 	void AddRow(const Table &table, const Wording::Words &words);
 	void AddField(const Picture &picture, const Picture::Area &field, const Wording::Words &words);

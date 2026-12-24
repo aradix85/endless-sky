@@ -34,6 +34,14 @@ color "locked" .1 .1 .1 0.
 # The same behind a chosen answer in a conversation that cannot be given.
 color "unavailable" .1 .1 .1 0.
 
+# Behind the ships of the player that are chosen as well, beside the one where the arrows are.
+color "also chosen" .1 .1 .1 0.
+
+# A ship of the player that is not where the player is, and a fighter or drone.
+color "elsewhere" .25 .25 .25 0.
+color "fighter" .5 .5 .5 0.
+color "fighter elsewhere" .25 .25 .25 0.
+
 # In the corner of a chosen ship of the player that is parked.
 color "parked" .75 .75 .75 0.
 
@@ -116,6 +124,10 @@ message "screen: ShipyardPanel"
 message "screen: OutfitterPanel"
 	text "Outfitter"
 
+# The page that is open says its name.
+message "screen: PlayerInfoPanel"
+	text ""
+
 message "screen: ConversationPanel"
 	text "Conversation"
 
@@ -149,6 +161,9 @@ message "list: pilots"
 message "list: snapshots"
 	text "Saved games"
 
+message "list: fleet"
+	text "Your ships"
+
 message "list: articles"
 	text "Articles"
 
@@ -181,6 +196,24 @@ message "picture: ui/lock"
 
 message "color: parked"
 	text "parked"
+
+message "color: flagship"
+	text "flagship"
+
+message "color: disabled"
+	text "disabled"
+
+message "color: dead"
+	text "destroyed"
+
+message "color: elsewhere"
+	text "not here"
+
+message "color: fighter"
+	text "fighter"
+
+message "color: fighter elsewhere"
+	text "fighter"
 
 # The one beside the list that the player is in.
 message "layer: other list"

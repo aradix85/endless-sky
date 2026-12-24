@@ -30,7 +30,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../MessageLogPanel.h"
 #include "../MissionPanel.h"
 #include "../Panel.h"
-#include "../PlayerInfoPanel.h"
 #include "../ShipInfoDisplay.h"
 #include "../ShipInfoPanel.h"
 
@@ -139,9 +138,6 @@ public:
 		return line;
 	}
 	static int PlunderCount(const BoardingPanel &p) { return static_cast<int>(p.plunder.size()); }
-
-	// Player info panel.
-	static const InfoPanelState &InfoState(const PlayerInfoPanel &p) { return p.panelState; }
 
 	// Ship info panel.
 	static const InfoPanelState &InfoState(const ShipInfoPanel &p) { return p.panelState; }

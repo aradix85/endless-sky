@@ -1,9 +1,9 @@
 opened
 	panel OptionalInputDialogPanel
-		text OK 79 57 0.25 1 0
-		text Cancel -13 57 0.5 1 0
-		text Unset -100 57 0.5 1 0
-		text "Set the jettisoned deprecation value. (Decimal value between 0 and 1.)" -115 -70 0.5 1 0
+		text OK 79 57 0.25 1 0 inactive
+		text Cancel -13 57 0.5 1 0 medium
+		text Unset -100 57 0.5 1 0 medium
+		text "Set the jettisoned deprecation value. (Decimal value between 0 and 1.)" -115 -70 0.5 1 0 medium
 		area -115 10 230 20 faint
 		area -108.5 12 1 16 medium
 		button OK " " 0 79 57 0 0 1
@@ -16,10 +16,10 @@ opened
 		sprite "ui/wide button" -135 40 110 50
 down
 	panel OptionalInputDialogPanel
-		text OK 79 57 0.25 1 0
-		text Cancel -13 57 0.5 1 0
-		text Unset -100 57 0.5 1 0
-		text "Set the jettisoned deprecation value. (Decimal value between 0 and 1.)" -115 -70 0.5 1 0
+		text OK 79 57 0.25 1 0 inactive
+		text Cancel -13 57 0.5 1 0 medium
+		text Unset -100 57 0.5 1 0 medium
+		text "Set the jettisoned deprecation value. (Decimal value between 0 and 1.)" -115 -70 0.5 1 0 medium
 		area -115 10 230 20 faint
 		area -108.5 12 1 16 medium
 		button OK " " 0 79 57 0 0 1

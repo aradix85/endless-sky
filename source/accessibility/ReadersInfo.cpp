@@ -13,8 +13,8 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Readers for the player and ship information screens, the logbook, the
-// message log and boarding.
+// Readers for the ship information screen, the logbook, the message log and
+// boarding.
 
 #include "AccessReaders.h"
 
@@ -23,7 +23,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessFormat.h"
 #include "AccessInspector.h"
 
-#include "../Account.h"
 #include "../CaptureOdds.h"
 #include "../CargoHold.h"
 #include "../Government.h"
@@ -38,10 +37,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../System.h"
 
 #include <algorithm>
-#include <cmath>
-#include <limits>
-#include <map>
-#include <set>
 
 using namespace std;
 
@@ -63,150 +58,6 @@ namespace {
 			text += ", in " + ship.GetSystem()->DisplayName();
 		return text;
 	}
-
-
-
-	class PlayerInfoReader : public AccessReader {
-	public:
-		PlayerInfoReader(Panel &panel) : AccessReader(panel), info(static_cast<PlayerInfoPanel &>(panel)) {}
-
-		string Title() override { return "Player information"; }
-
-		void OnOpen() override
-		{
-			PlayerInfo &player = Player();
-			string text = "Player information. " + player.FirstName() + " " + player.LastName() + ". "
-				+ AccessFormat::Credits(player.Accounts().Credits()) + ", net worth "
-				+ AccessFormat::Credits(player.Accounts().NetWorth()) + ". "
-				+ AccessFormat::Plural(static_cast<int64_t>(AccessInspector::InfoState(info).Ships().size()), "ship")
-				+ ". " + Selected() + " Press S or Enter for ship details, F2 for keys.";
-			Say(text);
-		}
-
-		string Summary() override
-		{
-			return Selected();
-		}
-
-		vector<string> Keys() override
-		{
-			return {"Up and Down arrows select a ship; Shift extends the selection",
-				"Control Shift Up and Down move the selected ships in the fleet order",
-				"While landed: K or Shift P parks or unparks the selected ships, A parks or unparks all ships, "
-					"C parks or unparks the ships in this system",
-				"V saves a sorted order as the fleet order",
-				"S or Enter open the ship information screen", "L logbook, M missions",
-				"Digits select a group of ships", "Page Up, Page Down, Home and End scroll",
-				"I, D or Escape close", "Control plus Down arrow reviews all the information on the screen"};
-		}
-
-		void PostKey(int32_t key, uint16_t mod) override
-		{
-			if(mod & (KMOD_CTRL | KMOD_GUI | KMOD_ALT))
-			{
-				if(key == SDLK_UP || key == SDLK_DOWN)
-					Say(Selected());
-				return;
-			}
-			bool shift = mod & KMOD_SHIFT;
-			const InfoPanelState &state = AccessInspector::InfoState(info);
-			if(key == SDLK_UP || key == SDLK_DOWN)
-				Say(Selected());
-			else if(key == 'k' || key == 'a' || key == 'c' || (key == 'p' && shift))
-			{
-				if(!state.CanEdit())
-					Say("Ships can be parked only while landed.");
-				else
-					Later(1, [this, key]() { Say(ParkResult(key)); });
-			}
-			else if(key == 'v' && state.CanEdit())
-				Say("Fleet order saved.");
-		}
-
-		void BuildReview(vector<ReviewGroup> &groups) override
-		{
-			ReviewGroup ships{"Ships", {}};
-			for(const shared_ptr<Ship> &ship : AccessInspector::InfoState(info).Ships())
-				ships.items.emplace_back(ShipSummary(*ship));
-			groups.push_back(std::move(ships));
-			// The screen draws the pilot column beside the fleet table, so its
-			// lines mix both. Keep only the pilot column, left of the table.
-			const vector<Picture::Text> raw = AccessText::Drawn(panel).texts;
-			double tableLeft = numeric_limits<double>::max();
-			for(const Picture::Text &item : raw)
-				if(item.text == "ship")
-					tableLeft = min(tableLeft, item.x);
-			map<long, vector<const Picture::Text *>> rows;
-			for(const Picture::Text &item : raw)
-				if(item.x < tableLeft - 5.)
-					rows[lround(item.y)].push_back(&item);
-			ReviewGroup pilot{"Pilot", {}};
-			set<string> seen;
-			for(auto &[y, items] : rows)
-			{
-				sort(items.begin(), items.end(), [](const auto *a, const auto *b) { return a->x < b->x; });
-				string line;
-				for(const Picture::Text *item : items)
-				{
-					if(line.empty())
-						line = item->text;
-					else
-						line += (line.back() == ':' ? " " : ", ") + item->text;
-				}
-				if(line.find("Player Info") != string::npos || line == "Ship Info" || !seen.insert(line).second)
-					continue;
-				pilot.items.emplace_back(line);
-			}
-			if(!pilot.items.empty())
-				groups.push_back(std::move(pilot));
-		}
-
-	private:
-		string ParkResult(int32_t key)
-		{
-			const InfoPanelState &state = AccessInspector::InfoState(info);
-			const vector<shared_ptr<Ship>> &ships = state.Ships();
-			if(key == 'k' || key == 'p')
-			{
-				vector<string> parked;
-				vector<string> active;
-				for(int index : state.AllSelected())
-				{
-					if(index < 0 || index >= static_cast<int>(ships.size()))
-						continue;
-					const Ship &ship = *ships[static_cast<size_t>(index)];
-					(ship.IsParked() ? parked : active).push_back(ship.GivenName());
-				}
-				string text;
-				if(!parked.empty())
-					text += "Parked: " + AccessFormat::List(parked) + ". ";
-				if(!active.empty())
-					text += "Active: " + AccessFormat::List(active) + ".";
-				return text.empty() ? string("No ship selected.") : text;
-			}
-			int parked = 0;
-			for(const shared_ptr<Ship> &ship : ships)
-				parked += ship->IsParked();
-			return to_string(parked) + " of " + to_string(ships.size()) + " ships parked. Parked ships stay "
-				"here and do not follow you.";
-		}
-
-		string Selected()
-		{
-			const InfoPanelState &state = AccessInspector::InfoState(info);
-			int index = state.SelectedIndex();
-			if(index < 0 || index >= static_cast<int>(state.Ships().size()))
-				return "No ship selected.";
-			string text = ShipSummary(*state.Ships()[static_cast<size_t>(index)]) + ". Ship "
-				+ to_string(index + 1) + " of " + to_string(state.Ships().size());
-			if(state.AllSelected().size() > 1)
-				text += ". " + to_string(state.AllSelected().size()) + " ships selected";
-			return text + ".";
-		}
-
-	private:
-		PlayerInfoPanel &info;
-	};
 
 
 
@@ -778,8 +629,6 @@ namespace {
 
 unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const string &id)
 {
-	if(id == "PlayerInfoPanel")
-		return make_unique<PlayerInfoReader>(panel);
 	if(id == "ShipInfoPanel")
 		return make_unique<ShipInfoReader>(panel);
 	if(id == "MessageLogPanel")

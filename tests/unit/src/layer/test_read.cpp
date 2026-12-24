@@ -145,6 +145,16 @@ Picture Mine()
 	return picture;
 }
 
+// Where this value stands on a screen, or the row if it is empty.
+std::vector<double> Place(const std::string &screen, const std::string &moment, const std::string &value)
+{
+	const Read read(Kept(screen, moment), Words);
+	const auto it = std::ranges::find(read.values, value, &Read::Value::text);
+	REQUIRE( (value.empty() || it != read.values.end()) );
+	const Picture::Place place = value.empty() ? read.place : it->place;
+	return {place.x, place.y, place.width, place.height};
+}
+
 // What the main menu and the saved games tell of the pilot.
 std::vector<std::string> Pilot()
 {
@@ -236,11 +246,26 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 }
 
 TEST_CASE( "A list that has nothing chosen as it opens has after the first arrow", "[layer][read]" ) {
-	const std::string ship = "Calico Doubt, Star Barge, Rutilicus, shields 100%, hull 100%, fuel 300, crew 1";
-	CHECK( Chosen("player information", "down") == ship );
+	const std::string ship = "Calico Doubt, flagship, Star Barge, Rutilicus, shields 100%, hull 100%, fuel 300, crew 1";
+	CHECK( Chosen("player information", "opened") == "Your ships / nothing chosen" );
+	CHECK( Chosen("player information", "down") == "Your ships / " + ship );
 	CHECK( Chosen("map of ships", "down") == "Shuttle, 338,000 credits, 500 shields / 600 hull, 1 ship parked" );
 	const std::string outfit = "Energy Blaster, 16,000 credits, 5 tons of weapon space, 2 units in storage";
 	CHECK( Chosen("map of outfits", "down") == outfit );
+}
+
+TEST_CASE( "Of several chosen ships the one with the keys is read, and how many there are", "[layer][read]" ) {
+	Picture fleet = Kept("player information", "down");
+	const auto row = std::ranges::find(fleet.areas, "dimmer", &Picture::Area::color);
+	REQUIRE( row != fleet.areas.end() );
+	Picture::Area other = *row;
+	other.y += 20.;
+	other.color = "also chosen";
+	// The one over it is drawn first.
+	fleet.areas.insert(fleet.areas.begin(), other);
+	const Read read(fleet, Words);
+	CHECK( read.thing == "Calico Doubt, flagship, 2 chosen" );
+	CHECK( read.columns.front() == "ship" );
 }
 
 TEST_CASE( "A key that is a sign gets its name, and a colour behind it its meaning", "[layer][read]" ) {
@@ -370,7 +395,8 @@ TEST_CASE( "A button is said with its key, and that it does nothing now", "[laye
 	const std::vector<std::string> pilots = {"New Pilot, N", "Delete, D", "Open Saves, O", "Add Snapshot, A",
 		"Remove, Shift R, unavailable", "Back to Menu, B", "Load Game, L"};
 	CHECK( Said(Read(Kept("load and save", "opened"), Words).buttons) == pilots );
-	const std::vector<std::string> settings = {"Controls, C", "Settings, S", "Plugins, P", "Audio, A", "Next, N",
+	// But for that of the page that is open.
+	const std::vector<std::string> settings = {"Controls, C", "Plugins, P", "Audio, A", "Next, N",
 		"Previous, R, unavailable", "Back to Menu..., B"};
 	CHECK( Said(Read(Kept("settings", "opened"), Words).buttons) == settings );
 }
@@ -398,20 +424,13 @@ TEST_CASE( "The values are those of the row, and then what no other key says", "
 }
 
 TEST_CASE( "A row and a value have the place where they begin, or that of the picture", "[layer][read]" ) {
-	const auto Place = [](const std::string &screen, const std::string &moment, const std::string &value) {
-		const Read read(Kept(screen, moment), Words);
-		const auto it = std::ranges::find(read.values, value, &Read::Value::text);
-		REQUIRE( (value.empty() || it != read.values.end()) );
-		const Picture::Place place = value.empty() ? read.place : it->place;
-		return std::vector<double>{place.x, place.y, place.width, place.height};
-	};
 	using Place4 = std::vector<double>;
 	const Picture settings = Kept("settings", "opened");
 	const auto name = std::ranges::find(settings.texts, "Main zoom factor", &Picture::Text::text);
 	CHECK( Place("settings", "opened", "") == Place4{name->x, name->y, 0., 0.} );
-	// Under a heading the value begins there.
-	const std::string threat = "piracy threat: 0%. cargo: minimal, (+0.0)";
-	CHECK( Place("player information", "opened", threat) == Place4{-490., -95., 0., 0.} );
+	// A heading with a value of its own is one, and so is what stands under it.
+	CHECK( Place("player information", "opened", "piracy threat: 0%") == Place4{-490., -95., 0., 0.} );
+	CHECK( Place("player information", "opened", "rank: 0 - harmless") == Place4{-490., -165., 0., 0.} );
 	const Picture plugins = Kept("plugins", "opened");
 	const auto box = std::ranges::find(plugins.sprites, "ui/checked", &Picture::Sprite::name);
 	CHECK( Place("plugins", "opened", "on") == Place4{box->x, box->y, box->width, box->height} );

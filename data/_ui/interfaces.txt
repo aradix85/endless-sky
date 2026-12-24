@@ -2430,26 +2430,26 @@ interface "info panel"
 		dimensions 250 30
 	sprite "ui/ship tab"
 		center 0 -310
-	label "Ship Info"
+	button s "Ship Info"
 		center -300 -305
 		color "bright"
-	label "Player _Info"
-		center -420 -305
-	button i
+	button i "Player _Info"
 		center -420 -305
 		dimensions 120 30
+		color "medium"
+		hover "bright"
 	
 	visible if "player tab"
 	sprite "ui/player tab"
 		center 0 -310
-	label "_Ship Info"
-		center -300 -305
-	label "Player Info"
-		center -420 -305
-		color "bright"
-	button s
+	button s "_Ship Info"
 		center -300 -305
 		dimensions 120 30
+		color "medium"
+		hover "bright"
+	button i "Player Info"
+		center -420 -305
+		color "bright"
 	
 	visible
 	button d "_Done"

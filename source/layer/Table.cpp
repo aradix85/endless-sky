@@ -67,14 +67,15 @@ namespace {
 	}
 
 	// The chosen row of a list has an area behind it. What lies behind a whole list is larger, and what only marks a
-	// value does not begin where its row does.
+	// value does not begin where its row does. Where more are chosen the keys are on one of them, and the others have a
+	// colour of their own.
 	const Picture::Area *Chosen(const Picture &picture)
 	{
 		const Picture::List *list = picture.ChosenList();
 		const Picture::Area *found = nullptr;
 		for(const Picture::Area &area : picture.areas)
 		{
-			if(list && !list->Holds(area.x, area.MiddleY()))
+			if((list && !list->Holds(area.x, area.MiddleY())) || area.color == "also chosen")
 				continue;
 			const auto rows = RowsAt(picture, area);
 			if(!rows.empty() && !area.IsLine() && area.SpansX(rows.front().front().x)
@@ -88,7 +89,9 @@ namespace {
 	{
 		if(chosen)
 			return LineOver(picture, *chosen);
-		const auto first = ranges::find_if(picture.areas, &Picture::Area::IsLine);
+		const Picture::List *list = picture.ChosenList();
+		const auto first = ranges::find_if(picture.areas, [list](const Picture::Area &area) {
+			return area.IsLine() && (!list || list->Holds(area.x, area.y)); });
 		return first == picture.areas.end() ? nullptr : &*first;
 	}
 

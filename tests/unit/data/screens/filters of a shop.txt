@@ -1,13 +1,13 @@
 opened
 	panel ListDialogPanel
-		text Toggle 67 57 0.75 1 0
-		text Done -8 57 0.5 1 0
-		text Show: -115 -70 0.75 1 0
-		text "for sale" -95 -38 0.75 1 0
-		text installed -95 -18 0.5 1 0
-		text "in cargo" -95 2 0.5 1 0
-		text "in storage" -95 22 0.5 1 0
-		text "too expensive" -95 42 0.5 0 0
+		text Toggle 67 57 0.75 1 0 bright
+		text Done -8 57 0.5 1 0 medium
+		text Show: -115 -70 0.75 1 0 bright
+		text "for sale" -95 -38 0.75 1 0 bright
+		text installed -95 -18 0.5 1 0 medium
+		text "in cargo" -95 2 0.5 1 0 medium
+		text "in storage" -95 22 0.5 1 0 medium
+		text "too expensive" -95 42 0.5 0 0 medium
 		area -115 -50.5 230 1 bright
 		area -114.5 -40 223 20 faint
 		button Toggle " " 1 67 57 0 0 1
@@ -23,14 +23,14 @@ opened
 		sprite ui/checked -115 40 20 20
 down
 	panel ListDialogPanel
-		text Toggle 67 57 0.75 1 0
-		text Done -8 57 0.5 1 0
-		text Show: -115 -70 0.75 1 0
-		text "for sale" -95 -38 0.5 1 0
-		text installed -95 -18 0.75 1 0
-		text "in cargo" -95 2 0.5 1 0
-		text "in storage" -95 22 0.5 1 0
-		text "too expensive" -95 42 0.5 0 0
+		text Toggle 67 57 0.75 1 0 bright
+		text Done -8 57 0.5 1 0 medium
+		text Show: -115 -70 0.75 1 0 bright
+		text "for sale" -95 -38 0.5 1 0 medium
+		text installed -95 -18 0.75 1 0 bright
+		text "in cargo" -95 2 0.5 1 0 medium
+		text "in storage" -95 22 0.5 1 0 medium
+		text "too expensive" -95 42 0.5 0 0 medium
 		area -115 -50.5 230 1 bright
 		area -114.5 -20 223 20 faint
 		button Toggle " " 1 67 57 0 0 1

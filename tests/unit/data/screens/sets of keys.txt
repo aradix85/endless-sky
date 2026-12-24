@@ -1,12 +1,12 @@
 opened
 	panel ListDialogPanel
-		text Load 74 57 0.75 1 0
-		text Cancel -13 57 0.5 1 0
-		text Delete -103 57 0.25 1 0
-		text "Select a saved controls profile:" -115 -70 0.75 1 0
-		text "Default: Classic (Arrow Keys)" -115 -38 0.5 1 0
-		text "Default: Modern (WASD)" -115 -18 0.5 1 0
-		text "Default: Screen reader (WASD)" -115 2 0.75 1 0
+		text Load 74 57 0.75 1 0 bright
+		text Cancel -13 57 0.5 1 0 medium
+		text Delete -103 57 0.25 1 0 inactive
+		text "Select a saved controls profile:" -115 -70 0.75 1 0 bright
+		text "Default: Classic (Arrow Keys)" -115 -38 0.5 1 0 medium
+		text "Default: Modern (WASD)" -115 -18 0.5 1 0 medium
+		text "Default: Screen reader (WASD)" -115 2 0.75 1 0 bright
 		area -115 -50.5 230 1 bright
 		area -114.5 0 223 20 faint
 		button Load " " 1 74 57 0 0 1
@@ -19,13 +19,13 @@ opened
 		sprite "ui/wide button" -135 40 110 50
 down
 	panel ListDialogPanel
-		text Load 74 57 0.75 1 0
-		text Cancel -13 57 0.5 1 0
-		text Delete -103 57 0.25 1 0
-		text "Select a saved controls profile:" -115 -70 0.75 1 0
-		text "Default: Classic (Arrow Keys)" -115 -38 0.75 1 0
-		text "Default: Modern (WASD)" -115 -18 0.5 1 0
-		text "Default: Screen reader (WASD)" -115 2 0.5 1 0
+		text Load 74 57 0.75 1 0 bright
+		text Cancel -13 57 0.5 1 0 medium
+		text Delete -103 57 0.25 1 0 inactive
+		text "Select a saved controls profile:" -115 -70 0.75 1 0 bright
+		text "Default: Classic (Arrow Keys)" -115 -38 0.75 1 0 bright
+		text "Default: Modern (WASD)" -115 -18 0.5 1 0 medium
+		text "Default: Screen reader (WASD)" -115 2 0.5 1 0 medium
 		area -115 -50.5 230 1 bright
 		area -114.5 -40 223 20 faint
 		button Load " " 1 74 57 0 0 1
