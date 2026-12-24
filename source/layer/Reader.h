@@ -77,8 +77,8 @@ private:
 	std::string Paragraph(const Read &now);
 	// What there is to say of it that was not said yet.
 	std::string News(const Read &now, const State &state);
-	// The name of the screen when it comes on top, and its page and title if they are new.
-	std::string Heading(const State &state) const;
+	// The name of the screen when it comes on top, and its page and title if they are new, with how many rows there are.
+	std::string Heading(const State &state, const std::string &count) const;
 	// What is new in the text that the screen is about: all of it when the player comes there. Then the values go on
 	// from its first paragraph.
 	std::string About(const Read &now);

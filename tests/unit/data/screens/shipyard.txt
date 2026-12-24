@@ -2,10 +2,13 @@ opened
 	panel ShipyardPanel
 		text Shuttle -809 -502 0.75 1 0 articles
 		text Transport -880 -540 0.75 1 0 articles
+		text 1 -792 -540 0.5 1 0 articles
 		text "Star Barge" -818 -174 0.75 1 0 articles
 		text "Light Freighter" -880 -212 0.75 1 0 articles
+		text 1 -755 -212 0.5 1 0 articles
 		text Sparrow -811 154 0.75 1 0 articles
 		text Interceptor -880 116 0.75 1 0 articles
+		text 1 -784 116 0.5 1 0 articles
 		text "Your Ships:" 746 -540 0.75 1 0 ships
 		text "Calico Doubt" 738 -406 0.75 1 0 ships chosen
 		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5 1 0 ships
@@ -139,10 +142,13 @@ down
 	panel ShipyardPanel
 		text Shuttle -809 -502 0.75 1 0 articles chosen
 		text Transport -880 -540 0.75 1 0 articles
+		text 1 -792 -540 0.5 1 0 articles
 		text "Star Barge" -818 -174 0.75 1 0 articles
 		text "Light Freighter" -880 -212 0.75 1 0 articles
+		text 1 -755 -212 0.5 1 0 articles
 		text Sparrow -811 154 0.75 1 0 articles
 		text Interceptor -880 116 0.75 1 0 articles
+		text 1 -784 116 0.5 1 0 articles
 		text "Your Ships:" 746 -540 0.75 1 0 ships
 		text "Calico Doubt" 738 -406 0.75 1 0 ships chosen
 		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5 1 0 ships

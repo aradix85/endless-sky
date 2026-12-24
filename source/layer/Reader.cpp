@@ -165,7 +165,8 @@ string Reader::Where(const Read &now)
 	asideAt.reset();
 	const string chosen = Now(now).chosen;
 	// Without a name it is known by what it asks.
-	vector<string> parts = {name.empty() ? Wording::Sentences(Texts(now.values, IsAbout)) : name, now.page, now.title};
+	vector<string> parts = {name.empty() ? Wording::Sentences(Texts(now.values, IsAbout)) : name, now.page,
+		Wording::Together({now.title, now.count})};
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(chosen);
 	parts.insert(parts.end(), now.uses.begin(), now.uses.end());
@@ -310,14 +311,14 @@ string Reader::News(const Read &now, const State &state)
 	if(isNew || state.button != said.button)
 		parts.push_back(state.button);
 	parts.push_back(Beside(now, isOther, isSamePage));
-	const string opening = Wording::Sentences({Heading(state), about});
+	const string opening = Wording::Sentences({Heading(state, now.count), about});
 	const string rest = Wording::Sentences(parts);
 	return about.empty() || rest.empty() ? Wording::Sentences({opening, rest}) : opening + '\n' + rest;
 }
 
 
 
-string Reader::Heading(const State &state) const
+string Reader::Heading(const State &state, const string &count) const
 {
 	vector<string> parts;
 	if(isNew)
@@ -325,7 +326,7 @@ string Reader::Heading(const State &state) const
 	if(isNew || state.page != said.page)
 		parts.push_back(state.page);
 	if(isNew || state.title != said.title)
-		parts.push_back(state.title);
+		parts.push_back(Wording::Together({state.title, count}));
 	return Wording::Sentences(parts);
 }
 

@@ -34,17 +34,16 @@ namespace {
 		return tiles;
 	}
 
-	// What stands over the tiles in which this one is: the kind that they are of. It stands beside none of them.
-	string KindOf(const Picture &picture, const Picture::List &list, const Picture::Place &chosen)
+	// What stands over the tiles in which this one is: the kind that they are of, and how many there are. It stands
+	// beside none of them.
+	vector<Picture::Text> Over(const Picture &picture, const Picture::List &list, const Picture::Place &chosen)
 	{
-		const Picture::Text *found = nullptr;
-		for(const Picture::Text &text : picture.texts)
-			if(text.list == list.name && list.Holds(text.x, text.y) && text.y < chosen.y && (!found || text.y > found->y)
-					&& ranges::none_of(picture.sprites, [&text, &list, &chosen](const Picture::Sprite &tile) {
-						return tile.list == list.name && tile.width == chosen.width && tile.height == chosen.height
-							&& tile.SpansY(text.y); }))
-				found = &text;
-		return found ? Wording::Plain(found->text) : string();
+		const auto rows = picture.RowsOf([&picture, &list, &chosen](const Picture::Text &text) {
+			return text.list == list.name && list.Holds(text.x, text.y) && text.y < chosen.y
+				&& ranges::none_of(picture.sprites, [&text, &list, &chosen](const Picture::Sprite &tile) {
+					return tile.list == list.name && tile.width == chosen.width && tile.height == chosen.height
+						&& tile.SpansY(text.y); }); });
+		return rows.empty() ? vector<Picture::Text>() : rows.back();
 	}
 
 	// What the pictures and colours in this place mean.
@@ -96,7 +95,7 @@ Tiles::Tiles(const Picture &picture, const Wording::Words &words)
 		for(Picture::Text &text : list.texts)
 			if(tile.SpansY(text.y))
 			{
-				kind = KindOf(picture, *from, tile);
+				over = Over(picture, *from, tile);
 				// A long one begins before its tile.
 				text.x = max(text.x, tile.x);
 			}

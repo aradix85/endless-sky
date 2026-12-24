@@ -243,6 +243,7 @@ private:
 	void MainRight();
 	void MainUp();
 	void MainDown();
+	void MainCategory(bool isNext);
 	void CategoryAdvance(const std::string &category);
 	std::vector<Zone>::const_iterator Selected() const;
 	// Check if the given point is within the button zone, and if so return the

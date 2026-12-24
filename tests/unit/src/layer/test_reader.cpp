@@ -297,7 +297,7 @@ TEST_CASE( "A value stays from one article to the next, and over to her own ship
 	reader.Open("Shipyard");
 	CHECK( Shown(reader, Kept("shipyard", "opened")) == "Shipyard. Articles. nothing chosen" );
 	reader.Move();
-	CHECK( Shown(reader, shuttle) == "Transport. Shuttle" );
+	CHECK( Shown(reader, shuttle) == "Transport, 1. Shuttle" );
 	const Read now(shuttle, Words);
 	while(reader.Value(now, true) != "cost: 338,000") {}
 	reader.Move();
@@ -306,9 +306,20 @@ TEST_CASE( "A value stays from one article to the next, and over to her own ship
 	Picture other = shuttle;
 	std::ranges::find(other.texts, "Shuttle", &Picture::Text::text)->text = "Skiff";
 	reader.Move();
-	CHECK( Shown(reader, shuttle) == "Transport. Shuttle, cost: 338,000" );
+	CHECK( Shown(reader, shuttle) == "Transport, 1. Shuttle, cost: 338,000" );
 	reader.Move();
 	CHECK( Shown(reader, other) == "Skiff, cost: 338,000" );
+}
+
+TEST_CASE( "How many articles a kind has is said with its name, and not when only that changes", "[layer][reader]" ) {
+	const Picture guns = Kept("outfitter", "down");
+	Reader reader;
+	reader.Open("Outfitter");
+	CHECK( Shown(reader, guns) == "Outfitter. Guns, 1. Energy Blaster, in storage: 2" );
+	CHECK( reader.Where(Read(guns, Words)).starts_with("Outfitter. Guns, 1. Energy Blaster") );
+	Picture fewer = guns;
+	std::ranges::find(fewer.texts, "1", &Picture::Text::text)->text = "0";
+	CHECK( Shown(reader, fewer).empty() );
 }
 
 TEST_CASE( "What was found while another screen lay over it is another article", "[layer][reader]" ) {
@@ -319,7 +330,7 @@ TEST_CASE( "What was found while another screen lay over it is another article",
 	for(const auto &[before, after] : {std::pair("Shuttle", "Skiff"), std::pair("338,000", "9,000")})
 		std::ranges::find(found.texts, before, &Picture::Text::text)->text = after;
 	reader.Open("Shipyard");
-	CHECK( Shown(reader, found) == "Shipyard. Transport. Skiff" );
+	CHECK( Shown(reader, found) == "Shipyard. Transport, 1. Skiff" );
 }
 
 TEST_CASE( "What a key changes at her ship is said also while the articles have the keys", "[layer][reader]" ) {

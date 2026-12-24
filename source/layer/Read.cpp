@@ -161,8 +161,12 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	const Picture &main = tiles.list;
 	const Table table(main, words);
 	AddList(table, words);
-	if(!tiles.kind.empty())
-		title = tiles.kind;
+	if(!tiles.over.empty())
+	{
+		title = Wording::Plain(tiles.over.front().text);
+		if(tiles.over.size() > 1)
+			count = tiles.over.back().text;
+	}
 	AddOthers(picture, words);
 	if(table.chosen)
 		values = Row(table, words);

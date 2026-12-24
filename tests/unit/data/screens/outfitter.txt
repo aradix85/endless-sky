@@ -3,10 +3,12 @@ opened
 		text "Energy Blaster" -853 -502 0.5 1 0 articles
 		text "in storage: 2" -813 -353 0.75 1 0 articles
 		text Guns -880 -539 0.75 1 0 articles
+		text 1 -832 -539 0.5 1 0 articles
 		text Javelin -829 -241 0.5 1 0 articles
 		text "Meteor Missile" -644 -241 0.5 1 0 articles
 		text "Heavy Rocket" -430 -241 0.5 1 0 articles
 		text Ammunition -880 -278 0.75 1 0 articles
+		text 3 -776 -278 0.5 1 0 articles
 		text Hyperdrive -841 21 0.80000001 1 0 articles
 		text "installed: 1" -876 155 0.75 1 0 articles
 		text "D14-RN Shield Generator" -674 21 0.80000001 1 0 articles
@@ -14,6 +16,7 @@ opened
 		text "Cooling Ducts" -431 21 0.5 1 0 articles
 		text "Cargo Scanner" -222 21 0.5 1 0 articles
 		text Systems -880 -17 0.75 1 0 articles
+		text 4 -803 -17 0.5 1 0 articles
 		text "nGVF-AA Fuel Cell" -865 282 0.5 1 0 articles
 		text "nGVF-BB Fuel Cell" -654 282 0.80000001 1 0 articles
 		text "installed: 1" -666 416 0.75 1 0 articles
@@ -21,6 +24,7 @@ opened
 		text "installed: 1" -456 416 0.75 1 0 articles
 		text "LP072a Battery Pack" -241 282 0.5 1 0 articles
 		text Power -880 244 0.75 1 0 articles
+		text 4 -819 244 0.5 1 0 articles
 		text "X1200 Ion Steering" -865 543 0.80000001 1 0 articles
 		text "installed: 1" -876 677 0.75 1 0 articles
 		text "X1700 Ion Thruster" -656 543 0.80000001 1 0 articles
@@ -28,8 +32,11 @@ opened
 		text "X2200 Ion Steering" -447 543 0.5 1 0 articles
 		text "X2700 Ion Thruster" -237 543 0.5 1 0 articles
 		text Engines -880 505 0.75 1 0 articles
+		text 4 -810 505 0.5 1 0 articles
 		text Special -880 766 0.75 1 0 articles
+		text 1 -813 766 0.5 1 0 articles
 		text Licenses -880 1027 0.75 1 0 articles
+		text 3 -803 1027 0.5 1 0 articles
 		text "Your Ships:" 746 -540 0.75 1 0 ships
 		text "Calico Doubt" 738 -406 0.75 1 0 ships chosen
 		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5 1 0 ships
@@ -205,10 +212,12 @@ down
 		text "Energy Blaster" -853 -502 0.80000001 1 0 articles chosen
 		text "in storage: 2" -813 -353 0.75 1 0 articles chosen
 		text Guns -880 -539 0.75 1 0 articles
+		text 1 -832 -539 0.5 1 0 articles
 		text Javelin -829 -241 0.5 1 0 articles
 		text "Meteor Missile" -644 -241 0.5 1 0 articles
 		text "Heavy Rocket" -430 -241 0.5 1 0 articles
 		text Ammunition -880 -278 0.75 1 0 articles
+		text 3 -776 -278 0.5 1 0 articles
 		text Hyperdrive -841 21 0.80000001 1 0 articles
 		text "installed: 1" -876 155 0.75 1 0 articles
 		text "D14-RN Shield Generator" -674 21 0.80000001 1 0 articles
@@ -216,6 +225,7 @@ down
 		text "Cooling Ducts" -431 21 0.5 1 0 articles
 		text "Cargo Scanner" -222 21 0.5 1 0 articles
 		text Systems -880 -17 0.75 1 0 articles
+		text 4 -803 -17 0.5 1 0 articles
 		text "nGVF-AA Fuel Cell" -865 282 0.5 1 0 articles
 		text "nGVF-BB Fuel Cell" -654 282 0.80000001 1 0 articles
 		text "installed: 1" -666 416 0.75 1 0 articles
@@ -223,6 +233,7 @@ down
 		text "installed: 1" -456 416 0.75 1 0 articles
 		text "LP072a Battery Pack" -241 282 0.5 1 0 articles
 		text Power -880 244 0.75 1 0 articles
+		text 4 -819 244 0.5 1 0 articles
 		text "X1200 Ion Steering" -865 543 0.80000001 1 0 articles
 		text "installed: 1" -876 677 0.75 1 0 articles
 		text "X1700 Ion Thruster" -656 543 0.80000001 1 0 articles
@@ -230,8 +241,11 @@ down
 		text "X2200 Ion Steering" -447 543 0.5 1 0 articles
 		text "X2700 Ion Thruster" -237 543 0.5 1 0 articles
 		text Engines -880 505 0.75 1 0 articles
+		text 4 -810 505 0.5 1 0 articles
 		text Special -880 766 0.75 1 0 articles
+		text 1 -813 766 0.5 1 0 articles
 		text Licenses -880 1027 0.75 1 0 articles
+		text 3 -803 1027 0.5 1 0 articles
 		text "Your Ships:" 746 -540 0.75 1 0 ships
 		text "Calico Doubt" 738 -406 0.75 1 0 ships chosen
 		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5 1 0 ships

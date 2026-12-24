@@ -647,6 +647,7 @@ TEST_CASE( "In a shop the chosen tile is the row, and its kind the title", "[lay
 	const Read shuttle(Kept("shipyard", "down"), Words);
 	CHECK( shuttle.isList );
 	CHECK( shuttle.title == "Transport" );
+	CHECK( shuttle.count == "1" );
 	CHECK( shuttle.row == "Shuttle" );
 	CHECK( shuttle.others == Texts{"another list: Your ships, Calico Doubt"} );
 	const Read blaster(Kept("outfitter", "down"), Words);

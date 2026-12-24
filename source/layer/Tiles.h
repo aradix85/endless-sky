@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Wording.h"
 
 #include <string>
+#include <vector>
 
 
 
@@ -40,6 +41,6 @@ public:
 	Picture list;
 	Picture about;
 	Picture rest;
-	// What stands over the tiles.
-	std::string kind;
+	// What stands over the tiles: their kind, and how many there are.
+	std::vector<Picture::Text> over;
 };

@@ -87,8 +87,10 @@ private:
 public:
 	// The page of the screen that the player is on, if it has pages.
 	std::string page;
-	// What stands over the list that the chosen row is in, and the names of its other columns.
+	// What stands over the list that the chosen row is in, how many rows it has if the game draws that, and the names of
+	// its other columns.
 	std::string title;
+	std::string count;
 	std::vector<std::string> columns;
 	// The row that is chosen, or that none is; and what it begins with, which is its name, and where that stands.
 	std::string row;

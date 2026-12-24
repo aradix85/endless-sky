@@ -524,6 +524,11 @@ bool ShopPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			SideSelect(4);
 		return true;
 	}
+	else if((key == SDLK_PAGEUP || key == SDLK_PAGEDOWN) && activePane == ShopPane::Main)
+	{
+		MainCategory(key == SDLK_PAGEDOWN);
+		return true;
+	}
 	else if(key == SDLK_PAGEUP)
 		return DoScroll(Screen::Bottom());
 	else if(key == SDLK_PAGEDOWN)
@@ -1081,14 +1086,14 @@ void ShopPanel::DrawMain()
 		nextY += bigFont.Height() + 20;
 
 		bool isCollapsed = collapsed.contains(category);
-		bool isEmpty = true;
+		int count = 0;
 		for(const string &name : it->second)
 		{
 			if(!HasItem(name))
 				continue;
-			isEmpty = false;
+			++count;
 			if(isCollapsed)
-				break;
+				continue;
 
 			DrawItem(name, point);
 
@@ -1101,12 +1106,13 @@ void ShopPanel::DrawMain()
 			}
 		}
 
-		if(!isEmpty)
+		if(count)
 		{
 			Point size(bigFont.Width(category) + 25., bigFont.Height());
 			categoryZones.emplace_back(Point(Screen::Left(), side.Y()) + .5 * size, size, category);
 			SpriteShader::Draw(isCollapsed ? collapsedArrow : expandedArrow, side + Point(10., 10.));
 			bigFont.Draw(category, side + Point(25., 0.), isCollapsed ? dim : bright);
+			bigFont.Draw(to_string(count), side + Point(size.X() + 10., 0.), dim);
 
 			if(point.X() != begin.X())
 			{
@@ -1473,6 +1479,39 @@ void ShopPanel::MainDown()
 
 	selectedShip = it->GetShip();
 	selectedOutfit = it->GetOutfit();
+}
+
+
+
+// Select the first item of the next category that is displayed, or of the one before.
+void ShopPanel::MainCategory(bool isNext)
+{
+	const auto Category = [](const Zone &zone) -> const string & {
+		return zone.GetShip() ? zone.GetShip()->Attributes().Category() : zone.GetOutfit()->Category();
+	};
+
+	vector<Zone>::const_iterator it = Selected();
+	if(it == zones.end())
+	{
+		MainDown();
+		return;
+	}
+
+	const string &current = Category(*it);
+	if(isNext)
+		it = ranges::find_if(it, zones.cend(), [&](const Zone &zone) { return Category(zone) != current; });
+	else
+	{
+		const vector<Zone>::const_iterator first = ranges::find(zones, current, Category);
+		it = first == zones.begin() ? zones.end() : ranges::find(zones, Category(*prev(first)), Category);
+	}
+	if(it == zones.end())
+		return;
+
+	previousX = it->Center().X();
+	selectedShip = it->GetShip();
+	selectedOutfit = it->GetOutfit();
+	MainAutoScroll(it);
 }
 
 

@@ -208,6 +208,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 - Arrow keys: move through the articles. The kind is said when it changes, then the name, how many are
   installed on your ship, in cargo and in storage.
+- Page Down / Page Up: the first article of the next kind, or of the one before, with how many there are.
 - . and , (period and comma): what is about the chosen one, one value at a time, the price among them; then the
   credits, and the buttons. When you move to another one, the same value of that is said.
 - Tab: go to your own ships and back. The value stays, so Tab alone lays your ship beside the article.

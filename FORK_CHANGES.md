@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: In the shops Page Down and Page Up go to the first article of the next kind and of the one before, in place of only scrolling, and beside each kind stands how many articles it has: "Guns, 12".
 - **mod**: The shops crashed with a ship whose name stands between square brackets, such as "[Calico]", or is nothing but an underscore. The main menu took the first for a button,
   and now says it as a name.
 - **mod**: The one reader is divided by subject, so that each part can be found and changed by itself; nothing changes for a player.
