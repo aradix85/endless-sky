@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the message log, in dialogs, hails and conversations, in
+- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the logbook, the message log, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -301,9 +301,8 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   Control+Shift+Up/Down move ships in the fleet order, and say where the ship stands now.
   Page Up, Page Down, Home, End: further on in the list. S or Enter: ship info. The pilot
   (net worth, time played, combat rating, licenses...) is behind the period.
-- Logbook (L): Up / Down choose a month or a category (Factions, People...). Each page
-  is announced with its number of entries and the first entry. Control+Down reads the
-  entries one by one.
+- Logbook (L): Up / Down choose a month or a category (Factions, People...). The period
+  reads its entries, a paragraph at a time, each with where it was written.
 - While landed: K (or Shift+P) parks or unparks the selected ships, A all ships and C the
   ships in this system. V saves a sorted order. Parked ships stay behind and do not
   follow you.
@@ -322,7 +321,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 - Message log: Up older, Down newer, Home oldest, End newest, Page Up and Page Down from day
   to day. I hides the less important ones, C clear.
-- Logbook: Up / Down choose a date or category; Control+Down reads the entries.
+- Logbook: Up / Down choose a month or category; the period reads the entries.
 
 ### Main menu, load panel, new pilot, preferences
 

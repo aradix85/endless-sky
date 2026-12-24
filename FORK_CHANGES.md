@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: The one reader reads the logbook. An arrow says the month or the subject, and the year when that changes; the period goes through the entries a paragraph at a time, each with its date or its name.
+- **mod**: When you choose another row the period begins with what is about that row, also if you had gone on to the rest of the screen before. The buttons + and - of the map say what they do.
+- **game**: An entry in the logbook says in which system it was written; only a click showed that, on the map. The list of pages scrolls to the selected one, also as it opens, and no further than its end.
 - **mod**: The one reader reads the message log. The arrows go from message to message, Page Up and Page Down from day to day, Home and End to the oldest and the newest. The filter on I is a checkbox that says
   whether it is on, and the arrows go by it; both went unnoticed.
 - **mod**: A row with the same text as the one before it is said with its number, "32 of 33", also where the list scrolls; the arrow was silent there. What a key changes beside the list is said once, also if you

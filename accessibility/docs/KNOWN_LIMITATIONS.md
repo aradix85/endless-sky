@@ -22,9 +22,6 @@ Flight
   order each escort is currently following.
 
 Screens
-- Some screens rely partly on the generic screen-text review (for example parts of
-  player info and the logbook). Their content is complete but less
-  structured.
 - The description of a planet is read when you land; any key stops it, and the period reads it
   again. That of a spaceport waits behind the period when
   there is news, which is read first.

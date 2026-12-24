@@ -383,11 +383,19 @@ string Reader::Other(const Read &now)
 	const auto it = Kept(now.values);
 	if(it == now.values.end())
 		return now.thing;
+	const bool isOutside = !it->isInRow && !it->isOfRow;
+	const bool isAnswer = asked || isNew;
+	// Where the game tells that it is not about the row, the values begin anew with those of this one.
+	if(isOutside && !now.list.empty() && !isAnswer)
+	{
+		kept.reset();
+		return now.row;
+	}
 	// What stands outside the row and is still the same tells nothing about it, nor does the story so far. And what a key
 	// has changed there is said after the row.
 	const auto before = Kept(values);
-	if(it->isAbout || (IsElsewhere(*it) && (asked || isNew))
-			|| (!it->isInRow && !it->isOfRow && before != values.end() && it->text == before->text))
+	if(it->isAbout || (IsElsewhere(*it) && isAnswer)
+			|| (isOutside && before != values.end() && it->text == before->text))
 		return now.row;
 	isKeptLast = true;
 	paragraph = 0;

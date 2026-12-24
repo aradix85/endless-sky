@@ -322,6 +322,48 @@ TEST_CASE( "A filter that hides all messages leaves a list with nothing chosen",
 	CHECK( Read(none, Words).isList );
 }
 
+TEST_CASE( "A page of the logbook has its year over it, and a subject has nothing", "[layer][read]" ) {
+	const Read month(Kept("logbook", "opened"), Words);
+	CHECK( month.title == "3013" );
+	CHECK( month.row == "November" );
+	CHECK( month.position == "4 of 4" );
+	const Read factions(Kept("logbook", "down"), Words);
+	CHECK( factions.title.empty() );
+	CHECK( factions.row == "Factions" );
+	CHECK( factions.position == "1 of 4" );
+}
+
+TEST_CASE( "An entry of the logbook is one value with its date or its name", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read month(Kept("logbook", "opened"), Words);
+	// Nothing of the map beside it, but for the system that is selected there.
+	const std::string entry = "Tue, 16 Nov 3013, Rutilicus: "
+		"Finally scraped together enough money to buy a pilot's license. "
+		"The interest on the mortgage for my starship is exorbitant. Getting some basic instructions on making a living "
+		"as a merchant from an old captain named James.";
+	CHECK( Loose(month) == Texts{entry, "Selected system: Rutilicus"} );
+	CHECK( month.values.front().name == "Tue, 16 Nov 3013, Rutilicus" );
+	CHECK( month.values.front().isOfRow );
+	const Read factions(Kept("logbook", "down"), Words);
+	REQUIRE( Loose(factions).size() == 4 );
+	CHECK( factions.values[1].name == "Republic" );
+	CHECK( factions.values[1].text.starts_with("Republic: The government of most of human space.") );
+}
+
+TEST_CASE( "A new paragraph of the logbook belongs to the same entry", "[layer][read]" ) {
+	Picture picture = Kept("logbook", "opened");
+	const auto entry = std::ranges::find_if(picture.texts, [](const Picture::Text &text) {
+		return text.text.starts_with("Finally"); });
+	REQUIRE( entry != picture.texts.end() );
+	entry->text = "It rains.\nI wait.\n";
+	CHECK( Loose(Read(picture, Words)).front() == "Tue, 16 Nov 3013, Rutilicus: It rains.\nI wait." );
+}
+
+TEST_CASE( "A button that has only a sign says what it does", "[layer][read]" ) {
+	const std::vector<std::string> buttons = {"Done, D", "Find, F", "zoom in, plus", "zoom out, dash"};
+	CHECK( Said(Read(Kept("logbook", "opened"), Words).buttons) == buttons );
+}
+
 TEST_CASE( "The other list can have a row with the same text, or none that is chosen", "[layer][read]" ) {
 	Picture picture = Pilots();
 	const Read pilots(picture, Words);

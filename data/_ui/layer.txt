@@ -16,9 +16,9 @@
 #
 # What stands between < and > is filled in. The name of a command, as the screen for the controls has it, becomes its key.
 #
-# "screen: ", "list: ", "tile: ", "picture: ", "color: ", "bar: " and "use: " stand before a name of the game: the class of a screen, a list that
-# it gives no title, a picture, a colour, a bar in an interface, what a click does; "sign" stands before the signs themselves. The layer reads
-# the screens that have a name here, and the old one reads the others.
+# "screen: ", "list: ", "tile: ", "picture: ", "color: ", "bar: ", "button: " and "use: " stand before a name of the game: the class of a screen,
+# a list that it gives no title, a picture, a colour, a bar or a button in an interface, what a click does; "sign" stands before the signs
+# themselves. The layer reads the screens that have a name here, and the old one reads the others.
 
 
 
@@ -133,6 +133,9 @@ message "screen: PlayerInfoPanel"
 
 message "screen: ShipInfoPanel"
 	text ""
+
+message "screen: LogbookPanel"
+	text "Logbook"
 
 message "screen: MessageLogPanel"
 	text "Message log"
@@ -292,6 +295,13 @@ message "use: [done]"
 message "use: [ok]"
 	text "ok"
 
+# A button that has only a sign.
+message "button: +"
+	text "zoom in"
+
+message "button: -"
+	text "zoom out"
+
 # The button that leads from trading or the bank to the planet, where the game has a picture to click on.
 message "layer: back"
 	text "Back"
@@ -362,6 +372,9 @@ message "sign'"
 
 message "sign-"
 	text "dash"
+
+message "sign+"
+	text "plus"
 
 message "sign`"
 	text "backquote"

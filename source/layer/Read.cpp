@@ -151,10 +151,12 @@ namespace {
 
 	Read::Thing Button(const Picture &picture, const Picture::Button &button, const Wording::Words &words)
 	{
-		vector<string> parts = {Wording::Plain(button.label), StateOf(picture, button, words)};
+		const string label = Wording::Plain(button.label);
+		const string name = words("button: " + label, {});
+		vector<string> parts = {name.empty() ? label : name, StateOf(picture, button, words)};
 		const auto letter = static_cast<unsigned char>(button.key);
 		const string key(letter ? 1 : 0, static_cast<char>(toupper(letter)));
-		parts.push_back(isupper(letter) ? words("layer: shift", {{"<key>", key}}) : key);
+		parts.push_back(isupper(letter) ? words("layer: shift", {{"<key>", key}}) : Wording::Named(key, words));
 		if(!button.isActive)
 			parts.push_back(words("layer: unavailable", {}));
 		const Picture::Place &place = button;

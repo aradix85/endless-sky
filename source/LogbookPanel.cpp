@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Font.h"
 #include "text/FontSet.h"
 #include "GameData.h"
+#include "layer/Layer.h"
 #include "text/Layout.h"
 #include "shader/PointerShader.h"
 #include "Preferences.h"
@@ -65,6 +66,7 @@ LogbookPanel::LogbookPanel(PlayerInfo &player)
 	CreateSections();
 	if(!sections.empty())
 		selection = AvailableSelections(false).back();
+	ScrollToSelection();
 }
 
 
@@ -88,11 +90,15 @@ void LogbookPanel::Step()
 
 void LogbookPanel::Draw()
 {
+	// The map has a screen of its own. Here it only shows where an entry was written, and the entry says that.
+	Capture &capture = Layer::Get().capture;
+	capture.About("map");
 	MapPanel::Draw();
 	DrawOrbits();
 	DrawKey();
 	DrawSelectedEntry();
 	DrawLogbook();
+	capture.About({});
 	FinishDrawing("is ports");
 }
 
@@ -157,24 +163,7 @@ bool LogbookPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, 
 			selection = selections[i];
 			scroll = 0.;
 			selectedEntry = nullptr;
-
-			selections = AvailableSelections();
-			// Find our currently selected item again
-			for(i = 0 ; i < selections.size(); ++i)
-				if(selections[i] == selection)
-					break;
-
-			if(i == selections.size())
-				return true;
-
-			// Check if it's too far down or up
-			int position = i * LINE_HEIGHT - categoryScroll;
-
-			// If it's out of bounds, recenter it
-			if(position < MINIMUM_SELECTION_DISTANCE || position > (Screen::Height() - MINIMUM_SELECTION_DISTANCE))
-				categoryScroll = position - (Screen::Height() / 2);
-
-			categoryScroll = max(categoryScroll, 0.);
+			ScrollToSelection();
 		}
 	}
 	else
@@ -271,8 +260,23 @@ void LogbookPanel::CreateSections()
 	{
 		Section &section = sections[to_string(date.Year())];
 		Page &page = section.insert({MONTH[date.Month() - 1], Page(PageType::DATE)}).first->second;
-		page.entries.emplace_back(date.ToString(), entry);
+		// Behind the date stands where the player was.
+		const System *source = entry.SourceSystem();
+		const bool isKnown = source && source->IsValid() && player.CanView(*source);
+		page.entries.emplace_back(date.ToString() + (isKnown ? ", " + source->DisplayName() : ""), entry);
 	}
+}
+
+
+
+// If the selected page is out of sight, or nearly, center it.
+void LogbookPanel::ScrollToSelection()
+{
+	const vector<Selection> selections = AvailableSelections();
+	const double y = LINE_HEIGHT * (ranges::find(selections, selection) - selections.begin());
+	if(y - categoryScroll < MINIMUM_SELECTION_DISTANCE
+			|| y - categoryScroll > Screen::Height() - MINIMUM_SELECTION_DISTANCE)
+		categoryScroll = max(0., y - Screen::Height() / 2);
 }
 
 
@@ -399,10 +403,18 @@ void LogbookPanel::DrawLogbook()
 	Point pos = Screen::TopLeft() + Point(PAD, PAD - categoryScroll);
 	Point zoneStart;
 	Point zoneSize = Point(SIDEBAR_WIDTH, LINE_HEIGHT);
+	Capture &capture = Layer::Get().capture;
+	vector<Selection> pages = AvailableSelections(false);
+	erase(pages, Selection());
+	capture.List("pages", Rectangle::FromCorner(Screen::TopLeft(), Point(SIDEBAR_WIDTH, Screen::Height())), true,
+		{static_cast<int>(ranges::find(pages, selection) - pages.begin()) + 1, static_cast<int>(pages.size())});
 	for(const auto &[name, section] : sections)
 	{
 		zoneStart = pos;
 		bool isExpandable = section.size() != 1 || name != section.front().first;
+		// Over the selected page stands its year.
+		capture.About(selection.first == name ? "pages" : "other pages");
+		capture.Row(selection.first == name && !isExpandable);
 		if(selection.first == name && !isExpandable)
 		{
 			FillShader::Fill(pos + highlightOffset - Point(1., 0.), highlightSize + Point(0., 2.), lineColor);
@@ -417,6 +429,8 @@ void LogbookPanel::DrawLogbook()
 		for(const auto &pageName : section | views::keys)
 		{
 			zoneStart = pos;
+			capture.About(selection.second == pageName ? "pages" : "other pages");
+			capture.Row(selection.second == pageName);
 			if(selection.second == pageName)
 			{
 				FillShader::Fill(pos + highlightOffset - Point(1., 0.), highlightSize + Point(0., 2.), lineColor);
@@ -428,7 +442,7 @@ void LogbookPanel::DrawLogbook()
 		}
 	}
 
-	maxCategoryScroll = max(0., maxCategoryScroll + pos.Y() - Screen::Bottom());
+	maxCategoryScroll = max(0., categoryScroll + pos.Y() - Screen::Bottom());
 
 	auto it = sections.find(selection.first);
 	if(it == sections.end())
@@ -448,17 +462,24 @@ void LogbookPanel::DrawLogbook()
 	pos = Screen::TopLeft() + Point(SIDEBAR_WIDTH + PAD, PAD + .5 * (LINE_HEIGHT - mainFont.Height()) - scroll);
 
 	const auto layout = Layout(static_cast<int>(TEXT_WIDTH - 2. * PAD), Alignment::RIGHT);
+	capture.About("pages");
+	capture.Row(false);
 	for(const Entry &entry : page.entries)
 	{
 		zoneStart = pos - Point(.5 * PAD, 0);
 
 		// Dates and special pages only have a heading.
 		// The date page headings are shifted to the right and dimmed.
-		if(page.type == PageType::DATE)
-			mainFont.Draw({entry.heading, layout}, pos + Point(0., textOffset.Y()), dim);
-		else
-			mainFont.Draw(entry.heading, pos + textOffset, bright);
+		{
+			// To who hears it the heading is a label, and all that stands under it one text.
+			const auto label = capture.Text(entry.heading + ':', pos, dim);
+			if(page.type == PageType::DATE)
+				mainFont.Draw({entry.heading, layout}, pos + Point(0., textOffset.Y()), dim);
+			else
+				mainFont.Draw(entry.heading, pos + textOffset, bright);
+		}
 		pos.Y() += LINE_HEIGHT;
+		const auto whole = capture.Text(entry.body.Text(), pos, medium);
 		pos.Y() += entry.body.Draw(pos, wrap, medium);
 
 		zoneSize = Point(TEXT_WIDTH, pos.Y() - zoneStart.Y());

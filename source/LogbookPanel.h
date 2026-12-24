@@ -79,6 +79,7 @@ private:
 
 private:
 	void CreateSections();
+	void ScrollToSelection();
 	void SelectEntry(const BookEntry &entry);
 
 	void DrawSelectedEntry() const;

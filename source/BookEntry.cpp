@@ -146,6 +146,17 @@ const set<const Sprite *> &BookEntry::GetScenes() const
 
 
 
+string BookEntry::Text() const
+{
+	string text;
+	for(const Item &item : items)
+		if(holds_alternative<string>(item))
+			text += (text.empty() ? "" : "\n") + std::get<string>(item);
+	return text;
+}
+
+
+
 int BookEntry::Draw(const Point &topLeft, WrappedText &wrap, const Color &color) const
 {
 	Point drawPoint = topLeft;

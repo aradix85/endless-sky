@@ -18,7 +18,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../AI.h"
 #include "../BoardingPanel.h"
 #include "../Engine.h"
-#include "../LogbookPanel.h"
 #include "../MainPanel.h"
 #include "../MapDetailPanel.h"
 #include "../MapPanel.h"
@@ -121,28 +120,4 @@ public:
 		return line;
 	}
 	static int PlunderCount(const BoardingPanel &p) { return static_cast<int>(p.plunder.size()); }
-
-	// Logbook.
-	static std::string LogbookSelection(const LogbookPanel &p) { return p.selection.first + " " + p.selection.second; }
-	// Heading and text of each entry on the selected logbook page.
-	static std::vector<std::pair<std::string, std::string>> LogbookPage(const LogbookPanel &p)
-	{
-		std::vector<std::pair<std::string, std::string>> result;
-		auto it = p.sections.find(p.selection.first);
-		if(it == p.sections.end())
-			return result;
-		auto sit = it->second.find(p.selection.second);
-		if(sit == it->second.end())
-			return result;
-		for(const auto &entry : sit->second.entries)
-		{
-			std::string text;
-			for(const BookEntry::Item &item : entry.body.items)
-				if(const std::string *paragraph = std::get_if<std::string>(&item))
-					text += (text.empty() ? "" : " ") + *paragraph;
-			result.emplace_back(entry.heading, text);
-		}
-		return result;
-	}
-
 };

@@ -142,4 +142,4 @@ a chirp when the guns are lined up on an enemy target, leading it).
   weapons with their place on the ship, and cargo, one by one. Weapons can be moved and
   cargo jettisoned.
 - Message log: read message by message with the arrow keys.
-- Logbook: selected date or category and its entries.
+- Logbook: selected month or category, and its entries.

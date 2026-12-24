@@ -13,7 +13,7 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Readers for the logbook and boarding.
+// The reader for boarding.
 
 #include "AccessReaders.h"
 
@@ -33,77 +33,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
-	class LogbookReader : public AccessReader {
-	public:
-		LogbookReader(Panel &panel) : AccessReader(panel), logbook(static_cast<LogbookPanel &>(panel)) {}
-
-		string Title() override { return "Logbook"; }
-
-		void OnOpen() override
-		{
-			Say("Logbook. " + PageSummary() + " Up and Down choose a date or category; Control plus Down arrow "
-				"reads the entries.");
-		}
-
-		vector<string> Keys() override
-		{
-			return {"Up and Down arrows choose a date or category", "Page Up, Page Down, Home and End scroll",
-				"Control plus arrows read the entries", "D or Escape close"};
-		}
-
-		void PostKey(int32_t key, uint16_t mod) override
-		{
-			if(key == SDLK_UP || key == SDLK_DOWN)
-				Later(1, [this]() { Say(PageSummary()); });
-		}
-
-		string Summary() override
-		{
-			return PageSummary();
-		}
-
-		// The entries themselves, not the screen text: the logbook's map would
-		// otherwise fill the review with system names.
-		void BuildReview(vector<ReviewGroup> &groups) override
-		{
-			ReviewGroup entries{PageName(), {}};
-			for(const auto &[heading, text] : AccessInspector::LogbookPage(logbook))
-				entries.items.emplace_back(heading + ": " + text);
-			if(entries.items.empty())
-				entries.items.emplace_back("No entries on this page.");
-			groups.push_back(std::move(entries));
-		}
-
-	private:
-		// Special pages repeat the category as the page name.
-		string PageName()
-		{
-			const string selection = AccessInspector::LogbookSelection(logbook);
-			size_t half = selection.size() / 2;
-			if(selection.size() % 2 == 1 && selection.substr(0, half) == selection.substr(half + 1))
-				return selection.substr(0, half);
-			return selection;
-		}
-
-		string PageSummary()
-		{
-			vector<pair<string, string>> page = AccessInspector::LogbookPage(logbook);
-			string text = PageName() + ", " + AccessFormat::Plural(static_cast<int64_t>(page.size()), "entry", "entries");
-			if(!page.empty())
-				text += ". " + page.front().first + ": " + page.front().second;
-			if(!text.empty() && text.back() != '.')
-				text += ".";
-			if(page.size() > 1)
-				text += " Control plus Down arrow for the other entries.";
-			return text;
-		}
-
-	private:
-		LogbookPanel &logbook;
-	};
-
-
-
 	class BoardingReader : public AccessReader {
 	public:
 		BoardingReader(Panel &panel) : AccessReader(panel), boarding(static_cast<BoardingPanel &>(panel)) {}
@@ -235,8 +164,6 @@ namespace {
 
 unique_ptr<AccessReader> CreateInfoReader(Panel &panel, const string &id)
 {
-	if(id == "LogbookPanel")
-		return make_unique<LogbookReader>(panel);
 	if(id == "BoardingPanel")
 		return make_unique<BoardingReader>(panel);
 	return nullptr;

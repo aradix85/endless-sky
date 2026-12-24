@@ -35,7 +35,7 @@ source/endless-sky-accessibility-1.0.16.patch.
   through; its buttons are captured; the pointer of the layer changes neither.
 - source/ShipyardPanel.cpp, source/OutfitterPanel.cpp: the selected article is drawn also while it scrolls into view.
 - source/MenuPanel.cpp: the scrolling credits are captured as one text.
-- source/BookEntry.h: friend AccessInspector, to read the text of logbook entries.
+- source/BookEntry.cpp, source/LogbookPanel.cpp: an entry is captured as one text; it says where it was written.
 - source/PreferencesPanel.cpp: Up, Down and Enter on the plugins page no longer crash
   or create an empty entry when no plugins are installed (a bug in the base game); X
   resets the setting chosen with the arrow keys.
