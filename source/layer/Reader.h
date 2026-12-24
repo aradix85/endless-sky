@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Read.h"
 
 #include <cstddef>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -35,7 +36,8 @@ public:
 	// It got one that only moves: if another row stands there now, it is another one also when it has the same name.
 	void Move();
 	// To be called with every picture of it. What there is to say now, as one text.
-	std::string Step(const Read &now);
+	// Something else may have been said since the key, such as a message of the game: then that is what came of it.
+	std::string Step(const Read &now, bool isAnswered = false);
 	// Where the player is, what is chosen, and what can be done here.
 	std::string Where(const Read &now);
 
@@ -86,6 +88,8 @@ private:
 	std::string Other(const Read &now);
 	// What to say of the row that a key has changed.
 	std::string Changed(const Read &now) const;
+	// A clock runs: count how often a value with a name changes while no key was pressed.
+	void Watch(const Read &now);
 	// What to say of all else that stands outside the row.
 	std::string Beside(const Read &now, bool isOther, bool isSamePage);
 
@@ -119,6 +123,8 @@ private:
 	std::string sign;
 	std::vector<Read::Value> values;
 	std::vector<Read::Value> aside;
+	// How often a value changed by itself. One that did so more than once is no news.
+	std::map<std::string, int> changes;
 	// Where that one of these stands that was said last, if nothing was said after it.
 	std::optional<Picture::Place> asideAt;
 	// That of the picture before this one.

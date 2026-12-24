@@ -75,6 +75,4 @@ protected:
 	bool hasHover = false;
 	mutable bool hoveringTooltip = false;
 	bool isShip = false;
-
-	friend class AccessInspector;
 };

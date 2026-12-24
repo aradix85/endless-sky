@@ -64,6 +64,7 @@ Capture::Whole::~Whole()
 void Capture::Begin()
 {
 	pictures.clear();
+	section = 0;
 	On(nullptr);
 }
 
@@ -72,6 +73,8 @@ void Capture::Begin()
 void Capture::On(const Panel *panel)
 {
 	pictures.push_back({panel, {}});
+	list.reset();
+	isRow = false;
 }
 
 
@@ -124,7 +127,7 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 	// only where the interface has a place for it. And what is black is the shadow of the same text that comes over it.
 	if(!depth && (isPlaced || !text.empty()) && brightness > 0.f)
 		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced, list,
-			isRow, color.TrueName()});
+			isRow, color.TrueName(), section});
 	return Whole(depth);
 }
 
@@ -157,9 +160,9 @@ void Capture::Button(const string &label, char key, bool isActive, const Rectang
 
 
 
-void Capture::List(const string &name, const Rectangle &area, bool isChosen)
+void Capture::List(const string &name, const Rectangle &area, bool isChosen, const Picture::Count &count)
 {
-	Current().lists.push_back({Place(area), name, isChosen});
+	Current().lists.push_back({Place(area), name, isChosen, count});
 }
 
 
@@ -167,6 +170,7 @@ void Capture::List(const string &name, const Rectangle &area, bool isChosen)
 void Capture::About(const optional<string> &list)
 {
 	this->list = list;
+	++section;
 }
 
 
@@ -178,9 +182,9 @@ void Capture::Row(bool isChosen)
 
 
 
-void Capture::Sprite(const string &name, const Rectangle &area)
+void Capture::Sprite(const string &name, const Rectangle &area, int number)
 {
-	Current().sprites.push_back({Place(area), name, list});
+	Current().sprites.push_back({Place(area), name, list, number});
 }
 
 

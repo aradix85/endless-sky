@@ -46,14 +46,14 @@ using namespace std;
 namespace {
 	// What has a list behind it only if the game tells one.
 	void Line(DataWriter &out, const string &kind, const string &name, const vector<double> &values,
-		const optional<string> &list, bool isChosen = false, const optional<string> &color = nullopt)
+		const vector<string> &names, const optional<string> &list, bool isChosen = false)
 	{
 		out.WriteToken(kind);
 		out.WriteToken(Questions::Token(name));
 		for(const double value : values)
 			out.WriteToken(value);
-		if(color)
-			out.WriteToken(*color);
+		for(const string &it : names)
+			out.WriteToken(it);
 		if(list)
 			out.WriteToken(*list);
 		if(isChosen)
@@ -64,17 +64,18 @@ namespace {
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.}, it.list,
-				it.isChosen, it.color);
+			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.},
+				{it.color.value_or(string()), to_string(it.section)}, it.list, it.isChosen);
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)
 			out.Write("button", Questions::Token(it.label), Questions::Token(string(1, it.key)), it.isActive ? 1 : 0,
 				it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
 		for(const Picture::List &it : picture.lists)
-			out.Write("list", it.name, it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0);
+			out.Write("list", it.name, it.x, it.y, it.width, it.height, it.isChosen ? 1 : 0, it.count.number,
+				it.count.rows, it.count.chosen);
 		for(const Picture::Sprite &it : picture.sprites)
-			Line(out, "sprite", it.name, {it.x, it.y, it.width, it.height}, it.list);
+			Line(out, "sprite", it.name, {it.x, it.y, it.width, it.height, static_cast<double>(it.number)}, {}, it.list);
 		for(const Picture::Sprite &it : picture.outlines)
 			out.Write("outline", it.name, it.x, it.y, it.width, it.height);
 		for(const Picture::Bar &it : picture.bars)

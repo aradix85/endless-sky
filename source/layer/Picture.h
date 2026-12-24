@@ -55,6 +55,8 @@ struct Picture {
 		bool isChosen = false;
 		// The name of its colour in the data of the game, if it has one.
 		std::optional<std::string> color = std::nullopt;
+		// The part of the screen that it stands in, where the game tells: side by side in two of them is no row.
+		std::size_t section = 0;
 
 		bool IsLabel() const;
 	};
@@ -78,11 +80,19 @@ struct Picture {
 		bool isChosen = false;
 	};
 
-	// The place of a list, by the name that the interface has for it. Only where there are more of them, for then nothing
-	// that is drawn tells which one the arrows go through.
+	// Which row has the keys, how many there are, and how many are chosen; 0 where the game does not tell.
+	struct Count {
+		int number = 0;
+		int rows = 0;
+		int chosen = 0;
+	};
+
+	// The place of a list, by the name that the interface has for it. Only where there are more of them, or where nothing
+	// is chosen at first, for then nothing that is drawn tells what the arrows go through.
 	struct List : Place {
 		std::string name;
 		bool isChosen = false;
+		Count count = {};
 
 		// Also what has scrolled out of sight over it.
 		bool Holds(double atX, double atY) const;
@@ -92,6 +102,8 @@ struct Picture {
 		std::string name;
 		// As that of a text.
 		std::optional<std::string> list = std::nullopt;
+		// Which one of its kind it is, where the game tells.
+		int number = 0;
 	};
 
 	// A bar or a ring, and how full it is: from 0 to 1.

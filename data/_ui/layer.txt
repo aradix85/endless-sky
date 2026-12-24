@@ -42,6 +42,9 @@ color "elsewhere" .25 .25 .25 0.
 color "fighter" .5 .5 .5 0.
 color "fighter elsewhere" .25 .25 .25 0.
 
+# Behind a weapon that is being moved to another place on the ship.
+color "picked up" .25 .25 .25 0.
+
 # In the corner of a chosen ship of the player that is parked.
 color "parked" .75 .75 .75 0.
 
@@ -128,6 +131,9 @@ message "screen: OutfitterPanel"
 message "screen: PlayerInfoPanel"
 	text ""
 
+message "screen: ShipInfoPanel"
+	text ""
+
 message "screen: ConversationPanel"
 	text "Conversation"
 
@@ -197,6 +203,28 @@ message "picture: ui/lock"
 message "color: parked"
 	text "parked"
 
+message "color: picked up"
+	text "picked up"
+
+# Of a weapon a line shows what it is and where it stands on the ship.
+message "picture: gun"
+	text "gun <number>"
+
+message "picture: turret"
+	text "turret <number>"
+
+message "picture: front"
+	text "front"
+
+message "picture: rear"
+	text "rear"
+
+message "picture: left"
+	text "left"
+
+message "picture: right"
+	text "right"
+
 message "color: flagship"
 	text "flagship"
 
@@ -214,6 +242,10 @@ message "color: fighter"
 
 message "color: fighter elsewhere"
 	text "fighter"
+
+# Which row it is, where the game tells: "2 of 4".
+message "layer: position"
+	text "<number> of <count>"
 
 # The one beside the list that the player is in.
 message "layer: other list"

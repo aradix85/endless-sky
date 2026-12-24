@@ -23,9 +23,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 
 
-// A screen of which the game tells what stands in the list with the keys, and what is about its chosen row. There the
-// rows are tiles, and the chosen one is a picture whose name says so. Of the other rows and lists nothing is left:
-// the player reaches them with the arrows, or with keys of their own.
+// A screen of which the game tells what stands in the list with the keys, and what is about its chosen row. In the
+// shops the rows are tiles, and the chosen one is a picture whose name says so; elsewhere it has an area behind it. Of
+// the other rows and lists nothing is left: the player reaches them with the arrows, or with keys of their own.
 class Tiles {
 public:
 	Tiles(const Picture &picture, const Wording::Words &words);

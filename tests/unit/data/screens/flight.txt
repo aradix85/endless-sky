@@ -1,24 +1,23 @@
 opened
 	panel MainPanel
-		text "New Boston" 274 -49 0.3775 1 0 ""
-		text (Republic) 288 -30 0.3775 1 0 ""
-		text `Pirate ship "Cold Horizon": Weapons systems critical! What does that mean?` -790 531 0.99700004 1 0 ""
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.85800004 1 0 ""
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.85800004 1 0 ""
-		text "You receive 750 credits salary." -790 474 0.85800004 1 0 ""
-		text Rutilicus 834 -533 0.5 1 1 medium
-		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium
-		text "4.878M credits" 795 -493 0.5 1 1 medium
-		text Navigation: -695 -538 0.5 1 1 medium
-		text "no destination" -680 -518 0.5 1 1 medium
-		text "no target" -866 -163 0.75 1 1 bright
-		text "" -835 -143 0.5 1 1 medium
-		text "" -835 -123 0.5 1 1 medium
-		text "" -835 -103 0.5 1 1 medium
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
+		text "New Boston" 147 -206 0.3775 1 0 "" 0
+		text (Republic) 161 -187 0.3775 1 0 "" 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.91500002 1 0 "" 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.91500002 1 0 "" 0
+		text "You receive 750 credits salary." -790 493 0.91500002 1 0 "" 0
+		text Rutilicus 834 -533 0.5 1 1 medium 0
+		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium 0
+		text "4.878M credits" 795 -493 0.5 1 1 medium 0
+		text Navigation: -695 -538 0.5 1 1 medium 0
+		text "no destination" -680 -518 0.5 1 1 medium 0
+		text "no target" -866 -163 0.75 1 1 bright 0
+		text "" -835 -143 0.5 1 1 medium 0
+		text "" -835 -123 0.5 1 1 medium 0
+		text "" -835 -103 0.5 1 1 medium 0
+		sprite ui/status 690 -550 220 450 0
+		sprite ui/radar -910 -550 256 256 0
+		sprite ui/navigation -710 -550 180 60 0
+		sprite ui/target -910 -310 150 150 0
 		outline "ship/star barge" 804.375 -430 61.25 70
 		outline ship/sparrow -898.75 520 17.5 20
 		outline ship/shuttle -897.14286 490 14.285714 20
@@ -36,34 +35,33 @@ opened
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.1900841 -870 533.5 65 0
+		bar "heat high" 0.18835347 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
 		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11660035 -870 503.5 65 0
+		bar "heat high" 0.1169616 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 down
 	panel MainPanel
-		text "New Boston" 274 -49 0.3775 1 0 ""
-		text (Republic) 288 -30 0.3775 1 0 ""
-		text `Pirate ship "Cold Horizon": Weapons systems critical! What does that mean?` -790 531 0.98400003 1 0 ""
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 512 0.84500003 1 0 ""
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 493 0.84500003 1 0 ""
-		text "You receive 750 credits salary." -790 474 0.84500003 1 0 ""
-		text Rutilicus 834 -533 0.5 1 1 medium
-		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium
-		text "4.878M credits" 795 -493 0.5 1 1 medium
-		text Navigation: -695 -538 0.5 1 1 medium
-		text "no destination" -680 -518 0.5 1 1 medium
-		text "no target" -866 -163 0.75 1 1 bright
-		text "" -835 -143 0.5 1 1 medium
-		text "" -835 -123 0.5 1 1 medium
-		text "" -835 -103 0.5 1 1 medium
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
+		text "New Boston" 147 -206 0.3775 1 0 "" 0
+		text (Republic) 161 -187 0.3775 1 0 "" 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90200007 1 0 "" 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90200007 1 0 "" 0
+		text "You receive 750 credits salary." -790 493 0.90200007 1 0 "" 0
+		text Rutilicus 834 -533 0.5 1 1 medium 0
+		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium 0
+		text "4.878M credits" 795 -493 0.5 1 1 medium 0
+		text Navigation: -695 -538 0.5 1 1 medium 0
+		text "no destination" -680 -518 0.5 1 1 medium 0
+		text "no target" -866 -163 0.75 1 1 bright 0
+		text "" -835 -143 0.5 1 1 medium 0
+		text "" -835 -123 0.5 1 1 medium 0
+		text "" -835 -103 0.5 1 1 medium 0
+		sprite ui/status 690 -550 220 450 0
+		sprite ui/radar -910 -550 256 256 0
+		sprite ui/navigation -710 -550 180 60 0
+		sprite ui/target -910 -310 150 150 0
 		outline "ship/star barge" 804.375 -430 61.25 70
 		outline ship/sparrow -898.75 520 17.5 20
 		outline ship/shuttle -897.14286 490 14.285714 20
@@ -81,10 +79,10 @@ down
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.1900841 -870 533.5 65 0
+		bar "heat high" 0.18835347 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
 		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.11660035 -870 503.5 65 0
+		bar "heat high" 0.1169616 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0

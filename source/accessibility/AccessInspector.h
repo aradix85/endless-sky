@@ -18,7 +18,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../AI.h"
 #include "../BoardingPanel.h"
 #include "../Engine.h"
-#include "../ItemInfoDisplay.h"
 #include "../LogbookPanel.h"
 #include "../MainPanel.h"
 #include "../MapDetailPanel.h"
@@ -30,8 +29,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../MessageLogPanel.h"
 #include "../MissionPanel.h"
 #include "../Panel.h"
-#include "../ShipInfoDisplay.h"
-#include "../ShipInfoPanel.h"
 
 #include <list>
 #include <memory>
@@ -55,19 +52,6 @@ public:
 
 	// Main panel.
 	static Engine &GetEngine(MainPanel &panel) { return panel.engine; }
-
-	// Item info displays.
-	static const std::vector<std::string> &AttributeLabels(const ItemInfoDisplay &d) { return d.attributeLabels; }
-	static const std::vector<std::string> &AttributeValues(const ItemInfoDisplay &d) { return d.attributeValues; }
-	static std::vector<std::string> EnergyHeatLines(const ShipInfoDisplay &d)
-	{
-		std::vector<std::string> lines;
-		for(size_t i = 0; i < d.attributeHeaderLabels.size() && i < d.attributeHeaderValues.size(); ++i)
-			lines.push_back(d.attributeHeaderLabels[i] + " " + d.attributeHeaderValues[i]);
-		for(size_t i = 0; i < d.tableLabels.size() && i < d.energyTable.size() && i < d.heatTable.size(); ++i)
-			lines.push_back(d.tableLabels[i] + ": energy " + d.energyTable[i] + ", heat " + d.heatTable[i]);
-		return lines;
-	}
 
 	// Map panels.
 	static const System *SelectedSystem(const MapPanel &p) { return p.selectedSystem; }
@@ -138,20 +122,6 @@ public:
 		return line;
 	}
 	static int PlunderCount(const BoardingPanel &p) { return static_cast<int>(p.plunder.size()); }
-
-	// Ship info panel.
-	static const InfoPanelState &InfoState(const ShipInfoPanel &p) { return p.panelState; }
-	static const ShipInfoDisplay &Info(const ShipInfoPanel &p) { return p.info; }
-	// Choose what C or J jettisons, as a click on the cargo list would.
-	static void SelectDump(ShipInfoPanel &p, const std::string &commodity, const Outfit *plunder,
-		const Outfit *outfit)
-	{
-		p.selectedCommodity = commodity;
-		p.selectedPlunder = plunder;
-		p.selectedOutfit = outfit;
-	}
-	static bool CanDump(const ShipInfoPanel &p) { return p.CanDump(); }
-	static void ClearDrag(ShipInfoPanel &p) { p.draggingIndex = -1; }
 
 	// Logbook and message log.
 	static std::string LogbookSelection(const LogbookPanel &p) { return p.selection.first + " " + p.selection.second; }

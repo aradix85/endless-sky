@@ -190,6 +190,7 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, const Panel *panel)
 	const optional<Read> now = Reads(*panel) ? Now(capture, panel) : nullopt;
 	if(!now || Keys::IsAside(key))
 		return;
+	isAnswered = false;
 	if(Keys::IsMovement(key))
 	{
 		// The others may only scroll.
@@ -234,7 +235,7 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 	{
 		if(isWaiting)
 			now->AddToRow(Words("layer: waiting", {}));
-		Say(readers[screen].Step(*now));
+		Say(readers[screen].Step(*now, isAnswered));
 	}
 	voice.Step();
 }
@@ -250,6 +251,8 @@ void Layer::Return()
 
 void Layer::Say(const string &text)
 {
+	if(!text.empty())
+		isAnswered = true;
 	for(const string &paragraph : Wording::Paragraphs(text))
 		voice.Say(Wording::Named(paragraph, Words));
 }

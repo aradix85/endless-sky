@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Screen.h"
 
 #include <string>
+#include <vector>
 
 namespace { // test namespace
 
@@ -145,6 +146,25 @@ TEST_CASE( "What lies under a panel is in sight until something is laid over it"
 	CHECK( capture.Under(OTHER).empty() );
 	capture.Begin();
 	CHECK( capture.Under(OTHER).empty() );
+}
+
+TEST_CASE( "Each time that the game tells of a list a part of the screen begins", "[layer][capture]" ) {
+	Capture capture;
+	Frame(capture);
+	Write(capture, "_Done");
+	capture.About("ship");
+	Write(capture, "model:");
+	capture.About("ship");
+	Write(capture, "Hyperdrive");
+	const std::vector<Picture::Text> &texts = capture.Of(PANEL)->texts;
+	CHECK( texts[0].section == 0 );
+	CHECK( texts[1].section == 1 );
+	CHECK( texts[2].section == 2 );
+	// What it told last on this screen is not so of the next one, nor of the same one in the next frame.
+	Frame(capture);
+	Write(capture, "_Done");
+	CHECK( capture.Of(PANEL)->texts.front().section == 0 );
+	CHECK_FALSE( capture.Of(PANEL)->texts.front().list );
 }
 
 TEST_CASE( "A text knows the list that it is about, if the game tells", "[layer][capture]" ) {

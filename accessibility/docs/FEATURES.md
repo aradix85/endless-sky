@@ -135,9 +135,11 @@ a chirp when the guns are lined up on an enemy target, leading it).
 
 ## Information screens
 
-- Player info: pilot, credits, net worth, ships with condition; full screen text in the
-  review cursor (combat rating, licenses, salaries...).
-- Ship info: each ship's condition, cargo and outfit space; review lists of attributes,
-  energy and heat, installed outfits and cargo.
+- Player info: the ships with their condition, fuel and crew, which one is your flagship,
+  disabled or not with you; the pilot (net worth, combat rating, licenses, salaries...)
+  behind the period.
+- Ship info: every value of a ship, and from ship to ship the same one; its outfits,
+  weapons with their place on the ship, and cargo, one by one. Weapons can be moved and
+  cargo jettisoned.
 - Message log: read message by message with the arrow keys.
 - Logbook: selected date or category and its entries.

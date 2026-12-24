@@ -76,6 +76,7 @@ Tiles::Tiles(const Picture &picture, const Wording::Words &words)
 	list.lists = picture.lists;
 	ranges::copy_if(picture.sprites, back_inserter(list.sprites), [from](const Picture::Sprite &sprite) {
 		return sprite.list == from->name; });
+	about.sprites = list.sprites;
 	rest.buttons = picture.buttons;
 	rest.bars = picture.bars;
 	ranges::copy_if(picture.sprites, back_inserter(rest.sprites), [](const Picture::Sprite &sprite) {
@@ -102,6 +103,15 @@ Tiles::Tiles(const Picture &picture, const Wording::Words &words)
 				text.x = max(text.x, tile.x);
 			}
 	}
+	if(!list.areas.empty() || list.texts.empty())
+		return;
+	const Picture::Text &row = list.texts.front();
+	for(const Picture::Area &area : picture.areas)
+		if(area.SpansX(row.x) && area.SpansY(row.y))
+		{
+			list.areas.push_back(area);
+			over = Over(picture, *from, area);
+		}
 }
 
 

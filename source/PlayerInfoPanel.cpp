@@ -739,7 +739,8 @@ void PlayerInfoPanel::DrawFleet(const Rectangle &bounds)
 	const Color &flagship = *GameData::Colors().Get("flagship");
 	const Color &disabled = *GameData::Colors().Get("disabled");
 
-	Layer::Get().capture.List("fleet", bounds, true);
+	Layer::Get().capture.List("fleet", bounds, true, {panelState.SelectedIndex() + 1,
+		static_cast<int>(panelState.Ships().size()), static_cast<int>(panelState.AllSelected().size())});
 
 	// Table attributes.
 	Table table;

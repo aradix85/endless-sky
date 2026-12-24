@@ -25,7 +25,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 // One thing that stands on the screen by itself: in no list, on no button, and the title of nothing.
 struct Loose {
-	// All of them, from top to bottom, but for what is said in another way: that stands in one of these places.
+	// All of them, each part of the screen from top to bottom, but for what is said in another way: that stands in one of
+	// these places.
 	static std::vector<Loose> In(const Picture &picture, const std::vector<Picture::Place> &said,
 		const Wording::Words &words);
 

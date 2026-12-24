@@ -52,7 +52,7 @@ public:
 public:
 	// All panels are drawn anew.
 	void Begin();
-	// What is drawn from now on is on this panel; on none if it is nullptr.
+	// What is drawn from now on is on this panel, and in no list of it yet; on none if it is nullptr.
 	void On(const Panel *panel);
 	// What was drawn before this panel is out of sight: the stars are drawn over it.
 	void Cover();
@@ -68,12 +68,13 @@ public:
 	[[nodiscard]] Whole Explanation(const std::string &text);
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
-	void List(const std::string &name, const Rectangle &area, bool isChosen);
+	void List(const std::string &name, const Rectangle &area, bool isChosen, const Picture::Count &count = {});
 	// The texts and sprites from now on stand in the list with this name, or are about what is chosen there; until none.
+	// They are a part of the screen by themselves.
 	void About(const std::optional<std::string> &list);
 	// The texts from now on stand in the chosen row of that list, or not.
 	void Row(bool isChosen);
-	void Sprite(const std::string &name, const Rectangle &area);
+	void Sprite(const std::string &name, const Rectangle &area, int number = 0);
 	void Outline(const std::string &name, const Rectangle &area);
 	void Bar(const std::string &name, double value, const Rectangle &area);
 
@@ -105,5 +106,6 @@ private:
 	Picture *filling = nullptr;
 	std::optional<std::string> list;
 	bool isRow = false;
+	std::size_t section = 0;
 	int depth = 0;
 };

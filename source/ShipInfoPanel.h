@@ -31,7 +31,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class Color;
 class Outfit;
 class PlayerInfo;
-class Rectangle;
 
 
 
@@ -62,8 +61,20 @@ private:
 	void UpdateInfo();
 	void ClearInfoZones();
 
+	// Select one of the things aboard by its number, in the order of the zones: outfits, weapons, cargo, and what cannot
+	// be jettisoned. With -1, or a number that nothing has, nothing is selected.
+	void Select(int index);
+	int CountThings() const;
+	bool CanMoveWeapons() const;
+	// Only a gun with a gun, and a turret with a turret.
+	bool CanSwapWeapons() const;
+	// Take up the selected weapon, or swap it with the one that was picked up.
+	void MoveWeapon();
+	// What is drawn from now on is the selected row or the heading over it, or else about the ship if nothing is selected.
+	void Tell(bool isSelected, bool isHeading = false) const;
+
 	// Draw the ship tab (and its subsections).
-	void DrawShipStats(const Rectangle &bounds) const;
+	void DrawShipStats(const Rectangle &bounds);
 	void DrawOutfits(const Rectangle &bounds, Rectangle &cargoBounds);
 	void DrawWeapons(const Rectangle &bounds);
 	void DrawCargo(const Rectangle &bounds);
@@ -89,11 +100,15 @@ private:
 	ShipInfoDisplay info;
 	std::map<std::string, std::vector<const Outfit *>> outfits;
 
+	// Where the name of the ship stands.
+	Rectangle nameZone;
 	// Track all the clickable parts of the UI (other than the buttons).
 	std::vector<ClickZone<int>> zones;
 	std::vector<ClickZone<std::string>> commodityZones;
 	std::vector<ClickZone<const Outfit *>> plunderZones;
 	std::vector<ClickZone<const Outfit *>> outfitZones;
+	// Mission cargo and passengers, by their number.
+	std::vector<ClickZone<int>> otherZones;
 	// Keep track of which item the mouse is hovering over and which item is
 	// currently being dragged.
 	int hoverIndex = -1;
@@ -108,6 +123,12 @@ private:
 	std::string selectedCommodity;
 	const Outfit *selectedPlunder = nullptr;
 	const Outfit *selectedOutfit = nullptr;
+	// These, and the weapons, can be selected with the keys as well.
+	int selectedIndex = -1;
+	int selectedWeapon = -1;
+	int selectedOther = -1;
+	// The weapon that is being moved to another hardpoint with the keys.
+	int movingWeapon = -1;
 
 	ES_ACCESSIBLE_PANEL(ShipInfoPanel)
 };

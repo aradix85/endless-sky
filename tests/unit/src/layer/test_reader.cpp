@@ -378,6 +378,71 @@ TEST_CASE( "Another article is said also when it came with an arrow among her sh
 	CHECK( Shown(reader, picture) == "Late Test. Javelin, installed: 1" );
 }
 
+TEST_CASE( "A clock that runs is no news, whatever a key does", "[layer][reader]" ) {
+	const auto At = [](const std::string &time, const std::string &cargo) {
+		Picture picture = Kept("player information", "down");
+		std::ranges::find(picture.texts, "0s", &Picture::Text::text)->text = time;
+		std::ranges::find(picture.texts, "40/85 tons", &Picture::Text::text)->text = cargo;
+		return picture;
+	};
+	Reader reader;
+	reader.Open({});
+	for(const std::string time : {"0s", "1s", "2s"})
+		Shown(reader, At(time, "40/85 tons"));
+	CHECK( Answered(reader, At("2s", "40/85 tons"), At("3s", "40/65 tons")) == "fleet cargo: 40/65 tons" );
+	reader.Open({});
+	const std::string ship = "Calico Doubt, flagship, Star Barge, Rutilicus, shields 100%, hull 100%, fuel 300, crew 1";
+	CHECK( Shown(reader, At("9s", "40/65 tons")) == "Player Info. Your ships, 4. " + ship );
+}
+
+TEST_CASE( "A row that a key moved says where it stands now", "[layer][reader]" ) {
+	Picture picture = Kept("player information", "down");
+	Reader reader;
+	reader.Open({});
+	Shown(reader, picture);
+	CHECK( reader.Where(Read(picture, Words)).find("crew 1. 1 of 4. ") != std::string::npos );
+	// It goes down past the ship under it.
+	const double height = 20.;
+	for(Picture::Text &text : picture.texts)
+		if(text.x >= -240. && (text.y == -255. || text.y == -235.))
+			text.y = text.y == -255. ? -255. + height : -255.;
+	std::ranges::find(picture.areas, "dimmer", &Picture::Area::color)->y += height;
+	picture.lists.front().count.number = 2;
+	reader.Move();
+	CHECK( Shown(reader, picture) == "Calico Doubt, flagship, 2 of 4" );
+}
+
+TEST_CASE( "After a message of the game a key is not said to do nothing", "[layer][reader]" ) {
+	const Read fleet(Kept("player information", "down"), Words);
+	Reader reader;
+	reader.Open({});
+	Shown(reader, fleet);
+	reader.Ask("Nothing.");
+	std::string said;
+	for(int i = 0; i < 4; ++i)
+		said += reader.Step(fleet, true);
+	CHECK( said.empty() );
+	CHECK( Answered(reader, fleet, fleet) == "Nothing." );
+}
+
+TEST_CASE( "A value stays from ship to ship, but not for what is aboard", "[layer][reader]" ) {
+	const Picture first = Kept("ship information", "opened");
+	Picture second = first;
+	std::ranges::find(second.texts, "Calico Doubt", &Picture::Text::text)->text = "Fuzzy Sir";
+	std::ranges::find(second.texts, "333,732", &Picture::Text::text)->text = "442,000";
+	Reader reader;
+	reader.Open({});
+	CHECK( Shown(reader, first) == "Ship Info. ship: Calico Doubt" );
+	const Read now(first, Words);
+	while(reader.Value(now, true) != "cost (99%): 333,732") {}
+	reader.Move();
+	CHECK( Shown(reader, second) == "ship: Fuzzy Sir, cost (99%): 442,000" );
+	reader.Move();
+	CHECK( Shown(reader, first) == "ship: Calico Doubt, cost (99%): 333,732" );
+	reader.Move();
+	CHECK( Shown(reader, Kept("ship information", "down")) == "Systems. Hyperdrive, 1" );
+}
+
 TEST_CASE( "What a key changes at her ship is said also while the articles have the keys", "[layer][reader]" ) {
 	const Picture before = Kept("shipyard", "down");
 	Picture after = before;

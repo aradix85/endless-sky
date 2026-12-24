@@ -99,7 +99,7 @@ namespace {
 		for(const Picture::Sprite &sprite : table.picture.sprites)
 			if(table.chosen->SpansY(sprite.MiddleY()) && sprite.x <= width.x + width.width
 					&& sprite.x + sprite.width >= width.x)
-				Add(values, {}, true, words("picture: " + sprite.name, {}), sprite);
+				Add(values, {}, true, words("picture: " + sprite.name, {{"<number>", to_string(sprite.number)}}), sprite);
 		return values;
 	}
 
@@ -174,7 +174,7 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	AddOthers(picture, words);
 	if(table.chosen)
 		values = Row(table, words);
-	AddAlsoChosen(main, words);
+	AddCount(main, words);
 	if(tiles.isTold && !values.empty())
 		tiles.AddIcons(values.front().text, values.front().place, picture, *table.chosen, words);
 	if(table.field)
@@ -276,12 +276,20 @@ void Read::AddOthers(const Picture &picture, const Wording::Words &words)
 
 
 
-void Read::AddAlsoChosen(const Picture &picture, const Wording::Words &words)
+void Read::AddCount(const Picture &picture, const Wording::Words &words)
 {
-	const auto number = ranges::count(picture.areas, "also chosen", &Picture::Area::color);
-	if(number && !values.empty())
+	const Picture::List *from = picture.ChosenList();
+	if(!from || !from->count.rows)
+		return;
+	// A heading over some of the rows is not about all of them.
+	if(!title.empty() && title == words("list: " + from->name, {}))
+		count = to_string(from->count.rows);
+	if(from->count.number)
+		position = words("layer: position",
+			{{"<number>", to_string(from->count.number)}, {"<count>", to_string(from->count.rows)}});
+	if(from->count.chosen > 1 && !values.empty())
 		values.front().text = Wording::Together({values.front().text, words("layer: several",
-			{{"<number>", to_string(number + 1)}, {"<state>", words("layer: chosen", {})}})});
+			{{"<number>", to_string(from->count.chosen)}, {"<state>", words("layer: chosen", {})}})});
 }
 
 
@@ -354,7 +362,8 @@ void Read::AddShip(const Picture::Sprite &ship, const Wording::Words &words)
 
 void Read::MarkAbout(const Picture::Area *chosen)
 {
-	if(!title.empty() || !columns.empty())
+	// Where the game tells what is about the chosen row, nothing is about the screen.
+	if(!title.empty() || !columns.empty() || !list.empty())
 		return;
 	auto loose = values | views::filter([](const Value &value) { return !value.isInRow; });
 	if(loose.empty())

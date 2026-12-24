@@ -8,6 +8,10 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: The one reader reads the ship information. Left and Right go from ship to ship, with the value that was said last, and Up and Down go through what is aboard: outfits, weapons with their place on the ship, also the
+  empty ones, and cargo. An outfit or cargo that is chosen there C jettisons, and W moves a weapon, with a button that says so; Tab and Space no longer do. Mission cargo is said by its name.
+- **game**: When several of an installed outfit are jettisoned the game proposes all of them; it proposed none.
+- **mod**: What a key brings is told from what changes by itself, such as the time that you have played. Where the game tells it, the semicolon says which row it is, "2 of 4".
 - **mod**: The one reader reads the player information. Of each ship its fuel is said too, and what only its colour told: your flagship, a disabled or destroyed one, a fighter, and one that is not where you are; and when
   more are chosen, how many. What stands of the pilot is behind the period, with its explanation on the apostrophe, and the two tabs are buttons.
 - **mod**: A heading that has a value of its own, such as "piracy threat: 0%", is said by itself, and the button of the page that is open is no longer among what you can do there. If a key only changes a button, such as "Park All", that is said

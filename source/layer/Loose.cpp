@@ -21,6 +21,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cmath>
 #include <cstddef>
 #include <iterator>
+#include <map>
+#include <ranges>
 #include <utility>
 
 using namespace std;
@@ -90,14 +92,14 @@ namespace {
 			&& all_of(next(row.begin()), row.end(), [](const Picture::Text &text) { return Wording::IsNumber(text.text); });
 	}
 
-	// What the picture means at which a text begins: that its checkbox is on.
+	// What the pictures mean at which a text begins: that its checkbox is on.
 	string MeaningAt(const Picture &picture, const Picture::Text &text, const Wording::Words &words)
 	{
-		string meaning;
+		vector<string> meanings;
 		for(const Picture::Sprite &sprite : picture.sprites)
-			if(meaning.empty() && sprite.SpansX(text.x) && sprite.SpansY(text.y))
-				meaning = words("picture: " + sprite.name, {});
-		return meaning;
+			if(sprite.SpansX(text.x) && sprite.SpansY(text.y))
+				meanings.push_back(words("picture: " + sprite.name, {{"<number>", to_string(sprite.number)}}));
+		return Wording::Together(meanings);
 	}
 
 	// Two may stand at the same height: each begins at its label.
@@ -121,45 +123,55 @@ namespace {
 		}
 		return things;
 	}
+
+	// Those that stand in one part of the screen.
+	void AddPart(vector<Loose> &found, const Picture &picture, vector<Picture::Text> loose, const Wording::Words &words)
+	{
+		// What stands over a line is the title of the first thing under it, and there that begins; but if it is a label or
+		// has a value it says something by itself. And what ends with a comma goes on in the next row.
+		string title;
+		Picture::Place place;
+		auto rows = Picture::Rows(std::move(loose));
+		JoinLabels(rows);
+		vector<Picture::Text> names;
+		for(auto it = rows.begin(); it != rows.end(); ++it)
+		{
+			vector<Picture::Text> &row = *it;
+			if(AreNames(row) && next(it) != rows.end() && HaveNames(*next(it), row))
+			{
+				names = row;
+				continue;
+			}
+			if(HaveNames(row, names))
+				for(size_t i = 0; i < names.size(); ++i)
+					row[i + 1].text.insert(0, names[i].text + ' ');
+			for(const Thing &thing : ThingsIn(picture, row, words))
+			{
+				if(title.empty())
+					place = thing.place;
+				title = Wording::Sentences({title, Wording::Together(thing.parts)});
+				const bool isOnlyTitle = thing.label.empty() && thing.parts.size() == 1 && IsTitle(picture, row.front());
+				// Without a label the first of its parts is its name, if there are more: "Hyperdrive, 1".
+				const bool hasName = thing.label.empty() && thing.parts.size() > 1;
+				if(!title.empty() && !title.ends_with(',') && !isOnlyTitle)
+					found.push_back({hasName ? thing.parts.front() : NameOf(thing.label), exchange(title, {}), place});
+			}
+		}
+		if(!title.empty())
+			found.push_back({{}, title, place});
+	}
 }
 
 
 
 vector<Loose> Loose::In(const Picture &picture, const vector<Picture::Place> &said, const Wording::Words &words)
 {
+	map<size_t, vector<Picture::Text>> parts;
+	for(const Picture::Text &text : picture.texts)
+		if(IsLoose(picture, said, text))
+			parts[text.section].push_back(text);
 	vector<Loose> found;
-	// What stands over a line is the title of the first thing under it, and there that begins; but if it is a label or
-	// has a value it says something by itself. And what ends with a comma goes on in the next row.
-	string title;
-	Picture::Place place;
-	vector<Picture::Text> loose;
-	ranges::copy_if(picture.texts, back_inserter(loose), [&picture, &said](const Picture::Text &text) {
-		return IsLoose(picture, said, text); });
-	auto rows = Picture::Rows(std::move(loose));
-	JoinLabels(rows);
-	vector<Picture::Text> names;
-	for(auto it = rows.begin(); it != rows.end(); ++it)
-	{
-		vector<Picture::Text> &row = *it;
-		if(AreNames(row) && next(it) != rows.end() && HaveNames(*next(it), row))
-		{
-			names = row;
-			continue;
-		}
-		if(HaveNames(row, names))
-			for(size_t i = 0; i < names.size(); ++i)
-				row[i + 1].text.insert(0, names[i].text + ' ');
-		for(const Thing &thing : ThingsIn(picture, row, words))
-		{
-			if(title.empty())
-				place = thing.place;
-			title = Wording::Sentences({title, Wording::Together(thing.parts)});
-			const bool isOnlyTitle = thing.label.empty() && thing.parts.size() == 1 && IsTitle(picture, row.front());
-			if(!title.empty() && !title.ends_with(',') && !isOnlyTitle)
-				found.push_back({NameOf(thing.label), exchange(title, {}), place});
-		}
-	}
-	if(!title.empty())
-		found.push_back({{}, title, place});
+	for(auto &part : parts | views::values)
+		AddPart(found, picture, std::move(part), words);
 	return found;
 }

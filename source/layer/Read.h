@@ -75,8 +75,8 @@ public:
 private:
 	void AddList(const Table &table, const Wording::Words &words);
 	void AddOthers(const Picture &picture, const Wording::Words &words);
-	// How many rows are chosen, if there are more than this one.
-	void AddAlsoChosen(const Picture &picture, const Wording::Words &words);
+	// Which row it is, of how many, and how many are chosen if there are more than this one.
+	void AddCount(const Picture &picture, const Wording::Words &words);
 	void AddLoose(const Picture &picture, const std::vector<Picture::Place> &said, const Wording::Words &words);
 	void AddRow(const Table &table, const Wording::Words &words);
 	void AddField(const Picture &picture, const Picture::Area &field, const Wording::Words &words);
@@ -99,6 +99,8 @@ public:
 	// The row that is chosen, or that none is; and what it begins with, which is its name, and where that stands.
 	std::string row;
 	std::string thing;
+	// Which row that is, where the game tells.
+	std::string position;
 	Picture::Place place = {};
 	// Whether the arrows go through a list of the game, what a click there does with the chosen row, and which lists stand
 	// beside it.

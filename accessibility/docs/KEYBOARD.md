@@ -21,7 +21,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
   After the last key, F2 starts again from the description.
 - Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops and the player info, in dialogs, hails and conversations, in
+- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
@@ -298,7 +298,8 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 ### Player info and ship info
 
 - Up / Down: select ships. Shift extends the selection, and says how many are chosen.
-  Control+Shift+Up/Down move ships in the fleet order. S or Enter: ship info. The pilot
+  Control+Shift+Up/Down move ships in the fleet order, and say where the ship stands now.
+  S or Enter: ship info. The pilot
   (net worth, time played, combat rating, licenses...) is behind the period.
 - Logbook (L): Up / Down choose a month or a category (Factions, People...). Each page
   is announced with its number of entries and the first entry. Control+Down reads the
@@ -306,17 +307,15 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - While landed: K (or Shift+P) parks or unparks the selected ships, A all ships and C the
   ships in this system. V saves a sorted order. Parked ships stay behind and do not
   follow you.
-- Ship info: Left / Right (or P / N): previous / next ship. Each ship is announced with
-  its cargo. R rename, Shift+P or K park, Shift+D disown, L logbook, M map, I back to
-  player info. Control+Down reviews attributes, installed outfits and cargo.
-- Ship info, cargo (mod keys): Tab / Shift+Tab choose a cargo item, or an installed
-  outfit that can be jettisoned. C or J then jettisons it, asking how many (only in
-  space; with nothing chosen, C jettisons all the ship's cargo). While landed, the game
-  keeps all cargo in one fleet hold, so ships show their cargo only in space.
-- Ship info, weapons (mod keys, while landed): W / Shift+W go through the gun and turret
-  hardpoints ("Gun 1 of 2, front left: Energy Blaster"). Space picks up the weapon,
-  W to another hardpoint of the same kind, Space swaps them. Space on the same
-  hardpoint cancels. This is the keyboard version of dragging weapons with the mouse.
+- Ship info: Left / Right (or P / N): previous / next ship; the value that was said last
+  stays. Up / Down: what is aboard, outfits, weapons and cargo, and after the last the ship
+  itself again. All about the ship is behind the period. R rename, Shift+P or K park,
+  Shift+D disown, L logbook, M map, I back to player info.
+- Ship info, in space: C or J jettisons the chosen cargo or outfit, asking how many; with
+  nothing chosen, C jettisons all the ship's cargo. While landed, the game keeps all cargo
+  in one fleet hold, so each ship shows the same.
+- Ship info, while landed: W on a weapon picks it up, and W on another place of the same
+  kind swaps them; W on the same place puts it back. Go back to the ship to call it off.
   Note: in space, viewing an escort in ship info selects it for fleet orders.
 
 ### Message log and logbook

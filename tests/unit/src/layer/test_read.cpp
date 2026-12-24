@@ -263,8 +263,12 @@ TEST_CASE( "Of several chosen ships the one with the keys is read, and how many 
 	other.color = "also chosen";
 	// The one over it is drawn first.
 	fleet.areas.insert(fleet.areas.begin(), other);
+	fleet.lists.front().count = {1, 30, 28};
 	const Read read(fleet, Words);
-	CHECK( read.thing == "Calico Doubt, flagship, 2 chosen" );
+	// The game tells how many, for some may have scrolled out of sight.
+	CHECK( read.thing == "Calico Doubt, flagship, 28 chosen" );
+	CHECK( read.position == "1 of 30" );
+	CHECK( read.count == "30" );
 	CHECK( read.columns.front() == "ship" );
 }
 
@@ -755,6 +759,38 @@ TEST_CASE( "What is chosen in the other list is all of its row, or that nothing 
 	for(Picture::List &list : none.lists)
 		list.isChosen = !list.isChosen;
 	CHECK( Said(Read(none, Words).aside) == Texts{"Articles, nothing chosen"} );
+}
+
+TEST_CASE( "Of a ship each part of the screen is read by itself, and all of it is about the ship", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read ship(Kept("ship information", "opened"), Words);
+	CHECK( ship.page == "Ship Info" );
+	CHECK( ship.title.empty() );
+	CHECK( ship.row == "ship: Calico Doubt" );
+	CHECK( ship.values.front().text == "model: Star Barge" );
+	CHECK( About(ship).empty() );
+	// One of each part, at the same height as something in another one.
+	const Texts parts = {"cost (99%): 333,732", "D14-RN Shield Generator, 1", "[empty], turret 1, front", "Metal, 1"};
+	const auto IsOnce = [&ship](const std::string &text) {
+		return std::ranges::count_if(ship.values, [&text](const Read::Value &value) {
+			return value.isOfRow && value.text == text; }) == 1;
+	};
+	CHECK( std::ranges::all_of(parts, IsOnce) );
+}
+
+TEST_CASE( "What is aboard is a list with headings, and there the ship is something else", "[layer][read]" ) {
+	Picture picture = Kept("ship information", "down");
+	const Read outfit(picture, Words);
+	CHECK( outfit.title == "Systems" );
+	CHECK( outfit.row == "Hyperdrive, 1" );
+	CHECK( std::ranges::none_of(outfit.values, &Read::Value::isOfRow) );
+	CHECK( std::ranges::count(Loose(outfit), "model: Star Barge") == 1 );
+	// A weapon that is being moved.
+	const auto row = std::ranges::find(picture.areas, "faint", &Picture::Area::color);
+	REQUIRE( row != picture.areas.end() );
+	row->color = "picked up";
+	picture.sprites.push_back({*row, "gun", "aboard", 3});
+	CHECK( Read(picture, Words).row == "Hyperdrive, picked up, 1, gun 3" );
 }
 
 TEST_CASE( "Numbers have the names that stand over them, also without a line between", "[layer][read]" ) {

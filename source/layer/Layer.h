@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../SDL.h"
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <string>
@@ -94,4 +95,6 @@ public:
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
+	// Whether something was said since the game got a key.
+	std::atomic<bool> isAnswered = false;
 };

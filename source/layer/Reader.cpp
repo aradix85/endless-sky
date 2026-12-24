@@ -118,7 +118,7 @@ void Reader::Move()
 
 
 
-string Reader::Step(const Read &now)
+string Reader::Step(const Read &now, bool isAnswered)
 {
 	// Another page, or a list of the game: then ours begins anew. Under the title of a list that is empty nothing is said
 	// that is not in it.
@@ -137,6 +137,7 @@ string Reader::Step(const Read &now)
 		return {};
 	}
 
+	Watch(now);
 	const optional<Picture::Place> before = exchange(asideAt, nullopt);
 	string text = News(now, state);
 	if(text.empty())
@@ -152,7 +153,7 @@ string Reader::Step(const Read &now)
 	// If nothing else came of the key it may have changed a button: "Park All" to "Unpark All".
 	if(text.empty() && asked)
 		text = Wording::Sentences(Texts(New(values, now.values, IsButton), IsButton));
-	if(text.empty() && asked)
+	if(text.empty() && asked && !isAnswered)
 		text = *asked;
 	said = state;
 	place = now.place;
@@ -178,6 +179,7 @@ string Reader::Where(const Read &now)
 		Wording::Together({now.title, now.count})};
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(chosen);
+	parts.push_back(now.position);
 	parts.insert(parts.end(), now.uses.begin(), now.uses.end());
 	parts.insert(parts.end(), now.others.begin(), now.others.end());
 	for(const Read::Thing &button : now.buttons)
@@ -370,6 +372,9 @@ string Reader::About(const Read &now)
 
 string Reader::Other(const Read &now)
 {
+	// The same one at another place: a key has moved it.
+	if(now.row == said.chosen && !now.position.empty())
+		return Wording::Together({now.thing, now.position});
 	if(!kept || now.thing.empty())
 		return Now(now).chosen;
 	const auto it = Kept(now.values);
@@ -407,6 +412,20 @@ string Reader::Changed(const Read &now) const
 
 
 
+void Reader::Watch(const Read &now)
+{
+	if(asked || isNew || now.thing != said.thing)
+		return;
+	for(const Read::Value &value : now.values)
+	{
+		const auto before = ranges::find_if(values, [&value](const Read::Value &it) { return IsSame(it, value); });
+		if(IsElsewhere(value) && !value.name.empty() && before != values.end() && before->text != value.text)
+			++changes[value.name];
+	}
+}
+
+
+
 string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 {
 	// What was typed in the field before this one the player knows.
@@ -420,7 +439,12 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 	const bool isAnswer = asked || isNew;
 	vector<string> parts;
 	if(isAnswer)
-		parts = Texts(New(values, now.values, is), is);
+	{
+		vector<Read::Value> fresh = New(values, now.values, is);
+		erase_if(fresh, [this](const Read::Value &value) {
+			return changes.contains(value.name) && changes.at(value.name) > 1; });
+		parts = Texts(fresh, is);
+	}
 	else if(!isOther)
 		parts.push_back(Appeared(values, now.values));
 	// A key that only moves can choose another article: one that no other ship has goes from the list with this one.

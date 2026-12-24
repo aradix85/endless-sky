@@ -51,18 +51,19 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 				const std::string &kind = it.Token(0);
 				if(kind == "text")
 					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.,
-						it.Value(6) != 0., it.Size() > 8 ? std::optional(it.Token(8)) : std::nullopt, it.Size() > 9,
-						it.Token(7)});
+						it.Value(6) != 0., it.Size() > 9 ? std::optional(it.Token(9)) : std::nullopt, it.Size() > 10,
+						it.Token(7), static_cast<std::size_t>(it.Value(8))});
 				else if(kind == "area")
 					picture.areas.push_back({Place(1), it.Token(5)});
 				else if(kind == "button")
 					picture.buttons.push_back({Place(4), it.Token(1), it.Token(2) == " " ? '\0' : it.Token(2).front(),
 						it.Value(3) != 0., it.Value(8) != 0.});
 				else if(kind == "list")
-					picture.lists.push_back({Place(2), it.Token(1), it.Value(6) != 0.});
+					picture.lists.push_back({Place(2), it.Token(1), it.Value(6) != 0.,
+						{static_cast<int>(it.Value(7)), static_cast<int>(it.Value(8)), static_cast<int>(it.Value(9))}});
 				else if(kind == "sprite")
 					picture.sprites.push_back({Place(2), it.Token(1),
-						it.Size() > 6 ? std::optional(it.Token(6)) : std::nullopt});
+						it.Size() > 7 ? std::optional(it.Token(7)) : std::nullopt, static_cast<int>(it.Value(6))});
 				else if(kind == "outline")
 					picture.outlines.push_back({Place(2), it.Token(1)});
 				else

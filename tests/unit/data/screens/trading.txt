@@ -1,18 +1,18 @@
 opened
 	panel MainPanel under
-		text Rutilicus 834 -533 0.5 1 1 medium
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1 medium
-		text "4.880M credits" 794 -493 0.5 1 1 medium
-		text "Landed on:" -695 -538 0.5 1 1 medium
-		text "New Boston" -680 -518 0.5 1 1 medium
-		text "no target" -866 -163 0.75 1 1 bright
-		text "" -835 -143 0.5 1 1 medium
-		text "" -835 -123 0.5 1 1 medium
-		text "" -835 -103 0.5 1 1 medium
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
+		text Rutilicus 834 -533 0.5 1 1 medium 0
+		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1 medium 0
+		text "4.880M credits" 794 -493 0.5 1 1 medium 0
+		text "Landed on:" -695 -538 0.5 1 1 medium 0
+		text "New Boston" -680 -518 0.5 1 1 medium 0
+		text "no target" -866 -163 0.75 1 1 bright 0
+		text "" -835 -143 0.5 1 1 medium 0
+		text "" -835 -123 0.5 1 1 medium 0
+		text "" -835 -103 0.5 1 1 medium 0
+		sprite ui/status 690 -550 220 450 0
+		sprite ui/radar -910 -550 256 256 0
+		sprite ui/navigation -710 -550 180 60 0
+		sprite ui/target -910 -310 150 150 0
 		outline "ship/star barge" 804.375 -430 61.25 70
 		outline ship/sparrow -898.75 520 17.5 20
 		outline ship/shuttle -897.14286 490 14.285714 20
@@ -38,16 +38,16 @@ opened
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel PlanetPanel under
-		text "" 0 -148 0.75 1 1 active
-		text _Trading -400 81 0.75 1 1 active
-		text "_Job Board" -400 136 0.75 1 1 active
-		text "Player _Info" -400 191 0.75 1 1 active
-		text _Bank -400 246 0.75 1 1 active
-		text Space_port -400 301 0.75 1 1 active
-		text _Shipyard 332 81 0.75 1 1 active
-		text _Outfitter 329 136 0.75 1 1 active
-		text "_Hire Crew" 323 191 0.75 1 1 active
-		text _Depart 345 301 0.75 1 1 active
+		text "" 0 -148 0.75 1 1 active 0
+		text _Trading -400 81 0.75 1 1 active 0
+		text "_Job Board" -400 136 0.75 1 1 active 0
+		text "Player _Info" -400 191 0.75 1 1 active 0
+		text _Bank -400 246 0.75 1 1 active 0
+		text Space_port -400 301 0.75 1 1 active 0
+		text _Shipyard 332 81 0.75 1 1 active 0
+		text _Outfitter 329 136 0.75 1 1 active 0
+		text "_Hire Crew" 323 191 0.75 1 1 active 0
+		text _Depart 345 301 0.75 1 1 active 0
 		button "" l 1 0 -148 0 16 0
 		button _Trading t 1 -400 81 60 18 0
 		button "_Job Board" j 1 -400 136 80 18 0
@@ -58,86 +58,86 @@ opened
 		button _Outfitter o 1 329 136 71 18 0
 		button "_Hire Crew" h 1 323 191 77 18 0
 		button _Depart d 1 345 301 55 18 0
-		sprite land/water2 -360 -320 720 360
-		sprite "ui/planet dialog" -380 -340 760 680
-		sprite "ui/planet dialog button" -420 60 160 60
-		sprite "ui/planet dialog button" -420 115 160 60
-		sprite "ui/planet dialog button" -420 170 160 60
-		sprite "ui/planet dialog button" -420 225 160 60
-		sprite "ui/planet dialog button" -420 280 160 60
-		sprite "ui/planet dialog button" 260 60 160 60
-		sprite "ui/planet dialog button" 260 115 160 60
-		sprite "ui/planet dialog button" 260 170 160 60
-		sprite "ui/planet dialog button" 260 280 160 60
+		sprite land/water2 -360 -320 720 360 0
+		sprite "ui/planet dialog" -380 -340 760 680 0
+		sprite "ui/planet dialog button" -420 60 160 60 0
+		sprite "ui/planet dialog button" -420 115 160 60 0
+		sprite "ui/planet dialog button" -420 170 160 60 0
+		sprite "ui/planet dialog button" -420 225 160 60 0
+		sprite "ui/planet dialog button" -420 280 160 60 0
+		sprite "ui/planet dialog button" 260 60 160 60 0
+		sprite "ui/planet dialog button" 260 115 160 60 0
+		sprite "ui/planet dialog button" 260 170 160 60 0
+		sprite "ui/planet dialog button" 260 280 160 60 0
 	panel TradingPanel
-		text Food -230 105 0.5 1 0 medium
-		text 307 -110 105 0.5 1 0 medium
-		text (medium) -70 105 0.5 1 0 medium
-		text [buy] 60 105 0.5 1 0 medium
-		text [sell] 120 105 0.5 1 0 medium
-		text Clothing -230 125 0.75 1 0 bright
-		text 182 -110 125 0.75 1 0 bright
-		text -5 10 125 0.75 1 0 bright
-		text "(very low)" -70 125 0.75 1 0 bright
-		text [buy] 60 125 0.75 1 0 bright
-		text [sell] 120 125 0.75 1 0 bright
-		text 1 180 125 0.75 1 0 bright
-		text Metal -230 145 0.5 1 0 medium
-		text 471 -110 145 0.5 1 0 medium
-		text 4 10 145 0.5 1 0 medium
-		text (high) -70 145 0.5 1 0 medium
-		text [buy] 60 145 0.5 1 0 medium
-		text [sell] 120 145 0.5 1 0 medium
-		text 1 180 145 0.75 1 0 bright
-		text Plastic -230 165 0.5 1 0 medium
-		text 422 -110 165 0.5 1 0 medium
-		text (high) -70 165 0.5 1 0 medium
-		text [buy] 60 165 0.5 1 0 medium
-		text [sell] 120 165 0.5 1 0 medium
-		text Equipment -230 185 0.5 1 0 medium
-		text 538 -110 185 0.5 1 0 medium
-		text (medium) -70 185 0.5 1 0 medium
-		text [buy] 60 185 0.5 1 0 medium
-		text [sell] 120 185 0.5 1 0 medium
-		text Medical -230 205 0.5 1 0 medium
-		text 619 -110 205 0.5 1 0 medium
-		text (low) -70 205 0.5 1 0 medium
-		text [buy] 60 205 0.5 1 0 medium
-		text [sell] 120 205 0.5 1 0 medium
-		text Industrial -230 225 0.5 1 0 medium
-		text 784 -110 225 0.5 1 0 medium
-		text (high) -70 225 0.5 1 0 medium
-		text [buy] 60 225 0.5 1 0 medium
-		text [sell] 120 225 0.5 1 0 medium
-		text Electronics -230 245 0.5 1 0 medium
-		text 827 -110 245 0.5 1 0 medium
-		text (high) -70 245 0.5 1 0 medium
-		text [buy] 60 245 0.5 1 0 medium
-		text [sell] 120 245 0.5 1 0 medium
-		text "Heavy Metals" -230 265 0.5 1 0 medium
-		text 933 -110 265 0.5 1 0 medium
-		text (medium) -70 265 0.5 1 0 medium
-		text [buy] 60 265 0.5 1 0 medium
-		text [sell] 120 265 0.5 1 0 medium
-		text "Luxury Goods" -230 285 0.5 1 0 medium
-		text 1143 -110 285 0.5 1 0 medium
-		text (low) -70 285 0.5 1 0 medium
-		text [buy] 60 285 0.5 1 0 medium
-		text [sell] 120 285 0.5 1 0 medium
-		text Commodity -230 80 0.75 1 1 bright
-		text Price -110 80 0.75 1 1 bright
-		text Profit 10 80 0.75 1 1 bright
-		text "x 1" 60 80 0.5 1 1 medium
-		text "x 1" 120 80 0.5 1 1 medium
-		text "In Hold" 180 80 0.75 1 1 bright
-		text "38 tons of mission cargo." -230 310 0.5 1 1 medium
-		text free: 125 310 0.75 1 1 bright
-		text 45 180 310 0.75 1 1 bright
-		text "__B_uy All" 97 347 0.75 1 1 active
-		text "__S_ell All" 177 347 0.75 1 1 active
-		text "Sto_re Outfits" -34 347 0.25 1 1 inactive
-		text "Sell __Mi_nables" -133 347 0.25 1 1 inactive
-		text "Sell __Out_fits" -228 347 0.25 1 1 inactive
+		text Food -230 105 0.5 1 0 medium 0
+		text 307 -110 105 0.5 1 0 medium 0
+		text (medium) -70 105 0.5 1 0 medium 0
+		text [buy] 60 105 0.5 1 0 medium 0
+		text [sell] 120 105 0.5 1 0 medium 0
+		text Clothing -230 125 0.75 1 0 bright 0
+		text 182 -110 125 0.75 1 0 bright 0
+		text -5 10 125 0.75 1 0 bright 0
+		text "(very low)" -70 125 0.75 1 0 bright 0
+		text [buy] 60 125 0.75 1 0 bright 0
+		text [sell] 120 125 0.75 1 0 bright 0
+		text 1 180 125 0.75 1 0 bright 0
+		text Metal -230 145 0.5 1 0 medium 0
+		text 471 -110 145 0.5 1 0 medium 0
+		text 4 10 145 0.5 1 0 medium 0
+		text (high) -70 145 0.5 1 0 medium 0
+		text [buy] 60 145 0.5 1 0 medium 0
+		text [sell] 120 145 0.5 1 0 medium 0
+		text 1 180 145 0.75 1 0 bright 0
+		text Plastic -230 165 0.5 1 0 medium 0
+		text 422 -110 165 0.5 1 0 medium 0
+		text (high) -70 165 0.5 1 0 medium 0
+		text [buy] 60 165 0.5 1 0 medium 0
+		text [sell] 120 165 0.5 1 0 medium 0
+		text Equipment -230 185 0.5 1 0 medium 0
+		text 538 -110 185 0.5 1 0 medium 0
+		text (medium) -70 185 0.5 1 0 medium 0
+		text [buy] 60 185 0.5 1 0 medium 0
+		text [sell] 120 185 0.5 1 0 medium 0
+		text Medical -230 205 0.5 1 0 medium 0
+		text 619 -110 205 0.5 1 0 medium 0
+		text (low) -70 205 0.5 1 0 medium 0
+		text [buy] 60 205 0.5 1 0 medium 0
+		text [sell] 120 205 0.5 1 0 medium 0
+		text Industrial -230 225 0.5 1 0 medium 0
+		text 784 -110 225 0.5 1 0 medium 0
+		text (high) -70 225 0.5 1 0 medium 0
+		text [buy] 60 225 0.5 1 0 medium 0
+		text [sell] 120 225 0.5 1 0 medium 0
+		text Electronics -230 245 0.5 1 0 medium 0
+		text 827 -110 245 0.5 1 0 medium 0
+		text (high) -70 245 0.5 1 0 medium 0
+		text [buy] 60 245 0.5 1 0 medium 0
+		text [sell] 120 245 0.5 1 0 medium 0
+		text "Heavy Metals" -230 265 0.5 1 0 medium 0
+		text 933 -110 265 0.5 1 0 medium 0
+		text (medium) -70 265 0.5 1 0 medium 0
+		text [buy] 60 265 0.5 1 0 medium 0
+		text [sell] 120 265 0.5 1 0 medium 0
+		text "Luxury Goods" -230 285 0.5 1 0 medium 0
+		text 1143 -110 285 0.5 1 0 medium 0
+		text (low) -70 285 0.5 1 0 medium 0
+		text [buy] 60 285 0.5 1 0 medium 0
+		text [sell] 120 285 0.5 1 0 medium 0
+		text Commodity -230 80 0.75 1 1 bright 0
+		text Price -110 80 0.75 1 1 bright 0
+		text Profit 10 80 0.75 1 1 bright 0
+		text "x 1" 60 80 0.5 1 1 medium 0
+		text "x 1" 120 80 0.5 1 1 medium 0
+		text "In Hold" 180 80 0.75 1 1 bright 0
+		text "38 tons of mission cargo." -230 310 0.5 1 1 medium 0
+		text free: 125 310 0.75 1 1 bright 0
+		text 45 180 310 0.75 1 1 bright 0
+		text "__B_uy All" 97 347 0.75 1 1 active 0
+		text "__S_ell All" 177 347 0.75 1 1 active 0
+		text "Sto_re Outfits" -34 347 0.25 1 1 inactive 0
+		text "Sell __Mi_nables" -133 347 0.25 1 1 inactive 0
+		text "Sell __Out_fits" -228 347 0.25 1 1 inactive 0
 		area -240 123 480 20 faint
 		area -240 94.5 480 1 medium
 		button "__B_uy All" u 1 96.5 347 47 16 0
@@ -145,26 +145,26 @@ opened
 		button "Sto_re Outfits" r 0 -33.5 347 87 16 0
 		button "Sell __Mi_nables" n 0 -133 347 86 16 0
 		button "Sell __Out_fits" f 0 -228 347 76 16 0
-		sprite "ui/dialog cancel" 75 330 90 50
-		sprite "ui/dialog cancel" 155 330 90 50
-		sprite "ui/wide button" -45 330 110 50
-		sprite "ui/wide button" -145 330 110 50
-		sprite "ui/wide button" -245 330 110 50
+		sprite "ui/dialog cancel" 75 330 90 50 0
+		sprite "ui/dialog cancel" 155 330 90 50 0
+		sprite "ui/wide button" -45 330 110 50 0
+		sprite "ui/wide button" -145 330 110 50 0
+		sprite "ui/wide button" -245 330 110 50 0
 down
 	panel MainPanel under
-		text Rutilicus 834 -533 0.5 1 1 medium
-		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1 medium
-		text "4.880M credits" 794 -493 0.5 1 1 medium
-		text "Landed on:" -695 -538 0.5 1 1 medium
-		text "New Boston" -680 -518 0.5 1 1 medium
-		text "no target" -866 -163 0.75 1 1 bright
-		text "" -835 -143 0.5 1 1 medium
-		text "" -835 -123 0.5 1 1 medium
-		text "" -835 -103 0.5 1 1 medium
-		sprite ui/status 690 -550 220 450
-		sprite ui/radar -910 -550 256 256
-		sprite ui/navigation -710 -550 180 60
-		sprite ui/target -910 -310 150 150
+		text Rutilicus 834 -533 0.5 1 1 medium 0
+		text "Thu, 25 Nov 3013" 786 -513 0.5 1 1 medium 0
+		text "4.880M credits" 794 -493 0.5 1 1 medium 0
+		text "Landed on:" -695 -538 0.5 1 1 medium 0
+		text "New Boston" -680 -518 0.5 1 1 medium 0
+		text "no target" -866 -163 0.75 1 1 bright 0
+		text "" -835 -143 0.5 1 1 medium 0
+		text "" -835 -123 0.5 1 1 medium 0
+		text "" -835 -103 0.5 1 1 medium 0
+		sprite ui/status 690 -550 220 450 0
+		sprite ui/radar -910 -550 256 256 0
+		sprite ui/navigation -710 -550 180 60 0
+		sprite ui/target -910 -310 150 150 0
 		outline "ship/star barge" 804.375 -430 61.25 70
 		outline ship/sparrow -898.75 520 17.5 20
 		outline ship/shuttle -897.14286 490 14.285714 20
@@ -190,16 +190,16 @@ down
 		bar "heat high" 0.12851732 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 	panel PlanetPanel under
-		text "" 0 -148 0.75 1 1 active
-		text _Trading -400 81 0.75 1 1 active
-		text "_Job Board" -400 136 0.75 1 1 active
-		text "Player _Info" -400 191 0.75 1 1 active
-		text _Bank -400 246 0.75 1 1 active
-		text Space_port -400 301 0.75 1 1 active
-		text _Shipyard 332 81 0.75 1 1 active
-		text _Outfitter 329 136 0.75 1 1 active
-		text "_Hire Crew" 323 191 0.75 1 1 active
-		text _Depart 345 301 0.75 1 1 active
+		text "" 0 -148 0.75 1 1 active 0
+		text _Trading -400 81 0.75 1 1 active 0
+		text "_Job Board" -400 136 0.75 1 1 active 0
+		text "Player _Info" -400 191 0.75 1 1 active 0
+		text _Bank -400 246 0.75 1 1 active 0
+		text Space_port -400 301 0.75 1 1 active 0
+		text _Shipyard 332 81 0.75 1 1 active 0
+		text _Outfitter 329 136 0.75 1 1 active 0
+		text "_Hire Crew" 323 191 0.75 1 1 active 0
+		text _Depart 345 301 0.75 1 1 active 0
 		button "" l 1 0 -148 0 16 0
 		button _Trading t 1 -400 81 60 18 0
 		button "_Job Board" j 1 -400 136 80 18 0
@@ -210,86 +210,86 @@ down
 		button _Outfitter o 1 329 136 71 18 0
 		button "_Hire Crew" h 1 323 191 77 18 0
 		button _Depart d 1 345 301 55 18 0
-		sprite land/water2 -360 -320 720 360
-		sprite "ui/planet dialog" -380 -340 760 680
-		sprite "ui/planet dialog button" -420 60 160 60
-		sprite "ui/planet dialog button" -420 115 160 60
-		sprite "ui/planet dialog button" -420 170 160 60
-		sprite "ui/planet dialog button" -420 225 160 60
-		sprite "ui/planet dialog button" -420 280 160 60
-		sprite "ui/planet dialog button" 260 60 160 60
-		sprite "ui/planet dialog button" 260 115 160 60
-		sprite "ui/planet dialog button" 260 170 160 60
-		sprite "ui/planet dialog button" 260 280 160 60
+		sprite land/water2 -360 -320 720 360 0
+		sprite "ui/planet dialog" -380 -340 760 680 0
+		sprite "ui/planet dialog button" -420 60 160 60 0
+		sprite "ui/planet dialog button" -420 115 160 60 0
+		sprite "ui/planet dialog button" -420 170 160 60 0
+		sprite "ui/planet dialog button" -420 225 160 60 0
+		sprite "ui/planet dialog button" -420 280 160 60 0
+		sprite "ui/planet dialog button" 260 60 160 60 0
+		sprite "ui/planet dialog button" 260 115 160 60 0
+		sprite "ui/planet dialog button" 260 170 160 60 0
+		sprite "ui/planet dialog button" 260 280 160 60 0
 	panel TradingPanel
-		text Food -230 105 0.5 1 0 medium
-		text 307 -110 105 0.5 1 0 medium
-		text (medium) -70 105 0.5 1 0 medium
-		text [buy] 60 105 0.5 1 0 medium
-		text [sell] 120 105 0.5 1 0 medium
-		text Clothing -230 125 0.5 1 0 medium
-		text 182 -110 125 0.5 1 0 medium
-		text -5 10 125 0.5 1 0 medium
-		text "(very low)" -70 125 0.5 1 0 medium
-		text [buy] 60 125 0.5 1 0 medium
-		text [sell] 120 125 0.5 1 0 medium
-		text 1 180 125 0.75 1 0 bright
-		text Metal -230 145 0.75 1 0 bright
-		text 471 -110 145 0.75 1 0 bright
-		text 4 10 145 0.75 1 0 bright
-		text (high) -70 145 0.75 1 0 bright
-		text [buy] 60 145 0.75 1 0 bright
-		text [sell] 120 145 0.75 1 0 bright
-		text 1 180 145 0.75 1 0 bright
-		text Plastic -230 165 0.5 1 0 medium
-		text 422 -110 165 0.5 1 0 medium
-		text (high) -70 165 0.5 1 0 medium
-		text [buy] 60 165 0.5 1 0 medium
-		text [sell] 120 165 0.5 1 0 medium
-		text Equipment -230 185 0.5 1 0 medium
-		text 538 -110 185 0.5 1 0 medium
-		text (medium) -70 185 0.5 1 0 medium
-		text [buy] 60 185 0.5 1 0 medium
-		text [sell] 120 185 0.5 1 0 medium
-		text Medical -230 205 0.5 1 0 medium
-		text 619 -110 205 0.5 1 0 medium
-		text (low) -70 205 0.5 1 0 medium
-		text [buy] 60 205 0.5 1 0 medium
-		text [sell] 120 205 0.5 1 0 medium
-		text Industrial -230 225 0.5 1 0 medium
-		text 784 -110 225 0.5 1 0 medium
-		text (high) -70 225 0.5 1 0 medium
-		text [buy] 60 225 0.5 1 0 medium
-		text [sell] 120 225 0.5 1 0 medium
-		text Electronics -230 245 0.5 1 0 medium
-		text 827 -110 245 0.5 1 0 medium
-		text (high) -70 245 0.5 1 0 medium
-		text [buy] 60 245 0.5 1 0 medium
-		text [sell] 120 245 0.5 1 0 medium
-		text "Heavy Metals" -230 265 0.5 1 0 medium
-		text 933 -110 265 0.5 1 0 medium
-		text (medium) -70 265 0.5 1 0 medium
-		text [buy] 60 265 0.5 1 0 medium
-		text [sell] 120 265 0.5 1 0 medium
-		text "Luxury Goods" -230 285 0.5 1 0 medium
-		text 1143 -110 285 0.5 1 0 medium
-		text (low) -70 285 0.5 1 0 medium
-		text [buy] 60 285 0.5 1 0 medium
-		text [sell] 120 285 0.5 1 0 medium
-		text Commodity -230 80 0.75 1 1 bright
-		text Price -110 80 0.75 1 1 bright
-		text Profit 10 80 0.75 1 1 bright
-		text "x 1" 60 80 0.5 1 1 medium
-		text "x 1" 120 80 0.5 1 1 medium
-		text "In Hold" 180 80 0.75 1 1 bright
-		text "38 tons of mission cargo." -230 310 0.5 1 1 medium
-		text free: 125 310 0.75 1 1 bright
-		text 45 180 310 0.75 1 1 bright
-		text "__B_uy All" 97 347 0.75 1 1 active
-		text "__S_ell All" 177 347 0.75 1 1 active
-		text "Sto_re Outfits" -34 347 0.25 1 1 inactive
-		text "Sell __Mi_nables" -133 347 0.25 1 1 inactive
-		text "Sell __Out_fits" -228 347 0.25 1 1 inactive
+		text Food -230 105 0.5 1 0 medium 0
+		text 307 -110 105 0.5 1 0 medium 0
+		text (medium) -70 105 0.5 1 0 medium 0
+		text [buy] 60 105 0.5 1 0 medium 0
+		text [sell] 120 105 0.5 1 0 medium 0
+		text Clothing -230 125 0.5 1 0 medium 0
+		text 182 -110 125 0.5 1 0 medium 0
+		text -5 10 125 0.5 1 0 medium 0
+		text "(very low)" -70 125 0.5 1 0 medium 0
+		text [buy] 60 125 0.5 1 0 medium 0
+		text [sell] 120 125 0.5 1 0 medium 0
+		text 1 180 125 0.75 1 0 bright 0
+		text Metal -230 145 0.75 1 0 bright 0
+		text 471 -110 145 0.75 1 0 bright 0
+		text 4 10 145 0.75 1 0 bright 0
+		text (high) -70 145 0.75 1 0 bright 0
+		text [buy] 60 145 0.75 1 0 bright 0
+		text [sell] 120 145 0.75 1 0 bright 0
+		text 1 180 145 0.75 1 0 bright 0
+		text Plastic -230 165 0.5 1 0 medium 0
+		text 422 -110 165 0.5 1 0 medium 0
+		text (high) -70 165 0.5 1 0 medium 0
+		text [buy] 60 165 0.5 1 0 medium 0
+		text [sell] 120 165 0.5 1 0 medium 0
+		text Equipment -230 185 0.5 1 0 medium 0
+		text 538 -110 185 0.5 1 0 medium 0
+		text (medium) -70 185 0.5 1 0 medium 0
+		text [buy] 60 185 0.5 1 0 medium 0
+		text [sell] 120 185 0.5 1 0 medium 0
+		text Medical -230 205 0.5 1 0 medium 0
+		text 619 -110 205 0.5 1 0 medium 0
+		text (low) -70 205 0.5 1 0 medium 0
+		text [buy] 60 205 0.5 1 0 medium 0
+		text [sell] 120 205 0.5 1 0 medium 0
+		text Industrial -230 225 0.5 1 0 medium 0
+		text 784 -110 225 0.5 1 0 medium 0
+		text (high) -70 225 0.5 1 0 medium 0
+		text [buy] 60 225 0.5 1 0 medium 0
+		text [sell] 120 225 0.5 1 0 medium 0
+		text Electronics -230 245 0.5 1 0 medium 0
+		text 827 -110 245 0.5 1 0 medium 0
+		text (high) -70 245 0.5 1 0 medium 0
+		text [buy] 60 245 0.5 1 0 medium 0
+		text [sell] 120 245 0.5 1 0 medium 0
+		text "Heavy Metals" -230 265 0.5 1 0 medium 0
+		text 933 -110 265 0.5 1 0 medium 0
+		text (medium) -70 265 0.5 1 0 medium 0
+		text [buy] 60 265 0.5 1 0 medium 0
+		text [sell] 120 265 0.5 1 0 medium 0
+		text "Luxury Goods" -230 285 0.5 1 0 medium 0
+		text 1143 -110 285 0.5 1 0 medium 0
+		text (low) -70 285 0.5 1 0 medium 0
+		text [buy] 60 285 0.5 1 0 medium 0
+		text [sell] 120 285 0.5 1 0 medium 0
+		text Commodity -230 80 0.75 1 1 bright 0
+		text Price -110 80 0.75 1 1 bright 0
+		text Profit 10 80 0.75 1 1 bright 0
+		text "x 1" 60 80 0.5 1 1 medium 0
+		text "x 1" 120 80 0.5 1 1 medium 0
+		text "In Hold" 180 80 0.75 1 1 bright 0
+		text "38 tons of mission cargo." -230 310 0.5 1 1 medium 0
+		text free: 125 310 0.75 1 1 bright 0
+		text 45 180 310 0.75 1 1 bright 0
+		text "__B_uy All" 97 347 0.75 1 1 active 0
+		text "__S_ell All" 177 347 0.75 1 1 active 0
+		text "Sto_re Outfits" -34 347 0.25 1 1 inactive 0
+		text "Sell __Mi_nables" -133 347 0.25 1 1 inactive 0
+		text "Sell __Out_fits" -228 347 0.25 1 1 inactive 0
 		area -240 143 480 20 faint
 		area -240 94.5 480 1 medium
 		button "__B_uy All" u 1 96.5 347 47 16 0
@@ -297,8 +297,8 @@ down
 		button "Sto_re Outfits" r 0 -33.5 347 87 16 0
 		button "Sell __Mi_nables" n 0 -133 347 86 16 0
 		button "Sell __Out_fits" f 0 -228 347 76 16 0
-		sprite "ui/dialog cancel" 75 330 90 50
-		sprite "ui/dialog cancel" 155 330 90 50
-		sprite "ui/wide button" -45 330 110 50
-		sprite "ui/wide button" -145 330 110 50
-		sprite "ui/wide button" -245 330 110 50
+		sprite "ui/dialog cancel" 75 330 90 50 0
+		sprite "ui/dialog cancel" 155 330 90 50 0
+		sprite "ui/wide button" -45 330 110 50 0
+		sprite "ui/wide button" -145 330 110 50 0
+		sprite "ui/wide button" -245 330 110 50 0
