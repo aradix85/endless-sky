@@ -1,4 +1,4 @@
-/* Table.h
+/* Listing.h
 Copyright (c) 2026 by aradix85
 
 Endless Sky is free software: you can redistribute it and/or modify it under the
@@ -25,7 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 // The list of the game that is on a picture, if there is one, with its title, the names of its columns and its chosen
 // row. The answers in a conversation are such a list too.
-class Table {
+class Listing {
 public:
 	// What stands over a line: the title of the list under it, and the names of the columns.
 	struct Heading {
@@ -43,7 +43,7 @@ public:
 	static std::string ColumnOf(const Picture &picture, const Picture::Text &number);
 
 	// The picture has to stay as long as this.
-	Table(const Picture &picture, const Wording::Words &words);
+	Listing(const Picture &picture, const Wording::Words &words);
 	// Where each row has its number, as the answers in a conversation have, they can differ in height.
 	std::vector<std::vector<Picture::Text>> Numbered() const;
 	// What the arrows go through, and the titles over it. The lists that stand beside the one with the chosen row, or on

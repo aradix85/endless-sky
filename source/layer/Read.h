@@ -24,7 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <string>
 #include <vector>
 
-class Table;
+class Listing;
 
 
 
@@ -73,12 +73,12 @@ public:
 
 
 private:
-	void AddList(const Table &table, const Wording::Words &words);
+	void AddList(const Listing &listing, const Wording::Words &words);
 	void AddOthers(const Picture &picture, const Wording::Words &words);
 	// Which row it is, of how many, and how many are chosen if there are more than this one.
 	void AddCount(const Picture &picture, const Wording::Words &words);
 	void AddLoose(const Picture &picture, const std::vector<Picture::Place> &said, const Wording::Words &words);
-	void AddRow(const Table &table, const Wording::Words &words);
+	void AddRow(const Listing &listing, const Wording::Words &words);
 	void AddField(const Picture &picture, const Picture::Area &field, const Wording::Words &words);
 	void MarkAbout(const Picture::Area *chosen);
 	void AddShip(const Picture::Sprite &ship, const Wording::Words &words);

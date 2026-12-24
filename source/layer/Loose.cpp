@@ -15,7 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Loose.h"
 
-#include "Table.h"
+#include "Listing.h"
 
 #include <algorithm>
 #include <cmath>
@@ -46,7 +46,7 @@ namespace {
 	bool IsTitle(const Picture &picture, const Picture::Text &text)
 	{
 		return ranges::any_of(picture.areas, [&picture, &text](const Picture::Area &area) {
-			const auto over = area.IsLine() ? Table::Over(picture, area) : vector<Picture::Text>();
+			const auto over = area.IsLine() ? Listing::Over(picture, area) : vector<Picture::Text>();
 			return !over.empty() && over.front().x == text.x && over.front().y == text.y; });
 	}
 
@@ -57,7 +57,7 @@ namespace {
 		{
 			const Picture::Text &label = row->front();
 			const auto found = ranges::min_element(next(row), rows.end(), {}, [&label](const vector<Picture::Text> &under) {
-				const Picture::Text &text = Table::Nearest(under, label);
+				const Picture::Text &text = Listing::Nearest(under, label);
 				return hypot(text.x - label.x, text.y - label.y); });
 			if(!ranges::all_of(*row, &Picture::Text::IsLabel) || found == rows.end() || found->size() != row->size()
 					|| ranges::any_of(*found, &Picture::Text::IsLabel))
@@ -120,7 +120,7 @@ namespace {
 			if(things.empty() || text.IsLabel())
 				things.push_back({{text.x, text.y}, text.IsLabel() ? part : string(), {}});
 			else if(Wording::IsNumber(part) && !isAfterLabel)
-				part.insert(0, Table::ColumnOf(picture, text));
+				part.insert(0, Listing::ColumnOf(picture, text));
 			things.back().parts.push_back(Wording::Together({part, MeaningAt(picture, text, words)}));
 		}
 		return things;

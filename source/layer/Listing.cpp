@@ -1,4 +1,4 @@
-/* Table.cpp
+/* Listing.cpp
 Copyright (c) 2026 by aradix85
 
 Endless Sky is free software: you can redistribute it and/or modify it under the
@@ -13,7 +13,7 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "Table.h"
+#include "Listing.h"
 
 #include "Wording.h"
 
@@ -95,11 +95,11 @@ namespace {
 		return first == picture.areas.end() ? nullptr : &*first;
 	}
 
-	Table::Heading HeadingOf(const Picture &picture, const Picture::Area *line)
+	Listing::Heading HeadingOf(const Picture &picture, const Picture::Area *line)
 	{
-		Table::Heading heading;
+		Listing::Heading heading;
 		if(line)
-			heading.columns = Table::Over(picture, *line);
+			heading.columns = Listing::Over(picture, *line);
 		// Beside a title stands the name of one column at most; where there are more the first is one as well.
 		if(!heading.columns.empty() && heading.columns.size() <= 2)
 		{
@@ -152,7 +152,7 @@ namespace {
 
 
 
-vector<Picture::Text> Table::Over(const Picture &picture, const Picture::Area &line)
+vector<Picture::Text> Listing::Over(const Picture &picture, const Picture::Area &line)
 {
 	const auto rows = picture.RowsOf([&line](const Picture::Text &text) {
 		return line.SpansX(text.x) && text.y < line.y && text.isInSight; });
@@ -161,14 +161,14 @@ vector<Picture::Text> Table::Over(const Picture &picture, const Picture::Area &l
 
 
 
-const Picture::Text &Table::Nearest(const vector<Picture::Text> &names, const Picture::Text &text)
+const Picture::Text &Listing::Nearest(const vector<Picture::Text> &names, const Picture::Text &text)
 {
 	return *ranges::min_element(names, {}, [&text](const Picture::Text &name) { return abs(name.x - text.x); });
 }
 
 
 
-string Table::ColumnOf(const Picture &picture, const Picture::Text &number)
+string Listing::ColumnOf(const Picture &picture, const Picture::Text &number)
 {
 	const Picture::Area place = {{number.x, number.y}, {}};
 	const Picture::Area *line = LineOver(picture, place);
@@ -179,7 +179,7 @@ string Table::ColumnOf(const Picture &picture, const Picture::Text &number)
 
 
 
-Table::Table(const Picture &picture, const Wording::Words &words)
+Listing::Listing(const Picture &picture, const Wording::Words &words)
 	: picture(picture), field(Field(picture)), chosen(field ? nullptr : Chosen(picture)),
 	width(chosen ? Width(picture, *chosen) : nullptr), line(LineOf(picture, chosen)),
 	heading(HeadingOf(picture, line)), texts(chosen ? RowsAt(picture, *chosen) : vector<vector<Picture::Text>>()),
@@ -189,7 +189,7 @@ Table::Table(const Picture &picture, const Wording::Words &words)
 
 
 
-vector<vector<Picture::Text>> Table::Numbered() const
+vector<vector<Picture::Text>> Listing::Numbered() const
 {
 	const Picture::Text &first = texts.front().front();
 	auto rows = picture.RowsOf([this](const Picture::Text &text) { return chosen->SpansX(text.x); });
@@ -200,7 +200,7 @@ vector<vector<Picture::Text>> Table::Numbered() const
 
 
 
-vector<Picture::Place> Table::Reached() const
+vector<Picture::Place> Listing::Reached() const
 {
 	const bool hasUses = line && !uses.empty();
 	vector<Picture::Place> rows(picture.lists.begin(), picture.lists.end());
@@ -229,7 +229,7 @@ vector<Picture::Place> Table::Reached() const
 
 
 
-string Table::UseOf(const Picture::Text &use) const
+string Listing::UseOf(const Picture::Text &use) const
 {
 	const auto over = ranges::find(heading.columns, use.x, &Picture::Text::x);
 	return over == heading.columns.end() ? use.text : use.text + ' ' + over->text;
@@ -237,14 +237,14 @@ string Table::UseOf(const Picture::Text &use) const
 
 
 
-bool Table::IsUse(const Picture::Text &text) const
+bool Listing::IsUse(const Picture::Text &text) const
 {
 	return ranges::any_of(uses, [&text](const Picture::Text &use) { return use.x == text.x && use.y == text.y; });
 }
 
 
 
-void Table::AddUsable(vector<Picture::Place> &rows) const
+void Listing::AddUsable(vector<Picture::Place> &rows) const
 {
 	const auto list = Under(picture, *line);
 	const auto IsOne = [this](const Picture::Text &text) { return IsUse(text); };

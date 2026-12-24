@@ -15,8 +15,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Read.h"
 
+#include "Listing.h"
 #include "Loose.h"
-#include "Table.h"
 #include "Tiles.h"
 
 #include <algorithm>
@@ -68,10 +68,10 @@ namespace {
 
 	// The texts of a row, and in words what its pictures and colours mean. Before a number that stands bare comes the
 	// name of its column.
-	vector<Read::Value> Row(const Table &table, const Wording::Words &words)
+	vector<Read::Value> Row(const Listing &listing, const Wording::Words &words)
 	{
-		const vector<Picture::Text> &columns = table.heading.columns;
-		auto rows = table.texts;
+		const vector<Picture::Text> &columns = listing.heading.columns;
+		auto rows = listing.texts;
 		// Where columns have names a row is one line; what else its area lies behind is not of that row.
 		if(!columns.empty())
 			rows.resize(1);
@@ -81,23 +81,23 @@ namespace {
 			string label;
 			for(const Picture::Text &text : row)
 			{
-				if(table.IsUse(text))
+				if(listing.IsUse(text))
 					continue;
 				string part = Wording::Named(Wording::Plain(text.text), words);
 				const bool isName = values.empty() || columns.empty();
-				const string column = isName ? string() : Wording::Plain(Table::Nearest(columns, text).text);
+				const string column = isName ? string() : Wording::Plain(Listing::Nearest(columns, text).text);
 				if(!isName && Wording::IsNumber(part))
 					part.insert(0, column + ' ');
 				if(text.IsLabel() && &text != &row.back())
 					label = part;
 				else
 					Add(values, column, true,
-						Wording::Together({exchange(label, {}), part, Meaning(table.picture, row, text, words)}), {text.x, text.y});
+						Wording::Together({exchange(label, {}), part, Meaning(listing.picture, row, text, words)}), {text.x, text.y});
 			}
 		}
-		const Picture::Area &width = *table.width;
-		for(const Picture::Sprite &sprite : table.picture.sprites)
-			if(table.chosen->SpansY(sprite.MiddleY()) && sprite.x <= width.x + width.width
+		const Picture::Area &width = *listing.width;
+		for(const Picture::Sprite &sprite : listing.picture.sprites)
+			if(listing.chosen->SpansY(sprite.MiddleY()) && sprite.x <= width.x + width.width
 					&& sprite.x + sprite.width >= width.x)
 				Add(values, {}, true, words("picture: " + sprite.name, {{"<number>", to_string(sprite.number)}}), sprite);
 		return values;
@@ -115,18 +115,18 @@ namespace {
 
 	// What is said in another way than as a value: what the arrows reach with the titles over it, the names of the bars,
 	// what Enter does where there is no list, and a field with its label.
-	vector<Picture::Place> Said(const Table &table)
+	vector<Picture::Place> Said(const Listing &listing)
 	{
-		vector<Picture::Place> said = table.Reached();
-		for(const Picture::Bar &bar : table.picture.bars)
-			if(const Picture::Text *name = NameOver(table.picture, bar))
+		vector<Picture::Place> said = listing.Reached();
+		for(const Picture::Bar &bar : listing.picture.bars)
+			if(const Picture::Text *name = NameOver(listing.picture, bar))
 				said.push_back({name->x, name->y, 1., 1.});
-		if(!table.line)
-			for(const Picture::Text &use : table.uses)
+		if(!listing.line)
+			for(const Picture::Text &use : listing.uses)
 				said.push_back({use.x, use.y, 1., 1.});
-		if(table.field)
-			said.push_back(*table.field);
-		if(const Picture::Text *label = table.field ? LabelOf(table.picture, *table.field) : nullptr)
+		if(listing.field)
+			said.push_back(*listing.field);
+		if(const Picture::Text *label = listing.field ? LabelOf(listing.picture, *listing.field) : nullptr)
 			said.push_back({label->x, label->y, 1., 1.});
 		return said;
 	}
@@ -171,8 +171,8 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 {
 	Tiles tiles(picture, words);
 	const Picture &main = tiles.list;
-	const Table table(main, words);
-	AddList(table, words);
+	const Listing listing(main, words);
+	AddList(listing, words);
 	if(tiles.isTold)
 		list = picture.ChosenList()->name;
 	if(!tiles.over.empty())
@@ -182,15 +182,15 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 			count = tiles.over.back().text;
 	}
 	AddOthers(picture, words);
-	if(table.chosen)
-		values = Row(table, words);
+	if(listing.chosen)
+		values = Row(listing, words);
 	AddCount(main, words);
 	if(tiles.isTold && !values.empty())
-		tiles.AddIcons(values.front().text, values.front().place, picture, *table.chosen, words);
-	if(table.field)
-		AddField(main, *table.field, words);
+		tiles.AddIcons(values.front().text, values.front().place, picture, *listing.chosen, words);
+	if(listing.field)
+		AddField(main, *listing.field, words);
 	else
-		AddRow(table, words);
+		AddRow(listing, words);
 	// Over it stands its name again.
 	const auto top = ranges::min_element(tiles.about.texts, {}, &Picture::Text::y);
 	if(top != tiles.about.texts.end() && Wording::Plain(top->text) == thing)
@@ -199,8 +199,8 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	for(Value &value : values)
 		value.isOfRow = !value.isInRow;
 	const Picture &rest = tiles.isTold ? tiles.rest : main;
-	AddLoose(rest, tiles.isTold ? Said(Table(rest, words)) : Said(table), words);
-	MarkAbout(table.chosen);
+	AddLoose(rest, tiles.isTold ? Said(Listing(rest, words)) : Said(listing), words);
+	MarkAbout(listing.chosen);
 	for(const Picture::Sprite &ship : picture.outlines)
 		AddShip(ship, words);
 	AddThings(picture, words);
@@ -227,25 +227,25 @@ span<const Read::Thing> Read::Things() const
 
 
 
-void Read::AddList(const Table &table, const Wording::Words &words)
+void Read::AddList(const Listing &listing, const Wording::Words &words)
 {
-	const Picture::List *list = table.picture.ChosenList();
-	title = list ? words("list: " + list->name, {}) : table.heading.title;
-	isList = list || table.chosen || (table.line && !table.uses.empty());
-	for(const Picture::Text &use : table.uses)
-		if(table.chosen ? table.chosen->SpansY(use.y) : !table.line)
-			uses.push_back(table.UseOf(use));
+	const Picture::List *list = listing.picture.ChosenList();
+	title = list ? words("list: " + list->name, {}) : listing.heading.title;
+	isList = list || listing.chosen || (listing.line && !listing.uses.empty());
+	for(const Picture::Text &use : listing.uses)
+		if(listing.chosen ? listing.chosen->SpansY(use.y) : !listing.line)
+			uses.push_back(listing.UseOf(use));
 	// The game does the first of them with Enter.
 	if(!uses.empty())
 		uses.front() = words("layer: enter", {{"<use>", uses.front()}});
 	// Every answer is something to do.
-	if(table.chosen && !table.line)
-		for(const vector<Picture::Text> &answer : table.Numbered())
-			if(!table.chosen->SpansY(answer.front().y))
+	if(listing.chosen && !listing.line)
+		for(const vector<Picture::Text> &answer : listing.Numbered())
+			if(!listing.chosen->SpansY(answer.front().y))
 				uses.push_back(Wording::Named(
 					Wording::Together({Wording::Plain(answer.front().text), Wording::Plain(answer.back().text)}), words));
-	for(const Picture::Text &column : table.heading.columns)
-		if(ranges::find(table.uses, column.x, &Picture::Text::x) == table.uses.end())
+	for(const Picture::Text &column : listing.heading.columns)
+		if(ranges::find(listing.uses, column.x, &Picture::Text::x) == listing.uses.end())
 			columns.push_back(Wording::Plain(column.text));
 }
 
@@ -265,10 +265,10 @@ void Read::AddOthers(const Picture &picture, const Wording::Words &words)
 		const Tiles tiles(other, words);
 		if(!tiles.isTold)
 			continue;
-		const Table table(tiles.list, words);
-		if(vector<Value> there = table.chosen ? Row(table, words) : vector<Value>(); !there.empty())
+		const Listing listing(tiles.list, words);
+		if(vector<Value> there = listing.chosen ? Row(listing, words) : vector<Value>(); !there.empty())
 		{
-			tiles.AddIcons(there.front().text, there.front().place, picture, *table.chosen, words);
+			tiles.AddIcons(there.front().text, there.front().place, picture, *listing.chosen, words);
 			aside.push_back(there.front());
 			aside.back().name = there.front().text;
 			for(const Value &value : there | views::drop(1))
@@ -312,7 +312,7 @@ void Read::AddLoose(const Picture &picture, const vector<Picture::Place> &said, 
 
 
 
-void Read::AddRow(const Table &table, const Wording::Words &words)
+void Read::AddRow(const Listing &listing, const Wording::Words &words)
 {
 	if(!values.empty())
 	{
@@ -328,7 +328,7 @@ void Read::AddRow(const Table &table, const Wording::Words &words)
 	else if(!uses.empty())
 	{
 		row = thing = exchange(uses, {}).front();
-		place = {table.uses.front().x, table.uses.front().y};
+		place = {listing.uses.front().x, listing.uses.front().y};
 	}
 }
 
