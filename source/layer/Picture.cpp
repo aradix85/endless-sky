@@ -51,13 +51,6 @@ bool Picture::Text::IsLabel() const
 
 
 
-bool Picture::Text::IsUse() const
-{
-	return text.size() > 2 && text.starts_with('[') && text.ends_with(']');
-}
-
-
-
 bool Picture::Area::IsLine() const
 {
 	return height == 1. && width > 1.;

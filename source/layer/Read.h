@@ -76,7 +76,7 @@ private:
 	void AddList(const Table &table, const Wording::Words &words);
 	void AddOthers(const Picture &picture, const Wording::Words &words);
 	void AddLoose(const Picture &picture, const std::vector<Picture::Place> &said, const Wording::Words &words);
-	void AddRow(const Picture &picture, const Wording::Words &words);
+	void AddRow(const Table &table, const Wording::Words &words);
 	void AddField(const Picture &picture, const Picture::Area &field, const Wording::Words &words);
 	void MarkAbout(const Picture::Area *chosen);
 	void AddShip(const Picture::Sprite &ship, const Wording::Words &words);

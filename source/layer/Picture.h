@@ -55,8 +55,6 @@ struct Picture {
 		bool isChosen = false;
 
 		bool IsLabel() const;
-		// What a click does with a row stands in that row, between square brackets.
-		bool IsUse() const;
 	};
 
 	// Filled with a colour, by the name that it has in the data of the game. The chosen row of a list has one behind it,

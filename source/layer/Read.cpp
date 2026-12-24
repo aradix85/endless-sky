@@ -79,7 +79,7 @@ namespace {
 			string label;
 			for(const Picture::Text &text : row)
 			{
-				if(text.IsUse())
+				if(table.IsUse(text))
 					continue;
 				string part = Wording::Named(Wording::Plain(text.text), words);
 				const bool isName = values.empty() || columns.empty();
@@ -159,19 +159,19 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 {
 	Tiles tiles(picture, words);
 	const Picture &main = tiles.list;
-	const Table table(main);
+	const Table table(main, words);
 	AddList(table, words);
 	if(!tiles.kind.empty())
 		title = tiles.kind;
 	AddOthers(picture, words);
 	if(table.chosen)
 		values = Row(table, words);
-	if(table.chosen && tiles.isTold)
+	if(tiles.isTold && !values.empty())
 		tiles.AddIcons(values.front().text, values.front().place, picture, *table.chosen, words);
 	if(table.field)
 		AddField(main, *table.field, words);
 	else
-		AddRow(main, words);
+		AddRow(table, words);
 	// Over it stands its name again.
 	const auto top = ranges::min_element(tiles.about.texts, {}, &Picture::Text::y);
 	if(top != tiles.about.texts.end() && Wording::Plain(top->text) == thing)
@@ -180,7 +180,7 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	for(Value &value : values)
 		value.isOfRow = !value.isInRow;
 	const Picture &rest = tiles.isTold ? tiles.rest : main;
-	AddLoose(rest, tiles.isTold ? Said(Table(rest)) : Said(table), words);
+	AddLoose(rest, tiles.isTold ? Said(Table(rest, words)) : Said(table), words);
 	MarkAbout(table.chosen);
 	for(const Picture::Sprite &ship : picture.outlines)
 		AddShip(ship, words);
@@ -246,9 +246,9 @@ void Read::AddOthers(const Picture &picture, const Wording::Words &words)
 		const Tiles tiles(other, words);
 		if(!tiles.isTold)
 			continue;
-		if(const Table table(tiles.list); table.chosen)
+		const Table table(tiles.list, words);
+		if(vector<Value> there = table.chosen ? Row(table, words) : vector<Value>(); !there.empty())
 		{
-			vector<Value> there = Row(table, words);
 			tiles.AddIcons(there.front().text, there.front().place, picture, *table.chosen, words);
 			aside.push_back(there.front());
 			for(const Value &value : there | views::drop(1))
@@ -274,7 +274,7 @@ void Read::AddLoose(const Picture &picture, const vector<Picture::Place> &said, 
 
 
 
-void Read::AddRow(const Picture &picture, const Wording::Words &words)
+void Read::AddRow(const Table &table, const Wording::Words &words)
 {
 	if(!values.empty())
 	{
@@ -289,9 +289,8 @@ void Read::AddRow(const Picture &picture, const Wording::Words &words)
 		row = words("layer: none", {});
 	else if(!uses.empty())
 	{
-		const Picture::Text use = *ranges::find_if(picture.texts, &Picture::Text::IsUse);
 		row = thing = exchange(uses, {}).front();
-		place = {use.x, use.y};
+		place = {table.uses.front().x, table.uses.front().y};
 	}
 }
 

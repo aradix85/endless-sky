@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: The shops crashed with a ship whose name stands between square brackets, such as "[Calico]", or is nothing but an underscore. The main menu took the first for a button,
+  and now says it as a name.
 - **mod**: The one reader is divided by subject, so that each part can be found and changed by itself; nothing changes for a player.
 - **mod**: In the shops long names and numbers no longer make the reader say "nothing chosen". What changes at the chosen one of the other list is said, of several chosen ships how many are parked or cannot fly, and "Find" is
   among the buttons. After finding an article only that is said, and not all of its values.

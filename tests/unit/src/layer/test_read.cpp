@@ -774,6 +774,22 @@ TEST_CASE( "At the end of a conversation Enter does what stands there", "[layer]
 	CHECK( Said(read.values) == About(read) );
 }
 
+TEST_CASE( "A name can stand between square brackets as well, or say nothing", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const auto Named = [](Picture picture, const std::string &name) {
+		std::ranges::find(picture.texts, "Calico Doubt", &Picture::Text::text)->text = name;
+		return picture;
+	};
+	const Read menu(Named(Kept("main menu", "opened"), "[Calico]"), Words);
+	CHECK( menu.row.empty() );
+	CHECK( std::ranges::count(Said(menu.values), "ship: [Calico]") == 1 );
+	CHECK( Read(Named(Mine(), "[Calico]"), Words).row == "[Calico]" );
+	CHECK( Said(Read(Named(Kept("shipyard", "down"), "[Calico]"), Words).aside) == Texts{"[Calico]"} );
+	// Of this one the game draws nothing, for an underscore only marks the letter after it.
+	CHECK( Read(Named(Mine(), "_"), Words).row == "nothing chosen" );
+	CHECK( Said(Read(Named(Kept("shipyard", "down"), "_"), Words).aside) == Texts{"Your ships, nothing chosen"} );
+}
+
 TEST_CASE( "What is typed stands where the caret is", "[layer][read]" ) {
 	const Read empty = Naming("");
 	CHECK( empty.input == "" );

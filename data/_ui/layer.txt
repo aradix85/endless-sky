@@ -16,8 +16,8 @@
 #
 # What stands between < and > is filled in. The name of a command, as the screen for the controls has it, becomes its key.
 #
-# "screen: ", "list: ", "tile: ", "picture: ", "color: " and "bar: " stand before a name of the game: the class of a screen, a list that
-# it gives no title, a picture, a colour, a bar in an interface; "sign" stands before the signs themselves. The layer reads
+# "screen: ", "list: ", "tile: ", "picture: ", "color: ", "bar: " and "use: " stand before a name of the game: the class of a screen, a list that
+# it gives no title, a picture, a colour, a bar in an interface, what a click does; "sign" stands before the signs themselves. The layer reads
 # the screens that have a name here, and the old one reads the others.
 
 
@@ -193,9 +193,29 @@ message "layer: capital"
 message "layer: space"
 	text "space"
 
-# What Enter does with the chosen row; the game has its own words for that, such as "buy".
+# What Enter does with the chosen row, or on a screen without a list.
 message "layer: enter"
 	text "<use>, Enter"
+
+# What a click does there, as the game draws it. Everything else between such brackets is a text as any other, such as
+# the name of a ship.
+message "use: [buy]"
+	text "buy"
+
+message "use: [sell]"
+	text "sell"
+
+message "use: [pay extra]"
+	text "pay extra"
+
+message "use: [apply]"
+	text "apply"
+
+message "use: [done]"
+	text "done"
+
+message "use: [ok]"
+	text "ok"
 
 # The button that leads from trading or the bank to the planet, where the game has a picture to click on.
 message "layer: back"

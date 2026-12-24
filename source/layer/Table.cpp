@@ -19,7 +19,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <algorithm>
 #include <cmath>
-#include <iterator>
 #include <map>
 #include <ranges>
 #include <set>
@@ -111,11 +110,16 @@ namespace {
 		return heading;
 	}
 
-	vector<Picture::Text> Uses(const Picture &picture, const Picture::Area *line)
+	vector<Picture::Text> Uses(const Picture &picture, const Picture::Area *line, const Wording::Words &words)
 	{
 		vector<Picture::Text> uses;
-		ranges::copy_if(picture.texts, back_inserter(uses), [line](const Picture::Text &text) {
-			return text.IsUse() && (!line || (line->SpansX(text.x) && text.y > line->y)); });
+		for(const Picture::Text &text : picture.texts)
+			if(const string use = words("use: " + text.text, {}); !use.empty()
+					&& (!line || (line->SpansX(text.x) && text.y > line->y)))
+			{
+				uses.push_back(text);
+				uses.back().text = use;
+			}
 		return uses;
 	}
 
@@ -140,29 +144,6 @@ namespace {
 				at += next;
 			}
 		}
-	}
-
-	// Where a click can do something with the rows, the arrows go through those that say so, and through those that have
-	// a text in each column in which all of these have one: a good that is not for sale here.
-	void AddUsable(vector<Picture::Place> &rows, const Picture &picture, const Picture::Area &line)
-	{
-		const auto list = Under(picture, line);
-		map<string, set<double>> columns;
-		for(const vector<Picture::Text> &row : list)
-		{
-			set<double> here;
-			for(const Picture::Text &text : row)
-				if(!text.IsUse())
-					here.insert(text.x);
-			for(const Picture::Text &use : row | views::filter(&Picture::Text::IsUse))
-				erase_if(columns.try_emplace(use.text, here).first->second, [&here](double x) { return !here.contains(x); });
-		}
-		for(const vector<Picture::Text> &row : list)
-			if(ranges::any_of(row, &Picture::Text::IsUse)
-					|| ranges::any_of(columns | views::values, [&row](const set<double> &all) {
-						return all.size() > 1 && ranges::all_of(all, [&row](double x) {
-							return ranges::find(row, x, &Picture::Text::x) != row.end(); }); }))
-				rows.push_back({line.x, row.front().y, line.width, 1.});
 	}
 }
 
@@ -195,11 +176,11 @@ string Table::ColumnOf(const Picture &picture, const Picture::Text &number)
 
 
 
-Table::Table(const Picture &picture)
+Table::Table(const Picture &picture, const Wording::Words &words)
 	: picture(picture), field(Field(picture)), chosen(field ? nullptr : Chosen(picture)),
 	width(chosen ? Width(picture, *chosen) : nullptr), line(LineOf(picture, chosen)),
 	heading(HeadingOf(picture, line)), texts(chosen ? RowsAt(picture, *chosen) : vector<vector<Picture::Text>>()),
-	uses(Uses(picture, line))
+	uses(Uses(picture, line, words))
 {
 }
 
@@ -222,7 +203,7 @@ vector<Picture::Place> Table::Reached() const
 	vector<Picture::Place> rows(picture.lists.begin(), picture.lists.end());
 	const double step = chosen ? ceil(chosen->height) : 0.;
 	if(hasUses)
-		AddUsable(rows, picture, *line);
+		AddUsable(rows);
 	if(chosen && !line)
 	{
 		const auto numbered = Numbered();
@@ -247,8 +228,37 @@ vector<Picture::Place> Table::Reached() const
 
 string Table::UseOf(const Picture::Text &use) const
 {
-	const string name = use.text.substr(1, use.text.size() - 2);
-	// Over it may stand how many at once.
 	const auto over = ranges::find(heading.columns, use.x, &Picture::Text::x);
-	return over == heading.columns.end() ? name : name + ' ' + over->text;
+	return over == heading.columns.end() ? use.text : use.text + ' ' + over->text;
+}
+
+
+
+bool Table::IsUse(const Picture::Text &text) const
+{
+	return ranges::any_of(uses, [&text](const Picture::Text &use) { return use.x == text.x && use.y == text.y; });
+}
+
+
+
+void Table::AddUsable(vector<Picture::Place> &rows) const
+{
+	const auto list = Under(picture, *line);
+	const auto IsOne = [this](const Picture::Text &text) { return IsUse(text); };
+	map<string, set<double>> columns;
+	for(const vector<Picture::Text> &row : list)
+	{
+		set<double> here;
+		for(const Picture::Text &text : row)
+			if(!IsUse(text))
+				here.insert(text.x);
+		for(const Picture::Text &use : row | views::filter(IsOne))
+			erase_if(columns.try_emplace(use.text, here).first->second, [&here](double x) { return !here.contains(x); });
+	}
+	for(const vector<Picture::Text> &row : list)
+		if(ranges::any_of(row, IsOne)
+				|| ranges::any_of(columns | views::values, [&row](const set<double> &all) {
+					return all.size() > 1 && ranges::all_of(all, [&row](double x) {
+						return ranges::find(row, x, &Picture::Text::x) != row.end(); }); }))
+			rows.push_back({line->x, row.front().y, line->width, 1.});
 }
