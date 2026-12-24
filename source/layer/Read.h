@@ -114,7 +114,7 @@ public:
 	std::vector<std::string> uses;
 	std::vector<std::string> others;
 	// The rows that are chosen in those, where the game tells what stands in them: they are seen as well.
-	std::vector<std::string> aside;
+	std::vector<Value> aside;
 	// What is typed so far, if the keys type something here, and the name of its last sign. Then the field is the row.
 	std::optional<std::string> input;
 	std::string sign;

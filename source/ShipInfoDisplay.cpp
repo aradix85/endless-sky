@@ -180,7 +180,8 @@ void ShipInfoDisplay::UpdateAttributes(const Ship &ship, const PlayerInfo &playe
 			if(descriptionCollapsed || (licenseOutfit && licenseOutfit->Cost()))
 			{
 				attributeLabels.emplace_back("license:");
-				attributeValues.emplace_back(license);
+				attributeValues.emplace_back(licenseOutfit && licenseOutfit->Cost()
+					? license + " (" + Format::AbbreviatedNumber(licenseOutfit->Cost()) + ")" : license);
 				attributesHeight += 20;
 			}
 		}

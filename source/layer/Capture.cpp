@@ -123,7 +123,8 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 	// The game also draws what is empty, such as the name of a system that the player does not know: that tells something
 	// only where the interface has a place for it. And what is black is the shadow of the same text that comes over it.
 	if(!depth && (isPlaced || !text.empty()) && brightness > 0.f)
-		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced, list});
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced, list,
+			isRow});
 	return Whole(depth);
 }
 
@@ -170,6 +171,13 @@ void Capture::About(const optional<string> &list)
 
 
 
+void Capture::Row(bool isChosen)
+{
+	isRow = isChosen;
+}
+
+
+
 void Capture::Sprite(const string &name, const Rectangle &area)
 {
 	Current().sprites.push_back({Place(area), name, list});
@@ -179,7 +187,7 @@ void Capture::Sprite(const string &name, const Rectangle &area)
 
 void Capture::Outline(const string &name, const Rectangle &area)
 {
-	Current().outlines.push_back({Place(area), name, list});
+	Current().outlines.push_back({Place(area), name});
 }
 
 

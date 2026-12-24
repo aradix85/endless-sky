@@ -190,7 +190,9 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, const Panel *panel)
 		return;
 	if(Keys::IsMovement(key))
 	{
-		readers[screen].Move();
+		// The others may only scroll.
+		if(Keys::WayOf(key, KMOD_NONE) != Keys::Way::NONE)
+			readers[screen].Move();
 		return;
 	}
 	const string nothing = Keys::IsOfGame(key, mod) ? string() : Words("layer: nothing", {});

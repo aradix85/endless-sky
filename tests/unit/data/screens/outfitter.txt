@@ -31,7 +31,7 @@ opened
 		text Special -880 766 0.75 1 0 articles
 		text Licenses -880 1027 0.75 1 0 articles
 		text "Your Ships:" 746 -540 0.75 1 0 ships
-		text "Calico Doubt" 738 -406 0.75 1 0 ships
+		text "Calico Doubt" 738 -406 0.75 1 0 ships chosen
 		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5 1 0 ships
 		text model: 665 163 0.5 1 0 ships
 		text "Star Barge" 827 163 0.75 1 0 ships
@@ -145,6 +145,7 @@ opened
 		button _Uninstall u 0 745.5 471 73 30 0
 		button Sto_re r 0 827.5 471 73 30 0
 		button _Leave l 1 827.5 510 73 30 0
+		button _Find f 1 317 517 26 26 0
 		list articles -910 -550 1265 1894 1
 		list ships 655 -540 255 374 0
 		sprite "ui/outfitter unselected" -895 -510 180 180 articles
@@ -201,8 +202,8 @@ opened
 		sprite "ui/sort descending" 802.16667 519.16667 11.666666 11.666666
 down
 	panel OutfitterPanel
-		text "Energy Blaster" -853 -502 0.80000001 1 0 articles
-		text "in storage: 2" -813 -353 0.75 1 0 articles
+		text "Energy Blaster" -853 -502 0.80000001 1 0 articles chosen
+		text "in storage: 2" -813 -353 0.75 1 0 articles chosen
 		text Guns -880 -539 0.75 1 0 articles
 		text Javelin -829 -241 0.5 1 0 articles
 		text "Meteor Missile" -644 -241 0.5 1 0 articles
@@ -232,7 +233,7 @@ down
 		text Special -880 766 0.75 1 0 articles
 		text Licenses -880 1027 0.75 1 0 articles
 		text "Your Ships:" 746 -540 0.75 1 0 ships
-		text "Calico Doubt" 738 -406 0.75 1 0 ships
+		text "Calico Doubt" 738 -406 0.75 1 0 ships chosen
 		text "The Syndicate CT-50 Star Barge is little more than a cluster of cargo containers with an engine at one end and a cockpit on the other. It is a slow and ugly ship, but it can carry enough cargo to earn its captain a steady income even in parts of the galaxy where it is hard to find passengers to carry or courier missions.  Because they often carry valuable cargo, and because they are too slow to evade any attackers, Star Barges are a common target of pirates. " 665 -154 0.5 1 0 ships
 		text model: 665 163 0.5 1 0 ships
 		text "Star Barge" 827 163 0.75 1 0 ships
@@ -383,6 +384,7 @@ down
 		button _Uninstall u 0 745.5 471 73 30 0
 		button Sto_re r 1 827.5 471 73 30 0
 		button _Leave l 1 827.5 510 73 30 0
+		button _Find f 1 317 517 26 26 0
 		list articles -910 -550 1265 1894 1
 		list ships 655 -540 255 374 0
 		sprite "ui/outfitter selected" -895 -510 180 180 articles

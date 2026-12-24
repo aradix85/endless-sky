@@ -148,7 +148,7 @@ Picture Mine()
 // What the main menu and the saved games tell of the pilot.
 std::vector<std::string> Pilot()
 {
-	return {"picture: ship/star barge", "pilot: Rich Test", "ship: Calico Doubt", "planet: New Boston",
+	return {"pilot: Rich Test", "picture: ship/star barge", "ship: Calico Doubt", "planet: New Boston",
 		"system: Rutilicus", "credits: 4.880M", "date: Thu, 25 Nov 3013", "playtime: 0s"};
 }
 
@@ -305,7 +305,7 @@ TEST_CASE( "A label without its value says nothing", "[layer][read]" ) {
 		std::ranges::find(picture.texts, text, &Picture::Text::text)->text.clear();
 	Texts values = Said(Read(picture, Words).values);
 	values.pop_back();
-	const Texts pilot = {"picture: ship/star barge", "pilot: Rich Test", "ship: Calico Doubt", "system: Rutilicus",
+	const Texts pilot = {"pilot: Rich Test", "picture: ship/star barge", "ship: Calico Doubt", "system: Rutilicus",
 		"credits: 4.880M", "date: Thu, 25 Nov 3013"};
 	CHECK( values == pilot );
 	// Of two in a row only the one that is empty; and a text that is no label stays.
@@ -421,8 +421,8 @@ TEST_CASE( "At the main menu the pilot comes first, and all of the credits last"
 	const std::vector<std::string> values = Said(menu.values);
 	CHECK( About(menu) == std::vector<std::string>{"pilot: Rich Test"} );
 	REQUIRE( values.size() == 9 );
-	// Over it is her ship, which is only drawn.
-	CHECK( values[0] == "picture: ship/star barge" );
+	// Her ship is only drawn.
+	CHECK( values[1] == "picture: ship/star barge" );
 	CHECK( values[7] == "playtime: 0s" );
 	CHECK( values[8].starts_with("Welcome to Endless Sky! version") );
 	CHECK( Values("main menu", "down") == values );
@@ -689,11 +689,37 @@ TEST_CASE( "What stands on the small picture of her ship is said with its name",
 	// There the game explains it.
 	CHECK( ship.place.x == first.x );
 	CHECK( ship.place.width == first.width );
-	// With another one chosen beside it only their number is known.
+	// With another one chosen beside it, of how many each is so.
 	Picture::Sprite second = first;
 	second.x += first.width;
 	picture.sprites.push_back(second);
-	CHECK( Read(picture, Words).thing == "Calico Doubt, 2 chosen" );
+	picture.areas.push_back({{second.x + 40., second.y + 40., 4., 4.}, "parked"});
+	CHECK( Read(picture, Words).thing == "Calico Doubt, 1 cannot fly, 2 chosen, 2 parked" );
+}
+
+TEST_CASE( "A text on the chosen tile can begin before it, and one on another is not its kind", "[layer][read]" ) {
+	Picture picture = Kept("outfitter", "down");
+	const auto stored = std::ranges::find(picture.texts, "in storage: 2", &Picture::Text::text);
+	REQUIRE( stored != picture.texts.end() );
+	CHECK( stored->isChosen );
+	stored->x -= 100.;
+	CHECK( Read(picture, Words).row == "Energy Blaster, in storage: 2" );
+	// The one under it, with a long text on this one.
+	stored->isChosen = false;
+	const std::vector<std::string> rows = Said(Read(picture, Words).values);
+	CHECK( std::ranges::count(rows, "in storage: 2") == 0 );
+}
+
+TEST_CASE( "What is chosen in the other list is all of its row, or that nothing is", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	Picture picture = Kept("outfitter", "down");
+	for(Picture::List &list : picture.lists)
+		list.isChosen = !list.isChosen;
+	CHECK( Said(Read(picture, Words).aside) == Texts{"Energy Blaster, in storage: 2"} );
+	Picture none = Kept("outfitter", "opened");
+	for(Picture::List &list : none.lists)
+		list.isChosen = !list.isChosen;
+	CHECK( Said(Read(none, Words).aside) == Texts{"Articles, nothing chosen"} );
 }
 
 TEST_CASE( "Numbers have the names that stand over them, also without a line between", "[layer][read]" ) {

@@ -37,11 +37,12 @@ public:
 	// that was drawn on it in the last frame, as in Picture. Behind the name of
 	// one that lies under the last and is in sight beside it stands "under":
 	//   text <text> <x> <y> <brightness> <whether it is in sight> <whether the interface has a place for it>, and the
-	//     list that it is about, if the game tells
+	//     list that it is about, if the game tells, with "chosen" if it stands in the chosen row
 	//   area <x> <y> <width> <height> <name of its colour>
 	//   button <label> <key> <whether it works> <x> <y> <width> <height> <whether it is chosen>
 	//   list <name> <x> <y> <width> <height> <whether the arrows go through it>
-	//   sprite <name> <x> <y> <width> <height>, and that list; and in the same way outline, for a ship
+	//   sprite <name> <x> <y> <width> <height>, and that list
+	//   outline <name> <x> <y> <width> <height>, of a ship
 	//   bar <name> <fraction> <x> <y> <width> <height>
 	static std::string Screen(const UI &ui);
 	// Everything in the player's system with its place, seen or not:

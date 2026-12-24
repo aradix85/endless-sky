@@ -26,6 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Format.h"
 #include "GameData.h"
 #include "Hardpoint.h"
+#include "layer/Layer.h"
 #include "Mission.h"
 #include "Outfit.h"
 #include "Planet.h"
@@ -195,6 +196,7 @@ void OutfitterPanel::DrawItem(const string &name, const Point &point)
 		return;
 
 	bool isSelected = (outfit == selectedOutfit);
+	Layer::Get().capture.Row(isSelected);
 	bool isOwned = playerShip && playerShip->OutfitCount(outfit);
 	DrawOutfit(*outfit, point, isSelected, isOwned);
 
@@ -283,6 +285,7 @@ void OutfitterPanel::DrawItem(const string &name, const Point &point)
 			OUTFIT_SIZE / 2 - 24);
 		font.Draw(message, pos, bright);
 	}
+	Layer::Get().capture.Row(false);
 }
 
 

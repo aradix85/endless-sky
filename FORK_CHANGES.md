@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 24 December 2026
 
+- **mod**: In the shops long names and numbers no longer make the reader say "nothing chosen". What changes at the chosen one of the other list is said, of several chosen ships how many are parked or cannot fly, and "Find" is
+  among the buttons. After finding an article only that is said, and not all of its values.
+- **game**: In the shops the price of a licence stands behind its name; it is taken with the first outfit that needs it, without a word.
 - **mod**: In the main menu and at a saved game the model of the ship is said, which was only drawn there.
 - **mod**: In the shops your own ship says that it is parked, or cannot fly, and how many are chosen; the apostrophe says why it cannot. When you take out its engine you hear that at once.
 - **game**: After finding an article in a shop the arrows go on from it, also when they went through your own ships before.

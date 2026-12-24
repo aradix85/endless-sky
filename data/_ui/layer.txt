@@ -158,9 +158,9 @@ message "tile: ui/outfitter selected"
 message "tile: ui/icon selected"
 	text "chosen"
 
-# Of the own ships more than one can be chosen, and only the last has its name there.
+# Of the own ships more than one can be chosen, and only the last has its name there: "3 chosen", "2 parked".
 message "layer: several"
-	text "<number> chosen"
+	text "<number> <state>"
 
 # At a ship of the player in a shop. The game explains why.
 message "picture: ui/error"

@@ -130,7 +130,10 @@ string Reader::Step(const Read &now)
 		return {};
 	}
 
+	const optional<Picture::Place> before = exchange(asideAt, nullopt);
 	string text = News(now, state);
+	if(text.empty())
+		asideAt = before;
 	// What is typed changes the answer and not the question: that is there again after each sign.
 	if(now.input && asked)
 	{
@@ -157,6 +160,7 @@ string Reader::Step(const Read &now)
 string Reader::Where(const Read &now)
 {
 	isKeptLast = false;
+	asideAt.reset();
 	const string chosen = Now(now).chosen;
 	// Without a name it is known by what it asks.
 	vector<string> parts = {name.empty() ? Read::Sentences(Texts(now.values, IsAbout)) : name, now.page, now.title};
@@ -186,6 +190,7 @@ string Reader::Go(const Read &now, bool isForward)
 		advance(it, isForward ? 1 : -1);
 	at = it->name;
 	isKeptLast = false;
+	asideAt.reset();
 	said.chosen = last.chosen = it->text;
 	return it->text;
 }
@@ -242,6 +247,8 @@ string Reader::Value(const Read &now, bool isForward)
 
 const Picture::Place *Reader::Place(const Read &now) const
 {
+	if(asideAt)
+		return &*asideAt;
 	const auto it = Kept(now.values);
 	if(isKeptLast && it != now.values.end())
 		return &it->place;
@@ -253,7 +260,7 @@ const Picture::Place *Reader::Place(const Read &now) const
 
 bool Reader::IsBehind() const
 {
-	return isKeptLast && kept && kept->isOfRow;
+	return !asideAt && isKeptLast && kept && kept->isOfRow;
 }
 
 
@@ -276,6 +283,7 @@ vector<Read::Value>::const_iterator Reader::Kept(const vector<Read::Value> &amon
 string Reader::Paragraph(const Read &now)
 {
 	isKeptLast = true;
+	asideAt.reset();
 	return Read::Paragraphs(Kept(now.values)->text)[paragraph];
 }
 
@@ -286,8 +294,8 @@ string Reader::News(const Read &now, const State &state)
 	const bool isSamePage = state.page == said.page && state.title == said.title;
 	const bool isHere = isSamePage && !isNew;
 	const string about = About(now);
-	const bool isOther = !isNew && (state.thing != said.thing
-		|| (isMoved && (state.chosen != said.chosen || now.place.x != place.x || now.place.y != place.y)));
+	const bool isOther = state.thing != said.thing
+		|| (isMoved && (state.chosen != said.chosen || now.place.x != place.x || now.place.y != place.y));
 	if(isOther)
 		isMoved = false;
 	vector<string> parts;
@@ -386,7 +394,7 @@ string Reader::Changed(const Read &now) const
 
 
 
-string Reader::Beside(const Read &now, bool isOther, bool isSamePage) const
+string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 {
 	// What was typed in the field before this one the player knows.
 	if(isOther && now.input)
@@ -397,8 +405,12 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage) const
 	if(isSamePage && (asked || (isNew && !values.empty())))
 	{
 		vector<string> parts = Texts(New(values, now.values, is), is);
-		ranges::copy_if(now.aside, back_inserter(parts), [this](const string &row) {
-			return ranges::find(aside, row) == aside.end(); });
+		for(const Read::Value &row : now.aside)
+			if(ranges::find(aside, row.text, &Read::Value::text) == aside.end())
+			{
+				parts.push_back(row.text);
+				asideAt = row.place;
+			}
 		return Read::Sentences(parts);
 	}
 	return isSamePage && !isNew && !isOther ? Appeared(values, now.values) : string();

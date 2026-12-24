@@ -45,6 +45,8 @@ struct Picture {
 		bool isPlaced = false;
 		// The name of the list that it stands in, or whose chosen row it is about, where the game tells that.
 		std::optional<std::string> list = std::nullopt;
+		// It stands in the chosen row there.
+		bool isChosen = false;
 	};
 
 	// Filled with a colour, by the name that it has in the data of the game. The chosen row of a list has one behind it,

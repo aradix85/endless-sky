@@ -71,6 +71,8 @@ public:
 	void List(const std::string &name, const Rectangle &area, bool isChosen);
 	// The texts and sprites from now on stand in the list with this name, or are about what is chosen there; until none.
 	void About(const std::optional<std::string> &list);
+	// The texts from now on stand in the chosen row of that list, or not.
+	void Row(bool isChosen);
 	void Sprite(const std::string &name, const Rectangle &area);
 	void Outline(const std::string &name, const Rectangle &area);
 	void Bar(const std::string &name, double value, const Rectangle &area);
@@ -102,5 +104,6 @@ private:
 	// The buffer that is being filled.
 	Picture *filling = nullptr;
 	std::optional<std::string> list;
+	bool isRow = false;
 	int depth = 0;
 };

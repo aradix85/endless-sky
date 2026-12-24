@@ -46,7 +46,7 @@ using namespace std;
 namespace {
 	// What has a list behind it only if the game tells one.
 	void Line(DataWriter &out, const string &kind, const string &name, const vector<double> &values,
-		const optional<string> &list)
+		const optional<string> &list, bool isChosen = false)
 	{
 		out.WriteToken(kind);
 		out.WriteToken(Questions::Token(name));
@@ -54,13 +54,16 @@ namespace {
 			out.WriteToken(value);
 		if(list)
 			out.WriteToken(*list);
+		if(isChosen)
+			out.WriteToken("chosen");
 		out.Write();
 	}
 
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.}, it.list);
+			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.}, it.list,
+				it.isChosen);
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)
@@ -71,7 +74,7 @@ namespace {
 		for(const Picture::Sprite &it : picture.sprites)
 			Line(out, "sprite", it.name, {it.x, it.y, it.width, it.height}, it.list);
 		for(const Picture::Sprite &it : picture.outlines)
-			Line(out, "outline", it.name, {it.x, it.y, it.width, it.height}, it.list);
+			out.Write("outline", it.name, it.x, it.y, it.width, it.height);
 		for(const Picture::Bar &it : picture.bars)
 			out.Write("bar", it.name, it.value, it.x, it.y, it.width, it.height);
 	}

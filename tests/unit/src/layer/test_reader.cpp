@@ -311,6 +311,17 @@ TEST_CASE( "A value stays from one article to the next, and over to her own ship
 	CHECK( Shown(reader, other) == "Skiff, cost: 338,000" );
 }
 
+TEST_CASE( "What was found while another screen lay over it is another article", "[layer][reader]" ) {
+	Picture found = Kept("shipyard", "down");
+	Reader reader;
+	reader.Open("Shipyard");
+	Shown(reader, found);
+	for(const auto &[before, after] : {std::pair("Shuttle", "Skiff"), std::pair("338,000", "9,000")})
+		std::ranges::find(found.texts, before, &Picture::Text::text)->text = after;
+	reader.Open("Shipyard");
+	CHECK( Shown(reader, found) == "Shipyard. Transport. Skiff" );
+}
+
 TEST_CASE( "What a key changes at her ship is said also while the articles have the keys", "[layer][reader]" ) {
 	const Picture before = Kept("shipyard", "down");
 	Picture after = before;
@@ -321,6 +332,11 @@ TEST_CASE( "What a key changes at her ship is said also while the articles have 
 	reader.Open("Shipyard");
 	Shown(reader, before);
 	CHECK( Answered(reader, before, after) == "Calico Doubt, cannot fly" );
+	// There the game explains it, until something else is said.
+	const Read now(after, Words);
+	CHECK( At(reader, now) == Point(icon->x, icon->y) );
+	reader.Where(now);
+	CHECK( At(reader, now) == Point(now.place.x, now.place.y) );
 	CHECK( Shown(reader, after).empty() );
 }
 
@@ -661,8 +677,7 @@ TEST_CASE( "A button and a value beside the buttons have their place as well", "
 	Shown(menu, Kept("main menu", "opened"));
 	CHECK( menu.Place(now) == &now.buttons.front().place );
 	menu.Value(now, true);
-	// Over it stands her ship.
-	CHECK( menu.Place(now) == &now.values[1].place );
+	CHECK( menu.Place(now) == &now.values.front().place );
 	menu.Go(now, true);
 	CHECK( menu.Place(now) == &now.buttons[1].place );
 }
@@ -691,9 +706,8 @@ TEST_CASE( "On another page no value stays, and the buttons are said whole", "[l
 	CHECK( menu.Value(now, true) == "pilot: Rich Test" );
 	CHECK( menu.Go(now, true) == "Manage Pilots..., M" );
 	CHECK( Shown(menu, Kept("main menu", "opened")).empty() );
-	CHECK( menu.Value(now, true) == "ship: Calico Doubt" );
+	CHECK( menu.Value(now, true) == "picture: ship/star barge" );
 	menu.Value(now, false);
-	CHECK( menu.Value(now, false) == "picture: ship/star barge" );
 	CHECK( menu.Value(now, false) == "Manage Pilots..., M" );
 }
 

@@ -202,6 +202,7 @@ void ShopPanel::Draw()
 	SpriteShader::Draw(findIcon, findCenter);
 	buttonZones.emplace_back(Rectangle(findCenter, {findIcon->Width(), findIcon->Height()}), 'f');
 	static const string FIND = "_Find";
+	capture.Button(FIND, 'f', true, buttonZones.back());
 
 	shipInfo.DrawTooltips();
 	outfitInfo.DrawTooltips();
@@ -281,8 +282,10 @@ void ShopPanel::DrawShip(const Ship &ship, const Point &center, bool isSelected)
 	const Font &font = FontSet::Get(14);
 	const string &name = ship.GivenName().empty() ? ship.DisplayModelName() : ship.GivenName();
 	Point offset(-SIDEBAR_CONTENT / 2, -.5f * SHIP_SIZE + 10.f);
+	Layer::Get().capture.Row(isSelected);
 	font.Draw({name, {SIDEBAR_CONTENT, Alignment::CENTER, Truncate::MIDDLE}},
 		center + offset, *GameData::Colors().Get("bright"));
+	Layer::Get().capture.Row(false);
 }
 
 

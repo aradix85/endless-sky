@@ -577,6 +577,27 @@ TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drag
 	CHECK_FALSE( Layer::IsMouse(event, &ours) );
 }
 
+TEST_CASE( "A key that only scrolls says nothing of the row that moves with it", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	const auto screen = std::make_shared<Kept>("PreferencesPanel");
+	const auto Draw = [&layer, &screen](double y) {
+		layer.capture.Begin();
+		layer.capture.On(screen.get());
+		layer.capture.Area(Rectangle(Point(50., y + 8.), Point(100., 20.)), Color(1.f));
+		const auto whole = layer.capture.Text("Jump", Point(5., y), Color(1.f));
+	};
+	Draw(2.);
+	Frames(layer, screen);
+	Draw(42.);
+	CHECK( Passed(layer, SDLK_PAGEDOWN, screen).empty() );
+	Draw(2.);
+	CHECK( Passed(layer, SDLK_DOWN, screen) == L"Jump. " );
+}
+
 TEST_CASE( "The place in the buttons is kept while another screen lies over them", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);

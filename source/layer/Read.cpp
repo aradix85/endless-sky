@@ -142,13 +142,27 @@ namespace {
 		return tiles;
 	}
 
+	// What stands over the tiles in which this one is: the kind that they are of. It stands beside none of them.
+	string KindOf(const Picture &picture, const Picture::List &list, const Picture::Place &chosen)
+	{
+		const Picture::Text *found = nullptr;
+		for(const Picture::Text &text : picture.texts)
+			if(text.list == list.name && IsIn(list, text.x, text.y) && text.y < chosen.y && (!found || text.y > found->y)
+					&& ranges::none_of(picture.sprites, [&text, &list, &chosen](const Picture::Sprite &tile) {
+						return tile.list == list.name && tile.width == chosen.width && tile.height == chosen.height
+							&& IsBeside(tile, text.y); }))
+				found = &text;
+		return found ? Read::Plain(found->text) : string();
+	}
+
 	// A screen of which the game tells what stands in the list with the keys, and what is about its chosen row. There the
-	// rows are tiles, and the chosen one is a picture whose name says so. Of the other lists nothing is left: the player
-	// reaches them with their own keys.
+	// rows are tiles, and the chosen one is a picture whose name says so. Of the other rows and lists nothing is left:
+	// the player reaches them with the arrows, or with keys of their own.
 	struct Parts {
 		Picture list;
 		Picture about;
 		Picture rest;
+		string kind;
 		// Otherwise the first is the whole screen, and the others are empty.
 		bool isTold = false;
 	};
@@ -157,41 +171,37 @@ namespace {
 	{
 		const Picture::List *list = ListOf(picture);
 		if(!list || ranges::find(picture.texts, list->name, &Picture::Text::list) == picture.texts.end())
-			return {picture, {}, {}};
+			return {picture, {}, {}, {}};
 		Parts parts;
 		parts.isTold = true;
 		parts.list.lists = picture.lists;
 		ranges::copy_if(picture.sprites, back_inserter(parts.list.sprites), [list](const Picture::Sprite &sprite) {
 			return sprite.list == list->name; });
-		parts.rest.areas = picture.areas;
 		parts.rest.buttons = picture.buttons;
 		parts.rest.bars = picture.bars;
-		for(const Picture::Sprite &sprite : Tiles(picture, *list, words))
-		{
-			const Picture::Place &tile = sprite;
-			parts.list.areas.push_back({tile, sprite.name});
-		}
 		for(const Picture::Text &text : picture.texts)
 		{
 			if(!text.list)
 				parts.rest.texts.push_back(text);
-			else if(text.list == list->name)
-				(IsIn(*list, text.x, text.y) ? parts.list : parts.about).texts.push_back(text);
+			else if(text.list == list->name && text.isChosen)
+				parts.list.texts.push_back(text);
+			// It stands to the right of the list or under it; a long text of a row can begin before the list.
+			else if(text.list == list->name && (text.x > list->x + list->width || text.y >= list->y + list->height))
+				parts.about.texts.push_back(text);
+		}
+		for(const Picture::Sprite &sprite : Tiles(picture, *list, words))
+		{
+			const Picture::Place &tile = sprite;
+			parts.list.areas.push_back({tile, sprite.name});
+			for(Picture::Text &text : parts.list.texts)
+				if(IsBeside(tile, text.y))
+				{
+					parts.kind = KindOf(picture, *list, tile);
+					// A long one begins before its tile.
+					text.x = max(text.x, tile.x);
+				}
 		}
 		return parts;
-	}
-
-	// What stands over the tiles in which the chosen one is: the kind that they are of.
-	string KindOf(const Picture &picture, const Picture::Area &chosen)
-	{
-		const Picture::Text *found = nullptr;
-		for(const Picture::Text &text : picture.texts)
-			if(text.list && text.y < chosen.y && (!found || text.y > found->y)
-					&& ranges::none_of(picture.sprites, [&text, &chosen](const Picture::Sprite &tile) {
-						return tile.width == chosen.width && tile.height == chosen.height
-							&& IsWithin(tile, text.x) && IsBeside(tile, text.y); }))
-				found = &text;
-		return found ? Read::Plain(found->text) : string();
 	}
 
 	// The chosen row of a list has an area behind it. What lies behind a whole list is larger, and what only marks a
@@ -424,28 +434,48 @@ namespace {
 		return values;
 	}
 
+	// What the pictures and colours in this place mean.
+	vector<string> On(const Picture::Place &place, const Picture &picture, const Picture &list, const Read::Words &words)
+	{
+		const auto IsOn = [&place](const Picture::Place &it) {
+			return IsWithin(place, it.x) && IsBeside(place, it.y); };
+		vector<string> meanings;
+		for(const Picture::Sprite &sprite : list.sprites | views::filter(IsOn))
+			meanings.push_back(words("picture: " + sprite.name, {}));
+		for(const Picture::Area &area : picture.areas | views::filter(IsOn))
+			meanings.push_back(words("color: " + area.color, {}));
+		erase(meanings, string());
+		return meanings;
+	}
+
 	// Beside the large tile with the name of the chosen one stand small ones without: what stands on that one is about it
-	// as well, and there the game explains it. If more are chosen their number is said.
-	void AddIcon(Read::Value &name, const Picture &picture, const Picture &list, const Picture::Area &chosen,
+	// as well, and there the game explains it. If more are chosen, of how many each is so.
+	void AddIcons(Read::Value &name, const Picture &picture, const Picture &list, const Picture::Area &chosen,
 		const Read::Words &words)
 	{
-		vector<Picture::Place> icons;
-		for(const Picture::Area &tile : list.areas)
-			if(&tile != &chosen)
-				icons.push_back(tile);
-		if(icons.size() > 1)
-			name.text = Read::Together({name.text, words("layer: several", {{"<number>", to_string(icons.size())}})});
-		if(icons.size() != 1)
-			return;
-		name.place = icons.front();
-		const auto IsOn = [&name](const Picture::Place &it) {
-			return IsWithin(name.place, it.x) && IsBeside(name.place, it.y); };
-		for(const Picture::Sprite &sprite : list.sprites)
-			if(IsOn(sprite))
-				name.text = Read::Together({name.text, words("picture: " + sprite.name, {})});
-		for(const Picture::Area &area : picture.areas)
-			if(IsOn(area))
-				name.text = Read::Together({name.text, words("color: " + area.color, {})});
+		map<string, int> counts;
+		int number = 0;
+		for(const Picture::Area &icon : list.areas)
+		{
+			if(&icon == &chosen)
+				continue;
+			const Picture::Place &spot = icon;
+			const vector<string> meanings = On(spot, picture, list, words);
+			if(!number || (counts.size() == 1 && !meanings.empty()))
+				name.place = spot;
+			++number;
+			++counts[words("tile: " + icon.color, {})];
+			for(const string &meaning : meanings)
+				++counts[meaning];
+		}
+		for(const auto &[state, count] : counts)
+		{
+			const string several = words("layer: several", {{"<number>", to_string(count)}, {"<state>", state}});
+			if(number > 1)
+				name.text = Read::Together({name.text, several});
+			else if(state != words("tile: " + list.areas.back().color, {}))
+				name.text = Read::Together({name.text, state});
+		}
 	}
 
 	// The name of a bar stands over it.
@@ -754,11 +784,13 @@ Read::Read(const Picture &picture, const Words &words, const vector<const Pictur
 	const auto first = ranges::find_if(main.areas, IsLine);
 	const Picture::Area *line = chosen ? LineOver(main, *chosen) : first == main.areas.end() ? nullptr : &*first;
 	AddList(main, chosen, line, words);
+	if(!parts.kind.empty())
+		title = parts.kind;
 	AddOthers(picture, words);
 	if(chosen)
 		values = Row(main, *chosen, HeadingOf(main, line).columns, words);
 	if(chosen && parts.isTold)
-		AddIcon(values.front(), picture, main, *chosen, words);
+		AddIcons(values.front(), picture, main, *chosen, words);
 	if(field)
 		AddField(main, *field, words);
 	else
@@ -804,9 +836,7 @@ void Read::AddList(const Picture &picture, const Picture::Area *chosen, const Pi
 	const Heading heading = HeadingOf(picture, line);
 	const vector<Picture::Text> found = Uses(picture, line);
 	const Picture::List *list = ListOf(picture);
-	title = list && chosen ? KindOf(picture, *chosen) : string();
-	if(title.empty())
-		title = list ? words("list: " + list->name, {}) : heading.title;
+	title = list ? words("list: " + list->name, {}) : heading.title;
 	isList = list || chosen || (line && !found.empty());
 	for(const Picture::Text &use : found)
 		if(chosen ? IsBeside(*chosen, use.y) : !line)
@@ -838,12 +868,22 @@ void Read::AddOthers(const Picture &picture, const Words &words)
 		for(Picture::List &it : other.lists)
 			it.isChosen = it.name == list.name;
 		const Parts parts = Split(other, words);
-		if(const Picture::Area *chosen = parts.isTold ? Chosen(parts.list) : nullptr)
+		if(!parts.isTold)
+			continue;
+		if(const Picture::Area *chosen = Chosen(parts.list))
 		{
-			Value row = Row(parts.list, *chosen, {}, words).front();
-			AddIcon(row, picture, parts.list, *chosen, words);
-			others.back() = Together({others.back(), row.text});
-			aside.push_back(row.text);
+			vector<Value> there = Row(parts.list, *chosen, {}, words);
+			AddIcons(there.front(), picture, parts.list, *chosen, words);
+			aside.push_back(there.front());
+			for(const Value &value : there | views::drop(1))
+				aside.back().text = Together({aside.back().text, value.text});
+			others.back() = Together({others.back(), aside.back().text});
+		}
+		else
+		{
+			const string none = words("layer: none", {});
+			aside.push_back({{}, 0, false, Together({words("list: " + list.name, {}), none})});
+			others.back() = Together({others.back(), none});
 		}
 	}
 }
@@ -897,10 +937,14 @@ void Read::AddShip(const Picture::Sprite &ship, const Words &words)
 {
 	const size_t count = values.size();
 	Add(values, {}, false, words("layer: picture", {{"<shown>", ship.name}}), ship);
-	// It comes after what stands beside it.
-	if(values.size() > count)
-		rotate(find_if(values.begin(), prev(values.end()), [&ship](const Value &value) {
-			return !value.isInRow && value.place.y > ship.y + ship.height; }), prev(values.end()), values.end());
+	if(values.size() == count)
+		return;
+	// It comes after the first of those that stand under it, for with that one the values begin.
+	const auto last = prev(values.end());
+	const auto under = find_if(values.begin(), last, [&ship](const Value &value) {
+		return !value.isInRow && value.place.y > ship.y + ship.height; });
+	if(under != last)
+		rotate(next(under), last, values.end());
 }
 
 

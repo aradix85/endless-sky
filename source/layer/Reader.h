@@ -87,7 +87,7 @@ private:
 	// What to say of the row that a key has changed.
 	std::string Changed(const Read &now) const;
 	// What to say of all else that stands outside the row.
-	std::string Beside(const Read &now, bool isOther, bool isSamePage) const;
+	std::string Beside(const Read &now, bool isOther, bool isSamePage);
 
 
 private:
@@ -117,7 +117,9 @@ private:
 	std::string input;
 	std::string sign;
 	std::vector<Read::Value> values;
-	std::vector<std::string> aside;
+	std::vector<Read::Value> aside;
+	// Where that one of these stands that was said last, if nothing was said after it.
+	std::optional<Picture::Place> asideAt;
 	// That of the picture before this one.
 	State last;
 };

@@ -330,7 +330,8 @@ void OutfitInfoDisplay::UpdateRequirements(const Outfit &outfit, const PlayerInf
 		if(descriptionCollapsed || (licenseOutfit && licenseOutfit->Cost()))
 		{
 			requirementLabels.emplace_back("license:");
-			requirementValues.emplace_back(license);
+			requirementValues.emplace_back(licenseOutfit && licenseOutfit->Cost()
+				? license + " (" + Format::AbbreviatedNumber(licenseOutfit->Cost()) + ")" : license);
 			requirementsHeight += 20;
 		}
 	}
