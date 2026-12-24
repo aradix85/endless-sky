@@ -36,7 +36,8 @@ public:
 	// The panels from the bottom of the stack to the top, each with everything
 	// that was drawn on it in the last frame, as in Picture. Behind the name of
 	// one that lies under the last and is in sight beside it stands "under":
-	//   text <text> <x> <y> <brightness> <whether it is in sight> <whether the interface has a place for it>
+	//   text <text> <x> <y> <brightness> <whether it is in sight> <whether the interface has a place for it>, and the
+	//     list that it is about, if the game tells
 	//   area <x> <y> <width> <height> <name of its colour>
 	//   button <label> <key> <whether it works> <x> <y> <width> <height> <whether it is chosen>
 	//   list <name> <x> <y> <width> <height> <whether the arrows go through it>

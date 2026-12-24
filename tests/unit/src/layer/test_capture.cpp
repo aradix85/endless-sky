@@ -136,6 +136,21 @@ TEST_CASE( "What lies under a panel is in sight until something is laid over it"
 	CHECK( capture.Under(OTHER).empty() );
 }
 
+TEST_CASE( "A text knows the list that it is about, if the game tells", "[layer][capture]" ) {
+	Capture capture;
+	capture.On(PANEL);
+	Write(capture, "before");
+	capture.About("ships");
+	Write(capture, "Star Barge");
+	capture.About({});
+	Write(capture, "after");
+	const std::vector<Picture::Text> &texts = capture.Of(PANEL)->texts;
+	REQUIRE( texts.size() == 3 );
+	CHECK_FALSE( texts[0].list );
+	CHECK( texts[1].list == "ships" );
+	CHECK_FALSE( texts[2].list );
+}
+
 TEST_CASE( "The side of a screen, from top to bottom, is no area", "[layer][capture]" ) {
 	Screen::SetRaw(1000, 800, true);
 	Capture capture;

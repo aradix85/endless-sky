@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Point.h"
 
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -68,6 +69,8 @@ public:
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
 	void List(const std::string &name, const Rectangle &area, bool isChosen);
+	// The texts from now on stand in the list with this name, or are about what is chosen there; until none.
+	void About(const std::optional<std::string> &list);
 	void Sprite(const std::string &name, const Rectangle &area);
 	void Bar(const std::string &name, double value, const Rectangle &area);
 
@@ -97,5 +100,6 @@ private:
 	std::map<const RenderBuffer *, Picture> buffers;
 	// The buffer that is being filled.
 	Picture *filling = nullptr;
+	std::optional<std::string> list;
 	int depth = 0;
 };

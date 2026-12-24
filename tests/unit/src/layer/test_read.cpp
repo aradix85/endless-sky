@@ -587,7 +587,7 @@ TEST_CASE( "A value has the name of its column or its label, and a number where 
 	CHECK( Named("Price", 0) == "Price 471" );
 	CHECK( Named("Price", 1) == "(high)" );
 	CHECK( Named("In Hold", 0) == "In Hold 1" );
-	CHECK( Named("free:", 0) == "free: 45" );
+	CHECK( Named("free", 0) == "free: 45" );
 }
 
 TEST_CASE( "Each line is a paragraph, but where there are blank lines those stand between them", "[layer][read]" ) {
@@ -602,6 +602,61 @@ TEST_CASE( "Each line is a paragraph, but where there are blank lines those stan
 	CHECK( Read::Plain(" \n\n").empty() );
 	CHECK( Read::Paragraphs("One.\nTwo.") == std::vector<std::string>{"One.", "Two."} );
 	CHECK( Read::Paragraphs("").empty() );
+}
+
+TEST_CASE( "In a shop the chosen tile is the row, and its kind the title", "[layer][read]" ) {
+	using Texts = std::vector<std::string>;
+	const Read shuttle(Kept("shipyard", "down"), Words);
+	CHECK( shuttle.isList );
+	CHECK( shuttle.title == "Transport" );
+	CHECK( shuttle.row == "Shuttle" );
+	CHECK( shuttle.others == Texts{"another list: Your ships"} );
+	const Read blaster(Kept("outfitter", "down"), Words);
+	CHECK( blaster.title == "Guns" );
+	CHECK( blaster.row == "Energy Blaster, in storage: 2" );
+	CHECK( Said(blaster.buttons).front() == "Buy, B, unavailable" );
+}
+
+TEST_CASE( "In a shop nothing is chosen at first, and that is said under the name of the list", "[layer][read]" ) {
+	const Read none(Kept("outfitter", "opened"), Words);
+	CHECK( none.title == "Articles" );
+	CHECK( none.row == "nothing chosen" );
+	CHECK( Said(none.values).front() == "Nothing Selected" );
+}
+
+TEST_CASE( "What is about the chosen article comes first, and nothing of the other list", "[layer][read]" ) {
+	const std::vector<Read::Value> values = Read(Kept("shipyard", "down"), Words).values;
+	const std::vector<std::string> said = Said(values);
+	CHECK( said.front().starts_with("Although Betelgeuse Shipyards produces") );
+	CHECK( said[1] == "model: Shuttle" );
+	CHECK( said.back() == "Quantity: 1" );
+	CHECK( std::ranges::count(said, "model: Star Barge") == 0 );
+	const auto IsOfRow = [&values](const std::string &text) {
+		return std::ranges::find(values, text, &Read::Value::text)->isOfRow;
+	};
+	CHECK( IsOfRow("cost: 338,000") );
+	CHECK_FALSE( IsOfRow("You have: 4.880M credits") );
+}
+
+TEST_CASE( "Numbers have the names that stand over them, also without a line between", "[layer][read]" ) {
+	const std::vector<std::string> said = Values("shipyard", "down");
+	CHECK( std::ranges::count(said, "idle: energy 72, heat 114") == 1 );
+	CHECK( std::ranges::count(said, "energy, heat") == 0 );
+}
+
+TEST_CASE( "Her own ship has the same values under the same names", "[layer][read]" ) {
+	Picture picture = Kept("shipyard", "down");
+	for(Picture::List &list : picture.lists)
+		list.isChosen = !list.isChosen;
+	const Read ship(picture, Words);
+	CHECK( ship.title == "Your Ships:" );
+	CHECK( ship.row == "Calico Doubt" );
+	CHECK( ship.others == std::vector<std::string>{"another list: Articles"} );
+	CHECK( Said(ship.values).front().starts_with("The Syndicate CT-50 Star Barge") );
+	// Of what stands between brackets the name knows nothing.
+	const auto cost = std::ranges::find(ship.values, "cost", &Read::Value::name);
+	REQUIRE( cost != ship.values.end() );
+	CHECK( cost->text == "cost (99%): 333,732" );
 }
 
 TEST_CASE( "Between two texts comes a full stop, but not after one that ends by itself", "[layer][read]" ) {

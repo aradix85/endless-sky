@@ -27,6 +27,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "Gamerules.h"
 #include "Government.h"
+#include "layer/Layer.h"
 #include "MapOutfitterPanel.h"
 #include "MapShipyardPanel.h"
 #include "Mission.h"
@@ -182,9 +183,16 @@ void ShopPanel::Draw()
 
 	// These get added by both DrawMain and DrawDetailsSidebar, so clear them here.
 	categoryZones.clear();
+	Capture &capture = Layer::Get().capture;
+	capture.About("articles");
 	DrawMain();
+	capture.List("articles", Rectangle::FromCorner(Screen::TopLeft(),
+		Point(Screen::Width() - SIDE_WIDTH, mainScroll.MaxValue())), activePane != ShopPane::Sidebar);
+	capture.About("ships");
 	DrawShipsSidebar();
+	capture.About("articles");
 	DrawDetailsSidebar();
+	capture.About({});
 	DrawButtons();
 	DrawKey();
 
@@ -954,6 +962,8 @@ void ShopPanel::DrawShipsSidebar()
 		point.X() += ICON_TILE;
 	}
 	point.Y() += ICON_TILE;
+	Layer::Get().capture.List("ships", Rectangle::FromCorner(yoursPoint,
+		Point(SIDEBAR_WIDTH, point.Y() + SHIP_SIZE - yoursPoint.Y())), activePane == ShopPane::Sidebar);
 
 	if(playerShip)
 	{
@@ -1462,6 +1472,7 @@ void ShopPanel::DrawButton(const string &name, const Rectangle &buttonShape, boo
 {
 	const Font &bigFont = FontSet::Get(18);
 	const Color *color = !isActive ? &inactive : hovering ? &hover : &active;
+	Layer::Get().capture.Button(name, keyCode, isActive, buttonShape);
 
 	FillShader::Fill(buttonShape, back);
 	bigFont.Draw(name, buttonShape.Center() - .5 * Point(bigFont.Width(name), bigFont.Height()), *color);

@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,8 @@ struct Picture {
 		bool isInSight = true;
 		// The interface has a place for it. Other texts stand where the things are that they are about.
 		bool isPlaced = false;
+		// The name of the list that it stands in, or whose chosen row it is about, where the game tells that.
+		std::optional<std::string> list = std::nullopt;
 	};
 
 	// Filled with a colour, by the name that it has in the data of the game. The chosen row of a list has one behind it,

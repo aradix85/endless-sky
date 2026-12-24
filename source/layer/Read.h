@@ -56,6 +56,8 @@ public:
 		Picture::Place place = {};
 		// It is what the screen is about: the story so far, a question, the description of a planet.
 		bool isAbout = false;
+		// It stands outside the row, but is about what is chosen there.
+		bool isOfRow = false;
 		// It stands on a screen that lies under this one.
 		bool isUnder = false;
 	};

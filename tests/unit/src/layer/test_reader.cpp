@@ -276,6 +276,29 @@ TEST_CASE( "Of what a key changes only that is said", "[layer][reader]" ) {
 	CHECK( Answered(reader, none, Goods("Food", "307", "", "free: 48")) == "free: 48" );
 }
 
+TEST_CASE( "A value stays from one article to the next, and over to her own ship", "[layer][reader]" ) {
+	const Picture shuttle = Kept("shipyard", "down");
+	Picture mine = shuttle;
+	for(Picture::List &list : mine.lists)
+		list.isChosen = !list.isChosen;
+	Reader reader;
+	reader.Open("Shipyard");
+	CHECK( Shown(reader, Kept("shipyard", "opened")) == "Shipyard. Articles. nothing chosen" );
+	reader.Move();
+	CHECK( Shown(reader, shuttle) == "Transport. Shuttle" );
+	const Read now(shuttle, Words);
+	while(reader.Value(now, true) != "cost: 338,000") {}
+	reader.Move();
+	CHECK( Shown(reader, mine) == "Your Ships: Calico Doubt, cost (99%): 333,732" );
+	// It is about the article also if the next one costs the same.
+	Picture other = shuttle;
+	std::ranges::find(other.texts, "Shuttle", &Picture::Text::text)->text = "Skiff";
+	reader.Move();
+	CHECK( Shown(reader, shuttle) == "Transport. Shuttle, cost: 338,000" );
+	reader.Move();
+	CHECK( Shown(reader, other) == "Skiff, cost: 338,000" );
+}
+
 TEST_CASE( "What is added to a row is said with it, also when the same key changes the rest", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");

@@ -42,6 +42,11 @@ namespace {
 		return !value.isInRow && !value.isAbout;
 	}
 
+	bool IsElsewhere(const Read::Value &value)
+	{
+		return IsBeside(value) && !value.isOfRow;
+	}
+
 	vector<string> Texts(const vector<Read::Value> &values, bool (*is)(const Read::Value &))
 	{
 		vector<string> texts;
@@ -343,7 +348,7 @@ string Reader::Other(const Read &now)
 		return now.thing;
 	// What stands outside the row and is still the same tells nothing about it, nor does the story so far.
 	const auto before = Kept(values);
-	if(it->isAbout || (!it->isInRow && before != values.end() && it->text == before->text))
+	if(it->isAbout || (!it->isInRow && !it->isOfRow && before != values.end() && it->text == before->text))
 		return now.row;
 	isKeptLast = true;
 	paragraph = 0;
@@ -380,7 +385,8 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage) const
 		return {};
 	// What comes with another row, page or title belongs to that. What a key has changed is said, and so is what has
 	// changed while another screen lay over this one.
+	const auto is = isOther ? IsElsewhere : IsBeside;
 	if(isSamePage && (asked || (isNew && !values.empty())))
-		return Read::Sentences(Texts(New(values, now.values, IsBeside), IsBeside));
+		return Read::Sentences(Texts(New(values, now.values, is), is));
 	return isSamePage && !isNew && !isOther ? Appeared(values, now.values) : string();
 }

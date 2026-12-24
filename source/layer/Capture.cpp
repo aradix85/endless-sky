@@ -22,6 +22,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <optional>
 
 using namespace std;
 
@@ -122,7 +123,7 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 	// The game also draws what is empty, such as the name of a system that the player does not know: that tells something
 	// only where the interface has a place for it. And what is black is the shadow of the same text that comes over it.
 	if(!depth && (isPlaced || !text.empty()) && brightness > 0.f)
-		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced});
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced, list});
 	return Whole(depth);
 }
 
@@ -158,6 +159,13 @@ void Capture::Button(const string &label, char key, bool isActive, const Rectang
 void Capture::List(const string &name, const Rectangle &area, bool isChosen)
 {
 	Current().lists.push_back({Place(area), name, isChosen});
+}
+
+
+
+void Capture::About(const optional<string> &list)
+{
+	this->list = list;
 }
 
 

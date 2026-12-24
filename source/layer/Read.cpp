@@ -126,6 +126,60 @@ namespace {
 		return it == picture.lists.end() ? nullptr : &*it;
 	}
 
+	// A screen of which the game tells what stands in the list with the keys, and what is about its chosen row. There the
+	// rows are tiles, and the chosen one is a picture whose name says so. Of the other lists nothing is left: the player
+	// reaches them with their own keys.
+	struct Parts {
+		Picture list;
+		Picture about;
+		Picture rest;
+		// Otherwise the first is the whole screen, and the others are empty.
+		bool isTold = false;
+	};
+
+	Parts Split(const Picture &picture, const Read::Words &words)
+	{
+		const Picture::List *list = ListOf(picture);
+		if(!list || ranges::find(picture.texts, list->name, &Picture::Text::list) == picture.texts.end())
+			return {picture, {}, {}};
+		Parts parts;
+		parts.isTold = true;
+		parts.list.lists = picture.lists;
+		parts.list.sprites = picture.sprites;
+		parts.rest.areas = picture.areas;
+		parts.rest.buttons = picture.buttons;
+		parts.rest.bars = picture.bars;
+		for(const Picture::Sprite &sprite : picture.sprites)
+		{
+			const Picture::Place &tile = sprite;
+			if(IsWithin(*list, tile.x) && IsBeside(*list, Middle(tile)) && !words("tile: " + sprite.name, {}).empty())
+				parts.list.areas.push_back({tile, sprite.name});
+		}
+		for(const Picture::Text &text : picture.texts)
+		{
+			// What has scrolled out of sight stands over the list or under it.
+			const bool isInList = IsWithin(*list, text.x) && text.y < list->y + list->height;
+			if(!text.list)
+				parts.rest.texts.push_back(text);
+			else if(text.list == list->name)
+				(isInList ? parts.list : parts.about).texts.push_back(text);
+		}
+		return parts;
+	}
+
+	// What stands over the tiles in which the chosen one is: the kind that they are of.
+	string KindOf(const Picture &picture, const Picture::Area &chosen)
+	{
+		const Picture::Text *found = nullptr;
+		for(const Picture::Text &text : picture.texts)
+			if(text.list && text.y < chosen.y && (!found || text.y > found->y)
+					&& ranges::none_of(picture.sprites, [&text, &chosen](const Picture::Sprite &tile) {
+						return tile.width == chosen.width && tile.height == chosen.height
+							&& IsWithin(tile, text.x) && IsBeside(tile, text.y); }))
+				found = &text;
+		return found ? Read::Plain(found->text) : string();
+	}
+
 	// The chosen row of a list has an area behind it. What lies behind a whole list is larger, and what only marks a
 	// value does not begin where its row does.
 	const Picture::Area *Chosen(const Picture &picture)
@@ -470,6 +524,25 @@ namespace {
 		return columns.empty() ? string() : Read::Plain(Nearest(columns, number).text) + ' ';
 	}
 
+	// What stands between brackets in a label can change with the value: "cost (99%):" and "cost:" are the same.
+	string NameOf(const string &label)
+	{
+		return Bare(label.substr(0, label.find_first_of({'(', ':'})));
+	}
+
+	// The names over the numbers in the next rows, where no line stands between: "energy" and "heat".
+	bool AreNames(const vector<Picture::Text> &row)
+	{
+		return row.size() > 1 && ranges::none_of(row, [](const Picture::Text &text) {
+			return IsLabel(text) || IsNumber(text.text); });
+	}
+
+	bool HaveNames(const vector<Picture::Text> &row, const vector<Picture::Text> &names)
+	{
+		return !names.empty() && row.size() == names.size() + 1 && IsLabel(row.front())
+			&& all_of(next(row.begin()), row.end(), [](const Picture::Text &text) { return IsNumber(text.text); });
+	}
+
 	// One thing that stands in a row: where it begins, its label if it has one, and its parts, the label among them.
 	struct Loose {
 		Picture::Place place;
@@ -511,15 +584,25 @@ namespace {
 			return IsLoose(picture, said, text); });
 		auto rows = Read::Rows(std::move(loose));
 		JoinLabels(rows);
-		for(const vector<Picture::Text> &row : rows)
+		vector<Picture::Text> names;
+		for(auto it = rows.begin(); it != rows.end(); ++it)
 		{
+			vector<Picture::Text> &row = *it;
+			if(AreNames(row) && next(it) != rows.end() && HaveNames(*next(it), row))
+			{
+				names = row;
+				continue;
+			}
+			if(HaveNames(row, names))
+				for(size_t i = 0; i < names.size(); ++i)
+					row[i + 1].text.insert(0, names[i].text + ' ');
 			for(const Loose &thing : ThingsIn(picture, row, words))
 			{
 				if(title.empty())
 					place = thing.place;
 				title = Read::Sentences({title, Read::Together(thing.parts)});
 				if(!IsTitle(picture, row.front()) && !title.ends_with(','))
-					Add(values, thing.label, false, exchange(title, {}), place);
+					Add(values, NameOf(thing.label), false, exchange(title, {}), place);
 			}
 		}
 		Add(values, {}, false, title, place);
@@ -626,18 +709,26 @@ string Read::Together(const vector<string> &parts)
 
 Read::Read(const Picture &picture, const Words &words, const vector<const Picture *> &under)
 {
-	const Picture::Area *field = Field(picture);
-	const Picture::Area *chosen = field ? nullptr : Chosen(picture);
-	const auto first = ranges::find_if(picture.areas, IsLine);
-	const Picture::Area *line = chosen ? LineOver(picture, *chosen) : first == picture.areas.end() ? nullptr : &*first;
-	AddList(picture, chosen, line, words);
+	const Parts parts = Split(picture, words);
+	const Picture &main = parts.list;
+	const Picture::Area *field = Field(main);
+	const Picture::Area *chosen = field ? nullptr : Chosen(main);
+	const auto first = ranges::find_if(main.areas, IsLine);
+	const Picture::Area *line = chosen ? LineOver(main, *chosen) : first == main.areas.end() ? nullptr : &*first;
+	AddList(main, chosen, line, words);
 	if(chosen)
-		values = Row(picture, *chosen, HeadingOf(picture, line).columns, words);
+		values = Row(main, *chosen, HeadingOf(main, line).columns, words);
 	if(field)
-		AddField(picture, *field, words);
+		AddField(main, *field, words);
 	else
-		AddRow(picture, words);
-	AddLoose(values, picture, Said(picture, chosen, line, field), words);
+		AddRow(main, words);
+	AddLoose(values, parts.about, {}, words);
+	// Its name stands there again.
+	erase_if(values, [this](const Value &value) { return !value.isInRow && value.text == thing; });
+	for(Value &value : values)
+		value.isOfRow = !value.isInRow;
+	const Picture &rest = parts.isTold ? parts.rest : main;
+	AddLoose(values, rest, Said(rest, parts.isTold ? nullptr : chosen, line, field), words);
 	MarkAbout(chosen);
 	AddThings(picture, words);
 	for(const Picture *it : under)
@@ -668,7 +759,9 @@ void Read::AddList(const Picture &picture, const Picture::Area *chosen, const Pi
 	const Heading heading = HeadingOf(picture, line);
 	const vector<Picture::Text> found = Uses(picture, line);
 	const Picture::List *list = ListOf(picture);
-	title = list ? words("list: " + list->name, {}) : heading.title;
+	title = list && chosen ? KindOf(picture, *chosen) : string();
+	if(title.empty())
+		title = list ? words("list: " + list->name, {}) : heading.title;
 	isList = list || chosen || (line && !found.empty());
 	for(const Picture::List &it : picture.lists)
 		if(!it.isChosen)

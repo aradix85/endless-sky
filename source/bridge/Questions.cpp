@@ -38,6 +38,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <set>
 
 using namespace std;
@@ -46,7 +47,15 @@ namespace {
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			out.Write("text", Questions::Token(it.text), it.x, it.y, it.brightness, it.isInSight ? 1 : 0, it.isPlaced ? 1 : 0);
+		{
+			out.WriteToken("text");
+			out.WriteToken(Questions::Token(it.text));
+			for(const double value : {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.})
+				out.WriteToken(value);
+			if(const optional<string> &list = it.list)
+				out.WriteToken(*list);
+			out.Write();
+		}
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);
 		for(const Picture::Button &it : picture.buttons)
