@@ -540,6 +540,22 @@ TEST_CASE( "What the game tells in words comes first, and of the numbers only th
 	CHECK( Answered(other, begun, round) == "They attack. You lose 1 crew. survival odds (defending): 0.2%" );
 }
 
+TEST_CASE( "A key can change another button than the one where the player is", "[layer][reader]" ) {
+	Picture log = Kept("message log", "opened");
+	// Without messages there is no list, so the arrows go through the buttons.
+	erase_if(log.texts, [](const Picture::Text &text) { return text.list.has_value(); });
+	log.areas.clear();
+	log.lists.clear();
+	Picture filtered = log;
+	std::ranges::find(filtered.sprites, "ui/unchecked", &Picture::Sprite::name)->name = "ui/checked";
+	Reader reader;
+	reader.Open("Message log");
+	CHECK( Shown(reader, log) == "Message log. Hide less important messages, off, I" );
+	CHECK( reader.Go(Read(log, Words), true) == "Clear, C" );
+	CHECK( Answered(reader, log, filtered) == "Hide less important messages, on, I" );
+	CHECK( Answered(reader, filtered, filtered) == "Nothing." );
+}
+
 TEST_CASE( "A key that changes nothing is said to do nothing, once", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");

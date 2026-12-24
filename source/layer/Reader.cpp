@@ -44,11 +44,6 @@ namespace {
 		return !value.isInRow && !value.isAbout && !value.isButton;
 	}
 
-	bool IsButton(const Read::Value &value)
-	{
-		return value.isButton;
-	}
-
 	bool IsElsewhere(const Read::Value &value)
 	{
 		return IsBeside(value) && !value.isOfRow;
@@ -79,6 +74,16 @@ namespace {
 				known.erase(it);
 		}
 		return found;
+	}
+
+	// The buttons that say something else than before.
+	string ChangedButtons(const vector<Read::Thing> &before, const vector<Read::Thing> &now)
+	{
+		vector<string> changed;
+		for(const Read::Thing &button : now)
+			if(ranges::find(before, button.text, &Read::Thing::text) == before.end())
+				changed.push_back(button.text);
+		return Wording::Sentences(changed);
 	}
 
 	// What the game tells of a key in words: a text without a name that came up beside the list, or that went on under
@@ -171,7 +176,7 @@ string Reader::Step(const Read &now, bool isAnswered)
 	}
 	// If nothing else came of the key it may have changed a button: "Park All" to "Unpark All".
 	if(text.empty() && asked)
-		text = Wording::Sentences(Texts(New(values, now.values, IsButton), IsButton));
+		text = ChangedButtons(buttons, now.buttons);
 	if(text.empty() && asked && !isAnswered)
 		text = *asked;
 	said = state;
@@ -181,6 +186,7 @@ string Reader::Step(const Read &now, bool isAnswered)
 	input = now.input.value_or(string());
 	sign = now.sign;
 	values = now.values;
+	buttons = now.buttons;
 	aside = now.aside;
 	isNew = false;
 	asked.reset();

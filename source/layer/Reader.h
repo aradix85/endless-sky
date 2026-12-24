@@ -121,10 +121,11 @@ private:
 	Picture::Place place;
 	std::string position;
 	std::string list;
-	// What was typed on the picture that was said, the name of its last sign, and the values there.
+	// What was typed on the picture that was said, the name of its last sign, and the values and buttons there.
 	std::string input;
 	std::string sign;
 	std::vector<Read::Value> values;
+	std::vector<Read::Thing> buttons;
 	std::vector<Read::Value> aside;
 	// How often a value changed by itself. One that did so more than once is no news.
 	std::map<std::string, int> changes;
