@@ -92,12 +92,13 @@ idle, so it can safely read ship positions.
 Automatic announcements:
 - New target (ship, landing target, asteroid, hyperspace destination) with bearing and
   distance.
-- Shields at half, 25 percent and critical; hull at half, 25 percent and critical;
-  flagship disabled; low fuel for a jump; entering hyperspace.
-- Hostile ships that start attacking you (grouped, rate limited) and incoming guided
-  missiles.
+- That your ship is hit, and what is left: "Hit, shields 92%"; the shields and the hull again below half, a quarter,
+  10 percent and when nothing is left. That it is disabled, burning, ionized and so on, or has too little fuel for a jump.
+- What the game shows of the others: a ship that you fight is disabled or destroyed, your target cloaks or jumps away, one of
+  your own ships is disabled, cannot jump, or keeps the fleet waiting.
+- Ships that start attacking you, those that come shortly after each other together; missiles that are locked on you, with
+  how many and where, dangerous ones and nuclear ones by name.
 - Target in or out of weapons range (with a sound).
-- Target disabled or destroyed; your escorts disabled or destroyed.
 - Secondary weapon changes and running out of ammunition; pause; fast forward.
 - Every game message (landing, jumping, autopilot, scans, fines, hails...) according
   to the verbosity level.
@@ -107,12 +108,11 @@ ships, each with distance and direction.
 The period goes through the state of your target and of your ship, one value at a time, the shields and the hull of both first.
 Commands: location, destination, fleet, missions, beacon (see KEYBOARD.md).
 
-Bearings are relative to your ship's nose: "dead ahead", "15 degrees right",
-"at 4 o'clock", "directly behind". Ship distances are exact if you have a range
-finder (as on the game's display) and rounded otherwise.
+Directions are those of the compass, and a distance has two digits that count: "700 north-east". Only the reports of
+the fleet and of the destination go by your ship's nose: "dead ahead", "15 degrees right", "at 4 o'clock".
 
-Audio cues (synthesised, played through the game's own audio): beacon, shield hit,
-hull hit, target in range, end of a list, and aim cues (a tick toward the side to turn,
+Audio cues (synthesised, played through the game's own audio): beacon,
+target in range, end of a list, and aim cues (a tick toward the side to turn,
 a chirp when the guns are lined up on an enemy target, leading it).
 
 ## Combat, fleet, mining, boarding

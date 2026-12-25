@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include "Alarm.h"
 #include "../Command.h"
 #include "Lookout.h"
 #include "Outcome.h"
@@ -51,6 +52,8 @@ public:
 
 
 private:
+	// What the game only shows, and is new.
+	std::vector<std::string> Alarms(Engine &engine, const PlayerInfo &player, bool isOnTop, const Wording::Words &words);
 	static Outcome::State Now(Engine &engine, const PlayerInfo &player, const Wording::Words &words);
 	// Do what this command asks: look around, go there, or go through the values.
 	std::string Follow(const Command &command, Engine &engine, PlayerInfo &player, Command &show,
@@ -71,6 +74,8 @@ private:
 	// The place in the values.
 	Reader reader;
 	Outcome outcome;
+	Alarm alarm;
+	bool isDead = false;
 	// The key that was pressed since the engine waited last, and where the ship was then and what it had chosen.
 	Command pressed;
 	const System *system = nullptr;

@@ -33,7 +33,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 - ] (right bracket): forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
   (more detail).
-- Control+F10: audio cues on or off (beacon and damage sounds).
+- Control+F10: audio cues on or off (beacon, aiming, target in range).
 - Control+P: pause on arrival on or off. When on (the default), the game pauses each time
   you arrive in a new system; P continues.
 - Control+F9: ship chatter on or off (messages from other ships; they stay in the message log).

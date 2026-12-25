@@ -19,7 +19,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../AmmoDisplay.h"
 #include "Around.h"
 #include "../Engine.h"
+#include "../GameData.h"
 #include "Gauges.h"
+#include "../Interface.h"
 #include "Keys.h"
 #include "Order.h"
 #include "../Outfit.h"
@@ -28,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Preferences.h"
 #include "Read.h"
 #include "../Ship.h"
+#include "Signs.h"
 #include "../StellarObject.h"
 #include "../Weapon.h"
 
@@ -82,8 +85,26 @@ vector<string> Flight::Step(Engine &engine, PlayerInfo &player, Command &show, b
 	const Wording::Words &words)
 {
 	const Command command = exchange(pressed, Command());
-	if(!isOnTop || !player.Flagship() || player.GetPlanet())
+	// What was to be seen before the landing is no news after it, nor in another game that is loaded.
+	if(player.GetPlanet())
+	{
+		alarm = Alarm();
 		return {};
+	}
+	if(player.IsDead() || (player.Flagship() && player.Flagship()->IsDestroyed()))
+	{
+		// Every key but one does nothing any more, and that one is said again then.
+		const bool isAsked = command || outcome.IsPending();
+		outcome.Open();
+		if(isOnTop && (!exchange(isDead, true) || isAsked))
+			return {words("layer: dead", {})};
+		return {};
+	}
+	if(!player.Flagship())
+		return {};
+	isDead = false;
+	if(!isOnTop)
+		return Alarms(engine, player, isOnTop, words);
 	vector<string> texts = Chosen(engine, player, words);
 	texts.push_back(Armed(engine, player, words));
 	texts.push_back(Ordered(player, words));
@@ -91,7 +112,17 @@ vector<string> Flight::Step(Engine &engine, PlayerInfo &player, Command &show, b
 		texts.insert(texts.begin(), Follow(command, engine, player, show, words));
 	const bool isSaid = isAnswered || ranges::any_of(texts, [](const string &text) { return !text.empty(); });
 	texts.push_back(outcome.Step(Now(engine, player, words), isSaid, words));
+	ranges::copy(Alarms(engine, player, isOnTop, words), back_inserter(texts));
 	return texts;
+}
+
+
+
+vector<string> Flight::Alarms(Engine &engine, const PlayerInfo &player, bool isOnTop, const Wording::Words &words)
+{
+	const Interface &tuning = *GameData::Interfaces().Get("layer");
+	return alarm.Step(Signs::Look(engine, player, words), !isOnTop || engine.IsPaused(),
+		static_cast<int>(tuning.GetValue("news again")), static_cast<int>(tuning.GetValue("next attack")), words);
 }
 
 

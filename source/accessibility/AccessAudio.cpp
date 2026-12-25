@@ -40,7 +40,7 @@ namespace {
 	size_t nextSource = 0;
 
 	// Generate a tone with a short attack and release so it does not click.
-	vector<int16_t> Tone(const vector<pair<double, double>> &segments, double amplitude, bool square = false)
+	vector<int16_t> Tone(const vector<pair<double, double>> &segments, double amplitude)
 	{
 		vector<int16_t> samples;
 		for(const auto &[frequency, seconds] : segments)
@@ -51,8 +51,6 @@ namespace {
 			{
 				double t = static_cast<double>(i) / RATE;
 				double wave = sin(2. * numbers::pi * frequency * t);
-				if(square)
-					wave = wave >= 0. ? .6 : -.6;
 				double envelope = 1.;
 				if(i < fade)
 					envelope = static_cast<double>(i) / fade;
@@ -86,8 +84,6 @@ void AccessAudio::Init()
 	alGetError();
 
 	buffers[Cue::BEACON] = MakeBuffer(Tone({{880., .07}}, .5));
-	buffers[Cue::SHIELD_HIT] = MakeBuffer(Tone({{330., .05}}, .35, true));
-	buffers[Cue::HULL_HIT] = MakeBuffer(Tone({{150., .09}}, .45, true));
 	buffers[Cue::IN_RANGE] = MakeBuffer(Tone({{660., .05}, {990., .07}}, .4));
 	buffers[Cue::BOUNDARY] = MakeBuffer(Tone({{220., .06}}, .35));
 	buffers[Cue::AIM] = MakeBuffer(Tone({{1200., .025}}, .3));

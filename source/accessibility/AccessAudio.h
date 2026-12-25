@@ -26,10 +26,6 @@ public:
 	enum class Cue {
 		// Beacon ping toward the selected object (pitch drops when it is behind).
 		BEACON,
-		// The flagship's shields took damage.
-		SHIELD_HIT,
-		// The flagship's hull took damage.
-		HULL_HIT,
 		// The target came into weapon range.
 		IN_RANGE,
 		// Something could not be done (end of a list, no target...).

@@ -772,7 +772,7 @@ namespace {
 					AccessContext::Say("Audio cues on, but the sound system could not be started, so they cannot be "
 						"heard.");
 				else
-					AccessContext::Say(audioCues ? "Audio cues on: sounds for shield and hull hits, a chime when your "
+					AccessContext::Say(audioCues ? "Audio cues on: a chime when your "
 						"target comes into weapon range, aim tones toward an enemy target (Control+Shift+B), and the "
 						"beacon (Control+B)." : "Audio cues off.");
 				AccessContext::SaveSettings();
@@ -1230,12 +1230,11 @@ void Accessibility::Step(bool isFastForward)
 
 
 
-void Accessibility::FlightStep(const Panel &space, Engine &engine, const list<ShipEvent> &events, Command &show,
-	bool isActive)
+void Accessibility::FlightStep(const Panel &space, Engine &engine, Command &show, bool isActive)
 {
 	if(!initialized)
 		return;
-	AccessFlight::Step(engine, events, isActive);
+	AccessFlight::Step(engine, isActive);
 	Layer::Get().Fly(space, engine, *player, show, isActive);
 }
 

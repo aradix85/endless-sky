@@ -48,6 +48,12 @@ outfit "Launcher"
 	weapon
 		icon "icon/missile"
 		ammo "Missile"
+outfit "Turret"
+	category "Turrets"
+	"turret mounts" -1
+	weapon
+		"turret turn" 1
+		"ion damage" 5
 outfit "Old Launcher"
 	"display name" "Launcher"
 	category "Secondary Weapons"
@@ -88,15 +94,43 @@ ship "Twin"
 		bunks 3
 		"required crew" 1
 		"gun ports" 2
+		"turret mounts" 1
+		cloak 1
 	outfits
 		"Launcher"
 		"Old Launcher"
 		"Missile" 3
+		"Turret"
 	gun 0 -10 "Launcher"
 	gun 0 10 "Old Launcher"
+	turret 0 0 "Turret"
+		blindspot -90 90
+ship "Raider"
+	attributes
+		category "Interceptor"
+		mass 100
+		drag 2
+		hull 1000
+		bunks 1
+		"required crew" 1
+	position 0 -400
+ship "Far Raider"
+	attributes
+		category "Interceptor"
+		mass 100
+		drag 2
+		hull 1000
+		bunks 1
+		"required crew" 1
+	position 0 -900
 system "Here"
 	pos 0 0
 	habitable 100
+	link "There"
+system "There"
+	pos 0 -100
+	habitable 100
+	link "Here"
 planet "Home"
 government "Escort"
 government "Pirate"
@@ -127,6 +161,18 @@ struct Pilot {
 		ship->SetGovernment(GameData::PlayerGovernment());
 		ship->Recharge();
 		player.Flagship()->SetTargetShip(ship);
+		return ship;
+	}
+
+	// One more ship in the fleet.
+	std::shared_ptr<Ship> Escort(const std::string &name, const std::string &model = "Test")
+	{
+		auto ship = std::make_shared<Ship>(*GameData::Ships().Get(model));
+		ship->SetGivenName(name);
+		ship->SetSystem(player.GetSystem());
+		ship->SetGovernment(GameData::PlayerGovernment());
+		ship->Recharge();
+		player.CaptureShip(ship);
 		return ship;
 	}
 

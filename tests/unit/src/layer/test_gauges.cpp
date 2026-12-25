@@ -21,8 +21,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // ... and any system includes needed for the test file.
 #include "../../../../source/AmmoDisplay.h"
 #include "../../../../source/Command.h"
+#include "../../../../source/DamageProfile.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/Information.h"
+#include "../../../../source/Outfit.h"
 #include "pilot.h"
 #include "../../../../source/Planet.h"
 #include "../../../../source/PlayerInfo.h"
@@ -114,11 +116,7 @@ TEST_CASE( "How far a scan of the target has come is said, and that it is too fa
 	const std::shared_ptr<Ship> target = board.Target();
 	CHECK( board.Value("layer: cargo scan").empty() );
 	// The game counts the scanners of a ship that joins the fleet.
-	const auto scout = std::make_shared<Ship>(*GameData::Ships().Get("Test"));
-	scout->SetSystem(board.player.GetSystem());
-	scout->SetGovernment(GameData::PlayerGovernment());
-	scout->Recharge();
-	board.player.CaptureShip(scout);
+	const std::shared_ptr<Ship> scout = board.Escort("Scout");
 	scout->SetTargetShip(target);
 	scout->SetCommands(Command::SCAN);
 	scout->Scan(board.player);
@@ -158,6 +156,20 @@ TEST_CASE( "The secondary weapon that is chosen says so", "[layer][gauges]" ) {
 	CHECK( board.Value("Launcher") == "Launcher, 3, chosen" );
 	// One that needs no ammunition has no number.
 	CHECK( Gauges::Weapon(*GameData::Outfits().Get("Launcher"), -1) == "Launcher" );
+}
+
+TEST_CASE( "A turret that points where it cannot fire is told", "[layer][gauges]" ) {
+	World();
+	CHECK( Board().Value("layer: blind turrets").empty() );
+	CHECK( Board("Twin").Value("layer: blind turrets") == "turrets that cannot fire that way: 1 of 1" );
+}
+
+TEST_CASE( "What works on a ship stands behind its hull", "[layer][gauges]" ) {
+	World();
+	Board board;
+	Ship &ship = *board.player.Flagship();
+	ship.TakeDamage(DamageProfile(ship, *GameData::Outfits().Get("Turret")->GetWeapon(), 1.).CalculateDamage(), nullptr);
+	CHECK( board.Value("display: hull") == "hull 100%, ionized" );
 }
 
 TEST_CASE( "Two weapons with the same name are told apart by their number", "[layer][gauges]" ) {

@@ -26,7 +26,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Command.h"
 #include "../Date.h"
 #include "../Engine.h"
-#include "../GameData.h"
 #include "../Government.h"
 #include "../Hardpoint.h"
 #include "../layer/Layer.h"
@@ -39,14 +38,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Point.h"
 #include "../Port.h"
 #include "../Preferences.h"
-#include "../Projectile.h"
 #include "../Ship.h"
-#include "../ShipEvent.h"
 #include "../ShipJumpNavigation.h"
-#include "../ScanType.h"
 #include "../StellarObject.h"
 #include "../System.h"
-#include "../UI.h"
 #include "../Weapon.h"
 #include "../ship/ShipAICache.h"
 #include "../text/Format.h"
@@ -187,18 +182,7 @@ namespace {
 
 	const Ship *lastFlagship = nullptr;
 	weak_ptr<Ship> lastTargetShip;
-	double lastShields = 1.;
-	double lastHull = 1.;
-	int shieldBand = 4;
-	int hullBand = 4;
-	bool wasDisabled = false;
-	bool warnedFuel = false;
-	bool wasHyperspacing = false;
 	int inRangeState = -1;
-	int damageCueTimer = 0;
-	int attackTimer = 0;
-	int missileTimer = 0;
-	set<const Ship *> knownAttackers;
 
 	// Beacon.
 	bool beaconOn = false;
@@ -221,22 +205,11 @@ namespace {
 		return ship.Velocity().Length() * 60.;
 	}
 
-	// Distance phrase. Exact figures require a range finder for ships; the
-	// rest of the time the distance is rounded the way a pilot would estimate
-	// it from the screen.
-	string RoughDistance(double distance, bool exact)
-	{
-		if(exact)
-			return AccessFormat::Distance(distance);
-		double rounded = distance < 1000. ? round(distance / 50.) * 50. : round(distance / 100.) * 100.;
-		return "about " + AccessFormat::Distance(rounded);
-	}
-
-	string Where(const Ship &flagship, const Point &position, bool exact = true)
+	string Where(const Ship &flagship, const Point &position)
 	{
 		Point delta = position - flagship.Position();
 		double degrees = AccessFormat::RelativeDegrees(flagship.Facing(), delta);
-		return AccessFormat::Bearing(degrees) + ", " + RoughDistance(delta.Length(), exact);
+		return AccessFormat::Bearing(degrees) + ", " + AccessFormat::Distance(delta.Length());
 	}
 
 	string StellarName(const StellarObject &object)
@@ -273,32 +246,9 @@ namespace {
 		return status;
 	}
 
-	enum class Kind { YOURS, FRIENDLY, HOSTILE_ATTACKING, HOSTILE, DISABLED };
-
-	Kind Classify(const Ship &ship)
+	bool IsFriendly(const Ship &ship)
 	{
-		if(ship.IsDisabled())
-			return Kind::DISABLED;
-		if(ship.IsYours() || (ship.GetPersonality().IsEscort() && !ship.GetGovernment()->IsEnemy()))
-			return Kind::YOURS;
-		if(!ship.GetGovernment()->IsEnemy())
-			return Kind::FRIENDLY;
-		const auto target = ship.GetTargetShip();
-		if(target && target->IsYours())
-			return Kind::HOSTILE_ATTACKING;
-		return Kind::HOSTILE;
-	}
-
-	string KindName(Kind kind)
-	{
-		switch(kind)
-		{
-			case Kind::YOURS: return "your fleet";
-			case Kind::FRIENDLY: return "friendly";
-			case Kind::HOSTILE_ATTACKING: return "hostile, attacking you";
-			case Kind::HOSTILE: return "hostile";
-			default: return "disabled";
-		}
+		return !ship.IsDisabled() && !ship.IsYours() && !ship.GetPersonality().IsEscort() && !ship.GetGovernment()->IsEnemy();
 	}
 
 	// Ships the player can see: in this system, and not cloaked (unless yours).
@@ -318,181 +268,6 @@ namespace {
 			result.push_back(ship);
 		}
 		return result;
-	}
-
-	template<class T>
-	void SortByDistance(vector<T> &list, const Point &from)
-	{
-		sort(list.begin(), list.end(), [&from](const T &a, const T &b)
-		{
-			return a->Position().Distance(from) < b->Position().Distance(from);
-		});
-	}
-
-	bool HasRangeFinder(const Ship &target)
-	{
-		return Player().CanScan(target.shared_from_this()) & ScanType::RANGE;
-	}
-
-	string ShipLine(const Ship &ship, const Ship &flagship)
-	{
-		string line = ship.GivenName().empty() ? string() : ship.GivenName() + ", ";
-		line += ship.DisplayModelName();
-		if(!ship.IsYours() && ship.GetGovernment())
-			line += ", " + ship.GetGovernment()->DisplayName();
-		line += ", " + KindName(Classify(ship));
-		if(ship.GetPersonality().IsTarget())
-			line += ", mission target";
-		return line + ", " + Where(flagship, ship.Position(), HasRangeFinder(ship));
-	}
-
-	int Band(double fraction)
-	{
-		if(fraction <= .1)
-			return 0;
-		if(fraction <= .25)
-			return 1;
-		if(fraction <= .5)
-			return 2;
-		if(fraction <= .75)
-			return 3;
-		return 4;
-	}
-
-	void MonitorCondition(Ship &flagship)
-	{
-		double shields = flagship.ShieldFraction();
-		double hull = flagship.HullFraction();
-
-		// Damage earcons, rate limited.
-		if(damageCueTimer)
-			--damageCueTimer;
-		if(AccessContext::AudioCues() && !damageCueTimer)
-		{
-			if(hull < lastHull - .002)
-			{
-				AccessAudio::Play(AccessAudio::Cue::HULL_HIT);
-				damageCueTimer = 15;
-			}
-			else if(shields < lastShields - .002)
-			{
-				AccessAudio::Play(AccessAudio::Cue::SHIELD_HIT);
-				damageCueTimer = 15;
-			}
-		}
-
-		int newShieldBand = Band(shields);
-		if(newShieldBand < shieldBand && newShieldBand < 3 && flagship.Attributes().Get("shields"))
-		{
-			static const char *TEXT[3] = {"Shields critical", "Shields at 25 percent", "Shields at half"};
-			AccessContext::Say(TEXT[newShieldBand]);
-		}
-		// Bands only reset once the value has recovered well above them.
-		if(newShieldBand < shieldBand || Band(max(0., shields - .08)) > shieldBand)
-			shieldBand = newShieldBand;
-
-		int newHullBand = Band(hull);
-		if(newHullBand < hullBand && newHullBand < 3)
-		{
-			static const char *TEXT[3] = {"Hull critical", "Hull at 25 percent", "Hull at half"};
-			AccessContext::Say(TEXT[newHullBand]);
-		}
-		if(newHullBand < hullBand || Band(max(0., hull - .08)) > hullBand)
-			hullBand = newHullBand;
-
-		bool disabled = flagship.IsDisabled();
-		if(disabled && !wasDisabled)
-			AccessContext::Say("Your flagship is disabled.");
-		else if(!disabled && wasDisabled)
-			AccessContext::Say("Your flagship is operational again.");
-		wasDisabled = disabled;
-
-		lastShields = shields;
-		lastHull = hull;
-
-		// Fuel for at least one jump.
-		double jumpFuel = flagship.JumpNavigation().JumpFuel();
-		bool lowFuel = jumpFuel > 0. && flagship.Attributes().Get("fuel capacity")
-			&& flagship.FuelFraction() * flagship.Attributes().Get("fuel capacity") < jumpFuel;
-		if(lowFuel && !warnedFuel)
-			AccessContext::Say("Not enough fuel for a hyperspace jump.");
-		warnedFuel = lowFuel;
-
-		bool hyperspacing = flagship.IsHyperspacing();
-		if(hyperspacing && !wasHyperspacing)
-			AccessContext::Say("Entering hyperspace.");
-		wasHyperspacing = hyperspacing;
-	}
-
-	void MonitorThreats(const Engine &engine, Ship &flagship)
-	{
-		if(attackTimer)
-			--attackTimer;
-		if(missileTimer)
-			--missileTimer;
-
-		// Hostile ships that have started attacking the player's fleet.
-		vector<shared_ptr<Ship>> newAttackers;
-		set<const Ship *> attackers;
-		for(const shared_ptr<Ship> &ship : VisibleShips(engine))
-			if(Classify(*ship) == Kind::HOSTILE_ATTACKING)
-			{
-				attackers.insert(ship.get());
-				if(!knownAttackers.contains(ship.get()))
-					newAttackers.push_back(ship);
-			}
-		if(!newAttackers.empty() && !attackTimer)
-		{
-			SortByDistance(newAttackers, flagship.Position());
-			string text;
-			string line = ShipLine(*newAttackers.front(), flagship);
-			size_t pos = line.find(", hostile, attacking you");
-			if(pos != string::npos)
-				line.erase(pos, strlen(", hostile, attacking you"));
-			if(newAttackers.size() == 1)
-				text = "Under attack by " + line;
-			else
-				text = "Under attack by " + to_string(newAttackers.size()) + " hostile ships, nearest " + line;
-			AccessContext::Say(text);
-			attackTimer = 120;
-			for(const auto &ship : newAttackers)
-				knownAttackers.insert(ship.get());
-		}
-		// Forget ships that stopped attacking (so a renewed attack is announced).
-		for(auto it = knownAttackers.begin(); it != knownAttackers.end(); )
-		{
-			if(!attackers.contains(*it))
-				it = knownAttackers.erase(it);
-			else
-				++it;
-		}
-
-		// Incoming guided missiles aimed at the flagship.
-		if(!missileTimer)
-		{
-			const Projectile *closest = nullptr;
-			double closestDistance = 1e9;
-			int count = 0;
-			for(const Projectile &projectile : AccessInspector::Projectiles(engine))
-			{
-				if(projectile.IsDead() || projectile.Target() != &flagship || !projectile.MissileStrength())
-					continue;
-				++count;
-				double distance = projectile.Position().Distance(flagship.Position());
-				if(distance < closestDistance)
-				{
-					closestDistance = distance;
-					closest = &projectile;
-				}
-			}
-			if(closest)
-			{
-				string text = count == 1 ? "Incoming missile, " : to_string(count) + " incoming missiles, nearest ";
-				text += Where(flagship, closest->Position(), false);
-				AccessContext::Say(text);
-				missileTimer = 240;
-			}
-		}
 	}
 
 	// Speed of the flagship's forward guns, used to lead a moving target.
@@ -610,35 +385,6 @@ namespace {
 			// First evaluation after selecting a target: silent.
 		}
 		inRangeState = state;
-	}
-
-	void HandleEvents(const list<ShipEvent> &events, Ship &flagship)
-	{
-		shared_ptr<Ship> target = flagship.GetTargetShip();
-		for(const ShipEvent &event : events)
-		{
-			const shared_ptr<Ship> &victim = event.Target();
-			if(!victim)
-				continue;
-			int type = event.Type();
-			bool isTarget = (victim == target);
-			bool isOurs = victim->IsYours();
-			string name = victim->GivenName().empty() ? victim->DisplayModelName() : victim->GivenName();
-			if(type & ShipEvent::DESTROY)
-			{
-				if(isOurs && victim.get() != &flagship)
-					AccessContext::Say("Your ship " + name + " was destroyed.");
-				else if(isTarget)
-					AccessContext::Say("Target destroyed.");
-			}
-			else if(type & ShipEvent::DISABLE)
-			{
-				if(isOurs && victim.get() != &flagship)
-					AccessContext::Say("Your ship " + name + " was disabled.");
-				else if(isTarget)
-					AccessContext::Say("Target disabled. It can now be boarded.");
-			}
-		}
 	}
 
 	void UpdateBeacon(Ship &flagship)
@@ -785,7 +531,6 @@ namespace {
 
 	void Reset()
 	{
-		knownAttackers.clear();
 		lastTargetShip.reset();
 		inRangeState = -1;
 		lastCompass.clear();
@@ -802,7 +547,7 @@ namespace {
 
 
 
-void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isActive)
+void AccessFlight::Step(Engine &engine, bool isActive)
 {
 	PlayerInfo &player = Player();
 	Ship *flagship = player.Flagship();
@@ -851,20 +596,11 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 	}
 	if(flagship != lastFlagship || player.GetSystem() != lastSystem)
 	{
-		bool newShip = flagship != lastFlagship;
 		Reset();
 		// Do not announce whatever happened to be targeted on arrival.
 		lastTargetShip = flagship->GetTargetShip();
 		lastSystem = player.GetSystem();
 		lastFlagship = flagship;
-		if(newShip)
-		{
-			lastShields = flagship->ShieldFraction();
-			lastHull = flagship->HullFraction();
-			shieldBand = Band(lastShields);
-			hullBand = Band(lastHull);
-			wasDisabled = flagship->IsDisabled();
-		}
 	}
 	// Only monitor while the player is actually flying.
 	if(player.GetPlanet())
@@ -883,10 +619,7 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 			AccessContext::Say(hint);
 	}
 
-	MonitorCondition(*flagship);
-	MonitorThreats(engine, *flagship);
 	MonitorRange(*flagship);
-	HandleEvents(events, *flagship);
 	UpdateAim(*flagship);
 	UpdateBeacon(*flagship);
 	MonitorMotion(*flagship);
@@ -1242,7 +975,7 @@ string AccessFlight::Fleet()
 	{
 		int friendly = 0;
 		for(const shared_ptr<Ship> &ship : VisibleShips(*engine))
-			if(Classify(*ship) == Kind::FRIENDLY)
+			if(IsFriendly(*ship))
 				++friendly;
 		if(friendly)
 			text += " " + AccessFormat::Plural(friendly, "other friendly ship") + " in sight.";

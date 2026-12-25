@@ -39,7 +39,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class AccessInspector {
 public:
 	// Engine (only while the calculation thread is idle).
-	static const std::vector<Projectile> &Projectiles(const Engine &engine) { return engine.projectiles; }
 	static bool &TimePaused(Engine &engine) { return engine.timePaused; }
 
 	// Main panel.

@@ -25,6 +25,17 @@
 interface "layer"
 	# How much one press of an arrow changes a bar; 1 is all of it.
 	value "bar step" .1
+	# After how many frames, 60 a second, something is news again; and how long attackers wait for each other.
+	value "news again" 300
+	value "next attack" 120
+	# Below which percentages the shields and the hull of the ship are said. Below 1 there is nothing left.
+	list "low gauges"
+		50
+		25
+		10
+		1
+	# From how much on an effect on a ship is told. With 1 of it ions take one unit of energy a frame.
+	value "least effect" 1
 
 
 
@@ -189,6 +200,87 @@ message "layer: out of sight"
 
 message "layer: no target"
 	text "No target."
+
+# What is only seen in flight, and is said when it begins.
+message "layer: dead"
+	text "You have died. Main menu: <Show main menu>."
+
+message "layer: hit"
+	text "Hit, <gauge>."
+
+message "layer: is"
+	text "Your ship is <state>."
+
+message "layer: is no longer"
+	text "Your ship is no longer <state>."
+
+message "layer: attacker"
+	text "Attacked by <ship>."
+
+message "layer: attackers"
+	text "Attacked by <number> ships, the nearest <ship>."
+
+message "layer: missiles"
+	text "Missiles at you"
+
+message "layer: dangerous missiles"
+	text "Dangerous missiles at you"
+
+message "layer: nuclear missiles"
+	text "Nuclear missiles"
+
+message "layer: own disabled"
+	text "Your ship <name> is disabled."
+
+message "layer: ship disabled"
+	text "<name> is disabled."
+
+message "layer: ship destroyed"
+	text "<name> is destroyed."
+
+message "layer: hyperspace"
+	text "Entering hyperspace."
+
+message "layer: no fuel"
+	text "Not enough fuel for a hyperspace jump."
+
+# Ships of the fleet that keep it from jumping, and why.
+message "layer: kept"
+	text "<why>: <names>"
+
+message "layer: cannot jump"
+	text "cannot jump"
+
+message "layer: not ready"
+	text "not ready to jump"
+
+# What the sparks on a ship tell: what works on it, for a while.
+message "layer: burning"
+	text "burning"
+
+message "layer: corroding"
+	text "corroding"
+
+message "layer: discharging"
+	text "losing its shields"
+
+message "layer: disrupted"
+	text "disrupted"
+
+message "layer: ionized"
+	text "ionized"
+
+message "layer: leaking"
+	text "leaking fuel"
+
+message "layer: scrambled"
+	text "scrambled"
+
+message "layer: slowed"
+	text "slowed"
+
+message "layer: powerless"
+	text "out of energy"
 
 # What her ship does with a thing, where the game does not say it, and why it cannot be.
 message "layer: boards"
@@ -372,6 +464,9 @@ message "layer: outfit scan"
 
 message "layer: out of range"
 	text "out of range"
+
+message "layer: blind turrets"
+	text "turrets that cannot fire that way: <value> of <most>"
 
 message "layer: no weapon chosen"
 	text "No secondary weapon."

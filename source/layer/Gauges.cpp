@@ -16,9 +16,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Gauges.h"
 
 #include "../AmmoDisplay.h"
+#include "Around.h"
 #include "../CargoHold.h"
 #include "../text/Format.h"
 #include "../GameData.h"
+#include "../Hardpoint.h"
 #include "../Information.h"
 #include "Lookout.h"
 #include "../Minable.h"
@@ -81,9 +83,11 @@ namespace {
 			Add(values, name, text, GameData::Tooltip(words("tip: " + name, {})));
 	}
 
+	// What is seen of a ship itself.
 	string StateOf(const Ship &ship, const Wording::Words &words)
 	{
-		return ship.IsDisabled() ? words("layer: disabled", {}) : string();
+		return Wording::Together({ship.IsDisabled() ? words("layer: disabled", {}) : string(),
+			Wording::Together(Around::Effects(ship, words))});
 	}
 
 	// The ship that the display tells of, or nothing.
@@ -141,6 +145,15 @@ namespace {
 			Add(values, weapon->DisplayName(), Wording::Together({Gauges::Weapon(*weapon, ammo),
 				player.SelectedSecondaryWeapons().contains(weapon) ? words("layer: chosen", {}) : string()}),
 				weapon->Description());
+		// Of a turret that points where it cannot fire the colour changes. That comes and goes as it turns.
+		const vector<Hardpoint> &guns = player.Flagship()->Weapons();
+		const auto IsLimited = [](const Hardpoint &gun) {
+			return gun.GetOutfit() && !gun.GetBaseAttributes().blindspots.empty();
+		};
+		const auto IsBlind = [&IsLimited](const Hardpoint &gun) { return IsLimited(gun) && gun.IsBlind(); };
+		if(const auto blind = ranges::count_if(guns, IsBlind))
+			Add(values, "layer: blind turrets", {{"<value>", to_string(blind)},
+				{"<most>", to_string(ranges::count_if(guns, IsLimited))}}, words);
 	}
 
 	void AddFlying(Values &values, const Ship &ship, const Wording::Words &words)

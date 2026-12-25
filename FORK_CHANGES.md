@@ -8,6 +8,11 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: What the game only shows in flight is said when it begins, and again only after it was gone for five seconds: that your ship is hit, "Hit, shields 92%.", or disabled, burning, ionized and so on; how low the shields and the hull are; who
+  attacks you; missiles that are locked on you, dangerous and nuclear ones by name and again while they come; that a ship you fight is disabled or destroyed, or your target cloaks or jumps away; and who cannot jump along, or keeps the fleet waiting.
+  In place of the tones for a hit and of the alerts there were, which left out most of this.
+- **mod**: When you have died in flight you hear so, and which key leads to the main menu.
+- **mod**: What sparks on a ship tell, such as that it is ionized, stands behind its hull, and a turret that points where it cannot fire is a value too.
 - **mod**: How far a scan of your target has come is behind the period, and that it is out of range: "cargo scan 40%". That somebody begins to scan you is said, and so are the other messages of the lowest category, such as that
   your ship has not enough crew; they came only with the most talkative setting.
 - **mod**: In flight the period and the comma go through the state of your target and of your ship, one value at a time: the shields and the hull of both first, then energy, heat, fuel with the jumps that are left, the ammunition of each

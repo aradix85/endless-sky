@@ -1210,6 +1210,13 @@ const list<shared_ptr<Flotsam>> &Engine::Boxes() const
 
 
 
+const vector<Projectile> &Engine::Projectiles() const
+{
+	return projectiles;
+}
+
+
+
 const Information &Engine::Display() const
 {
 	return info;

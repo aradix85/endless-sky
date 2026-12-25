@@ -17,13 +17,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessReader.h"
 
-#include <list>
 #include <string>
 #include <vector>
 
 class Engine;
 class Mission;
-class ShipEvent;
 
 
 
@@ -33,7 +31,7 @@ class ShipEvent;
 // idle (inside Accessibility::FlightStep, or after Engine::Wait()).
 class AccessFlight {
 public:
-	static void Step(Engine &engine, const std::list<ShipEvent> &events, bool isActive);
+	static void Step(Engine &engine, bool isActive);
 
 	// Information commands.
 	static std::string Location();

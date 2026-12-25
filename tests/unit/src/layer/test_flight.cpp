@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/GameData.h"
 #include "../../../../source/Outfit.h"
 #include "pilot.h"
+#include "../../../../source/Planet.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
 
@@ -102,6 +103,31 @@ TEST_CASE( "The comma says the target whenever no value comes before it", "[laye
 	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
 	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == text );
 	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == text );
+}
+
+TEST_CASE( "Who has died hears that once, and again at every key", "[layer][flight]" ) {
+	World();
+	Space space;
+	const auto Dies = [&space] { return space.Frame().starts_with("You have died. "); };
+	space.player.Flagship()->Destroy();
+	CHECK( Dies() );
+	CHECK( space.Frame().empty() );
+	space.flight.Passed();
+	CHECK( Dies() );
+	CHECK( space.Pressed(Command::NEXT_VALUE).starts_with("You have died. ") );
+	CHECK( space.Frame().empty() );
+}
+
+TEST_CASE( "What was wrong before the landing is not said to be over after it", "[layer][flight]" ) {
+	World();
+	Space space;
+	space.player.Flagship()->Disable();
+	CHECK( space.Frame().ends_with("Your ship is disabled.") );
+	space.player.SetPlanet(GameData::Planets().Get("Home"));
+	CHECK( space.Frame().empty() );
+	space.player.Flagship()->Recharge();
+	space.player.SetPlanet(nullptr);
+	CHECK( space.Frame().empty() );
 }
 
 TEST_CASE( "A secondary weapon is said when a key chooses it, and when its ammunition is gone", "[layer][flight]" ) {

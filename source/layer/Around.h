@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Thing.h"
 #include "Wording.h"
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -36,4 +37,14 @@ public:
 	// for what is not there.
 	static std::vector<const void *> Chosen(const PlayerInfo &player);
 	static const std::string &NameOf(const Ship &ship);
+	// By the colours of the radar. What flies with the player counts as its own.
+	static Thing::Kind KindOf(const Ship &ship);
+
+	// The ships that attack the fleet, nearest first.
+	static std::vector<Thing> Attackers(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
+	// What the sparks on a ship tell, and that it has no energy left to move with.
+	static std::vector<std::string> Effects(const Ship &ship, const Wording::Words &words);
+	// What keeps ships of the fleet from the jump that the player has begun, each with their names.
+	static std::map<std::string, std::vector<std::string>> Obstacles(const Engine &engine, const PlayerInfo &player,
+		const Wording::Words &words);
 };
