@@ -4574,7 +4574,10 @@ bool AI::PlayerTargetMinable(Ship &flagship) const
 	const bool findClosest = strategy == Preferences::TargetAsteroidStrategy::PROXIMITY;
 	const bool highestQuality = strategy == Preferences::TargetAsteroidStrategy::QUALITY;
 	auto bestMinable = flagship.GetTargetAsteroid();
-	double bestScore = findClosest ? numeric_limits<double>::max() : 0.;
+	// A target that is out of range by now does not count.
+	if(bestMinable && !(player.CanScan(bestMinable) & ScanType::ASTEROID))
+		bestMinable.reset();
+	double bestScore = findClosest ? numeric_limits<double>::max() : -1.;
 	auto GetDistanceMetric = [&flagship](const Minable &minable) -> double {
 		return flagship.Position().DistanceSquared(minable.Position());
 	};
@@ -4617,14 +4620,11 @@ bool AI::PlayerTargetMinable(Ship &flagship) const
 	{
 		if(!(player.CanScan(minable) & ScanType::ASTEROID))
 			continue;
-		if(bestMinable)
-			UpdateBestMinable(minable);
-		else
-			bestMinable = minable;
+		UpdateBestMinable(minable);
 	}
 	if(bestMinable)
 		flagship.SetTargetAsteroid(bestMinable);
-	return static_cast<bool>(flagship.GetTargetAsteroid());
+	return static_cast<bool>(bestMinable);
 }
 
 
@@ -5092,8 +5092,9 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 		command |= Command::SCAN;
 	else if(activeCommands.Has(Command::HARVEST))
 		IssueHarvest();
-	else if(activeCommands.Has(Command::NEAREST_ASTEROID))
-		PlayerTargetMinable(ship);
+	else if(activeCommands.Has(Command::NEAREST_ASTEROID) && !PlayerTargetMinable(ship))
+		Messages::Add(*GameData::Messages().Get(player.HasScanner(ScanType::ASTEROID)
+			? "no asteroids" : "no asteroid scanner"));
 
 	const shared_ptr<const Ship> target = ship.GetTargetShip();
 	auto targetOverride = Preferences::Has(Preferences::MOUSE_CONTROL_TURRETS)

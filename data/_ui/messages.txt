@@ -100,6 +100,14 @@ message "no landables"
 	text "There are no planets in this system that you can land on."
 	category "high"
 
+message "no asteroids"
+	text "There are no asteroids within range of your scanner."
+	category "high"
+
+message "no asteroid scanner"
+	text "You have no working asteroid scanner."
+	category "high"
+
 message "no hyperdrive"
 	text "You do not have a hyperdrive installed."
 	category "high"

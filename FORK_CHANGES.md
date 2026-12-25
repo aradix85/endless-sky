@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **game**: The key for the nearest asteroid takes the nearest one at once, and says why it finds none: there is none within range, or you have no working asteroid scanner. It could take another, or do nothing.
 - **mod**: Who gets your orders to the fleet is said in the same words whenever that changes, also by a digit or by losing a ship: "Orders to Aunt's Phoenix." A group that you store is said once.
 - **mod**: A key in flight that does nothing says so: "Nothing changes here." What goes without a word of the game is said: "Boarding Quicksilver.", "Landing on Luna.", "Zoom 71 percent."
 - **mod**: Of a ship that you choose in flight is said whether it is an enemy, disabled or yours.
