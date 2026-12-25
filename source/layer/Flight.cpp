@@ -126,9 +126,12 @@ vector<string> Flight::Chosen(const Engine &engine, const PlayerInfo &player, co
 
 	vector<string> texts;
 	const vector<Thing> things = Around::Look(engine, player, words);
+	// What comes by itself, an asteroid that the scanner reaches, does not take her away from where she is.
+	const bool isToFollow = outcome.IsPending() || !lookout.At(things);
 	for(size_t i = 0; i < old.size(); ++i)
 		if(chosen[i] && chosen[i] != old[i])
-			texts.push_back(lookout.Follow(things, chosen[i], words));
+			texts.push_back(isToFollow ? lookout.Follow(things, chosen[i], words)
+				: Lookout::Tell(things, chosen[i], words));
 	isLost = texts.empty() && !chosen.front() && old.front();
 	return texts;
 }

@@ -76,6 +76,17 @@ TEST_CASE( "Of a key that opened a screen nothing is said when that closes", "[l
 	CHECK( outcome.Step({}, false, Words).empty() );
 	CHECK( outcome.Step({}, false, Words).empty() );
 }
+
+TEST_CASE( "For two frames something may still come of a key", "[layer][outcome]" ) {
+	Outcome outcome;
+	CHECK( !outcome.IsPending() );
+	outcome.Press();
+	CHECK( outcome.IsPending() );
+	outcome.Step({}, false, Words);
+	CHECK( outcome.IsPending() );
+	outcome.Step({}, false, Words);
+	CHECK( !outcome.IsPending() );
+}
 // #endregion unit tests
 
 

@@ -36,6 +36,13 @@ void Outcome::Open()
 
 
 
+bool Outcome::IsPending() const
+{
+	return wait;
+}
+
+
+
 string Outcome::Step(const State &state, bool isAnswered, const Wording::Words &words)
 {
 	now = state;

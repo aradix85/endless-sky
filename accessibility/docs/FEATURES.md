@@ -125,8 +125,8 @@ a chirp when the guns are lined up on an enemy target, leading it).
   messages confirm them.
 - Formations: Shift+G cycles the escort formations; each change is spoken with the
   formation's name and shape, and Control+F says each escort's formation.
-- Mining: V selects the nearest asteroid; the arrows go through those that are in sight or within your scanner;
-  collection messages are spoken.
+- Mining: the arrows go through the asteroids that are in sight or within your scanner, and Enter sends your ship to
+  mine the one that you heard last and to pick up what comes out. V selects the nearest one within your scanner.
 - Boarding: the ship, each item of loot (value, size, whether you can take it and why
   not), capture odds for attacking and defending, and every result message.
 

@@ -112,6 +112,16 @@ string Lookout::Follow(const vector<Thing> &now, const void *id, const Wording::
 	kind = it->kind;
 	Renew(now);
 	at = id;
+	return Tell(now, id, words);
+}
+
+
+
+string Lookout::Tell(const vector<Thing> &now, const void *id, const Wording::Words &words)
+{
+	const auto it = ranges::find(now, id, &Thing::id);
+	if(it == now.end())
+		return {};
 	// The heading of the kind is not said here.
 	Thing thing = *it;
 	thing.text = Wording::Together({thing.text, thing.kind == Thing::Kind::ENEMY ? words("layer: enemy", {})

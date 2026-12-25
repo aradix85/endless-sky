@@ -127,6 +127,19 @@ TEST_CASE( "What the game chooses is said, and the arrows go on from there", "[l
 	CHECK( lookout.Go(now, true, Words) == "Earth, 1200 south" );
 }
 
+TEST_CASE( "What is chosen without a key is said, and changes nothing of where she is", "[layer][lookout]" ) {
+	Lookout lookout;
+	const std::vector<Thing> now = System();
+	CHECK( Lookout::Tell(now, &PLACES[2], Words) == "Scrapper, enemy, 95 west" );
+	CHECK( !lookout.At(now) );
+	lookout.Go(now, true, Words);
+	CHECK( Lookout::Tell(now, &PLACES[2], Words) == "Scrapper, enemy, 95 west" );
+	REQUIRE( lookout.At(now) );
+	CHECK( lookout.At(now)->text == "Luna" );
+	CHECK( lookout.Go(now, true, Words) == "Earth, 1200 south" );
+	CHECK( Lookout::Tell(now, &PLACES[5], Words).empty() );
+}
+
 TEST_CASE( "Enter is for what was said last, as long as it is there", "[layer][lookout]" ) {
 	Lookout lookout;
 	std::vector<Thing> now = System();

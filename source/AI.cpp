@@ -552,8 +552,10 @@ void AI::IssueAsteroidTarget(const shared_ptr<Minable> &targetAsteroid)
 {
 	OrderSingle newOrder{Orders::Types::MINE};
 	newOrder.SetTargetAsteroid(targetAsteroid);
-	IssueOrder(newOrder,
-		"focusing fire on " + targetAsteroid->DisplayName() + " " + targetAsteroid->Noun() + ".");
+	// What it is is only known once the flagship has targeted it.
+	IssueOrder(newOrder, player.Flagship()->GetTargetAsteroid() == targetAsteroid
+		? "focusing fire on " + targetAsteroid->DisplayName() + " " + targetAsteroid->Noun() + "."
+		: "moving to the asteroid.");
 }
 
 
@@ -1998,7 +2000,9 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 	}
 	else if(shipOrders.Has(Orders::Types::MINE) && targetAsteroid)
 	{
-		ship.SetTargetAsteroid(targetAsteroid);
+		// The flagship can be sent to an asteroid out of scanner range. Targeting it would show what it is.
+		if(!isFlagship || player.CanScan(targetAsteroid) & ScanType::ASTEROID)
+			ship.SetTargetAsteroid(targetAsteroid);
 		// Escorts should chase the player-targeted asteroid.
 		MoveToAttack(ship, command, *targetAsteroid, firingCommands);
 		// Escorts fire at it in AI::Step. The flagship only fires at ships by itself.

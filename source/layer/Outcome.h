@@ -45,6 +45,8 @@ public:
 	void Press();
 	// Another screen opened: that is what came of it.
 	void Open();
+	// Whether something may still come of the last key.
+	bool IsPending() const;
 	// To be called every frame, with how it is now, and whether something was said since the key.
 	std::string Step(const State &state, bool isAnswered, const Wording::Words &words);
 

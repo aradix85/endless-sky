@@ -28,6 +28,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Ship.h"
 #include "../StellarObject.h"
 #include "../System.h"
+#include "../Weapon.h"
 
 #include <algorithm>
 #include <list>
@@ -108,10 +109,17 @@ namespace {
 		return gone;
 	}
 
-	bool HasGun(const Ship &ship)
+	// By itself a ship fires at an asteroid only what takes no ammunition, and not all of that does it harm.
+	bool CanMine(const Weapon &weapon)
 	{
-		return ranges::any_of(ship.Weapons(), [](const Hardpoint &hardpoint) {
-			return hardpoint.GetOutfit() && !hardpoint.IsSpecial(); });
+		return !weapon.Icon() && !weapon.Ammo() && weapon.MinableDamage() + weapon.RelativeMinableDamage() > 0.;
+	}
+
+	bool HasGun(const Ship &ship, Thing::Kind target)
+	{
+		return ranges::any_of(ship.Weapons(), [target](const Hardpoint &hardpoint) {
+			return hardpoint.GetOutfit() && !hardpoint.IsSpecial()
+				&& (target != Thing::Kind::ASTEROID || CanMine(*hardpoint.GetWeapon())); });
 	}
 
 	string Needs(const string &setting, const Wording::Words &words)
@@ -120,13 +128,15 @@ namespace {
 	}
 
 	// Whether the ship can do what only an order brings about, or else why not.
-	string Refusal(const Thing &thing, bool isToShoot, const Engine &engine, const PlayerInfo &player,
-		const Wording::Words &words)
+	string Refusal(const Thing &thing, const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
 	{
 		const Ship &flagship = *player.Flagship();
+		const bool isToShoot = thing.kind == Thing::Kind::ENEMY || thing.kind == Thing::Kind::ASTEROID;
 		if(!Preferences::Has(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS))
 			return Needs(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS, words);
-		if(isToShoot && !HasGun(flagship))
+		if(thing.kind == Thing::Kind::ASTEROID && !player.HasScanner(ScanType::ASTEROID))
+			return words("layer: no scanner", {});
+		if(isToShoot && !HasGun(flagship, thing.kind))
 			return words("layer: no weapon", {});
 		if(isToShoot && Preferences::GetAutoFire() == Preferences::AutoFire::OFF)
 			return Needs(Preferences::AUTO_FIRE, words);
@@ -140,10 +150,7 @@ namespace {
 	// What the game has no command for goes by an order.
 	string Send(const Thing &thing, Engine &engine, PlayerInfo &player, const Wording::Words &words)
 	{
-		// Of an asteroid that is not scanned only its place is known.
-		const shared_ptr<Minable> asteroid = thing.kind == Thing::Kind::ASTEROID ? Find(engine.Minables(), thing) : nullptr;
-		const bool isScanned = asteroid && (player.CanScan(asteroid) & ScanType::ASTEROID);
-		string refusal = Refusal(thing, isScanned || thing.kind == Thing::Kind::ENEMY, engine, player, words);
+		string refusal = Refusal(thing, engine, player, words);
 		if(!refusal.empty())
 			return refusal;
 
@@ -163,14 +170,18 @@ namespace {
 			flagship.SetTargetFlotsam(Find(engine.Boxes(), thing));
 			ai.IssueHarvest();
 		}
-		else if(isScanned)
+		else if(thing.kind == Thing::Kind::ASTEROID)
 		{
-			flagship.SetTargetAsteroid(asteroid);
+			const shared_ptr<Minable> asteroid = Find(engine.Minables(), thing);
+			// Out of range of the scanner nobody knows what it is, so then the game chooses it on the way.
+			flagship.SetTargetAsteroid(player.CanScan(asteroid) & ScanType::ASTEROID ? asteroid : nullptr);
 			ai.IssueAsteroidTarget(asteroid);
+			// It breaks all the same, and others may pick up what comes out.
+			if(!flagship.Cargo().Free())
+				return words("layer: no room", {});
 		}
 		else
-			ai.IssueMoveTarget(asteroid ? asteroid->Position() : FindStellar(*player.GetSystem(), thing).Position(),
-				player.GetSystem());
+			ai.IssueMoveTarget(FindStellar(*player.GetSystem(), thing).Position(), player.GetSystem());
 		return {};
 	}
 

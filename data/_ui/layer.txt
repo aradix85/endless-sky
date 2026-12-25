@@ -84,7 +84,7 @@ tip "Previous kind of things"
 	`In flight: go back to the kind of things before this one.`
 
 tip "Go there"
-	`In flight: your ship goes to what was said last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed, and one of your own ships gets your orders from then on.`
+	`In flight: your ship goes to the thing that you went to last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed, and one of your own ships gets your orders from then on.`
 
 # Of the button "View" in the shops.
 tip "outfitter: v"
@@ -213,6 +213,9 @@ message "layer: no jump"
 
 message "layer: no weapon"
 	text "Your ship has no weapon for that."
+
+message "layer: no scanner"
+	text "You have no working asteroid scanner."
 
 message "layer: no room"
 	text "There is no room for it in the hold."
