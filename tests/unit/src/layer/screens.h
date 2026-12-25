@@ -29,7 +29,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 
 // A screen of the game as it was drawn, kept by tools/tour.py: as it opened, or after one press of Down. First the
-// panel that has the keys, then those under it that are in sight beside it.
+// panel that has the keys, then those under it that are in sight beside it; but not space, for what its display tells
+// comes from the game itself.
 inline std::vector<Picture> KeptAll(const std::string &screen, const std::string &moment)
 {
 	std::vector<Picture> pictures;
@@ -37,11 +38,12 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 	for(const DataNode &node : DataFile("unit/data/screens/" + screen + ".txt"))
 		for(const DataNode &panel : node)
 		{
-			if(node.Token(0) != moment || panel.Token(1).empty())
+			const bool isNextUnder = panel.Size() > 2 && panel.Token(2) == "under";
+			if(node.Token(0) != moment || panel.Token(1).empty() || (isNextUnder && panel.Token(1) == "MainPanel"))
 				continue;
 			if(!isUnder)
 				pictures.clear();
-			isUnder = panel.Size() > 2 && panel.Token(2) == "under";
+			isUnder = isNextUnder;
 			Picture &picture = *pictures.emplace(pictures.begin());
 			for(const DataNode &it : panel)
 			{
@@ -51,8 +53,8 @@ inline std::vector<Picture> KeptAll(const std::string &screen, const std::string
 				const std::string &kind = it.Token(0);
 				if(kind == "text")
 					picture.texts.push_back({it.Value(2), it.Value(3), it.Value(4), it.Token(1), it.Value(5) != 0.,
-						it.Value(6) != 0., it.Size() > 9 ? std::optional(it.Token(9)) : std::nullopt, it.Size() > 10,
-						it.Token(7), static_cast<std::size_t>(it.Value(8))});
+						it.Size() > 8 ? std::optional(it.Token(8)) : std::nullopt, it.Size() > 9, it.Token(6),
+						static_cast<std::size_t>(it.Value(7))});
 				else if(kind == "area")
 					picture.areas.push_back({Place(1), it.Token(5)});
 				else if(kind == "button")

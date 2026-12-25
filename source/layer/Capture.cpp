@@ -126,8 +126,8 @@ Capture::Whole Capture::Text(const string &text, const Point &corner, const Colo
 	// The game also draws what is empty, such as the name of a system that the player does not know: that tells something
 	// only where the interface has a place for it. And what is black is the shadow of the same text that comes over it.
 	if(!depth && (isPlaced || !text.empty()) && brightness > 0.f)
-		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, isPlaced, list,
-			isRow, color.TrueName(), section});
+		Current().texts.push_back({round(corner.X()), round(corner.Y()), brightness, text, true, list, isRow,
+			color.TrueName(), section});
 	return Whole(depth);
 }
 

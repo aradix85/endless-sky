@@ -18,12 +18,16 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Command.h"
 #include "Lookout.h"
 #include "Outcome.h"
+#include "Reader.h"
+#include "Thing.h"
 #include "Wording.h"
 
+#include <map>
 #include <string>
 #include <vector>
 
 class Engine;
+class Outfit;
 class PlayerInfo;
 class System;
 
@@ -34,6 +38,8 @@ class System;
 class Flight {
 public:
 	void Press(const Command &command);
+	// Any other key was pressed: the values begin with the first again, so that the same keys always say the same ones.
+	void Begin();
 	// The game got a key that is not held.
 	void Passed();
 	// Another screen has the keys now, or space has them again.
@@ -46,9 +52,14 @@ public:
 
 private:
 	static Outcome::State Now(Engine &engine, const PlayerInfo &player, const Wording::Words &words);
-	// Do what this command asks: look around, or go there.
+	// Do what this command asks: look around, go there, or go through the values.
 	std::string Follow(const Command &command, Engine &engine, PlayerInfo &player, Command &show,
 		const Wording::Words &words);
+	// One of the values of the target, the ship of the player and where they are, or what the game explains of it.
+	std::string Value(const Command &command, const std::vector<Thing> &things, const Engine &engine,
+		const PlayerInfo &player, const Wording::Words &words);
+	// The secondary weapons that a key has chosen, and one of which the ammunition is gone.
+	std::string Armed(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
 	// Who gets the orders to the fleet, if that is another than before.
 	std::string Ordered(const PlayerInfo &player, const Wording::Words &words);
 	// What is chosen now and was not before.
@@ -57,12 +68,16 @@ private:
 
 private:
 	Lookout lookout;
+	// The place in the values.
+	Reader reader;
 	Outcome outcome;
 	// The key that was pressed since the engine waited last, and where the ship was then and what it had chosen.
 	Command pressed;
 	const System *system = nullptr;
 	std::vector<const void *> chosen;
 	std::vector<std::string> ordered;
+	// The secondary weapons that are chosen, with their ammunition.
+	std::map<const Outfit *, int> armed;
 	// A ship is chosen no longer, and nothing in its place. That is said a frame later, for at boarding a screen opens.
 	bool isLost = false;
 };

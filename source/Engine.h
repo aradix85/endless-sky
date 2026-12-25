@@ -98,6 +98,9 @@ public:
 	const std::list<std::shared_ptr<Ship>> &Ships() const;
 	const std::list<std::shared_ptr<Minable>> &Minables() const;
 	const std::list<std::shared_ptr<Flotsam>> &Boxes() const;
+	// What the display shows, by the names that its interface has for it, and the secondary weapons beside that.
+	const Information &Display() const;
+	const AmmoDisplay &Weapons() const;
 
 	// Get any special events that happened in this step.
 	// MainPanel::Step will clear this list.

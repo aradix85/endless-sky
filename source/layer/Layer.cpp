@@ -15,7 +15,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
+#include "../Engine.h"
 #include "../GameData.h"
+#include "Gauges.h"
 #include "../Interface.h"
 #include "Keys.h"
 #include "../Message.h"
@@ -31,6 +33,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <utility>
@@ -56,13 +59,6 @@ namespace {
 	string NameOf(const Panel &panel)
 	{
 		return string("screen: ") + panel.AccessibilityId();
-	}
-
-	// What stands on this screen, or nothing if it was not drawn.
-	optional<Read> Now(const Capture &capture, const Panel *panel)
-	{
-		const Picture *picture = capture.Of(panel);
-		return picture ? optional<Read>(in_place, *picture, Layer::Words, capture.Under(panel)) : nullopt;
 	}
 
 	void Type(UI &ui, SDL_Keycode key)
@@ -131,9 +127,10 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	if(isHeld && (panel != pressedOn || isUse))
 		return true;
 	pressedOn = panel;
-	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(capture, panel) : nullopt;
+	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
-	if(Keys::IsLook(command))
+	const bool isValue = command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE | Command::EXPLAIN);
+	if(Keys::IsLook(command) || (isValue && place == Place::FLIGHT))
 	{
 		Look(command, isHeld);
 		return true;
@@ -141,9 +138,7 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	const bool isOfScreen = !command.Has(Command::READ_BACK | Command::READ_FORWARD);
 	if(!command || (isOfScreen && !now))
 	{
-		// Steering may not silence every warning.
-		if(!Keys::IsAside(key) && (!isHeld || place != Place::FLIGHT))
-			voice.Stop();
+		Interrupt(key, isHeld, place);
 		const bool isOurs = now && Walk(key, mod, panel, ui);
 		if(isOurs && !isHeld)
 			voice.Key(SDL_GetKeyName(key));
@@ -166,10 +161,21 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 
 
 
+void Layer::Interrupt(SDL_Keycode key, bool isHeld, Place place)
+{
+	// Steering may not silence every warning.
+	if(Keys::IsAside(key) || (isHeld && place == Place::FLIGHT))
+		return;
+	voice.Stop();
+	flight.Begin();
+}
+
+
+
 void Layer::Look(const Command &command, bool isHeld)
 {
-	// Enter works once, however long it is held.
-	if(isHeld && command.Has(Command::GO_THERE))
+	// These work once, however long they are held.
+	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN))
 		return;
 	if(!isHeld)
 		voice.Key(command.Description());
@@ -183,7 +189,7 @@ void Layer::Look(const Command &command, bool isHeld)
 bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui)
 {
 	const Keys::Way way = Keys::WayOf(key, mod);
-	const optional<Read> now = way == Keys::Way::NONE ? nullopt : Now(capture, panel);
+	const optional<Read> now = way == Keys::Way::NONE ? nullopt : Now(panel);
 	if(!now || now->isList)
 		return false;
 
@@ -216,7 +222,7 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel)
 		flight.Passed();
 		return;
 	}
-	const optional<Read> now = Reads(*panel) ? Now(capture, panel) : nullopt;
+	const optional<Read> now = Reads(*panel) ? Now(panel) : nullopt;
 	if(!now || Keys::IsAside(key))
 		return;
 	isAnswered = false;
@@ -259,7 +265,7 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 			player.AddPlayerSubstitutions(places);
 		readers[screen].Open(isRead ? Words(NameOf(*panel), places) : string());
 	}
-	if(optional<Read> now = isRead ? Now(capture, panel.get()) : nullopt)
+	if(optional<Read> now = isRead ? Now(panel.get()) : nullopt)
 	{
 		if(isWaiting)
 			now->AddToRow(Words("layer: waiting", {}));
@@ -270,8 +276,11 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 
 
 
-void Layer::Fly(Engine &engine, PlayerInfo &player, Command &show, bool isOnTop)
+void Layer::Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop)
 {
+	this->space = &space;
+	gauges = player.GetPlanet() ? Gauges::Look(engine.Display(), engine.Weapons(), player, Words)
+		: vector<Read::Value>();
 	for(const string &text : flight.Step(engine, player, show, isOnTop, isAnswered, Words))
 		Say(text);
 }
@@ -295,6 +304,22 @@ void Layer::Say(const string &text)
 
 
 
+optional<Read> Layer::Now(const Panel *panel) const
+{
+	const Picture *picture = capture.Of(panel);
+	if(!picture)
+		return nullopt;
+	// Beside a planet the display stands, and that is said in the same words as in flight.
+	vector<const Picture *> under = capture.Under(panel);
+	const bool hasDisplay = erase(under, capture.Of(space));
+	optional<Read> now(in_place, *picture, Words, under);
+	if(hasDisplay)
+		ranges::copy(gauges, back_inserter(now->values));
+	return now;
+}
+
+
+
 void Layer::Answer(const Command &command, const Read &now, const Panel &panel, UI &ui)
 {
 	Reader &reader = readers[screen];
@@ -304,4 +329,6 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 		Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
 	else if(const Picture::Place *spot = reader.Place(now))
 		Say(Wording::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
+	else
+		Say(Wording::Plain(reader.Explanation(now)));
 }

@@ -104,16 +104,6 @@ TEST_CASE( "Lists and sentences", "[accessibility][format]" ) {
 	CHECK( AccessFormat::FriendlyKey("Return") == "Enter" );
 }
 
-TEST_CASE( "Motion descriptions", "[accessibility][format]" ) {
-	Angle facingUp(0.);
-	CHECK( AccessFormat::Motion(facingUp, Point(), 0.) == "stationary" );
-	CHECK( AccessFormat::Motion(facingUp, Point(0., -1.), 120.) == "moving forward at 120 units per second" );
-	CHECK( AccessFormat::Motion(facingUp, Point(1., 0.), 60.) == "drifting right at 60 units per second" );
-	CHECK( AccessFormat::Motion(facingUp, Point(0., 1.), 60.) == "moving backward at 60 units per second" );
-	CHECK( AccessFormat::Motion(facingUp, Point(-1., -1.), 60.)
-		== "moving forward and drifting left at 60 units per second" );
-}
-
 TEST_CASE( "Speech text cleaning", "[accessibility][format]" ) {
 	CHECK( AccessFormat::Clean("  Hello   world  ") == "Hello world" );
 	CHECK( AccessFormat::Clean("Line one\n\nLine two") == "Line one. Line two" );
@@ -132,10 +122,4 @@ TEST_CASE( "Formation messages are recognised", "[accessibility]" ) {
 	CHECK( AccessFlight::FormationDescription("unknown").empty() );
 	CHECK( AccessFlight::OnGameMessage("2 ships will assume \"Vic\" formation.") );
 	CHECK( AccessFlight::OnGameMessage("1 ship will no longer fly in formation.") );
-}
-
-TEST_CASE( "Speed text", "[accessibility]" ) {
-	CHECK( AccessFlight::SpeedText(0.5, 300.) == "stopped" );
-	CHECK( AccessFlight::SpeedText(120., 300.) == "speed 120 of 300" );
-	CHECK( AccessFlight::SpeedText(299., 300.) == "speed 299, full speed" );
 }

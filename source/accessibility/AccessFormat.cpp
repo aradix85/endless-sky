@@ -156,28 +156,6 @@ string AccessFormat::Deadline(const string &date, int days, int trip)
 
 
 
-string AccessFormat::Motion(const Angle &facing, const Point &velocity, double speedPerSecond)
-{
-	if(speedPerSecond < 1.)
-		return "stationary";
-	double relative = RelativeDegrees(facing, velocity);
-	double magnitude = fabs(relative);
-	string direction;
-	if(magnitude < 20.)
-		direction = "moving forward";
-	else if(magnitude > 160.)
-		direction = "moving backward";
-	else if(magnitude < 70.)
-		direction = string("moving forward and drifting ") + (relative > 0. ? "right" : "left");
-	else if(magnitude > 110.)
-		direction = string("moving backward and drifting ") + (relative > 0. ? "right" : "left");
-	else
-		direction = string("drifting ") + (relative > 0. ? "right" : "left");
-	return direction + " at " + Integer(speedPerSecond) + " units per second";
-}
-
-
-
 string AccessFormat::TrimPeriod(const string &text)
 {
 	if(!text.empty() && text.back() == '.')

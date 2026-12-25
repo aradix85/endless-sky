@@ -576,7 +576,7 @@ TEST_CASE( "A ship with nothing left to take still has its list, and the odds", 
 TEST_CASE( "Of a ship that cannot be captured nothing is said of the odds", "[layer][read]" ) {
 	Picture picture = Kept("boarding", "opened");
 	for(Picture::Text &text : picture.texts)
-		if(text.isPlaced && text.x > 100. && Wording::IsNumber(text.text))
+		if(text.x > 100. && Wording::IsNumber(text.text))
 			text.text.clear();
 	std::vector<Read::Value> values = Read(picture, Words).values;
 	erase_if(values, [](const Read::Value &value) { return value.isInRow || value.isButton; });
@@ -710,31 +710,24 @@ TEST_CASE( "What lies under a screen and is in sight belongs to it", "[layer][re
 		return it != bank.values.end() && it->isUnder == isUnder;
 	};
 	CHECK( Has("Your credit score is 409.", false) );
-	CHECK( Has("4.880M credits", true) );
-	CHECK( Has("Landed on: New Boston", true) );
+	Picture under;
+	under.texts = {{0., 0., 1., "It rains."}};
+	const std::vector<Read::Value> values = Read({}, Words, {&under}).values;
+	CHECK( Said(values) == std::vector<std::string>{"It rains."} );
+	CHECK( values.front().isUnder );
 	// The preferences hide the menu that they were opened from.
 	CHECK( KeptAll("settings", "opened").size() == 1 );
 }
 
-TEST_CASE( "The buttons under a screen come after its own, and its bars are left out", "[layer][read]" ) {
+TEST_CASE( "The buttons under a screen come after its own", "[layer][read]" ) {
 	const Read bank = Whole(KeptAll("bank", "opened"));
 	const std::vector<std::string> buttons = {"Pay All, A", "Back, L", "Trading, T", "Job Board, J", "Player Info, I",
 		"Bank, B", "Spaceport, P", "Shipyard, S", "Outfitter, O", "Hire Crew, H", "Depart, D"};
 	CHECK( Said(bank.buttons) == buttons );
-	CHECK( bank.bars.empty() );
 	// Both have an H, and the first screen gets it.
 	const Read hiring = Whole(KeptAll("hiring", "opened"));
 	CHECK( std::ranges::count(hiring.buttons, 'h', &Read::Thing::key) == 1 );
 	CHECK( hiring.buttons.front().text == "Hire, H" );
-}
-
-TEST_CASE( "Of what lies under a screen only that counts for which the interface has a place", "[layer][read]" ) {
-	Picture flight;
-	flight.texts = {{0., 0., 1., "213 credits", true, true}, {0., 50., 1., "New Boston"}, {0., 90., 1., "You were paid."}};
-	flight.bars = {{{0., 20., 50., 50.}, "shields", 1.}};
-	const Read planet({}, Words, {&flight});
-	CHECK( Said(planet.values) == std::vector<std::string>{"213 credits"} );
-	CHECK( planet.bars.empty() );
 }
 
 TEST_CASE( "A screen with nothing of its own but texts is told from one with buttons", "[layer][read]" ) {

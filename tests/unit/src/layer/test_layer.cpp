@@ -20,9 +20,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 // ... and any system includes needed for the test file.
 #include "../../../../source/Color.h"
+#include "../../../../source/Command.h"
 #include "controls.h"
+#include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/Panel.h"
+#include "pilot.h"
 #include "../../../../source/PlayerInfo.h"
 #include "../../../../source/Point.h"
 #include "../../../../source/Rectangle.h"
@@ -228,6 +231,67 @@ TEST_CASE( "Any other key goes to the game, stops what is being said and ends re
 	// The arrows look around there, once the engine waits.
 	CHECK( Pressed(layer, SDLK_DOWN, Layer::Place::FLIGHT) == L"ours: stop. " );
 	CHECK( Pressed(layer, '[') == L"ours: stop. three. " );
+}
+
+TEST_CASE( "In flight the values are ours, and what explains them works once, however long it is held", "[layer]" ) {
+	using enum Layer::Place;
+	Layer layer;
+	Begin(layer);
+	for(const SDL_Keycode key : {SDLK_COMMA, SDLK_PERIOD, SDLK_QUOTE})
+		CHECK( Pressed(layer, key, FLIGHT) == L"ours: stop. " );
+	CHECK( Held(layer, '\'', FLIGHT) == L"ours: " );
+	CHECK( Held(layer, '.', FLIGHT) == L"ours: stop. " );
+}
+
+TEST_CASE( "The values in flight begin anew after a key that steers or fires, but not after Shift", "[layer]" ) {
+	World();
+	Layer layer;
+	Listen(layer);
+	Pilot pilot;
+	Engine engine(pilot.player);
+	const Kept space("MainPanel");
+	const auto Fly = [&layer, &pilot, &engine, &space](SDL_Keycode key) {
+		UI ui;
+		Command show;
+		layer.Press(key, KMOD_NONE, false, Layer::Place::FLIGHT, nullptr, ui);
+		engine.Step(true);
+		layer.Fly(space, engine, pilot.player, show, true);
+		layer.voice.Step();
+		return Taken();
+	};
+	Fly(SDLK_LSHIFT);
+	CHECK( Fly('.') == L"stop. shields 100%. " );
+	for(const SDL_Keycode key : {SDLK_LSHIFT, SDLK_LCTRL, SDLK_LEFTBRACKET})
+		Fly(key);
+	CHECK( Fly('.') == L"stop. hull 100%. " );
+	for(const SDL_Keycode key : {SDLK_w, SDLK_SPACE, SDLK_F12, SDLK_F2})
+	{
+		Fly('.');
+		Fly(key);
+		CHECK( Fly('.') == L"stop. shields 100%. " );
+	}
+}
+
+TEST_CASE( "On a planet what the display tells comes last, in place of what is drawn there", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>("PlanetPanel");
+	const Kept space("MainPanel");
+	layer.space = &space;
+	layer.gauges = {{"display: fuel", 0, false, "fuel 100%"}};
+	for(const Panel *panel : {static_cast<const Panel *>(&space), static_cast<const Panel *>(screen.get())})
+	{
+		layer.capture.On(panel);
+		const auto whole = layer.capture.Text(panel == &space ? "4.880M credits" : "It rains.", Point(), Color(1.f));
+	}
+	Frames(layer, screen);
+	CHECK( Pressed(layer, '.', screen, ui) == L"ours: stop. It rains.. " );
+	CHECK( Pressed(layer, '.', screen, ui) == L"ours: stop. fuel 100%. " );
+	CHECK( Pressed(layer, '.', screen, ui) == L"ours: stop. " );
 }
 
 TEST_CASE( "Shift, the volume and a key that is held to steer let speech go on", "[layer]" ) {

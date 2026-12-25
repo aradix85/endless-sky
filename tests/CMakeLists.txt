@@ -30,9 +30,12 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/helpers/datanode-factory.cpp
 	unit/src/helpers/logger-output.cpp
 	unit/src/layer/controls.h
+	unit/src/layer/pilot.h
 	unit/src/layer/screens.h
 	unit/src/layer/test_capture.cpp
 	unit/src/layer/test_events.cpp
+	unit/src/layer/test_flight.cpp
+	unit/src/layer/test_gauges.cpp
 	unit/src/layer/test_keys.cpp
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp

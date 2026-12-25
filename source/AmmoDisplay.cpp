@@ -76,6 +76,13 @@ void AmmoDisplay::Update(const Ship &flagship)
 
 
 
+const map<const Outfit *, int> &AmmoDisplay::Ammo() const
+{
+	return ammo;
+}
+
+
+
 void AmmoDisplay::Draw(const Rectangle &ammoBox, const Point &iconDimensions) const
 {
 	const Font &font = FontSet::Get(14);

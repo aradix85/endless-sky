@@ -75,7 +75,6 @@ TEST_CASE( "Each panel has a picture of its own", "[layer][capture]" ) {
 	Write(capture, "Food", Point(100., 50.));
 	Write(capture, "");
 	capture.Bar("fuel", .25, Rectangle(Point(10., 20.), Point(6., 4.)));
-	CHECK_FALSE( capture.Of(PANEL)->texts.front().isPlaced );
 	capture.On(OTHER);
 	Write(capture, "Title");
 	Write(capture, "Title");
@@ -123,7 +122,6 @@ TEST_CASE( "What is empty is kept where the interface has a place for it", "[lay
 	}
 	REQUIRE( capture.Of(PANEL)->texts.size() == 1 );
 	CHECK( capture.Of(PANEL)->texts[0].x == 315. );
-	CHECK( capture.Of(PANEL)->texts[0].isPlaced );
 }
 
 TEST_CASE( "What lies under a panel is in sight until something is laid over it", "[layer][capture]" ) {

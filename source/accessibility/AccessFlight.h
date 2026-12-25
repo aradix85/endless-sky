@@ -23,7 +23,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 class Engine;
 class Mission;
-class Ship;
 class ShipEvent;
 
 
@@ -38,8 +37,6 @@ public:
 
 	// Information commands.
 	static std::string Location();
-	static std::string Status();
-	static std::string Target();
 	// What to do next: land on a mission planet here, jump to the next system
 	// of the route, or plan a route on the map. Empty if nothing applies.
 	static std::string NextStepHint();
@@ -55,8 +52,6 @@ public:
 	static bool StopAtMissions();
 	static bool AimCues();
 	static bool MotionAnnouncements();
-	// "Speed 120 of 300" style phrase, with "full speed" or "stopped".
-	static std::string SpeedText(double speed, double topSpeed);
 	// Called for each game message; returns true if it replaced the message
 	// with its own announcement.
 	static bool OnGameMessage(const std::string &text);
@@ -70,9 +65,6 @@ public:
 	static std::string ClearEscorts();
 	// After a digit the list that Control+Shift+N builds is the group that was chosen.
 	static void FollowGroup();
-	static std::string Cargo();
-	static std::string Weapons();
-	static std::string Motion();
 	static std::string ToggleBeacon();
 	// Whether a mission still leads somewhere. A failed one stays in the list,
 	// but is no reason to go to its destination.
@@ -81,7 +73,4 @@ public:
 	// The mission's destination compared with the other active missions ("on the
 	// way to Sol, for your mission ..."), or an empty string.
 	static std::string RouteRelation(const Mission &mission);
-
-	// Spoken description of a ship as the player can see it.
-	static std::string DescribeShip(const Ship &ship, bool brief);
 };

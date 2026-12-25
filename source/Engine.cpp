@@ -1210,6 +1210,20 @@ const list<shared_ptr<Flotsam>> &Engine::Boxes() const
 
 
 
+const Information &Engine::Display() const
+{
+	return info;
+}
+
+
+
+const AmmoDisplay &Engine::Weapons() const
+{
+	return ammoDisplay;
+}
+
+
+
 // Pass the list of game events to MainPanel for handling by the player, and any
 // UI element generation.
 list<ShipEvent> &Engine::Events()

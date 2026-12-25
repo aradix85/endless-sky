@@ -141,7 +141,7 @@ void MainPanel::Step()
 		player.StepMissionTimers(GetUI());
 
 	// Accessibility: monitor flight while the calculation thread is idle.
-	Accessibility::FlightStep(engine, engine.Events(), show, isActive);
+	Accessibility::FlightStep(*this, engine, engine.Events(), show, isActive);
 
 	// Splice new events onto the eventQueue for (eventual) handling. No
 	// other classes use Engine::Events() after Engine::Step() completes.

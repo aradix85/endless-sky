@@ -1,13 +1,13 @@
 opened
 	panel GamerulesPanel
-		text "_Back to Menu..." 147 202 0.75 1 1 active 0
-		text _Gamerules -339 -238 0.5 1 1 medium 0
-		text _Presets -330 -198 0.75 1 1 bright 0
-		text "Gamerule Presets:" -225 -236 0.75 1 1 bright 0
-		text "Additional info" -370 34 0.75 1 1 bright 0
-		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 0 medium 0
-		text Default -230 -214 0.75 1 0 bright 0
-		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 0 medium 0
+		text "_Back to Menu..." 147 202 0.75 1 active 0
+		text _Gamerules -339 -238 0.5 1 medium 0
+		text _Presets -330 -198 0.75 1 bright 0
+		text "Gamerule Presets:" -225 -236 0.75 1 bright 0
+		text "Additional info" -370 34 0.75 1 bright 0
+		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 medium 0
+		text Default -230 -214 0.75 1 bright 0
+		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 medium 0
 		area -230 -222 220 1 medium
 		area -400 48 130 1 medium
 		area -230 -216 220 20 faint
@@ -25,14 +25,14 @@ opened
 		sprite "ui/radio selected" -250 -216 20 20 0
 down
 	panel GamerulesPanel
-		text "_Back to Menu..." 147 202 0.75 1 1 active 0
-		text _Gamerules -339 -238 0.5 1 1 medium 0
-		text _Presets -330 -198 0.75 1 1 bright 0
-		text "Gamerule Presets:" -225 -236 0.75 1 1 bright 0
-		text "Additional info" -370 34 0.75 1 1 bright 0
-		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 0 medium 0
-		text Default -230 -214 0.75 1 0 bright 0
-		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 0 medium 0
+		text "_Back to Menu..." 147 202 0.75 1 active 0
+		text _Gamerules -339 -238 0.5 1 medium 0
+		text _Presets -330 -198 0.75 1 bright 0
+		text "Gamerule Presets:" -225 -236 0.75 1 bright 0
+		text "Additional info" -370 34 0.75 1 bright 0
+		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 medium 0
+		text Default -230 -214 0.75 1 bright 0
+		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 medium 0
 		area -230 -222 220 1 medium
 		area -400 48 130 1 medium
 		area -230 -216 220 20 faint

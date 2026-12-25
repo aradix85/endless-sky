@@ -46,17 +46,9 @@ namespace {
 		return digits;
 	}
 
-	string Direction(const Thing &thing, const Wording::Words &words)
-	{
-		// From the north by the east; the game counts down to the south.
-		const auto count = static_cast<long>(DIRECTIONS.size());
-		const long step = lround(atan2(thing.x, -thing.y) * static_cast<double>(count) / (2. * numbers::pi));
-		return words(DIRECTIONS.at(static_cast<size_t>((step + count) % count)), {});
-	}
-
 	string Text(const Thing &thing, const Wording::Words &words)
 	{
-		const string direction = Direction(thing, words);
+		const string direction = Lookout::Direction(thing.x, thing.y, words);
 		const string place = !thing.hasDistance ? direction : Distance(thing) <= thing.radius ? words("layer: here", {})
 			: words("layer: place", {{"<distance>", Rounded(Distance(thing))}, {"<direction>", direction}});
 		return Wording::Together({thing.text, place});
@@ -136,6 +128,16 @@ const Thing *Lookout::At(const vector<Thing> &now) const
 {
 	const auto it = ranges::find(now, at, &Thing::id);
 	return isNew || it == now.end() ? nullptr : &*it;
+}
+
+
+
+string Lookout::Direction(double x, double y, const Wording::Words &words)
+{
+	// From the north by the east; the game counts down to the south.
+	const auto count = static_cast<long>(DIRECTIONS.size());
+	const long step = lround(atan2(x, -y) * static_cast<double>(count) / (2. * numbers::pi));
+	return words(DIRECTIONS.at(static_cast<size_t>((step + count) % count)), {});
 }
 
 

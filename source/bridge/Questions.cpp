@@ -52,7 +52,7 @@ namespace {
 	void Drawn(DataWriter &out, const Picture &picture)
 	{
 		for(const Picture::Text &it : picture.texts)
-			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0., it.isPlaced ? 1. : 0.},
+			Line(out, "text", it.text, {it.x, it.y, it.brightness, it.isInSight ? 1. : 0.},
 				{it.color.value_or(string()), to_string(it.section)}, it.list, it.isChosen);
 		for(const Picture::Area &it : picture.areas)
 			out.Write("area", it.x, it.y, it.width, it.height, it.color);

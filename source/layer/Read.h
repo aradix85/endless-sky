@@ -60,6 +60,10 @@ public:
 		bool isButton = false;
 		// It stands on a screen that lies under this one.
 		bool isUnder = false;
+		// It is only for who asks: that it changed is no news.
+		bool isQuiet = false;
+		// What the game explains of it, where that does not come up under the pointer.
+		std::optional<std::string> explanation = std::nullopt;
 	};
 
 

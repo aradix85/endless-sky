@@ -1,0 +1,128 @@
+/* test_flight.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "es-test.hpp"
+
+// Include only the tested class's header.
+#include "../../../../source/layer/Flight.h"
+
+// ... and any system includes needed for the test file.
+#include "../../../../source/Command.h"
+#include "../../../../source/Engine.h"
+#include "../../../../source/GameData.h"
+#include "../../../../source/Outfit.h"
+#include "pilot.h"
+#include "screens.h"
+#include "../../../../source/Ship.h"
+
+#include <memory>
+#include <string>
+
+namespace { // test namespace
+
+// #region mock data
+// A pilot in space, with the engine of the game; it only looks, so nothing there moves.
+struct Space : Pilot {
+	Space()
+		: engine(player)
+	{
+		// What is chosen as the player arrives is no news.
+		Frame();
+	}
+
+	// One frame: what is said then.
+	std::string Frame()
+	{
+		engine.Step(true);
+		Command show;
+		std::string said;
+		for(const std::string &text : flight.Step(engine, player, show, true, false, Words))
+			said += text;
+		return said;
+	}
+
+	std::string Pressed(const Command &command)
+	{
+		flight.Press(command);
+		return Frame();
+	}
+
+
+	Engine engine;
+	Flight flight;
+};
+// #endregion mock data
+
+
+
+// #region unit tests
+TEST_CASE( "In flight the values begin with the first again after any other key", "[layer][flight]" ) {
+	World();
+	Space space;
+	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
+	CHECK( space.Pressed(Command::NEXT_VALUE) == "hull 100%" );
+	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == "shields 100%" );
+	space.flight.Begin();
+	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
+	space.Pressed(Command::NEXT_THING);
+	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
+}
+
+TEST_CASE( "What the game explains is said of the value that was said last", "[layer][flight]" ) {
+	World();
+	Space space;
+	CHECK( space.Pressed(Command::EXPLAIN).empty() );
+	space.Pressed(Command::NEXT_VALUE);
+	CHECK( space.Pressed(Command::EXPLAIN) == "Total shield strength." );
+}
+
+TEST_CASE( "The comma says the target whenever no value comes before it", "[layer][flight]" ) {
+	World();
+	Space space;
+	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == "no target" );
+	// One that is not around the ship, for it is in another system.
+	const std::shared_ptr<Ship> target = space.Target();
+	target->SetSystem(nullptr);
+	space.Frame();
+	const std::string text = space.Pressed(Command::PREVIOUS_VALUE);
+	CHECK( text.starts_with("Quicksilver, Test") );
+	CHECK( text.ends_with(", out of sight") );
+	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
+	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == text );
+	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == text );
+}
+
+TEST_CASE( "A secondary weapon is said when a key chooses it, and when its ammunition is gone", "[layer][flight]" ) {
+	World();
+	Space space;
+	const auto Choose = [&space] {
+		space.flight.Passed();
+		space.player.SelectNextSecondary();
+		return space.Frame();
+	};
+	CHECK( Choose() == "Launcher, 3" );
+	const Outfit *missile = GameData::Outfits().Get("Missile");
+	space.player.Flagship()->AddOutfit(missile, -1);
+	CHECK( space.Frame().empty() );
+	space.player.Flagship()->AddOutfit(missile, -2);
+	CHECK( space.Frame() == "Launcher, 0" );
+	CHECK( space.Frame().empty() );
+	CHECK( Choose() == "No secondary weapon." );
+}
+// #endregion unit tests
+
+
+
+} // test namespace

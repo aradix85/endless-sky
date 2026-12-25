@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Events.h"
 #include "Flight.h"
 #include "Pointer.h"
+#include "Read.h"
 #include "Reader.h"
 #include "Voice.h"
 
@@ -28,7 +29,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <atomic>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
 class Engine;
 class Panel;
@@ -74,7 +77,7 @@ public:
 		bool isFastForward);
 	// To be called every frame while the engine waits, also when another screen lies over space. The game is to show next
 	// what is put in show.
-	void Fly(Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
+	void Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -83,11 +86,15 @@ public:
 
 
 private:
+	// A key that is none of ours, or does nothing here: it stops what is being said, and the values in flight begin anew.
+	void Interrupt(SDL_Keycode key, bool isHeld, Place place);
 	// A key of ours in flight.
 	void Look(const Command &command, bool isHeld);
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
+	// What stands on this screen, or nothing if it was not drawn.
+	std::optional<Read> Now(const Panel *panel) const;
 	// Say what this command of ours asks of the screen.
 	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
 
@@ -101,6 +108,9 @@ public:
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
 	std::weak_ptr<const Panel> screen;
+	// The one with space on it, and on a planet what its display tells.
+	const Panel *space = nullptr;
+	std::vector<Read::Value> gauges;
 	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use. So
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.

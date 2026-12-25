@@ -57,10 +57,11 @@ tip "Say where you are"
 	`Say the name of the screen, what is chosen on it, and what you can do there.`
 
 tip "Say the previous value"
-	`Go back through the values, until the whole of what is chosen is said again.`
+	`Go back through the values, until the whole of what is chosen is said again. In flight that is your target, with where it is now, and there you can also ask for it at once.`
 
 tip "Say the next value"
 	`Go through the values of what is chosen, one by one, and then through what else the screen shows. When you choose something else, the same value of that is said.`
+	`In flight: go through the state of your target and of your ship: first the shields and the hull of both, and last where you are. After anything else you do it begins with the first again.`
 
 tip "Explain what was said"
 	`Say what the game explains of the thing or the value that was said last. It is silent where the game has no explanation.`
@@ -183,6 +184,9 @@ message "layer: yours"
 message "layer: target"
 	text "target"
 
+message "layer: out of sight"
+	text "out of sight"
+
 message "layer: no target"
 	text "No target."
 
@@ -252,6 +256,170 @@ message "layer: west"
 
 message "layer: north-west"
 	text "north-west"
+
+# What the display tells, by the name that its interface has for it: of the target, as far as the scanners of the player
+# reach, of the ship of the player, and of where they are.
+message "display: target name"
+	text "<value>"
+
+message "display: target type"
+	text "<value>"
+
+message "display: target government"
+	text "<value>"
+
+message "display: mission target"
+	text "<value>"
+
+message "display: target shields"
+	text "target shields <value>%"
+
+message "display: target hull"
+	text "target hull <value>%"
+
+message "display: target disabled hull"
+	text "target disabled at <value>%"
+
+message "display: target range"
+	text "target range <value>"
+
+message "display: target crew"
+	text "target crew <value>"
+
+message "display: target fuel"
+	text "target fuel <value>"
+
+message "display: target energy"
+	text "target energy <value>"
+
+message "display: target heat"
+	text "target heat <value>"
+
+message "display: target gun"
+	text "target gun range <value>"
+
+message "display: target turret"
+	text "target turret range <value>"
+
+message "display: target velocity"
+	text "target speed <value>"
+
+message "display: target acceleration"
+	text "target acceleration <value>"
+
+message "display: target turnrate"
+	text "target turning <value>"
+
+message "display: shields"
+	text "shields <value>%"
+
+message "display: hull"
+	text "hull <value>%"
+
+message "display: disabled hull"
+	text "disabled at <value>%"
+
+message "display: energy"
+	text "energy <value>%"
+
+message "display: heat"
+	text "heat <value>%"
+
+message "display: fuel"
+	text "fuel <value>%"
+
+message "display: navigation mode"
+	text "<value>"
+
+message "display: destination"
+	text "<value>"
+
+message "display: location"
+	text "<value>"
+
+message "display: date"
+	text "<value>"
+
+message "display: credits"
+	text "<value>"
+
+# What else there is to say of these.
+message "layer: overheated"
+	text "overheated"
+
+message "layer: jumps"
+	text "jumps left: <number>"
+
+# What is seen or known in flight and has no number on the display.
+message "layer: speed"
+	text "speed <value> of <most>"
+
+message "layer: facing"
+	text "facing <direction>"
+
+message "layer: cargo"
+	text "cargo <value> of <most> tons"
+
+message "layer: passengers"
+	text "passengers <value> of <most>"
+
+message "layer: no weapon chosen"
+	text "No secondary weapon."
+
+# Under which name the game explains each of these values; not to be translated.
+message "tip: display: target shields"
+	text "ship: shields:"
+
+message "tip: display: target hull"
+	text "ship: hull:"
+
+message "tip: display: target disabled hull"
+	text "ship: disabled at:"
+
+message "tip: display: target range"
+	text "range finder power:"
+
+message "tip: display: target fuel"
+	text "ship: fuel:"
+
+message "tip: display: target energy"
+	text "ship: table: capacity:"
+
+message "tip: display: target heat"
+	text "ship: table: capacity:"
+
+message "tip: display: target acceleration"
+	text "ship: acceleration:"
+
+message "tip: display: target turnrate"
+	text "ship: turning:"
+
+message "tip: display: shields"
+	text "ship: shields:"
+
+message "tip: display: hull"
+	text "ship: hull:"
+
+message "tip: display: disabled hull"
+	text "ship: disabled at:"
+
+message "tip: display: energy"
+	text "ship: table: capacity:"
+
+message "tip: display: heat"
+	text "ship: table: capacity:"
+
+message "tip: display: fuel"
+	text "ship: fuel:"
+
+message "tip: layer: speed"
+	text "ship: max speed:"
+
+message "tip: layer: cargo"
+	text "cargo:"
+
+message "tip: layer: passengers"
+	text "bunks:"
 
 message "layer: controls"
 	text `The controls profile "<controls>" leaves out part of what reads the game to you: in the preferences, under controls, set it yourself or select "Default: Screen reader (WASD)".`

@@ -16,18 +16,27 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Flight.h"
 
 #include "../AI.h"
+#include "../AmmoDisplay.h"
 #include "Around.h"
 #include "../Engine.h"
+#include "Gauges.h"
+#include "Keys.h"
 #include "Order.h"
+#include "../Outfit.h"
+#include "Picture.h"
 #include "../PlayerInfo.h"
 #include "../Preferences.h"
+#include "Read.h"
 #include "../Ship.h"
 #include "../StellarObject.h"
+#include "../Weapon.h"
 
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <map>
 #include <memory>
+#include <ranges>
 #include <utility>
 
 using namespace std;
@@ -37,8 +46,17 @@ using namespace std;
 void Flight::Press(const Command &command)
 {
 	pressed = command;
+	if(Keys::IsLook(command))
+		Begin();
 	if(command.Has(Command::GO_THERE))
 		outcome.Press();
+}
+
+
+
+void Flight::Begin()
+{
+	reader = Reader();
 }
 
 
@@ -53,6 +71,7 @@ void Flight::Passed()
 void Flight::Open()
 {
 	lookout.Open();
+	Begin();
 	outcome.Open();
 	isLost = false;
 }
@@ -66,6 +85,7 @@ vector<string> Flight::Step(Engine &engine, PlayerInfo &player, Command &show, b
 	if(!isOnTop || !player.Flagship() || player.GetPlanet())
 		return {};
 	vector<string> texts = Chosen(engine, player, words);
+	texts.push_back(Armed(engine, player, words));
 	texts.push_back(Ordered(player, words));
 	if(command)
 		texts.insert(texts.begin(), Follow(command, engine, player, show, words));
@@ -91,6 +111,30 @@ Outcome::State Flight::Now(Engine &engine, const PlayerInfo &player, const Wordi
 	else if(autopilot.Has(Command::BOARD) && flagship.GetTargetShip())
 		course = words("layer: boards", {{"<name>", Around::NameOf(*flagship.GetTargetShip())}});
 	return {chosen, course, static_cast<bool>(autopilot), static_cast<int>(lround(100. * Preferences::ViewZoom()))};
+}
+
+
+
+string Flight::Armed(const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+{
+	map<const Outfit *, int> now;
+	for(const auto &[weapon, ammo] : engine.Weapons().Ammo())
+		if(player.SelectedSecondaryWeapons().contains(weapon))
+			now.emplace(weapon, ammo);
+	const auto old = exchange(armed, now);
+	const bool isChosen = outcome.IsPending() && !ranges::equal(old | views::keys, now | views::keys);
+	if(isChosen && now.empty())
+		return words("layer: no weapon chosen", {});
+	vector<string> texts;
+	for(const auto &[weapon, ammo] : now)
+	{
+		// What fires with fuel has some again a moment later.
+		const auto before = old.find(weapon);
+		const bool isGone = !ammo && before != old.end() && before->second && weapon->GetWeapon()->Ammo();
+		if(isChosen || isGone)
+			texts.push_back(Gauges::Weapon(*weapon, ammo));
+	}
+	return Wording::Sentences(texts);
 }
 
 
@@ -142,6 +186,8 @@ string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player
 	const Wording::Words &words)
 {
 	const vector<Thing> things = Around::Look(engine, player, words);
+	if(!Keys::IsLook(command))
+		return Value(command, things, engine, player, words);
 	const Thing *thing = lookout.At(things);
 	if(command.Has(Command::NEXT_KIND | Command::PREVIOUS_KIND))
 		return lookout.Turn(things, command.Has(Command::NEXT_KIND), words);
@@ -152,4 +198,24 @@ string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player
 	// She knows what was chosen for it.
 	chosen = Around::Chosen(player);
 	return text;
+}
+
+
+
+string Flight::Value(const Command &command, const vector<Thing> &things, const Engine &engine,
+	const PlayerInfo &player, const Wording::Words &words)
+{
+	const vector<const void *> targets = Around::Chosen(player);
+	Read now(Picture(), words);
+	now.row = Lookout::Tell(things, targets[0] ? targets[0] : targets[1], words);
+	// One that is not around her the display still names; or it says "no target".
+	if(now.row.empty())
+		now.row = Gauges::Target(engine.Display(), player, words);
+	now.values = Gauges::Look(engine.Display(), engine.Weapons(), player, words);
+	if(command.Has(Command::EXPLAIN))
+		return Wording::Plain(reader.Explanation(now));
+	const bool isForward = command.Has(Command::NEXT_VALUE);
+	const string text = reader.Value(now, isForward);
+	// Where nothing comes before it, that asks for the target, for it goes on moving.
+	return text.empty() && !isForward ? now.row : text;
 }

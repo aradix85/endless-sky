@@ -54,12 +54,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
 
 - Control+L: location: system, government, date, planet you are landed on, or the
   nearest object with its bearing and distance.
-- Control+S: flagship status, short: shields, hull, fuel (number of jumps), energy,
-  heat and speed. Crew only when it is too low. The ship's name is in Control+F.
-- Control+T: current target: name, type, government, attitude, bearing, distance,
-  shields and hull, and every value the game's own target display shows (crew, energy,
-  fuel, heat and weapon ranges only if you have the scanners the game requires),
-  closing speed, whether it is in your weapons range, and whether it can be boarded.
 - Control+Shift+S: storage. Says how many outfits you have stored and on how many
   planets (nearest first), and how many ships are parked or waiting in other systems.
   Control+Down then reads the parked and waiting ships (name, model, where, how many
@@ -80,13 +74,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
 - Control+F: your fleet (condition, position and formation of each ship), and other
   friendly ships in sight.
 - Control+M: your active missions. Press again for the next mission.
-- Control+K: credits, cargo, passengers and free bunks.
-- Control+G: weapons, ammunition, selected secondary weapon, weapon ranges, energy,
-  heat and turret mode.
-- Control+O: speed first ("speed 120 of 369", "full speed" or "stopped"), then the
-  direction of movement compared with where the nose points (forward, backward,
-  drifting left or right) and the compass direction of travel, then where the ship
-  faces: compass direction and heading in degrees (0 is north, 90 east).
 - Control+B: audio beacon on or off. The beacon pings from the direction of your
   target ship, landing target, asteroid or hyperspace destination. It is panned left
   or right relative to your ship's nose, and its pitch is high when the object is
@@ -121,10 +108,10 @@ do not act as flight controls, so Control+L never makes you land.
 
 ### Where the game itself uses Control
 
-The commands of the accessibility layer mean the same on every screen, so Control+S
-in a shop says the status of your ship and sells nothing. Where the layer has no
-command, the game keeps its own "20 at a time": Control plus plus, minus, Backspace or
-Delete in trading and hiring, and Control plus U, I or C in the shops.
+The commands of the accessibility layer mean the same on every screen, so Control+B
+in a shop is the beacon and buys nothing. Where the layer has no command, the game
+keeps its own "20 at a time": Control plus plus, minus, Backspace or Delete in trading
+and hiring, and Control plus S, U, I or C in the shops.
 
 ## 2. Game keys (unchanged originals)
 
@@ -144,6 +131,16 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   mining, picking up and flying somewhere "Control ship with orders" has to be on, in the preferences, and to shoot
   "Automatic firing" as well. Both are on in a new installation. For mining your ship needs a weapon that takes no
   ammunition, and one of your ships an asteroid scanner. What is missing Enter says.
+
+### The state of your ship and of your target, in flight (added; with the same controls profile)
+
+- Period / comma: the next value or the one before it. First what a fight asks: the shields and the hull of your
+  target, then those of your ship. Then energy, heat, fuel with the jumps that are left, your secondary weapons with
+  their ammunition, below which hull your ship is disabled, speed, heading, cargo and passengers; what else your
+  scanners tell of the target; and last where your ship goes, the system, the date and your credits. After any other
+  key but the brackets it begins with the first again, so in a pause the same keys always say the same values.
+- Comma before the first value, or as the first key: your target, with how far it is now and in which direction.
+- Apostrophe: what the game explains of the value that you heard last.
 
 ### Flight
 

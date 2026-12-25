@@ -47,8 +47,6 @@ struct Picture {
 		std::string text;
 		// Not if it begins where a list that scrolls does not show it.
 		bool isInSight = true;
-		// The interface has a place for it. Other texts stand where the things are that they are about.
-		bool isPlaced = false;
 		// The name of the list that it stands in, or whose chosen row it is about, where the game tells that.
 		std::optional<std::string> list = std::nullopt;
 		// It stands in the chosen row there.

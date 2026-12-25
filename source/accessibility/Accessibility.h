@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 class Command;
 class Engine;
+class Panel;
 class PlayerInfo;
 class ShipEvent;
 class UI;
@@ -47,7 +48,8 @@ public:
 	static void Step(bool isFastForward);
 	// Called from MainPanel::Step while the engine's calculation thread is
 	// idle, so it is safe to read ships, asteroids and other objects.
-	static void FlightStep(Engine &engine, const std::list<ShipEvent> &events, Command &show, bool isActive);
+	static void FlightStep(const Panel &space, Engine &engine, const std::list<ShipEvent> &events, Command &show,
+		bool isActive);
 	// Called (possibly from another thread) whenever the game shows a message.
 	static void OnMessage(const std::string &text, const std::string &category);
 };

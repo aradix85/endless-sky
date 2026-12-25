@@ -1,0 +1,127 @@
+/* pilot.h
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#pragma once
+
+#include "../../../../source/GameData.h"
+#include "../../../../source/PlayerInfo.h"
+#include "../../../../source/Ship.h"
+#include "../../../../source/System.h"
+#include "universe.h"
+
+#include <memory>
+#include <mutex>
+#include <string>
+
+
+
+// A small world: a ship with a launcher, one with two of the same name, and one with nothing; a system and a planet to
+// be at, and what the game explains.
+inline void World()
+{
+	static UniverseObjects universe;
+	static std::once_flag isLoaded;
+	GameData::SetUniverse(universe);
+	std::call_once(isLoaded, [] { Load(universe, R"(
+tip "ship: shields:"
+	`Total shield strength.`
+tip "cargo:"
+	`Tons of cargo.`
+outfit "Missile"
+	category "Ammunition"
+outfit "Launcher"
+	category "Secondary Weapons"
+	"gun ports" -1
+	description "It fires missiles."
+	weapon
+		icon "icon/missile"
+		ammo "Missile"
+outfit "Old Launcher"
+	"display name" "Launcher"
+	category "Secondary Weapons"
+	"gun ports" -1
+	weapon
+		icon "icon/missile"
+		ammo "Missile"
+ship "Test"
+	attributes
+		category "Transport"
+		mass 100
+		drag 2
+		hull 1000
+		shields 500
+		"energy capacity" 100
+		"fuel capacity" 300
+		"heat dissipation" 1
+		"cargo space" 50
+		bunks 3
+		"required crew" 1
+		thrust 10
+		hyperdrive 1
+		"jump fuel" 100
+		"gun ports" 1
+	outfits
+		"Launcher"
+		"Missile" 3
+	gun 0 -10 "Launcher"
+ship "Twin"
+	attributes
+		category "Transport"
+		mass 100
+		drag 2
+		hull 1000
+		bunks 3
+		"required crew" 1
+		"gun ports" 2
+	outfits
+		"Launcher"
+		"Old Launcher"
+		"Missile" 3
+	gun 0 -10 "Launcher"
+	gun 0 10 "Old Launcher"
+system "Here"
+	pos 0 0
+	habitable 100
+planet "Home"
+)"); });
+}
+
+// A player with a ship of that world, called "Pebble", and with more credits than the display writes out.
+struct Pilot {
+	explicit Pilot(const std::string &model = "Test")
+	{
+		player.SetSystem(*GameData::Systems().Get("Here"));
+		player.Accounts().AddCredits(1234567);
+		player.BuyShip(GameData::Ships().Get(model), "Pebble");
+		player.Flagship()->Recharge();
+		// The game does this at take-off.
+		player.Flagship()->Cargo().SetBunks(2);
+	}
+
+	// Another ship close by, that becomes the target.
+	std::shared_ptr<Ship> Target(const std::string &model = "Test")
+	{
+		auto ship = std::make_shared<Ship>(*GameData::Ships().Get(model));
+		ship->SetGivenName("Quicksilver");
+		ship->SetSystem(player.GetSystem());
+		ship->SetGovernment(GameData::PlayerGovernment());
+		ship->Recharge();
+		player.Flagship()->SetTargetShip(ship);
+		return ship;
+	}
+
+
+	PlayerInfo player;
+};

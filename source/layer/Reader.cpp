@@ -41,7 +41,7 @@ namespace {
 
 	bool IsBeside(const Read::Value &value)
 	{
-		return !value.isInRow && !value.isAbout && !value.isButton;
+		return !value.isInRow && !value.isAbout && !value.isButton && !value.isQuiet;
 	}
 
 	bool IsElsewhere(const Read::Value &value)
@@ -290,10 +290,19 @@ const Picture::Place *Reader::Place(const Read &now) const
 	if(asideAt)
 		return &*asideAt;
 	const auto it = Kept(now.values);
+	// Of what lies under the screen the pointer finds nothing.
 	if(isKeptLast && it != now.values.end())
-		return &it->place;
+		return it->isUnder ? nullptr : &it->place;
 	const Read::Thing *thing = At(now);
 	return !now.thing.empty() ? &now.place : thing ? &thing->place : nullptr;
+}
+
+
+
+string Reader::Explanation(const Read &now) const
+{
+	const auto it = Kept(now.values);
+	return !asideAt && isKeptLast && it != now.values.end() ? it->explanation.value_or(string()) : string();
 }
 
 

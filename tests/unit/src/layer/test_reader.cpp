@@ -515,7 +515,7 @@ TEST_CASE( "What the game tells in words comes first, and of the numbers only th
 	const auto After = [&start, &isOdds](const std::string &messages, const std::string &odds) {
 		Picture picture = start;
 		std::ranges::find_if(picture.texts, isOdds)->text = odds;
-		picture.texts.push_back({45., 0., .75, messages, true, false, {}, false, {}, 1000});
+		picture.texts.push_back({45., 0., .75, messages, true, {}, false, {}, 1000});
 		return picture;
 	};
 	const std::string first = "The airlock blasts open. Combat has begun!\n"
@@ -772,14 +772,47 @@ TEST_CASE( "Another answer to a hail is said, and a button only if it changes", 
 TEST_CASE( "What changes under a screen by itself is told in another way", "[layer][reader]" ) {
 	const Picture food = Goods("Food", "307", "1", "free: 45");
 	Picture flight;
-	flight.texts = {{0., 500., 1., "5,000 credits", true, true}};
+	flight.texts = {{0., 500., 1., "5,000 credits"}};
 	const Read before(food, Words, {&flight});
-	flight.texts = {{0., 500., 1., "4,900 credits", true, true}, {0., 520., 1., "Fri, 26 Nov 3013", true, true}};
+	flight.texts = {{0., 500., 1., "4,900 credits"}, {0., 520., 1., "Fri, 26 Nov 3013"}};
 	const Read after(food, Words, {&flight});
 	Reader reader;
 	reader.Open("");
 	Shown(reader, before);
 	CHECK( Shown(reader, after).empty() );
+}
+
+TEST_CASE( "Coming back to a screen, what is only for who asks is not told as news", "[layer][reader]" ) {
+	Read before(Goods("Food", "307", "1"), Words);
+	before.values = {{"credits", 0, false, "900 credits"}, {"display: fuel", 0, false, "fuel 100%"}};
+	before.values.back().isQuiet = true;
+	Read after = before;
+	after.values.front().text = "700 credits";
+	after.values.back().text = "fuel 50%";
+	Reader reader;
+	reader.Open("");
+	Shown(reader, before);
+	reader.Open("");
+	CHECK( Shown(reader, after).ends_with("700 credits") );
+}
+
+TEST_CASE( "A value under a screen tells itself what the game explains of it", "[layer][reader]" ) {
+	Read now(Goods("Food", "307", "1"), Words);
+	now.values = {{"display: fuel", 0, false, "fuel 100%"}, {"display: heat", 0, false, "heat 17%"}};
+	for(Read::Value &value : now.values)
+		value.isUnder = true;
+	now.values.front().explanation = "An ordinary jump consumes 100 fuel.";
+	Reader reader;
+	reader.Open("");
+	Shown(reader, now);
+	// Of the row itself the pointer finds it.
+	CHECK( reader.Place(now) );
+	CHECK( reader.Explanation(now).empty() );
+	reader.Value(now, true);
+	CHECK( reader.Place(now) == nullptr );
+	CHECK( reader.Explanation(now) == "An ordinary jump consumes 100 fuel." );
+	reader.Value(now, true);
+	CHECK( reader.Explanation(now).empty() );
 }
 
 TEST_CASE( "After a key that moves a row with the same name is another one", "[layer][reader]" ) {

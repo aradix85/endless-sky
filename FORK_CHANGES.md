@@ -8,6 +8,11 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: In flight the period and the comma go through the state of your target and of your ship, one value at a time: the shields and the hull of both first, then energy, heat, fuel with the jumps that are left, the ammunition of each
+  secondary weapon and which one is chosen, speed, heading, cargo, what your scanners tell, and where you are; the comma as the first key says the target, with where it is now. The apostrophe says what the game explains of it. In place of Control+S, T, G, O and K, and of the review list in flight;
+  so in the shops Control+S sells twenty at a time again, as in the game.
+- **mod**: On a planet the state of your ship is behind the period as well, and the credits are said in full: above a million the display shortens them, so what a small sale brought was not heard.
+- **mod**: A secondary weapon that you choose is said shorter, "Meteor Missile Launcher, 24", and so is one whose ammunition has run out.
 - **mod**: Enter on an asteroid mines it from beginning to end, also one that is out of range of your scanner: your ship flies there, fires at it and picks up what comes out. What it is you hear once your scanner reaches it.
   Without a scanner that works, or a weapon for it, Enter says so.
 - **game**: The key for the nearest asteroid takes the nearest one at once, and says why it finds none: there is none within range, or you have no working asteroid scanner. It could take another, or do nothing.

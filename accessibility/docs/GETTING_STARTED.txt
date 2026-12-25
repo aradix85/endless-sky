@@ -92,8 +92,8 @@ These work at any time while flying:
 
   Control+D  destination: your route, the next jump and what to do next
   Control+L  location: the system you are in
-  Control+S  status: shields, hull, fuel, speed
-  Control+O  speed and heading (where you move and where you face)
+  . (period)  the state of your target and of your ship, one value at a time:
+             shields, hull, energy, heat, fuel, speed; the comma goes back
   Down, Up   what is around you, nearest first: how far, and in which direction
   Right, Left  another kind: planets, exits, enemies, other ships and so on
   Control+M  your missions
@@ -155,8 +155,8 @@ Control+Shift+Up. The first ship in the list is your flagship. Escorts need thei
 9. Fighting
 -----------
 
-Right and Left go to your enemies, R targets the nearest one, and
-Control+T for your target. A chime tells you when it comes into weapon range.
+Right and Left go to your enemies, R targets the nearest one, and the period
+says its shields and hull, and then yours. A chime tells you when it comes into weapon range.
 Then listen to the aim cues: a short tick on the side you must turn toward,
 faster as you line up, and a bright chirp when your guns are lined up. Turn
 with Left and Right, and fire (Tab, or the key you set) on the chirp. Holding

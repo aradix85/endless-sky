@@ -1,19 +1,19 @@
 opened
 	panel MainPanel
-		text "New Boston" 81 -40 0.3775 1 0 "" 0
-		text (Republic) 95 -21 0.3775 1 0 "" 0
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90900004 1 0 "" 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90900004 1 0 "" 0
-		text "You receive 750 credits salary." -790 493 0.90900004 1 0 "" 0
-		text Rutilicus 834 -533 0.5 1 1 medium 0
-		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium 0
-		text "4.878M credits" 795 -493 0.5 1 1 medium 0
-		text Navigation: -695 -538 0.5 1 1 medium 0
-		text "no destination" -680 -518 0.5 1 1 medium 0
-		text "no target" -866 -163 0.75 1 1 bright 0
-		text "" -835 -143 0.5 1 1 medium 0
-		text "" -835 -123 0.5 1 1 medium 0
-		text "" -835 -103 0.5 1 1 medium 0
+		text "New Boston" 81 -40 0.3775 1 "" 0
+		text (Republic) 95 -21 0.3775 1 "" 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90900004 1 "" 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90900004 1 "" 0
+		text "You receive 750 credits salary." -790 493 0.90900004 1 "" 0
+		text Rutilicus 834 -533 0.5 1 medium 0
+		text "Fri, 26 Nov 3013" 794 -513 0.5 1 medium 0
+		text "4.878M credits" 795 -493 0.5 1 medium 0
+		text Navigation: -695 -538 0.5 1 medium 0
+		text "no destination" -680 -518 0.5 1 medium 0
+		text "no target" -866 -163 0.75 1 bright 0
+		text "" -835 -143 0.5 1 medium 0
+		text "" -835 -123 0.5 1 medium 0
+		text "" -835 -103 0.5 1 medium 0
 		sprite ui/status 690 -550 220 450 0
 		sprite ui/radar -910 -550 256 256 0
 		sprite ui/navigation -710 -550 180 60 0
@@ -44,20 +44,20 @@ opened
 		bar "fuel high" 1 -870 507.5 65 0
 down
 	panel MainPanel
-		text "New Boston" 81 -40 0.3775 1 0 "" 0
-		text (Republic) 95 -21 0.3775 1 0 "" 0
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.89600003 1 0 "" 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.89600003 1 0 "" 0
-		text "You receive 750 credits salary." -790 493 0.89600003 1 0 "" 0
-		text Rutilicus 834 -533 0.5 1 1 medium 0
-		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium 0
-		text "4.878M credits" 795 -493 0.5 1 1 medium 0
-		text Navigation: -695 -538 0.5 1 1 medium 0
-		text "no destination" -680 -518 0.5 1 1 medium 0
-		text "no target" -866 -163 0.75 1 1 bright 0
-		text "" -835 -143 0.5 1 1 medium 0
-		text "" -835 -123 0.5 1 1 medium 0
-		text "" -835 -103 0.5 1 1 medium 0
+		text "New Boston" 81 -40 0.3775 1 "" 0
+		text (Republic) 95 -21 0.3775 1 "" 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.89600003 1 "" 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.89600003 1 "" 0
+		text "You receive 750 credits salary." -790 493 0.89600003 1 "" 0
+		text Rutilicus 834 -533 0.5 1 medium 0
+		text "Fri, 26 Nov 3013" 794 -513 0.5 1 medium 0
+		text "4.878M credits" 795 -493 0.5 1 medium 0
+		text Navigation: -695 -538 0.5 1 medium 0
+		text "no destination" -680 -518 0.5 1 medium 0
+		text "no target" -866 -163 0.75 1 bright 0
+		text "" -835 -143 0.5 1 medium 0
+		text "" -835 -123 0.5 1 medium 0
+		text "" -835 -103 0.5 1 medium 0
 		sprite ui/status 690 -550 220 450 0
 		sprite ui/radar -910 -550 256 256 0
 		sprite ui/navigation -710 -550 180 60 0

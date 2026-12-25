@@ -111,9 +111,9 @@ namespace {
 			Say(Title());
 		}
 
-		string Summary() override
+		// All that stands there the new layer says.
+		void BuildReview(vector<ReviewGroup> &) override
 		{
-			return AccessFlight::Status();
 		}
 
 		vector<string> Keys() override
@@ -135,8 +135,9 @@ namespace {
 				key(Command::BOARD) + " board, " + key(Command::HAIL) + " hail, " + key(Command::SCAN) + " scan",
 				key(Command::MAP) + " map, " + key(Command::INFO) + " player info, " + key(Command::MESSAGE_LOG)
 					+ " message log",
-				"Control plus L location, S status, T target, D destination, F fleet, M missions, K cargo, "
-					"G weapons, O motion, B beacon",
+				"Control plus L location, D destination, F fleet, M missions, B beacon",
+				key(Command::NEXT_VALUE) + " and " + key(Command::PREVIOUS_VALUE) + " go through the state of your target, "
+					"of your ship and of where you are, " + key(Command::EXPLAIN) + " explains it",
 				key(Command::NEXT_THING) + " and " + key(Command::PREVIOUS_THING) + " go through what is around you, "
 					+ key(Command::NEXT_KIND) + " and " + key(Command::PREVIOUS_KIND) + " to another kind, "
 					+ key(Command::GO_THERE) + " sends your ship there"

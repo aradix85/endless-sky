@@ -45,14 +45,9 @@ enum class AccessAction : int {
 	TOGGLE_MISSION_STOP,
 	// Information commands.
 	LOCATION,
-	STATUS,
-	TARGET,
 	DESTINATION,
 	FLEET,
 	MISSIONS,
-	CARGO,
-	WEAPONS,
-	MOTION,
 	BEACON,
 	// Review cursor.
 	REVIEW_PREVIOUS,

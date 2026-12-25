@@ -42,24 +42,22 @@ test "Accessibility - Choosing in the list does not trade"
 			credits == "test: credits"
 
 
-test "Accessibility - The status key does not sell"
+test "Accessibility - The destination key does not take off"
 	status active
-	description "Control with S says the status of the ship on every screen, so in a shop it must not sell."
+	description "Control with D says the destination on every screen, so on a planet the ship must stay there. With D by itself it leaves."
 	sequence
 		inject "Fighters and Carriers and Escorts Save"
 		call "Load First Savegame"
 		input
-			key "s"
-		input
-			key "s"
+			key "d"
 				control
 		input
-			key "return"
-		input
-			key "l"
-		call "Depart"
 		assert
-			"ships: Fighter" == 2
+			"flagship landed" == 1
+		call "Depart"
+		input
+		assert
+			"flagship landed" == 0
 
 
 test "Accessibility - One Enter does not delete a pilot"

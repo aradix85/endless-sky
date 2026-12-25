@@ -664,12 +664,6 @@ namespace {
 			case AccessAction::LOCATION:
 				AccessContext::Say(AccessFlight::Location());
 				break;
-			case AccessAction::STATUS:
-				AccessContext::Say(AccessFlight::Status());
-				break;
-			case AccessAction::TARGET:
-				AccessContext::Say(AccessFlight::Target());
-				break;
 			case AccessAction::DESTINATION:
 				AccessContext::Say(AccessFlight::Destination());
 				break;
@@ -684,15 +678,6 @@ namespace {
 				break;
 			case AccessAction::MISSIONS:
 				AccessContext::Say(MissionsReport());
-				break;
-			case AccessAction::CARGO:
-				AccessContext::Say(AccessFlight::Cargo());
-				break;
-			case AccessAction::WEAPONS:
-				AccessContext::Say(AccessFlight::Weapons());
-				break;
-			case AccessAction::MOTION:
-				AccessContext::Say(AccessFlight::Motion());
 				break;
 			case AccessAction::BEACON:
 				AccessContext::Say(AccessFlight::ToggleBeacon());
@@ -824,7 +809,7 @@ namespace {
 				AccessFlight::SetMotionAnnouncements(!AccessFlight::MotionAnnouncements());
 				AccessContext::Say(AccessFlight::MotionAnnouncements()
 					? "Motion announcements on: heading while you turn, full speed and stopped."
-					: "Motion announcements off. Control+O still tells you speed and heading.");
+					: "Motion announcements off.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::REVIEW_ACTIVATE:
@@ -1245,12 +1230,13 @@ void Accessibility::Step(bool isFastForward)
 
 
 
-void Accessibility::FlightStep(Engine &engine, const list<ShipEvent> &events, Command &show, bool isActive)
+void Accessibility::FlightStep(const Panel &space, Engine &engine, const list<ShipEvent> &events, Command &show,
+	bool isActive)
 {
 	if(!initialized)
 		return;
 	AccessFlight::Step(engine, events, isActive);
-	Layer::Get().Fly(engine, *player, show, isActive);
+	Layer::Get().Fly(space, engine, *player, show, isActive);
 }
 
 

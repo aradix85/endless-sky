@@ -1,59 +1,59 @@
 opened
 	panel PreferencesPanel
-		text _Controls -329 -238 0.75 1 1 bright 0
-		text _Settings -328 -198 0.5 1 1 medium 0
-		text _Plugins -324 -158 0.5 1 1 medium 0
-		text _Audio -320 -118 0.5 1 1 medium 0
-		text "Additional info" -370 34 0.75 1 1 bright 0
-		text "Press '_x' over controls to unbind them. Controls can share the same keybind." -420 59 0.5 1 0 medium 0
-		text _Next -131 202 0.25 1 1 inactive 0
-		text P_revious -238 202 0.75 1 1 active 0
-		text "S_elect Profile" 22 202 0.75 1 1 active 0
-		text "_Back to Menu..." 147 202 0.75 1 1 active 0
-		text Interface -245 -236 0.75 1 0 bright 0
-		text Key -41 -236 0.75 1 0 bright 0
-		text "Show main menu" -245 -211 0.5 1 0 medium 0
-		text Escape -62 -211 0.5 1 0 medium 0
-		text "View star map" -245 -191 0.5 1 0 medium 0
-		text M -29 -191 0.5 1 0 medium 0
-		text "View player info" -245 -171 0.5 1 0 medium 0
-		text I -20 -171 0.5 1 0 medium 0
-		text "Toggle fullscreen" -245 -151 0.5 1 0 medium 0
-		text F11 -34 -151 0.5 1 0 medium 0
-		text "Toggle fast-forward" -245 -131 0.5 1 0 medium 0
-		text F12 -37 -131 0.5 1 0 medium 0
-		text Pause -245 -111 0.5 1 0 medium 0
-		text P -25 -111 0.5 1 0 medium 0
-		text "Show help" -245 -91 0.5 1 0 medium 0
-		text F1 -29 -91 0.5 1 0 medium 0
-		text "View message log" -245 -71 0.5 1 0 medium 0
-		text / -24 -71 0.5 1 0 medium 0
-		text "Toggle performance info" -245 -51 0.5 1 0 medium 0
-		text F3 -31 -51 0.5 1 0 medium 0
-		text "Screen reader" 15 -236 0.75 1 0 bright 0
-		text Key 219 -236 0.75 1 0 bright 0
-		text "Say where you are" 15 -211 0.5 1 0 medium 0
-		text ; 240 -211 0.5 1 0 medium 0
-		text "Say the previous value" 15 -191 0.5 1 0 medium 0
-		text , 240 -191 0.5 1 0 medium 0
-		text "Say the next value" 15 -171 0.5 1 0 medium 0
-		text . 240 -171 0.5 1 0 medium 0
-		text "Explain what was said" 15 -151 0.5 1 0 medium 0
-		text ' 240 -151 0.5 1 0 medium 0
-		text "Repeat what was said" 15 -131 0.5 1 0 medium 0
-		text [ 238 -131 0.5 1 0 medium 0
-		text "Repeat what came after" 15 -111 0.5 1 0 medium 0
-		text ] 238 -111 0.5 1 0 medium 0
-		text "Next thing around you" 15 -91 0.5 1 0 medium 0
-		text Down 206 -91 0.5 1 0 medium 0
-		text "Previous thing around you" 15 -71 0.5 1 0 medium 0
-		text Up 226 -71 0.5 1 0 medium 0
-		text "Next kind of things" 15 -51 0.5 1 0 medium 0
-		text Right 210 -51 0.5 1 0 medium 0
-		text "Previous kind of things" 15 -31 0.5 1 0 medium 0
-		text Left 216 -31 0.5 1 0 medium 0
-		text "Go there" 15 -11 0.5 1 0 medium 0
-		text Return 200 -11 0.5 1 0 medium 0
+		text _Controls -329 -238 0.75 1 bright 0
+		text _Settings -328 -198 0.5 1 medium 0
+		text _Plugins -324 -158 0.5 1 medium 0
+		text _Audio -320 -118 0.5 1 medium 0
+		text "Additional info" -370 34 0.75 1 bright 0
+		text "Press '_x' over controls to unbind them. Controls can share the same keybind." -420 59 0.5 1 medium 0
+		text _Next -131 202 0.25 1 inactive 0
+		text P_revious -238 202 0.75 1 active 0
+		text "S_elect Profile" 22 202 0.75 1 active 0
+		text "_Back to Menu..." 147 202 0.75 1 active 0
+		text Interface -245 -236 0.75 1 bright 0
+		text Key -41 -236 0.75 1 bright 0
+		text "Show main menu" -245 -211 0.5 1 medium 0
+		text Escape -62 -211 0.5 1 medium 0
+		text "View star map" -245 -191 0.5 1 medium 0
+		text M -29 -191 0.5 1 medium 0
+		text "View player info" -245 -171 0.5 1 medium 0
+		text I -20 -171 0.5 1 medium 0
+		text "Toggle fullscreen" -245 -151 0.5 1 medium 0
+		text F11 -34 -151 0.5 1 medium 0
+		text "Toggle fast-forward" -245 -131 0.5 1 medium 0
+		text F12 -37 -131 0.5 1 medium 0
+		text Pause -245 -111 0.5 1 medium 0
+		text P -25 -111 0.5 1 medium 0
+		text "Show help" -245 -91 0.5 1 medium 0
+		text F1 -29 -91 0.5 1 medium 0
+		text "View message log" -245 -71 0.5 1 medium 0
+		text / -24 -71 0.5 1 medium 0
+		text "Toggle performance info" -245 -51 0.5 1 medium 0
+		text F3 -31 -51 0.5 1 medium 0
+		text "Screen reader" 15 -236 0.75 1 bright 0
+		text Key 219 -236 0.75 1 bright 0
+		text "Say where you are" 15 -211 0.5 1 medium 0
+		text ; 240 -211 0.5 1 medium 0
+		text "Say the previous value" 15 -191 0.5 1 medium 0
+		text , 240 -191 0.5 1 medium 0
+		text "Say the next value" 15 -171 0.5 1 medium 0
+		text . 240 -171 0.5 1 medium 0
+		text "Explain what was said" 15 -151 0.5 1 medium 0
+		text ' 240 -151 0.5 1 medium 0
+		text "Repeat what was said" 15 -131 0.5 1 medium 0
+		text [ 238 -131 0.5 1 medium 0
+		text "Repeat what came after" 15 -111 0.5 1 medium 0
+		text ] 238 -111 0.5 1 medium 0
+		text "Next thing around you" 15 -91 0.5 1 medium 0
+		text Down 206 -91 0.5 1 medium 0
+		text "Previous thing around you" 15 -71 0.5 1 medium 0
+		text Up 226 -71 0.5 1 medium 0
+		text "Next kind of things" 15 -51 0.5 1 medium 0
+		text Right 210 -51 0.5 1 medium 0
+		text "Previous kind of things" 15 -31 0.5 1 medium 0
+		text Left 216 -31 0.5 1 medium 0
+		text "Go there" 15 -11 0.5 1 medium 0
+		text Return 200 -11 0.5 1 medium 0
 		area -400 48 130 1 medium
 		area 275.25 -214.5 10.5 235 "volume bar background"
 		area -250 -221.5 240 1 medium
@@ -83,60 +83,60 @@ opened
 		bar volume 0.125 280.5 -207 0 220
 down
 	panel PreferencesPanel
-		text _Controls -329 -238 0.75 1 1 bright 0
-		text _Settings -328 -198 0.5 1 1 medium 0
-		text _Plugins -324 -158 0.5 1 1 medium 0
-		text _Audio -320 -118 0.5 1 1 medium 0
-		text "Additional info" -370 34 0.75 1 1 bright 0
-		text "Press '_x' over controls to unbind them. Controls can share the same keybind." -420 59 0.5 1 0 medium 0
-		text _Next -131 202 0.25 1 1 inactive 0
-		text P_revious -238 202 0.75 1 1 active 0
-		text "S_elect Profile" 22 202 0.75 1 1 active 0
-		text "_Back to Menu..." 147 202 0.75 1 1 active 0
-		text Interface -245 -236 0.75 1 0 bright 0
-		text Key -41 -236 0.75 1 0 bright 0
-		text "Show main menu" -245 -211 0.5 1 0 medium 0
-		text Escape -62 -211 0.5 1 0 medium 0
-		text "View star map" -245 -191 0.5 1 0 medium 0
-		text M -29 -191 0.5 1 0 medium 0
-		text "View player info" -245 -171 0.5 1 0 medium 0
-		text I -20 -171 0.5 1 0 medium 0
-		text "Toggle fullscreen" -245 -151 0.5 1 0 medium 0
-		text F11 -34 -151 0.5 1 0 medium 0
-		text "Toggle fast-forward" -245 -131 0.5 1 0 medium 0
-		text F12 -37 -131 0.5 1 0 medium 0
-		text Pause -245 -111 0.5 1 0 medium 0
-		text P -25 -111 0.5 1 0 medium 0
-		text "Show help" -245 -91 0.5 1 0 medium 0
-		text F1 -29 -91 0.5 1 0 medium 0
-		text "View message log" -245 -71 0.5 1 0 medium 0
-		text / -24 -71 0.5 1 0 medium 0
-		text "Toggle performance info" -245 -51 0.5 1 0 medium 0
-		text F3 -31 -51 0.5 1 0 medium 0
-		text "Screen reader" 15 -236 0.75 1 0 bright 0
-		text Key 219 -236 0.75 1 0 bright 0
-		text "Say where you are" 15 -211 0.5 1 0 medium 0
-		text ; 240 -211 0.5 1 0 medium 0
-		text "Say the previous value" 15 -191 0.5 1 0 medium 0
-		text , 240 -191 0.5 1 0 medium 0
-		text "Say the next value" 15 -171 0.5 1 0 medium 0
-		text . 240 -171 0.5 1 0 medium 0
-		text "Explain what was said" 15 -151 0.5 1 0 medium 0
-		text ' 240 -151 0.5 1 0 medium 0
-		text "Repeat what was said" 15 -131 0.5 1 0 medium 0
-		text [ 238 -131 0.5 1 0 medium 0
-		text "Repeat what came after" 15 -111 0.5 1 0 medium 0
-		text ] 238 -111 0.5 1 0 medium 0
-		text "Next thing around you" 15 -91 0.5 1 0 medium 0
-		text Down 206 -91 0.5 1 0 medium 0
-		text "Previous thing around you" 15 -71 0.5 1 0 medium 0
-		text Up 226 -71 0.5 1 0 medium 0
-		text "Next kind of things" 15 -51 0.5 1 0 medium 0
-		text Right 210 -51 0.5 1 0 medium 0
-		text "Previous kind of things" 15 -31 0.5 1 0 medium 0
-		text Left 216 -31 0.5 1 0 medium 0
-		text "Go there" 15 -11 0.5 1 0 medium 0
-		text Return 200 -11 0.5 1 0 medium 0
+		text _Controls -329 -238 0.75 1 bright 0
+		text _Settings -328 -198 0.5 1 medium 0
+		text _Plugins -324 -158 0.5 1 medium 0
+		text _Audio -320 -118 0.5 1 medium 0
+		text "Additional info" -370 34 0.75 1 bright 0
+		text "Press '_x' over controls to unbind them. Controls can share the same keybind." -420 59 0.5 1 medium 0
+		text _Next -131 202 0.25 1 inactive 0
+		text P_revious -238 202 0.75 1 active 0
+		text "S_elect Profile" 22 202 0.75 1 active 0
+		text "_Back to Menu..." 147 202 0.75 1 active 0
+		text Interface -245 -236 0.75 1 bright 0
+		text Key -41 -236 0.75 1 bright 0
+		text "Show main menu" -245 -211 0.5 1 medium 0
+		text Escape -62 -211 0.5 1 medium 0
+		text "View star map" -245 -191 0.5 1 medium 0
+		text M -29 -191 0.5 1 medium 0
+		text "View player info" -245 -171 0.5 1 medium 0
+		text I -20 -171 0.5 1 medium 0
+		text "Toggle fullscreen" -245 -151 0.5 1 medium 0
+		text F11 -34 -151 0.5 1 medium 0
+		text "Toggle fast-forward" -245 -131 0.5 1 medium 0
+		text F12 -37 -131 0.5 1 medium 0
+		text Pause -245 -111 0.5 1 medium 0
+		text P -25 -111 0.5 1 medium 0
+		text "Show help" -245 -91 0.5 1 medium 0
+		text F1 -29 -91 0.5 1 medium 0
+		text "View message log" -245 -71 0.5 1 medium 0
+		text / -24 -71 0.5 1 medium 0
+		text "Toggle performance info" -245 -51 0.5 1 medium 0
+		text F3 -31 -51 0.5 1 medium 0
+		text "Screen reader" 15 -236 0.75 1 bright 0
+		text Key 219 -236 0.75 1 bright 0
+		text "Say where you are" 15 -211 0.5 1 medium 0
+		text ; 240 -211 0.5 1 medium 0
+		text "Say the previous value" 15 -191 0.5 1 medium 0
+		text , 240 -191 0.5 1 medium 0
+		text "Say the next value" 15 -171 0.5 1 medium 0
+		text . 240 -171 0.5 1 medium 0
+		text "Explain what was said" 15 -151 0.5 1 medium 0
+		text ' 240 -151 0.5 1 medium 0
+		text "Repeat what was said" 15 -131 0.5 1 medium 0
+		text [ 238 -131 0.5 1 medium 0
+		text "Repeat what came after" 15 -111 0.5 1 medium 0
+		text ] 238 -111 0.5 1 medium 0
+		text "Next thing around you" 15 -91 0.5 1 medium 0
+		text Down 206 -91 0.5 1 medium 0
+		text "Previous thing around you" 15 -71 0.5 1 medium 0
+		text Up 226 -71 0.5 1 medium 0
+		text "Next kind of things" 15 -51 0.5 1 medium 0
+		text Right 210 -51 0.5 1 medium 0
+		text "Previous kind of things" 15 -31 0.5 1 medium 0
+		text Left 216 -31 0.5 1 medium 0
+		text "Go there" 15 -11 0.5 1 medium 0
+		text Return 200 -11 0.5 1 medium 0
 		area -400 48 130 1 medium
 		area 275.25 -214.5 10.5 235 "volume bar background"
 		area -250 -221.5 240 1 medium

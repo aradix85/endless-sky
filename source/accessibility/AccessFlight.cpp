@@ -22,18 +22,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../DistanceMap.h"
 #include "../FormationPattern.h"
-#include "../Account.h"
 #include "../audio/Audio.h"
-#include "../AsteroidField.h"
-#include "../CargoHold.h"
 #include "../Command.h"
 #include "../Date.h"
 #include "../Engine.h"
-#include "../Flotsam.h"
 #include "../GameData.h"
 #include "../Government.h"
 #include "../Hardpoint.h"
-#include "../Information.h"
 #include "../layer/Layer.h"
 #include "../Minable.h"
 #include "../Mission.h"
@@ -205,11 +200,6 @@ namespace {
 	int missileTimer = 0;
 	set<const Ship *> knownAttackers;
 
-	// Secondary weapons.
-	set<const Outfit *> lastSecondary;
-	map<const Outfit *, int> lastAmmo;
-	bool secondaryKnown = false;
-
 	// Beacon.
 	bool beaconOn = false;
 	bool aimCues = true;
@@ -346,18 +336,14 @@ namespace {
 
 	string ShipLine(const Ship &ship, const Ship &flagship)
 	{
-		string line = AccessFlight::DescribeShip(ship, true);
-		line += ", " + Where(flagship, ship.Position(), HasRangeFinder(ship));
-		return line;
-	}
-
-	string AsteroidName(const shared_ptr<const Minable> &minable)
-	{
-		// The asteroid's type is shown once it can be scanned; the HUD shows it
-		// as "<name> <noun>" when it is targeted.
-		if(Player().CanScan(minable) & ScanType::ASTEROID)
-			return minable->DisplayName() + " " + minable->Noun();
-		return "minable asteroid";
+		string line = ship.GivenName().empty() ? string() : ship.GivenName() + ", ";
+		line += ship.DisplayModelName();
+		if(!ship.IsYours() && ship.GetGovernment())
+			line += ", " + ship.GetGovernment()->DisplayName();
+		line += ", " + KindName(Classify(ship));
+		if(ship.GetPersonality().IsTarget())
+			line += ", mission target";
+		return line + ", " + Where(flagship, ship.Position(), HasRangeFinder(ship));
 	}
 
 	int Band(double fraction)
@@ -655,44 +641,6 @@ namespace {
 		}
 	}
 
-	string SecondaryText(const Ship &flagship, const set<const Outfit *> &selected)
-	{
-		if(selected.empty())
-			return "No secondary weapon selected";
-		vector<string> names;
-		for(const Outfit *outfit : selected)
-		{
-			string name = outfit->DisplayName();
-			const Weapon *weapon = outfit->GetWeapon().get();
-			if(weapon && weapon->Ammo())
-				name += ", " + to_string(flagship.OutfitCount(weapon->Ammo())) + " " + weapon->Ammo()->DisplayName();
-			names.push_back(name);
-		}
-		return "Secondary weapon: " + AccessFormat::List(names);
-	}
-
-	void MonitorWeapons(Ship &flagship)
-	{
-		const set<const Outfit *> &selected = Player().SelectedSecondaryWeapons();
-		if(secondaryKnown && selected != lastSecondary)
-			AccessContext::Say(SecondaryText(flagship, selected));
-		lastSecondary = selected;
-
-		// Running out of ammunition for a selected weapon.
-		for(const Outfit *outfit : selected)
-		{
-			const Weapon *weapon = outfit->GetWeapon().get();
-			if(!weapon || !weapon->Ammo())
-				continue;
-			int count = flagship.OutfitCount(weapon->Ammo());
-			auto it = lastAmmo.find(weapon->Ammo());
-			if(secondaryKnown && it != lastAmmo.end() && it->second > 0 && count == 0)
-				AccessContext::Say("Out of " + weapon->Ammo()->DisplayName() + ".");
-			lastAmmo[weapon->Ammo()] = count;
-		}
-		secondaryKnown = true;
-	}
-
 	void UpdateBeacon(Ship &flagship)
 	{
 		if(!beaconOn || !AccessContext::AudioCues())
@@ -840,8 +788,6 @@ namespace {
 		knownAttackers.clear();
 		lastTargetShip.reset();
 		inRangeState = -1;
-		secondaryKnown = false;
-		lastAmmo.clear();
 		lastCompass.clear();
 		wasTurning = false;
 		fullSpeedSaid = true;
@@ -937,7 +883,6 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 			AccessContext::Say(hint);
 	}
 
-	MonitorWeapons(*flagship);
 	MonitorCondition(*flagship);
 	MonitorThreats(engine, *flagship);
 	MonitorRange(*flagship);
@@ -945,26 +890,6 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 	UpdateAim(*flagship);
 	UpdateBeacon(*flagship);
 	MonitorMotion(*flagship);
-}
-
-
-
-string AccessFlight::DescribeShip(const Ship &ship, bool brief)
-{
-	string name = ship.GivenName();
-	string model = ship.DisplayModelName();
-	string text = name.empty() ? model : name + ", " + model;
-	const Government *gov = ship.GetGovernment();
-	if(!ship.IsYours() && gov)
-		text += ", " + gov->DisplayName();
-	text += ", " + KindName(Classify(ship));
-	if(ship.GetPersonality().IsTarget())
-		text += ", mission target";
-	if(!brief && ship.IsTargetable())
-	{
-		text += ", shields " + Fraction(ship.ShieldFraction()) + ", hull " + Fraction(ship.HullFraction());
-	}
-	return text;
 }
 
 
@@ -1012,146 +937,6 @@ string AccessFlight::Location()
 	text += " " + AccessFormat::Distance(flagship->Position().Length()) + " from the system centre, "
 		+ AccessFormat::CompassDirection(flagship->Position()) + " of it.";
 	return text;
-}
-
-
-
-string AccessFlight::Status()
-{
-	PlayerInfo &player = Player();
-	const Ship *flagship = player.Flagship();
-	if(!player.IsLoaded() || !flagship)
-		return "No flagship.";
-	// Most needed first; the ship's name is in Control+F, motion in Control+O.
-	vector<string> parts;
-	if(flagship->IsDisabled())
-		parts.push_back("disabled");
-	if(flagship->Attributes().Get("shields"))
-		parts.push_back("shields " + Fraction(flagship->ShieldFraction()));
-	parts.push_back("hull " + Fraction(flagship->HullFraction()));
-	double fuel = flagship->FuelFraction() * flagship->Attributes().Get("fuel capacity");
-	double jumpFuel = flagship->JumpNavigation().JumpFuel();
-	if(jumpFuel > 0.)
-		parts.push_back("fuel for " + AccessFormat::Plural(static_cast<int64_t>(fuel / jumpFuel), "jump"));
-	else
-		parts.push_back("fuel " + AccessFormat::Integer(fuel));
-	parts.push_back("energy " + Fraction(flagship->EnergyFraction()));
-	parts.push_back("heat " + Fraction(flagship->HeatFraction()) + (flagship->IsOverheated() ? ", overheated" : ""));
-	if(!player.GetPlanet())
-		parts.push_back(SpeedText(Speed(*flagship), flagship->MaxVelocity() * 60.));
-	if(flagship->Crew() < flagship->RequiredCrew())
-		parts.push_back("crew " + to_string(flagship->Crew()) + " of " + to_string(flagship->RequiredCrew())
-			+ " required");
-	string text = AccessFormat::List(parts) + ".";
-	return AccessFormat::Sentence(text);
-}
-
-
-
-string AccessFlight::SpeedText(double speed, double topSpeed)
-{
-	if(speed < 2.)
-		return "stopped";
-	string text = "speed " + AccessFormat::Integer(speed);
-	if(topSpeed > 0.)
-	{
-		if(speed >= topSpeed * .98)
-			text += ", full speed";
-		else
-			text += " of " + AccessFormat::Integer(topSpeed);
-	}
-	return text;
-}
-
-
-
-string AccessFlight::Motion()
-{
-	const Ship *flagship = Player().Flagship();
-	if(!flagship)
-		return "No flagship.";
-	if(Player().GetPlanet())
-		return "You are landed.";
-	// Speed first, then where the ship is going and where it points.
-	double speed = Speed(*flagship);
-	string text = AccessFormat::Sentence(SpeedText(speed, flagship->MaxVelocity() * 60.));
-	if(speed >= 2.)
-	{
-		string motion = AccessFormat::Motion(flagship->Facing(), flagship->Velocity(), speed);
-		text += ". " + AccessFormat::Sentence(motion.substr(0, motion.find(" at ")))
-			+ ", travelling " + AccessFormat::CompassDirection(flagship->Velocity());
-	}
-	text += ". Facing " + AccessFormat::CompassDirection(flagship->Facing().Unit()) + ", "
-		+ to_string(static_cast<int>(lround(flagship->Facing().AbsDegrees()))) + " degrees.";
-	if(flagship->IsThrusting())
-		text += " Thrusting.";
-	if(flagship->IsReversing())
-		text += " Reverse thrust.";
-	if(speed >= 2.)
-		text += " Shift+" + AccessFormat::FriendlyKey(Command::BACK.KeyName()) + " to stop.";
-	return text;
-}
-
-
-
-string AccessFlight::Target()
-{
-	PlayerInfo &player = Player();
-	const Ship *flagship = player.Flagship();
-	Engine *engine = AccessContext::GetEngine();
-	if(!flagship || !engine)
-		return "No flagship.";
-	const Information &info = AccessInspector::HudInfo(*engine);
-	shared_ptr<Ship> target = flagship->GetTargetShip();
-	shared_ptr<Minable> asteroid = flagship->GetTargetAsteroid();
-	if(target)
-	{
-		vector<string> parts;
-		parts.push_back(DescribeShip(*target, true));
-		if(target->GetSystem() != player.GetSystem())
-		{
-			parts.push_back("not in this system");
-			return AccessFormat::List(parts) + ".";
-		}
-		if(!target->IsTargetable())
-		{
-			parts.push_back("not currently visible");
-			return AccessFormat::List(parts) + ".";
-		}
-		parts.push_back(Where(*flagship, target->Position(), HasRangeFinder(*target)));
-		parts.push_back("shields " + Fraction(info.BarValue("target shields")));
-		parts.push_back("hull " + Fraction(info.BarValue("target hull")));
-		if(info.HasCondition("target crew display") || info.HasCondition("mobility crew display"))
-			parts.push_back("crew " + info.GetString("target crew"));
-		if(info.HasCondition("target energy display"))
-			parts.push_back("energy " + info.GetString("target energy"));
-		if(info.HasCondition("target fuel display"))
-			parts.push_back("fuel " + info.GetString("target fuel"));
-		if(info.HasCondition("target thermal display"))
-			parts.push_back("heat " + info.GetString("target heat"));
-		if(info.HasCondition("target weapon range display"))
-			parts.push_back("gun range " + info.GetString("target gun") + ", turret range "
-				+ info.GetString("target turret"));
-		Point relative = target->Velocity() - flagship->Velocity();
-		if(relative.Length() * 60. >= 5.)
-		{
-			Point delta = target->Position() - flagship->Position();
-			double closing = -relative.Dot(delta.Unit()) * 60.;
-			parts.push_back(closing > 0. ? "closing at " + AccessFormat::Integer(closing) + " units per second"
-				: "moving away at " + AccessFormat::Integer(-closing) + " units per second");
-		}
-		double range = max(flagship->GetAICache().GunRange(), flagship->GetAICache().TurretRange());
-		if(range > 0.)
-			parts.push_back(target->Position().Distance(flagship->Position()) <= range
-				? "in weapons range" : "out of weapons range");
-		if(target->IsDisabled())
-			parts.push_back("can be boarded");
-		return AccessFormat::List(parts) + ".";
-	}
-	if(asteroid)
-		return "Asteroid target: " + AsteroidName(asteroid) + ", " + Where(*flagship, asteroid->Position())
-			+ ", condition " + Fraction(asteroid->HullFraction()) + ".";
-	return "No target.";
 }
 
 
@@ -1534,110 +1319,6 @@ void AccessFlight::FollowGroup()
 {
 	vector<shared_ptr<Ship>> selected = Selected();
 	markedEscorts.assign(selected.begin(), selected.end());
-}
-
-
-
-string AccessFlight::Cargo()
-{
-	PlayerInfo &player = Player();
-	if(!player.IsLoaded())
-		return "No pilot is loaded.";
-	// On land everything is in one hold; in flight each ship carries its own.
-	vector<const CargoHold *> holds;
-	if(player.GetPlanet())
-		holds.push_back(&player.Cargo());
-	else
-		for(const shared_ptr<Ship> &ship : player.Ships())
-			if(!ship->IsParked() && !ship->IsDestroyed())
-				holds.push_back(&ship->Cargo());
-	int used = 0, size = 0, free = 0, passengers = 0, bunks = 0;
-	map<string, int> tons, pieces;
-	for(const CargoHold *hold : holds)
-	{
-		used += hold->Used();
-		size += hold->Size();
-		free += hold->Free();
-		passengers += hold->Passengers();
-		bunks += hold->BunksFree();
-		for(const auto &[name, amount] : hold->Commodities())
-			tons[name] += amount;
-		for(const auto &[mission, amount] : hold->MissionCargo())
-			tons[mission->Cargo()] += amount;
-		for(const auto &[outfit, amount] : hold->Outfits())
-			pieces[outfit->DisplayName()] += amount;
-	}
-	vector<string> items;
-	for(const auto &[name, amount] : tons)
-		if(amount)
-			items.push_back(AccessFormat::Plural(amount, "ton") + " of " + name);
-	for(const auto &[name, amount] : pieces)
-		if(amount)
-			items.push_back(to_string(amount) + " " + name);
-	vector<string> parts;
-	parts.push_back(AccessFormat::Credits(player.Accounts().Credits()));
-	parts.push_back("cargo " + AccessFormat::Integer(used) + " of " + AccessFormat::Integer(size) + " tons used, "
-		+ AccessFormat::Integer(free) + " free");
-	if(!items.empty())
-		parts.push_back("carrying " + AccessFormat::List(items));
-	if(passengers)
-		parts.push_back(AccessFormat::Plural(passengers, "passenger"));
-	parts.push_back(AccessFormat::Plural(bunks, "bunk") + " free");
-	return AccessFormat::List(parts) + ".";
-}
-
-
-
-string AccessFlight::Weapons()
-{
-	PlayerInfo &player = Player();
-	const Ship *flagship = player.Flagship();
-	if(!flagship)
-		return "No flagship.";
-	map<string, int> primary;
-	map<string, int> secondary;
-	map<const Outfit *, int> ammoNeeded;
-	for(const Hardpoint &hardpoint : flagship->Weapons())
-	{
-		const Outfit *outfit = hardpoint.GetOutfit();
-		if(!outfit)
-			continue;
-		const Weapon *weapon = hardpoint.GetWeapon();
-		bool isSecondary = weapon && weapon->Ammo();
-		string name = outfit->DisplayName();
-		if(hardpoint.IsTurret() && name.find("Turret") == string::npos && name.find("turret") == string::npos)
-			name += " turret";
-		(isSecondary ? secondary : primary)[name]++;
-		if(weapon && weapon->Ammo())
-			ammoNeeded[weapon->Ammo()]++;
-	}
-	vector<string> parts;
-	if(primary.empty() && secondary.empty())
-		parts.push_back("No weapons installed");
-	vector<string> list;
-	for(const auto &it : primary)
-		list.push_back(it.second > 1 ? to_string(it.second) + " " + it.first : it.first);
-	if(!list.empty())
-		parts.push_back("Weapons: " + AccessFormat::List(list));
-	list.clear();
-	for(const auto &it : ammoNeeded)
-	{
-		bool selected = player.SelectedSecondaryWeapons().contains(it.first);
-		list.push_back(it.first->DisplayName() + " " + to_string(flagship->OutfitCount(it.first))
-			+ (selected ? ", selected" : ""));
-	}
-	if(!list.empty())
-		parts.push_back("Ammunition: " + AccessFormat::List(list));
-	double gun = flagship->GetAICache().GunRange();
-	double turret = flagship->GetAICache().TurretRange();
-	if(gun > 0.)
-		parts.push_back("gun range " + AccessFormat::Integer(gun));
-	if(turret > 0.)
-		parts.push_back("turret range " + AccessFormat::Integer(turret));
-	parts.push_back("energy " + Fraction(flagship->EnergyFraction()));
-	parts.push_back("heat " + Fraction(flagship->HeatFraction()) + (flagship->IsOverheated() ? ", overheated" : ""));
-	parts.push_back(Preferences::Has(Preferences::TURRETS_FOCUS_FIRE) ? "turrets focus fire" : "turrets fire opportunistically");
-	return AccessFormat::List(parts) + ".";
 }
 
 

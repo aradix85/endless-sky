@@ -104,8 +104,8 @@ Automatic announcements:
 
 The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own
 ships, each with distance and direction.
-Commands: location, status, target, destination, fleet,
-missions, cargo, weapons, motion, messages, beacon (see KEYBOARD.md).
+The period goes through the state of your target and of your ship, one value at a time, the shields and the hull of both first.
+Commands: location, destination, fleet, missions, beacon (see KEYBOARD.md).
 
 Bearings are relative to your ship's nose: "dead ahead", "15 degrees right",
 "at 4 o'clock", "directly behind". Ship distances are exact if you have a range
@@ -117,7 +117,7 @@ a chirp when the guns are lined up on an enemy target, leading it).
 
 ## Combat, fleet, mining, boarding
 
-- Combat information through Control+T, Control+G and automatic alerts.
+- Combat information through the period and automatic alerts.
   The game's "Automatic firing" preference and auto steer (E) are the original aiming
   aids. The mod's aim cues (Control+Shift+B) tell you by sound which way to turn and
   when to fire; the mod does not aim or fire for you.

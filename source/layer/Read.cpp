@@ -430,8 +430,6 @@ void Read::AddThings(const Picture &picture, const Wording::Words &words)
 
 void Read::AddUnder(Picture picture, const Wording::Words &words)
 {
-	// What stands there in space is told in another way, and so are the messages.
-	erase_if(picture.texts, [](const Picture::Text &text) { return !text.isPlaced; });
 	const size_t before = values.size();
 	AddLoose(picture, {}, words);
 	for(Value &value : values | views::drop(before))
