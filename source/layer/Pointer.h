@@ -19,8 +19,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Picture.h"
 #include "../Point.h"
 
-#include "../SDL.h"
-
 #include <optional>
 #include <string>
 
@@ -29,8 +27,7 @@ class UI;
 
 
 
-// Does with the mouse of the game what only the mouse can do. The real one stays where it is. And it types a key, for
-// what the game has only a key for.
+// Does with the mouse of the game what only the mouse can do. The real one stays where it is.
 class Pointer {
 public:
 	// Where it stands in place of the real one, or nothing.
@@ -41,7 +38,6 @@ public:
 	// there, and then again without it, so that nothing stays lit up.
 	std::string Explain(const Picture::Place &place, bool isBehind, const Panel &panel, const Capture &capture, UI &ui);
 	static void Click(const Point &point, UI &ui);
-	static void Type(SDL_Keycode key, UI &ui);
 
 
 private:

@@ -66,14 +66,15 @@ public:
 	// Whether it was for the layer: then the game does not get it.
 	bool Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui);
 	// The game got this key on this screen: say what comes of it, or that nothing does. But one that only moves is silent
-	// where it can go no further.
-	void Passed(SDL_Keycode key, Uint16 mod, const Panel *panel);
+	// where it can go no further, and one that is held in flight.
+	void Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel);
 	// To be called every frame, once the panels have been stepped. The screen is the one that gets the keys, and it may be
 	// waiting for a key that it takes over.
 	void Step(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
 		bool isFastForward);
-	// To be called every frame while the engine waits, also when another screen lies over space.
-	void Fly(Engine &engine, PlayerInfo &player, UI &ui, bool isOnTop);
+	// To be called every frame while the engine waits, also when another screen lies over space. The game is to show next
+	// what is put in show.
+	void Fly(Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -104,6 +105,6 @@ public:
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
-	// Whether something was said since the game got a key.
+	// Whether something was said since the game got a key, or the game had a message that the old layer leaves out.
 	std::atomic<bool> isAnswered = false;
 };

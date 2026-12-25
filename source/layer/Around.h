@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Thing.h"
 #include "Wording.h"
 
+#include <string>
 #include <vector>
 
 class Engine;
@@ -34,4 +35,5 @@ public:
 	// The ship, the asteroid and the place to land that the player has chosen, and the system for the next jump; nothing
 	// for what is not there.
 	static std::vector<const void *> Chosen(const PlayerInfo &player);
+	static const std::string &NameOf(const Ship &ship);
 };

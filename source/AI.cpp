@@ -5287,6 +5287,13 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 
 
 
+const Command &AI::Autopilot() const
+{
+	return autoPilot;
+}
+
+
+
 void AI::DisengageAutopilot(bool sendMessage)
 {
 	if(sendMessage)

@@ -34,6 +34,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Government.h"
 #include "../Hardpoint.h"
 #include "../Information.h"
+#include "../layer/Layer.h"
 #include "../Minable.h"
 #include "../Mission.h"
 #include "../Outfit.h"
@@ -770,14 +771,6 @@ namespace {
 		return AccessFormat::List(names);
 	}
 
-	string GroupNames(const set<Ship *> &group)
-	{
-		vector<shared_ptr<Ship>> ships;
-		for(const shared_ptr<Ship> &ship : Player().Ships())
-			if(group.contains(ship.get()) && !ship->IsDestroyed())
-				ships.push_back(ship);
-		return ShipNames(ships);
-	}
 
 	// Speak the compass direction while the player turns, the exact heading
 	// when they let go, and when the ship reaches full speed or stops.
@@ -1158,7 +1151,7 @@ string AccessFlight::Target()
 	if(asteroid)
 		return "Asteroid target: " + AsteroidName(asteroid) + ", " + Where(*flagship, asteroid->Position())
 			+ ", condition " + Fraction(asteroid->HullFraction()) + ".";
-	return "No target. Use the game's target keys to select one, or the review cursor to choose from nearby objects.";
+	return "No target.";
 }
 
 
@@ -1518,11 +1511,7 @@ string AccessFlight::ToggleEscort()
 		player.SelectEscort(ship.get(), true);
 		markedEscorts.push_back(ship);
 	}
-	string text = (wasMarked ? "Removed " : "Added ") + target->GivenName() + ". ";
-	if(list.empty())
-		return text + "No escorts selected; orders go to the whole fleet.";
-	return text + "Selected " + AccessFormat::Plural(static_cast<int64_t>(list.size()), "escort") + ": "
-		+ ShipNames(list) + ". Control plus a digit saves them as a group.";
+	return {};
 }
 
 
@@ -1532,41 +1521,19 @@ string AccessFlight::ClearEscorts()
 	PlayerInfo &player = Player();
 	if(!player.IsLoaded() || !player.Flagship() || player.GetPlanet())
 		return "Select escorts while flying.";
-	player.ClearSelectedEscorts();
 	markedEscorts.clear();
-	return "No escorts selected. Orders go to the whole fleet. Control plus a digit now empties that group.";
+	if(player.SelectedEscorts().empty())
+		return Layer::Words("layer: nothing", {});
+	player.ClearSelectedEscorts();
+	return {};
 }
 
 
 
-void AccessFlight::AnnounceGroup(int group, bool shift, bool control)
+void AccessFlight::FollowGroup()
 {
-	PlayerInfo &player = Player();
-	if(!player.IsLoaded() || !player.Flagship())
-		return;
-	string number = to_string(group);
 	vector<shared_ptr<Ship>> selected = Selected();
-	// The selection now replaces the list built with Control+Shift+N.
 	markedEscorts.assign(selected.begin(), selected.end());
-	string text;
-	if(control)
-	{
-		set<Ship *> members = player.GetEscortGroup(group);
-		if(members.empty())
-			text = "Group " + number + " cleared, because no escorts were selected. To fill it, target an "
-				"escort with Shift+N, add more with Control+Shift+N, then press Control+" + number + ".";
-		else
-			text = "Group " + number + " saved: " + GroupNames(members) + ". Press " + number
-				+ " to select this group.";
-	}
-	else if(selected.empty())
-		text = shift ? "No escorts selected; orders go to the whole fleet."
-			: "Group " + number + " is empty. To make it, target an escort with Shift+N, add more with "
-				"Control+Shift+N, then press Control+" + number + ".";
-	else
-		text = (shift ? string("Selected: ") : "Group " + number + " selected: ") + ShipNames(selected)
-			+ ". Fleet orders now go to these ships.";
-	AccessContext::Say(text);
 }
 
 

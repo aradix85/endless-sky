@@ -139,9 +139,10 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - Right / Left arrow: another kind: planets where you can land, exits, enemies, other ships, wrecks, asteroids, boxes,
   your own ships, and the stars and worlds where nobody can land.
 - Enter: your ship goes to what you heard last and does there what fits: it lands on a planet, jumps to an exit,
-  attacks an enemy, boards a wreck, flies to an asteroid or a star, picks up a box. A friend is hailed, and one of your
-  own ships gets your orders to the fleet from then on. For attacking, picking up and flying somewhere "Control ship
-  with orders" has to be on, in the preferences; it is, unless you turned it off.
+  attacks an enemy, boards a wreck, mines an asteroid within your scanner and flies to another one or to a star, picks
+  up a box. A friend is hailed, and one of your own ships gets your orders to the fleet from then on. For attacking,
+  mining, picking up and flying somewhere "Control ship with orders" has to be on, in the preferences, and to shoot
+  "Automatic firing" as well. Both are on in a new installation; if one is off, Enter says so.
 
 ### Flight
 

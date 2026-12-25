@@ -65,6 +65,18 @@ namespace {
 		return picture ? optional<Read>(in_place, *picture, Layer::Words, capture.Under(panel)) : nullopt;
 	}
 
+	void Type(UI &ui, SDL_Keycode key)
+	{
+		SDL_Event event{};
+		event.type = SDL_KEYDOWN;
+#ifdef ES_USE_SDL3
+		event.key.key = key;
+#else
+		event.key.keysym.sym = key;
+#endif
+		ui.Handle(event);
+	}
+
 	// Fill a bar one step more or less, by a click where it then ends. A lying bar fills from the left, a standing one
 	// from below.
 	void Fill(UI &ui, const Read::Thing &bar, bool isMore)
@@ -162,6 +174,7 @@ void Layer::Look(const Command &command, bool isHeld)
 	if(!isHeld)
 		voice.Key(command.Description());
 	voice.Stop();
+	isAnswered = false;
 	flight.Press(command);
 }
 
@@ -181,8 +194,8 @@ bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui)
 		Say(now->Things().empty() ? reader.Value(*now, isForward) : reader.Go(*now, isForward));
 	else if(thing && way == Keys::Way::ENTER && thing->key)
 	{
-		Passed(thing->key, KMOD_NONE, panel);
-		Pointer::Type(thing->key, ui);
+		Passed(thing->key, KMOD_NONE, Place::SCREEN, panel);
+		Type(ui, thing->key);
 	}
 	else if(thing && way != Keys::Way::ENTER && !now->bars.empty())
 		Fill(ui, *thing, way == Keys::Way::RIGHT);
@@ -193,8 +206,16 @@ bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui)
 
 
 
-void Layer::Passed(SDL_Keycode key, Uint16 mod, const Panel *panel)
+void Layer::Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel)
 {
+	if(place == Place::FLIGHT)
+	{
+		if(Keys::IsAside(key) || Keys::IsOfGame(key, mod) || Keys::IsHeld(key))
+			return;
+		isAnswered = false;
+		flight.Passed();
+		return;
+	}
 	const optional<Read> now = Reads(*panel) ? Now(capture, panel) : nullopt;
 	if(!now || Keys::IsAside(key))
 		return;
@@ -230,6 +251,7 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 	if(panel != screen.lock())
 	{
 		screen = panel;
+		flight.Open();
 		erase_if(readers, [](const auto &it) { return it.first.expired(); });
 		// A planet is called by its name.
 		map<string, string> places;
@@ -248,9 +270,9 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 
 
 
-void Layer::Fly(Engine &engine, PlayerInfo &player, UI &ui, bool isOnTop)
+void Layer::Fly(Engine &engine, PlayerInfo &player, Command &show, bool isOnTop)
 {
-	for(const string &text : flight.Step(engine, player, ui, isOnTop, Words))
+	for(const string &text : flight.Step(engine, player, show, isOnTop, isAnswered, Words))
 		Say(text);
 }
 

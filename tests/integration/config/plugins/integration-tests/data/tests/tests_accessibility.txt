@@ -159,3 +159,32 @@ test "Accessibility - Shift with D disowns a ship"
 			key "return"
 		assert
 			"total ships" == "test: ships" - 1
+
+
+test "Accessibility - Enter in flight lands on what was said last"
+	status active
+	description "Down says the nearest planet, and Enter sends the ship there."
+	sequence
+		inject "Fighters and Carriers and Escorts Save"
+		call "Load First Savegame"
+		call "Depart"
+		input
+			key "down"
+		# Down alone must not make the ship land.
+		apply
+			"test: steps to wait" = 20
+		label "take-off"
+		input
+		apply
+			"test: steps to wait" = "test: steps to wait" - 1
+		branch "take-off"
+			"test: steps to wait" > 0
+		assert
+			"flagship landed" == 0
+		input
+			key "return"
+		label "landing"
+		branch "landing"
+			"flagship landed" == 0
+		assert
+			"flagship landed" == 1

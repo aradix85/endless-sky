@@ -217,9 +217,10 @@ TEST_CASE( "The chosen row is found in every list of the game", "[layer][read]" 
 	};
 	const std::vector<Expected> lists = {
 		{"controls", "Keyboard Navigation / Forward thrust, W", "Keyboard Navigation / Turn left, A"},
+		{"controls 2", "Interface / Show main menu, Escape", "Interface / View star map, M"},
 		{"settings", "Display / Main zoom factor, 100", "Display / View zoom factor, 100"},
 		{"settings 2", "Flagship Behavior / Control ship with mouse, off",
-			"Flagship Behavior / Control ship with orders, off"},
+			"Flagship Behavior / Control ship with orders, on"},
 		{"game rules", "Depreciation Settings / Depreciative aging, true", "Depreciation Settings / Minimum value, 25%"},
 		{"game rules 2", "System Settings / Universal ramscoop, true", "System Settings / Minimum arrival distance, (unset)"},
 		{"plugins", "Installed Plugins: / Trial plugin 01, on", "Installed Plugins: / Trial plugin 02, on"},

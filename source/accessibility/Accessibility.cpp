@@ -1164,8 +1164,8 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	}
 	if(!event.key.repeat)
 		logKey(reader ? "passed to the game" : "passed to the game, no reader");
-	if(place != Layer::Place::FLIGHT && top)
-		Layer::Get().Passed(key, mod, top);
+	if(top && (place != Layer::Place::FLIGHT || !event.key.repeat))
+		Layer::Get().Passed(key, mod, place, top);
 	return false;
 }
 
@@ -1245,12 +1245,12 @@ void Accessibility::Step(bool isFastForward)
 
 
 
-void Accessibility::FlightStep(Engine &engine, const list<ShipEvent> &events, bool isActive)
+void Accessibility::FlightStep(Engine &engine, const list<ShipEvent> &events, Command &show, bool isActive)
 {
 	if(!initialized)
 		return;
 	AccessFlight::Step(engine, events, isActive);
-	Layer::Get().Fly(engine, *player, AccessContext::ActiveUI(), isActive);
+	Layer::Get().Fly(engine, *player, show, isActive);
 }
 
 
@@ -1266,6 +1266,7 @@ void Accessibility::OnMessage(const string &text, const string &category)
 {
 	if(!initialized || text.empty())
 		return;
+	Layer::Get().isAnswered = true;
 	if(AccessFlight::OnGameMessage(text))
 		return;
 	// Ship and planet chatter: "<government> ship "<name>": <text>".

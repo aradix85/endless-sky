@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include <string>
 
+class Command;
 class Engine;
 class PlayerInfo;
 
@@ -29,8 +30,8 @@ class PlayerInfo;
 // the game itself. No other ship gets the order. To be given only while the engine waits.
 class Order {
 public:
-	// What there is to say of it, or why it cannot be done; nothing if the game says it itself.
-	static std::string Give(const Thing &thing, Engine &engine, PlayerInfo &player, const Wording::Words &words);
-	// Whether it is a ship to talk to: then that is chosen, and the rest is for the screen.
-	static bool IsToHail(const Thing &thing, const PlayerInfo &player);
+	// What there is to say of it, or why it cannot be done; nothing if that shows from what comes of it. The game is to
+	// show next what is put in show.
+	static std::string Give(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show,
+		const Wording::Words &words);
 };

@@ -88,6 +88,7 @@ public:
 	// Process commands for the player only, called by Step in non-paused mode.
 	void MovePlayer(Ship &ship, Command &activeCommands, Command &command);
 	void DisengageAutopilot(bool sendMessage = true);
+	const Command &Autopilot() const;
 
 	// Set the mouse position for turning the player's flagship.
 	void SetMousePosition(Point position);

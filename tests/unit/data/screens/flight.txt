@@ -1,10 +1,10 @@
 opened
 	panel MainPanel
-		text "New Boston" 147 -206 0.3775 1 0 "" 0
-		text (Republic) 161 -187 0.3775 1 0 "" 0
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.91500002 1 0 "" 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.91500002 1 0 "" 0
-		text "You receive 750 credits salary." -790 493 0.91500002 1 0 "" 0
+		text "New Boston" 81 -40 0.3775 1 0 "" 0
+		text (Republic) 95 -21 0.3775 1 0 "" 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90900004 1 0 "" 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90900004 1 0 "" 0
+		text "You receive 750 credits salary." -790 493 0.90900004 1 0 "" 0
 		text Rutilicus 834 -533 0.5 1 1 medium 0
 		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium 0
 		text "4.878M credits" 795 -493 0.5 1 1 medium 0
@@ -35,20 +35,20 @@ opened
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.18835347 -870 533.5 65 0
+		bar "heat high" 0.1909692 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.1169616 -870 503.5 65 0
+		bar "energy high" 0.99935 -870 499.5 65 0
+		bar "heat high" 0.11923523 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0
 down
 	panel MainPanel
-		text "New Boston" 147 -206 0.3775 1 0 "" 0
-		text (Republic) 161 -187 0.3775 1 0 "" 0
-		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.90200007 1 0 "" 0
-		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.90200007 1 0 "" 0
-		text "You receive 750 credits salary." -790 493 0.90200007 1 0 "" 0
+		text "New Boston" 81 -40 0.3775 1 0 "" 0
+		text (Republic) 95 -21 0.3775 1 0 "" 0
+		text "Entering the Rutilicus system on Fri, 26 Nov 3013." -790 531 0.89600003 1 0 "" 0
+		text "You paid 200 credits in crew salaries and 2,503 credits in mortgages." -790 512 0.89600003 1 0 "" 0
+		text "You receive 750 credits salary." -790 493 0.89600003 1 0 "" 0
 		text Rutilicus 834 -533 0.5 1 1 medium 0
 		text "Fri, 26 Nov 3013" 794 -513 0.5 1 1 medium 0
 		text "4.878M credits" 795 -493 0.5 1 1 medium 0
@@ -79,10 +79,10 @@ down
 		bar "shields high" 1 -875 521.5 70 0
 		bar "hull high" 1 -875 525.5 70 0
 		bar "energy high" 1 -870 529.5 65 0
-		bar "heat high" 0.18835347 -870 533.5 65 0
+		bar "heat high" 0.1909692 -870 533.5 65 0
 		bar "fuel high" 1 -870 537.5 65 0
 		bar "shields high" 1 -875 491.5 70 0
 		bar "hull high" 1 -875 495.5 70 0
-		bar "energy high" 1 -870 499.5 65 0
-		bar "heat high" 0.1169616 -870 503.5 65 0
+		bar "energy high" 0.99935 -870 499.5 65 0
+		bar "heat high" 0.11923523 -870 503.5 65 0
 		bar "fuel high" 1 -870 507.5 65 0

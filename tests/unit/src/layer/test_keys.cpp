@@ -90,6 +90,7 @@ TEST_CASE( "The arrows are ours in flight only, and not with Control or Alt", "[
 	CHECK( Keys::Ours(SDLK_RETURN, KMOD_NONE, true).Description() == "Go there" );
 	// The full screen.
 	CHECK( !Keys::Ours(SDLK_RETURN, KMOD_LALT, true) );
+	CHECK( !Keys::Ours(SDLK_RETURN, KMOD_LSHIFT, true) );
 	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_NONE, false) );
 	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_LCTRL, true) );
 	CHECK( !Keys::IsLook(Keys::Ours(',', KMOD_NONE, true)) );

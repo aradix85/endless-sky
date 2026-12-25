@@ -15,13 +15,19 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Flight.h"
 
+#include "../AI.h"
 #include "Around.h"
 #include "../Engine.h"
 #include "Order.h"
 #include "../PlayerInfo.h"
-#include "Pointer.h"
+#include "../Preferences.h"
 #include "../Ship.h"
+#include "../StellarObject.h"
 
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <memory>
 #include <utility>
 
 using namespace std;
@@ -31,56 +37,115 @@ using namespace std;
 void Flight::Press(const Command &command)
 {
 	pressed = command;
+	if(command.Has(Command::GO_THERE))
+		outcome.Press();
 }
 
 
 
-vector<string> Flight::Step(Engine &engine, PlayerInfo &player, UI &ui, bool isOnTop, const Wording::Words &words)
+void Flight::Passed()
+{
+	outcome.Press();
+}
+
+
+
+void Flight::Open()
+{
+	lookout.Open();
+	outcome.Open();
+	isLost = false;
+}
+
+
+
+vector<string> Flight::Step(Engine &engine, PlayerInfo &player, Command &show, bool isOnTop, bool isAnswered,
+	const Wording::Words &words)
 {
 	const Command command = exchange(pressed, Command());
 	if(!isOnTop || !player.Flagship() || player.GetPlanet())
-	{
-		lookout.Open();
 		return {};
-	}
-	const vector<const void *> before = exchange(chosen, Around::Chosen(player));
-	// What is chosen on arrival the hint tells.
-	const bool isElsewhere = exchange(system, player.GetSystem()) != player.GetSystem();
-	if(isElsewhere)
-		lookout.Open();
-	const bool isChosen = !isElsewhere && chosen != before;
-	if(!command && !isChosen)
-		return {};
-
-	const vector<Thing> things = Around::Look(engine, player, words);
-	vector<string> texts;
+	vector<string> texts = Chosen(engine, player, words);
+	texts.push_back(Ordered(player, words));
 	if(command)
-		texts.push_back(Follow(command, things, engine, player, ui, words));
-	if(!isChosen)
-		return texts;
-	for(size_t i = 0; i < before.size(); ++i)
-		if(chosen[i] && chosen[i] != before[i])
-			texts.push_back(lookout.Follow(things, chosen[i], words));
-	// A ship that is chosen no longer, and nothing in its place.
-	if(texts.empty() && !chosen.front() && before.front())
-		texts.push_back(words("layer: no target", {}));
+		texts.insert(texts.begin(), Follow(command, engine, player, show, words));
+	const bool isSaid = isAnswered || ranges::any_of(texts, [](const string &text) { return !text.empty(); });
+	texts.push_back(outcome.Step(Now(engine, player, words), isSaid, words));
 	return texts;
 }
 
 
 
-string Flight::Follow(const Command &command, const vector<Thing> &things, Engine &engine, PlayerInfo &player, UI &ui,
+Outcome::State Flight::Now(Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+{
+	vector<const void *> chosen = Around::Chosen(player);
+	for(const weak_ptr<Ship> &ship : player.SelectedEscorts())
+		chosen.push_back(ship.lock().get());
+	ranges::copy(player.SelectedSecondaryWeapons(), back_inserter(chosen));
+
+	const Ship &flagship = *player.Flagship();
+	const Command &autopilot = engine.GetAI().Autopilot();
+	string course;
+	if(autopilot.Has(Command::LAND) && flagship.GetTargetStellar())
+		course = words("layer: lands", {{"<name>", flagship.GetTargetStellar()->DisplayName()}});
+	else if(autopilot.Has(Command::BOARD) && flagship.GetTargetShip())
+		course = words("layer: boards", {{"<name>", Around::NameOf(*flagship.GetTargetShip())}});
+	return {chosen, course, static_cast<bool>(autopilot), static_cast<int>(lround(100. * Preferences::ViewZoom()))};
+}
+
+
+
+string Flight::Ordered(const PlayerInfo &player, const Wording::Words &words)
+{
+	vector<string> names;
+	for(const weak_ptr<Ship> &escort : player.SelectedEscorts())
+		if(const shared_ptr<const Ship> ship = escort.lock())
+			names.push_back(Around::NameOf(*ship));
+	if(names == exchange(ordered, names))
+		return {};
+	return words(names.empty() ? "layer: orders to all" : "layer: orders to", {{"<names>", Wording::Together(names)}});
+}
+
+
+
+vector<string> Flight::Chosen(const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+{
+	const vector<const void *> old = exchange(chosen, Around::Chosen(player));
+	// What is chosen on arrival the hint tells.
+	if(exchange(system, player.GetSystem()) != player.GetSystem())
+	{
+		lookout.Open();
+		isLost = false;
+		return {};
+	}
+	const bool wasLost = exchange(isLost, false);
+	if(wasLost && !chosen.front())
+		return {words("layer: no target", {})};
+	if(chosen == old)
+		return {};
+
+	vector<string> texts;
+	const vector<Thing> things = Around::Look(engine, player, words);
+	for(size_t i = 0; i < old.size(); ++i)
+		if(chosen[i] && chosen[i] != old[i])
+			texts.push_back(lookout.Follow(things, chosen[i], words));
+	isLost = texts.empty() && !chosen.front() && old.front();
+	return texts;
+}
+
+
+
+string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player, Command &show,
 	const Wording::Words &words)
 {
+	const vector<Thing> things = Around::Look(engine, player, words);
 	const Thing *thing = lookout.At(things);
 	if(command.Has(Command::NEXT_KIND | Command::PREVIOUS_KIND))
 		return lookout.Turn(things, command.Has(Command::NEXT_KIND), words);
 	// Enter works on what was said last, so first there has to be something.
 	if(!command.Has(Command::GO_THERE) || !thing)
 		return lookout.Go(things, !command.Has(Command::PREVIOUS_THING), words);
-	const string text = Order::Give(*thing, engine, player, words);
-	if(Order::IsToHail(*thing, player))
-		Pointer::Type(SDL_GetKeyFromName(Command::HAIL.KeyName().c_str()), ui);
+	const string text = Order::Give(*thing, engine, player, show, words);
 	// She knows what was chosen for it.
 	chosen = Around::Chosen(player);
 	return text;

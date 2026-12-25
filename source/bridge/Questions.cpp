@@ -72,6 +72,7 @@ namespace {
 
 	// In the order of the kinds of Thing.
 	const array KINDS = {"planet", "exit", "enemy", "other", "wreck", "asteroid", "box", "own", "body"};
+	static_assert(KINDS.size() == static_cast<size_t>(Thing::Kind::BODY) + 1);
 }
 
 

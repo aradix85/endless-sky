@@ -41,8 +41,10 @@ namespace {
 Command Keys::Ours(SDL_Keycode key, Uint16 mod, bool isInFlight)
 {
 	const Command command(key);
+	// With Shift the commands that Enter gives would do something else.
+	const bool canLook = isInFlight && !IsAnother(mod) && !(command.Has(Command::GO_THERE) && (mod & KMOD_SHIFT));
 	for(const Command &ours : All())
-		if(command.Has(ours) && (!IsLook(ours) || (isInFlight && !IsAnother(mod))))
+		if(command.Has(ours) && (!IsLook(ours) || canLook))
 			return ours;
 	return {};
 }
@@ -85,6 +87,15 @@ bool Keys::IsOfGame(SDL_Keycode key, Uint16 mod)
 {
 	return Command(key).Has(Command::FULLSCREEN | Command::FASTFORWARD | Command::PERFORMANCE_DISPLAY)
 		|| (key == SDLK_RETURN && (mod & KMOD_ALT));
+}
+
+
+
+bool Keys::IsHeld(SDL_Keycode key)
+{
+	return Command(key).Has(Command::FORWARD | Command::BACK | Command::LEFT | Command::RIGHT | Command::AFTERBURNER
+		| Command::AUTOSTEER | Command::PRIMARY | Command::SECONDARY | Command::SCAN | Command::MOUSE_TURNING_HOLD
+		| Command::AIM_TURRET_HOLD);
 }
 
 

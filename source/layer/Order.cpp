@@ -82,8 +82,17 @@ namespace {
 
 	// The next jump goes there. If that is another way than she had planned, her route is gone, but of a single jump
 	// that says nothing new.
-	string Jump(const System &system, PlayerInfo &player, const Wording::Words &words)
+	string Jump(const System &system, Engine &engine, PlayerInfo &player, const Wording::Words &words)
 	{
+		Ship &flagship = *player.Flagship();
+		const System *target = flagship.GetTargetSystem();
+		flagship.SetTargetSystem(&system);
+		if(!flagship.JumpsRemaining(false))
+		{
+			flagship.SetTargetSystem(target);
+			return words("layer: no jump", {});
+		}
+		engine.GiveCommand(Command::JUMP);
 		vector<const System *> &plan = player.TravelPlan();
 		if(!plan.empty() && plan.back() == &system)
 			return {};
@@ -105,17 +114,22 @@ namespace {
 			return hardpoint.GetOutfit() && !hardpoint.IsSpecial(); });
 	}
 
+	string Needs(const string &setting, const Wording::Words &words)
+	{
+		return words("layer: needs setting", {{"<setting>", Preferences::DisplayName(setting)}});
+	}
+
 	// Whether the ship can do what only an order brings about, or else why not.
-	string Refusal(const Thing &thing, const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+	string Refusal(const Thing &thing, bool isToShoot, const Engine &engine, const PlayerInfo &player,
+		const Wording::Words &words)
 	{
 		const Ship &flagship = *player.Flagship();
-		const bool isTarget = thing.kind == Thing::Kind::ENEMY
-			|| (thing.kind == Thing::Kind::ASTEROID && player.HasScanner(ScanType::ASTEROID));
 		if(!Preferences::Has(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS))
-			return words("layer: needs orders",
-				{{"<setting>", Preferences::DisplayName(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS)}});
-		if(isTarget && !HasGun(flagship))
+			return Needs(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS, words);
+		if(isToShoot && !HasGun(flagship))
 			return words("layer: no weapon", {});
+		if(isToShoot && Preferences::GetAutoFire() == Preferences::AutoFire::OFF)
+			return Needs(Preferences::AUTO_FIRE, words);
 		if(thing.kind != Thing::Kind::BOX)
 			return {};
 		const Flotsam &box = *Find(engine.Boxes(), thing);
@@ -126,8 +140,15 @@ namespace {
 	// What the game has no command for goes by an order.
 	string Send(const Thing &thing, Engine &engine, PlayerInfo &player, const Wording::Words &words)
 	{
-		if(string refusal = Refusal(thing, engine, player, words); !refusal.empty())
+		// Of an asteroid that is not scanned only its place is known.
+		const shared_ptr<Minable> asteroid = thing.kind == Thing::Kind::ASTEROID ? Find(engine.Minables(), thing) : nullptr;
+		const bool isScanned = asteroid && (player.CanScan(asteroid) & ScanType::ASTEROID);
+		string refusal = Refusal(thing, isScanned || thing.kind == Thing::Kind::ENEMY, engine, player, words);
+		if(!refusal.empty())
 			return refusal;
+
+		// Of the same order a second time the game would make none.
+		engine.DisengageAutopilot();
 		Ship &flagship = *player.Flagship();
 		AI &ai = engine.GetAI();
 		const Alone alone(player);
@@ -142,68 +163,54 @@ namespace {
 			flagship.SetTargetFlotsam(Find(engine.Boxes(), thing));
 			ai.IssueHarvest();
 		}
-		else if(thing.kind == Thing::Kind::ASTEROID)
+		else if(isScanned)
 		{
-			const shared_ptr<Minable> asteroid = Find(engine.Minables(), thing);
-			if(player.CanScan(asteroid) & ScanType::ASTEROID)
-			{
-				flagship.SetTargetAsteroid(asteroid);
-				ai.IssueAsteroidTarget(asteroid);
-			}
-			else
-				ai.IssueMoveTarget(asteroid->Position(), player.GetSystem());
+			flagship.SetTargetAsteroid(asteroid);
+			ai.IssueAsteroidTarget(asteroid);
 		}
 		else
-			ai.IssueMoveTarget(FindStellar(*player.GetSystem(), thing).Position(), player.GetSystem());
+			ai.IssueMoveTarget(asteroid ? asteroid->Position() : FindStellar(*player.GetSystem(), thing).Position(),
+				player.GetSystem());
 		return {};
 	}
 
-	// A ship that is disabled is boarded. One of the player's own is chosen, and from then on gets the orders to the
-	// fleet.
-	string Meet(const Thing &thing, Engine &engine, PlayerInfo &player, const Wording::Words &words)
+	// A ship that is disabled is boarded, and a friend is hailed. One of the player's own is chosen, and from then on
+	// gets the orders to the fleet.
+	void Meet(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show)
 	{
 		const shared_ptr<Ship> ship = Find(engine.Ships(), thing);
 		// An order to attack would put its own target back.
 		engine.GetAI().ClearFlagshipTargetOrders();
 		player.Flagship()->SetTargetShip(ship);
-		if(!ship->IsDisabled() && !ship->IsYours())
-			return {};
-		const string &name = ship->GivenName().empty() ? ship->DisplayModelName() : ship->GivenName();
-		if(!ship->IsDisabled())
-		{
+		if(ship->IsDisabled())
+			engine.GiveCommand(Command::BOARD);
+		else if(ship->IsYours())
 			player.SelectEscort(ship.get(), false);
-			return words("layer: selected", {{"<name>", name}});
-		}
-		engine.GiveCommand(Command::BOARD);
-		return words("layer: boards", {{"<name>", name}});
+		else
+			show = Command::HAIL;
 	}
 }
 
 
 
-string Order::Give(const Thing &thing, Engine &engine, PlayerInfo &player, const Wording::Words &words)
+string Order::Give(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show, const Wording::Words &words)
 {
-	if(thing.kind == Thing::Kind::OTHER || thing.kind == Thing::Kind::WRECK || thing.kind == Thing::Kind::OWN)
-		return Meet(thing, engine, player, words);
-	// Of the same order a second time the game would make none.
-	engine.DisengageAutopilot();
-	if(!thing.hasDistance)
+	switch(thing.kind)
 	{
-		engine.GiveCommand(Command::JUMP);
-		return Jump(*static_cast<const System *>(thing.id), player, words);
-	}
-	if(thing.kind != Thing::Kind::PLANET && thing.kind != Thing::Kind::EXIT)
+	case Thing::Kind::OTHER:
+	case Thing::Kind::WRECK:
+	case Thing::Kind::OWN:
+		Meet(thing, engine, player, show);
+		return {};
+	case Thing::Kind::EXIT:
+		if(!thing.hasDistance)
+			return Jump(*static_cast<const System *>(thing.id), engine, player, words);
+		[[fallthrough]];
+	case Thing::Kind::PLANET:
+		player.Flagship()->SetTargetStellar(&FindStellar(*player.GetSystem(), thing));
+		engine.GiveCommand(Command::LAND);
+		return {};
+	default:
 		return Send(thing, engine, player, words);
-	player.Flagship()->SetTargetStellar(&FindStellar(*player.GetSystem(), thing));
-	engine.GiveCommand(Command::LAND);
-	return {};
-}
-
-
-
-bool Order::IsToHail(const Thing &thing, const PlayerInfo &player)
-{
-	const shared_ptr<const Ship> ship = player.Flagship()->GetTargetShip();
-	return (thing.kind == Thing::Kind::OTHER || thing.kind == Thing::Kind::OWN) && ship && !ship->IsYours()
-		&& !ship->IsDisabled();
+	}
 }

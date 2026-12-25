@@ -49,6 +49,8 @@ public:
 	static bool IsMovement(SDL_Keycode key);
 	// Whether a key does something with the whole game, which no screen shows.
 	static bool IsOfGame(SDL_Keycode key, Uint16 mod);
+	// One that works in flight for as long as it is held: it steers, fires or scans.
+	static bool IsHeld(SDL_Keycode key);
 	// Whether a key uses what is chosen, as the game has it for its lists and its buttons.
 	static bool IsUse(SDL_Keycode key, Uint16 mod);
 	// With Control or Alt it is another key.

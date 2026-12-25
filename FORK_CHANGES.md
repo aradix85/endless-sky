@@ -8,11 +8,15 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: Who gets your orders to the fleet is said in the same words whenever that changes, also by a digit or by losing a ship: "Orders to Aunt's Phoenix." A group that you store is said once.
+- **mod**: A key in flight that does nothing says so: "Nothing changes here." What goes without a word of the game is said: "Boarding Quicksilver.", "Landing on Luna.", "Zoom 71 percent."
+- **mod**: Of a ship that you choose in flight is said whether it is an enemy, disabled or yours.
+- **mod**: "No target." is no longer said when you board the ship that was your target.
 - **tool**: What the layer does in flight has a file of its own.
 - **mod**: An order to attack ends when you choose another ship with Enter, as it does with a click.
 - **mod**: In flight Enter sends your ship to what you heard last, and there it does what fits: it lands, jumps, attacks, boards or picks up; a friend is hailed, and one of your own ships gets your orders to the fleet from
   then on. The other ships, and those that you had chosen for orders, are left as they are.
-- **mod**: "Control ship with orders" is on for who never set it, for Enter needs it.
+- **mod**: "Control ship with orders" and "Automatic firing" are on in a new installation, for Enter needs them. Who has them off hears that.
 - **mod**: The system for the next jump is said once, in the same words as the other exits.
 - **game**: An order to your own ship alone is told of "your flagship", no longer of "the selected escort".
 - **mod**: In flight the arrows go through what is around you: up and down the things of one kind, nearest first, left and right to another kind. "Enemies, 2. Quicksilver, Sparrow, Pirate, 700 north." Asteroids, and what

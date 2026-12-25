@@ -36,6 +36,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_keys.cpp
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp
+	unit/src/layer/test_outcome.cpp
 	unit/src/layer/test_read.cpp
 	unit/src/layer/test_reader.cpp
 	unit/src/layer/test_voice.cpp

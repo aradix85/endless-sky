@@ -12,14 +12,14 @@ opened
 		text "Flagship Behavior" -245 -236 0.75 1 0 bright 0
 		text "Control ship with mouse" -245 -211 0.25 1 0 dim 0
 		text off -37 -211 0.5 1 0 medium 0
-		text "Control ship with orders" -245 -191 0.25 1 0 dim 0
-		text off -37 -191 0.5 1 0 medium 0
+		text "Control ship with orders" -245 -191 0.5 1 0 medium 0
+		text on -33 -191 0.75 1 0 bright 0
 		text "Aim turrets with mouse" -245 -171 0.25 1 0 dim 0
 		text off -37 -171 0.5 1 0 medium 0
 		text "Automatic aiming" -245 -151 0.5 1 0 medium 0
 		text "when firing" -88 -151 0.75 1 0 bright 0
-		text "Automatic firing" -245 -131 0.25 1 0 dim 0
-		text off -37 -131 0.5 1 0 medium 0
+		text "Automatic firing" -245 -131 0.5 1 0 medium 0
+		text on -33 -131 0.75 1 0 bright 0
 		text "Asteroid targeting" -245 -111 0.5 1 0 medium 0
 		text proximity -75 -111 0.75 1 0 bright 0
 		text "Boarding target priority" -245 -91 0.5 1 0 medium 0
@@ -118,14 +118,14 @@ down
 		text "Flagship Behavior" -245 -236 0.75 1 0 bright 0
 		text "Control ship with mouse" -245 -211 0.25 1 0 dim 0
 		text off -37 -211 0.5 1 0 medium 0
-		text "Control ship with orders" -245 -191 0.25 1 0 dim 0
-		text off -37 -191 0.5 1 0 medium 0
+		text "Control ship with orders" -245 -191 0.5 1 0 medium 0
+		text on -33 -191 0.75 1 0 bright 0
 		text "Aim turrets with mouse" -245 -171 0.25 1 0 dim 0
 		text off -37 -171 0.5 1 0 medium 0
 		text "Automatic aiming" -245 -151 0.5 1 0 medium 0
 		text "when firing" -88 -151 0.75 1 0 bright 0
-		text "Automatic firing" -245 -131 0.25 1 0 dim 0
-		text off -37 -131 0.5 1 0 medium 0
+		text "Automatic firing" -245 -131 0.5 1 0 medium 0
+		text on -33 -131 0.75 1 0 bright 0
 		text "Asteroid targeting" -245 -111 0.5 1 0 medium 0
 		text proximity -75 -111 0.75 1 0 bright 0
 		text "Boarding target priority" -245 -91 0.5 1 0 medium 0

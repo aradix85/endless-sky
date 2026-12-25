@@ -168,3 +168,10 @@ vector<const void *> Around::Chosen(const PlayerInfo &player)
 	// Without a route the key to jump chooses a system by itself.
 	return {ship, asteroid, stellar, player.HasTravelPlan() ? player.TravelPlan().back() : flagship.GetTargetSystem()};
 }
+
+
+
+const string &Around::NameOf(const Ship &ship)
+{
+	return ship.GivenName().empty() ? ship.DisplayModelName() : ship.GivenName();
+}

@@ -68,8 +68,8 @@ public:
 	static std::string ToggleEscort();
 	// Select no escorts, so orders go to the whole fleet.
 	static std::string ClearEscorts();
-	// Speak the result of the game's group keys: digit, Shift+digit, Control+digit.
-	static void AnnounceGroup(int group, bool shift, bool control);
+	// After a digit the list that Control+Shift+N builds is the group that was chosen.
+	static void FollowGroup();
 	static std::string Cargo();
 	static std::string Weapons();
 	static std::string Motion();

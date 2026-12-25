@@ -171,8 +171,14 @@ message "layer: wanted"
 message "layer: attacks"
 	text "attacks you"
 
+message "layer: enemy"
+	text "enemy"
+
 message "layer: disabled"
 	text "disabled"
+
+message "layer: yours"
+	text "yours"
 
 message "layer: target"
 	text "target"
@@ -184,14 +190,26 @@ message "layer: no target"
 message "layer: boards"
 	text "Boarding <name>."
 
-message "layer: selected"
-	text "Your orders to the fleet now go to <name> alone."
+message "layer: lands"
+	text "Landing on <name>."
+
+message "layer: zoom"
+	text "Zoom <percent> percent."
+
+message "layer: orders to"
+	text "Orders to <names>."
+
+message "layer: orders to all"
+	text "Orders to the whole fleet."
 
 message "layer: route gone"
 	text "Your route is gone: <system>."
 
-message "layer: needs orders"
+message "layer: needs setting"
 	text `For this "<setting>" has to be on, in the preferences under settings.`
+
+message "layer: no jump"
+	text "Your ship has not the fuel or the drive for that jump."
 
 message "layer: no weapon"
 	text "Your ship has no weapon for that."

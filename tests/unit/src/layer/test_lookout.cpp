@@ -102,8 +102,12 @@ TEST_CASE( "An enemy that is disabled goes to another kind", "[layer][lookout]" 
 	std::vector<Thing> now = {Enemy(0, "Scrapper", 0., 95.), Enemy(1, "Barb", 0., 300.)};
 	lookout.Go(now, true, Words);
 	now.front().kind = Thing::Kind::WRECK;
+	// For Enter it is still the one that was said last: now it can be boarded.
+	REQUIRE( lookout.At(now) );
+	CHECK( lookout.At(now)->text == "Scrapper" );
+	CHECK( lookout.Follow(now, PLACES.data(), Words) == "Scrapper, disabled, 95 south" );
+	lookout.Follow(now, &PLACES[1], Words);
 	CHECK( lookout.Go(now, false, Words).empty() );
-	CHECK( lookout.Go(now, true, Words) == "Barb, 300 south" );
 	CHECK( lookout.Turn(now, true, Words) == "Wrecks, 1. Scrapper, 95 south" );
 }
 
@@ -111,7 +115,7 @@ TEST_CASE( "What the game chooses is said, and the arrows go on from there", "[l
 	Lookout lookout;
 	const std::vector<Thing> now = System();
 	lookout.Go(now, true, Words);
-	CHECK( lookout.Follow(now, &PLACES[2], Words) == "Scrapper, 95 west" );
+	CHECK( lookout.Follow(now, &PLACES[2], Words) == "Scrapper, enemy, 95 west" );
 	CHECK( lookout.Turn(now, false, Words) == "Planets, 2. Luna, 940 north-east" );
 	CHECK( lookout.Follow(now, PLACES.data(), Words) == "Earth, 1200 south" );
 	CHECK( lookout.Go(now, false, Words) == "Luna, 940 north-east" );

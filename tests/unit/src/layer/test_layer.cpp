@@ -175,7 +175,7 @@ std::wstring Frames(Layer &layer, const std::shared_ptr<Panel> &screen, bool isW
 // What comes of a key that the game got on this screen.
 std::wstring Passed(Layer &layer, SDL_Keycode key, const std::shared_ptr<Panel> &screen, Uint16 mod = KMOD_NONE)
 {
-	layer.Passed(key, mod, screen.get());
+	layer.Passed(key, mod, Layer::Place::SCREEN, screen.get());
 	return Frames(layer, screen);
 }
 

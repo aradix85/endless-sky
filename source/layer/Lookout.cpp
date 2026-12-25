@@ -28,6 +28,7 @@ namespace {
 	// In the order of the kinds.
 	const array KINDS = {"layer: planets", "layer: exits", "layer: enemies", "layer: other ships", "layer: wrecks",
 		"layer: asteroids", "layer: boxes", "layer: own ships", "layer: bodies"};
+	static_assert(KINDS.size() == static_cast<size_t>(Thing::Kind::BODY) + 1);
 	const array DIRECTIONS = {"layer: north", "layer: north-east", "layer: east", "layer: south-east", "layer: south",
 		"layer: south-west", "layer: west", "layer: north-west"};
 
@@ -111,14 +112,20 @@ string Lookout::Follow(const vector<Thing> &now, const void *id, const Wording::
 	kind = it->kind;
 	Renew(now);
 	at = id;
-	return Text(*it, words);
+	// The heading of the kind is not said here.
+	Thing thing = *it;
+	thing.text = Wording::Together({thing.text, thing.kind == Thing::Kind::ENEMY ? words("layer: enemy", {})
+		: thing.kind == Thing::Kind::WRECK ? words("layer: disabled", {})
+		: thing.kind == Thing::Kind::OWN ? words("layer: yours", {}) : string()});
+	return Text(thing, words);
 }
 
 
 
 const Thing *Lookout::At(const vector<Thing> &now) const
 {
-	return isNew ? nullptr : Find(now, at);
+	const auto it = ranges::find(now, at, &Thing::id);
+	return isNew || it == now.end() ? nullptr : &*it;
 }
 
 
