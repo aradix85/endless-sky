@@ -93,6 +93,11 @@ public:
 	// Give a command on behalf of the player, used for integration tests.
 	void GiveCommand(const Command &command);
 
+	// What is in the system, to be read while the calculations wait.
+	const std::list<std::shared_ptr<Ship>> &Ships() const;
+	const std::list<std::shared_ptr<Minable>> &Minables() const;
+	const std::list<std::shared_ptr<Flotsam>> &Boxes() const;
+
 	// Get any special events that happened in this step.
 	// MainPanel::Step will clear this list.
 	std::list<ShipEvent> &Events();

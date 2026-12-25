@@ -130,6 +130,10 @@ const Command Command::WHERE(ONE << 61, "Say where you are");
 const Command Command::PREVIOUS_VALUE(ONE << 60, "Say the previous value");
 const Command Command::NEXT_VALUE(ONE << 59, "Say the next value");
 const Command Command::EXPLAIN(ONE << 58, "Explain what was said");
+const Command Command::NEXT_THING(ONE << 57, "Next thing around you");
+const Command Command::PREVIOUS_THING(ONE << 56, "Previous thing around you");
+const Command Command::NEXT_KIND(ONE << 55, "Next kind of things");
+const Command Command::PREVIOUS_KIND(ONE << 54, "Previous kind of things");
 
 // These commands are not in the preferences panel, and do not have keys
 // assigned to them, but may have descriptions as needed to facilitate

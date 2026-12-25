@@ -98,7 +98,6 @@ namespace {
 	// Whether the item was the last thing the player asked for. After any other key, or once it has been
 	// activated, the list may no longer be about what is on the screen.
 	bool reviewIsFresh = false;
-	chrono::steady_clock::time_point reviewTime;
 
 	// Commands waiting until it is safe to read the engine and until the
 	// player has released the modifier keys.
@@ -498,10 +497,6 @@ namespace {
 		bool samePanel = (top == reviewPanel && reviewOwner.lock().get() == top);
 		if(reviewIsCustom && samePanel && !force)
 			return;
-		bool keep = reader && reader->KeepReview() && samePanel && !force
-			&& chrono::steady_clock::now() - reviewTime < chrono::seconds(20);
-		if(keep && !review.empty())
-			return;
 
 		vector<ReviewGroup> groups;
 		if(reader)
@@ -518,7 +513,6 @@ namespace {
 		reviewPanel = top;
 		reviewOwner = FindShared(top);
 		reviewIsCustom = false;
-		reviewTime = chrono::steady_clock::now();
 	}
 
 	void Review(AccessAction action)
@@ -678,12 +672,6 @@ namespace {
 				break;
 			case AccessAction::DESTINATION:
 				AccessContext::Say(AccessFlight::Destination());
-				break;
-			case AccessAction::NEARBY:
-				AccessContext::Say(AccessFlight::Nearby());
-				break;
-			case AccessAction::HOSTILES:
-				AccessContext::Say(AccessFlight::Hostiles());
 				break;
 			case AccessAction::FLEET:
 				AccessContext::Say(AccessFlight::Fleet());
@@ -1262,6 +1250,7 @@ void Accessibility::FlightStep(Engine &engine, const list<ShipEvent> &events, bo
 	if(!initialized)
 		return;
 	AccessFlight::Step(engine, events, isActive);
+	Layer::Get().Fly(engine, *player, isActive);
 }
 
 
@@ -1389,13 +1378,6 @@ vector<string> AccessReader::Keys()
 void AccessReader::BuildReview(vector<ReviewGroup> &groups)
 {
 	AddScreenText(groups);
-}
-
-
-
-bool AccessReader::KeepReview() const
-{
-	return false;
 }
 
 

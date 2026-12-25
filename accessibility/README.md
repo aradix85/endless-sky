@@ -13,7 +13,7 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 - Flight: targets with direction (degrees or clock position) and distance, shields, hull, fuel, attacks, incoming missiles, weapon range, hyperspace and landing, plus an optional stereo audio beacon toward the target.
 - Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. After every arrival a hint says what to do next, and the game can pause on arrival (Control+P) so you have time to listen.
 - Shops: every value of a ship or outfit one at a time with the period, and the same value of your own ship with Tab.
-- Information commands at any time: location (Control+L), status (Control+S), target (Control+T), destination (Control+D), nearby planets (Control+N), hostiles (Control+H), fleet (Control+F), missions (Control+M), cargo (Control+K) and more.
+- Information commands at any time: location (Control+L), status (Control+S), target (Control+T), destination (Control+D), fleet (Control+F), missions (Control+M), cargo (Control+K) and more.
 - F2 describes the current screen and then reads its keys one at a time. In the menus, the preferences, the gamerules and on a planet the semicolon does that at once.
 - The game's own keys and mechanics are unchanged. Nothing hidden is revealed: unexplored systems stay unexplored.
 

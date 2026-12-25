@@ -39,9 +39,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class AccessInspector {
 public:
 	// Engine (only while the calculation thread is idle).
-	static const std::list<std::shared_ptr<Ship>> &Ships(const Engine &engine) { return engine.ships; }
-	static const AsteroidField &Asteroids(const Engine &engine) { return engine.asteroids; }
-	static const std::list<std::shared_ptr<Flotsam>> &FlotsamList(const Engine &engine) { return engine.flotsam; }
 	static const std::vector<Projectile> &Projectiles(const Engine &engine) { return engine.projectiles; }
 	static const Information &HudInfo(const Engine &engine) { return engine.info; }
 	static bool &TimePaused(Engine &engine) { return engine.timePaused; }

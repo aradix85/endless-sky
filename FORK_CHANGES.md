@@ -8,6 +8,10 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: In flight the arrows go through what is around you: up and down the things of one kind, nearest first, left and right to another kind. "Enemies, 2. Quicksilver, Sparrow, Pirate, 700 north." Asteroids, and what
+  drifts around, are there as far as you could see or scan them. In place of the review list in flight, Control+N and Control+H.
+- **mod**: What the game's own keys choose in flight is said in the same words, and the arrows go on from there.
+- **mod**: The items of the review list no longer change with time.
 - **mod**: On a screen of buttons it is said as well when a key changes another button than the one that you are on, such as the filter of an empty message log; it said "Nothing changes here."
 - **mod**: A class of the layer had the same name as one of the game, so the game could use the code of the wrong one and crash, with the preferences, the shops and seven other screens. It did so only in the build that looks for faults with memory.
 - **mod**: Control+E is gone. The left bracket repeats what was said, and the message log, on the slash, has every message.

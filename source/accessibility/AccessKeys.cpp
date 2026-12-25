@@ -54,8 +54,6 @@ namespace {
 		{AccessAction::STATUS, "status", "Flagship status", {'s', C}},
 		{AccessAction::TARGET, "target", "Current target", {'t', C}},
 		{AccessAction::DESTINATION, "destination", "Destination, route and fuel", {'d', C}},
-		{AccessAction::NEARBY, "nearby", "Nearby planets and stations", {'n', C}},
-		{AccessAction::HOSTILES, "hostiles", "Nearby hostile ships", {'h', C}},
 		{AccessAction::FLEET, "fleet", "Fleet and nearby friendly ships", {'f', C}},
 		{AccessAction::TOGGLE_ESCORT, "add escort",
 			"Add the escort you targeted with Shift+N to the selection, or remove it",

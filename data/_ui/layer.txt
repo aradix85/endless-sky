@@ -71,6 +71,18 @@ tip "Repeat what was said"
 tip "Repeat what came after"
 	`Go forward again, after going back through what was said.`
 
+tip "Next thing around you"
+	`In flight: say the next thing of the same kind, the nearest first, with how far it is and in which direction. What comes meanwhile is added at the end.`
+
+tip "Previous thing around you"
+	`In flight: go back through the things of the same kind, to the nearest one.`
+
+tip "Next kind of things"
+	`In flight: go on to another kind of things around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes, your own ships, and stars and worlds where nobody can land. A kind of which there is nothing is passed over.`
+
+tip "Previous kind of things"
+	`In flight: go back to the kind of things before this one.`
+
 # Of the button "View" in the shops.
 tip "outfitter: v"
 	`Choose what the outfitter shows: what is for sale, in your cargo, in storage here or installed on the selected ships, and what costs more than you have.`
@@ -89,6 +101,111 @@ message "layer: fast forward on"
 
 message "layer: fast forward off"
 	text "Fast forward off."
+
+# What is around the ship. Each kind is said with how many there are.
+message "layer: planets"
+	text "Planets"
+
+message "layer: exits"
+	text "Exits"
+
+message "layer: enemies"
+	text "Enemies"
+
+message "layer: other ships"
+	text "Other ships"
+
+message "layer: wrecks"
+	text "Wrecks"
+
+message "layer: asteroids"
+	text "Asteroids"
+
+message "layer: boxes"
+	text "Boxes"
+
+message "layer: own ships"
+	text "Your ships"
+
+message "layer: bodies"
+	text "Stars and bare worlds"
+
+message "layer: star"
+	text "star"
+
+message "layer: planet"
+	text "planet"
+
+message "layer: moon"
+	text "moon"
+
+message "layer: station"
+	text "station"
+
+message "layer: asteroid"
+	text "asteroid"
+
+message "layer: box"
+	text "box"
+
+# They do not let the player land there.
+message "layer: refused"
+	text "landing refused"
+
+message "layer: leads to"
+	text "to <system>"
+
+message "layer: unknown system"
+	text "unknown system"
+
+message "layer: next jump"
+	text "next on your route"
+
+# A ship that a mission is about.
+message "layer: wanted"
+	text "mission target"
+
+message "layer: attacks"
+	text "attacks you"
+
+message "layer: disabled"
+	text "disabled"
+
+message "layer: target"
+	text "target"
+
+message "layer: no target"
+	text "No target."
+
+message "layer: place"
+	text "<distance> <direction>"
+
+message "layer: here"
+	text "here"
+
+message "layer: north"
+	text "north"
+
+message "layer: north-east"
+	text "north-east"
+
+message "layer: east"
+	text "east"
+
+message "layer: south-east"
+	text "south-east"
+
+message "layer: south"
+	text "south"
+
+message "layer: south-west"
+	text "south-west"
+
+message "layer: west"
+	text "west"
+
+message "layer: north-west"
+	text "north-west"
 
 message "layer: controls"
 	text `The controls profile "<controls>" leaves out part of what reads the game to you: in the preferences, under controls, set it yourself or select "Default: Screen reader (WASD)".`

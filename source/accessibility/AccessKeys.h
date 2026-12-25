@@ -48,8 +48,6 @@ enum class AccessAction : int {
 	STATUS,
 	TARGET,
 	DESTINATION,
-	NEARBY,
-	HOSTILES,
 	FLEET,
 	MISSIONS,
 	CARGO,

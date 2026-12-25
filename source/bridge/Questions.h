@@ -47,8 +47,8 @@ public:
 	//   outline <name> <x> <y> <width> <height>, of a ship
 	//   bar <name> <fraction> <x> <y> <width> <height>
 	static std::string Screen(const UI &ui);
-	// Everything in the player's system with its place, seen or not:
-	//   self, object, ship, asteroid, flotsam, exit <name> <x> <y>
-	// with what is true of it as children. North is up, so y grows to the south.
+	// The ship of the player, "self" with its place, and what is around it as the player may know it, from Around:
+	//   planet, exit, enemy, other, wreck, asteroid, box, own, body <what is said of it> <to the east> <to the south>
+	//     <whether that is a distance, or only a direction on the map>
 	static std::string Near(const PlayerInfo &player, const Engine &engine);
 };

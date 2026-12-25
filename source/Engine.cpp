@@ -1182,6 +1182,27 @@ void Engine::GiveCommand(const Command &command)
 
 
 
+const list<shared_ptr<Ship>> &Engine::Ships() const
+{
+	return ships;
+}
+
+
+
+const list<shared_ptr<Minable>> &Engine::Minables() const
+{
+	return asteroids.Minables();
+}
+
+
+
+const list<shared_ptr<Flotsam>> &Engine::Boxes() const
+{
+	return flotsam;
+}
+
+
+
 // Pass the list of game events to MainPanel for handling by the player, and any
 // UI element generation.
 list<ShipEvent> &Engine::Events()

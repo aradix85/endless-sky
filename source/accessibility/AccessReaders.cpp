@@ -135,16 +135,11 @@ namespace {
 				key(Command::BOARD) + " board, " + key(Command::HAIL) + " hail, " + key(Command::SCAN) + " scan",
 				key(Command::MAP) + " map, " + key(Command::INFO) + " player info, " + key(Command::MESSAGE_LOG)
 					+ " message log",
-				"Control plus L location, S status, T target, D destination, N nearby planets, H hostiles, "
-					"F fleet, M missions, K cargo, G weapons, O motion, E messages, B beacon",
-				"Control plus Up and Down arrows browse nearby objects; Control plus Left and Right change "
-					"category; Control plus Enter selects the object"
+				"Control plus L location, S status, T target, D destination, F fleet, M missions, K cargo, "
+					"G weapons, O motion, B beacon",
+				key(Command::NEXT_THING) + " and " + key(Command::PREVIOUS_THING) + " go through what is around you, "
+					+ key(Command::NEXT_KIND) + " and " + key(Command::PREVIOUS_KIND) + " to another kind"
 			};
-		}
-
-		void BuildReview(vector<ReviewGroup> &groups) override
-		{
-			AccessFlight::BuildReview(groups);
 		}
 
 		void PostKey(int32_t key, uint16_t mod) override
@@ -157,11 +152,6 @@ namespace {
 			bool shift = mod & KMOD_SHIFT;
 			bool control = mod & (KMOD_CTRL | KMOD_GUI);
 			Later(3, [group, shift, control]() { AccessFlight::AnnounceGroup(group, shift, control); });
-		}
-
-		bool KeepReview() const override
-		{
-			return true;
 		}
 	};
 }

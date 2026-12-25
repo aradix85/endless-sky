@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Capture.h"
 #include "../Command.h"
 #include "Events.h"
+#include "Lookout.h"
 #include "Pointer.h"
 #include "Reader.h"
 #include "Voice.h"
@@ -28,9 +29,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
+class Engine;
 class Panel;
 class PlayerInfo;
+class System;
 class UI;
 
 
@@ -53,6 +57,8 @@ public:
 	static Layer &Get();
 	// Whether the layer reads this screen. The old layer reads the others.
 	static bool Reads(const Panel &panel);
+	// From data/_ui/layer.txt, with these places filled in; nothing if it has no such words.
+	static std::string Words(const std::string &name, std::map<std::string, std::string> places);
 
 	// Whether this is the real mouse moving over a screen that the layer reads, and not dragging. The game does not get
 	// that, for there it would light up another row, or have a key work on it.
@@ -68,6 +74,8 @@ public:
 	// waiting for a key that it takes over.
 	void Step(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
 		bool isFastForward);
+	// To be called every frame while the engine waits, also when another screen lies over space.
+	void Fly(const Engine &engine, const PlayerInfo &player, bool isOnTop);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -76,6 +84,8 @@ public:
 
 
 private:
+	// A key to look around, for what is there can only be read once the engine waits.
+	void Look(const Command &command, bool isHeld);
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
@@ -86,6 +96,7 @@ private:
 public:
 	Capture capture;
 	Events events;
+	Lookout lookout;
 	Pointer pointer;
 	Voice voice;
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
@@ -95,6 +106,11 @@ public:
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
+	// The key to look around that was pressed since the engine waited last, and where the ship was then and what it had
+	// chosen.
+	Command look;
+	const System *system = nullptr;
+	std::vector<const void *> chosen;
 	// Whether something was said since the game got a key.
 	std::atomic<bool> isAnswered = false;
 };

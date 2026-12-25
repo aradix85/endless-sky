@@ -102,13 +102,10 @@ Automatic announcements:
 - Every game message (landing, jumping, autopilot, scans, fines, hails...) according
   to the verbosity level.
 
-Commands: location, status, target, destination, nearby objects, hostiles, fleet,
+The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own
+ships, each with distance and direction.
+Commands: location, status, target, destination, fleet,
 missions, cargo, weapons, motion, messages, beacon (see KEYBOARD.md).
-
-Review lists: planets and stations, hostile ships, other ships, disabled ships, your
-fleet, minable asteroids, flotsam, hyperspace links, each with live bearing and distance.
-Control+Enter selects the object the same way a left click does (planets must be
-landable, asteroids need an asteroid scanner, exactly as with the mouse).
 
 Bearings are relative to your ship's nose: "dead ahead", "15 degrees right",
 "at 4 o'clock", "directly behind". Ship distances are exact if you have a range
@@ -120,16 +117,16 @@ a chirp when the guns are lined up on an enemy target, leading it).
 
 ## Combat, fleet, mining, boarding
 
-- Combat information through Control+T, Control+H, Control+G and automatic alerts.
+- Combat information through Control+T, Control+G and automatic alerts.
   The game's "Automatic firing" preference and auto steer (E) are the original aiming
   aids. The mod's aim cues (Control+Shift+B) tell you by sound which way to turn and
   when to fire; the mod does not aim or fire for you.
 - Fleet: Control+F lists your ships; the game's fleet keys issue orders and the game's
-  messages confirm them; escorts can be selected from the "Your fleet" review list.
+  messages confirm them.
 - Formations: Shift+G cycles the escort formations; each change is spoken with the
   formation's name and shape, and Control+F says each escort's formation.
-- Mining: V selects the nearest asteroid; the "Minable asteroids" list gives the 20
-  nearest; collection messages are spoken.
+- Mining: V selects the nearest asteroid; the arrows go through those that are in sight or within your scanner;
+  collection messages are spoken.
 - Boarding: the ship, each item of loot (value, size, whether you can take it and why
   not), capture odds for attacking and defending, and every result message.
 

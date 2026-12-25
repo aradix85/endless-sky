@@ -82,9 +82,6 @@ public:
 	virtual std::vector<std::string> Keys();
 	// Fill the review cursor. The default lists the screen's text and buttons.
 	virtual void BuildReview(std::vector<ReviewGroup> &groups);
-	// Whether the review list should be kept between key presses (true for
-	// lists whose order is not stable, such as distance-sorted objects).
-	virtual bool KeepReview() const;
 
 	Panel &GetPanel() const;
 	// Set by the manager once OnOpen() has been called.

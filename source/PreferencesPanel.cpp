@@ -579,7 +579,11 @@ void PreferencesPanel::DrawControls()
 		Command::NEXT_VALUE,
 		Command::EXPLAIN,
 		Command::READ_BACK,
-		Command::READ_FORWARD
+		Command::READ_FORWARD,
+		Command::NEXT_THING,
+		Command::PREVIOUS_THING,
+		Command::NEXT_KIND,
+		Command::PREVIOUS_KIND
 	};
 
 	int page = 0;

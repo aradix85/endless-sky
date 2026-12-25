@@ -27,6 +27,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <set>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace { // test namespace
 
@@ -54,10 +55,11 @@ TEST_CASE( "Our controls are those of the game with ours beside them, and fast f
 		if(!game.contains(name) || game.at(name) != key)
 			other.insert(name);
 	const std::set<std::string> expected = {
-		"\"Explain what was said\"", "\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say the next value\"",
+		"\"Explain what was said\"", "\"Next kind of things\"", "\"Next thing around you\"", "\"Previous kind of things\"",
+		"\"Previous thing around you\"", "\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say the next value\"",
 		"\"Say the previous value\"", "\"Say where you are\"", "\"Toggle fast-forward\""};
 	CHECK( other == expected );
-	CHECK( ours.size() == game.size() + 6 );
+	CHECK( ours.size() == game.size() + 10 );
 }
 
 TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
@@ -69,12 +71,24 @@ TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
 
 TEST_CASE( "The signs beside the letters are ours", "[layer][keys]" ) {
 	LoadControls(SCREEN_READER);
-	CHECK( Keys::Ours('[').Description() == "Repeat what was said" );
-	CHECK( Keys::Ours(']').Description() == "Repeat what came after" );
-	CHECK( Keys::Ours(';').Description() == "Say where you are" );
-	CHECK( Keys::Ours(',').Description() == "Say the previous value" );
-	CHECK( Keys::Ours('.').Description() == "Say the next value" );
-	CHECK( Keys::Ours('\'').Description() == "Explain what was said" );
+	CHECK( Keys::Ours('[', KMOD_NONE, false).Description() == "Repeat what was said" );
+	CHECK( Keys::Ours(']', KMOD_NONE, false).Description() == "Repeat what came after" );
+	CHECK( Keys::Ours(';', KMOD_NONE, false).Description() == "Say where you are" );
+	CHECK( Keys::Ours(',', KMOD_NONE, false).Description() == "Say the previous value" );
+	CHECK( Keys::Ours('.', KMOD_NONE, false).Description() == "Say the next value" );
+	CHECK( Keys::Ours('\'', KMOD_NONE, false).Description() == "Explain what was said" );
+}
+
+TEST_CASE( "The arrows are ours in flight only, and not with Control or Alt", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( Keys::Ours(SDLK_DOWN, KMOD_NONE, true).Description() == "Next thing around you" );
+	CHECK( Keys::Ours(SDLK_UP, KMOD_LSHIFT, true).Description() == "Previous thing around you" );
+	CHECK( Keys::Ours(SDLK_RIGHT, KMOD_NONE, true).Description() == "Next kind of things" );
+	CHECK( Keys::Ours(SDLK_LEFT, KMOD_NONE, true).Description() == "Previous kind of things" );
+	CHECK( Keys::IsLook(Keys::Ours(SDLK_LEFT, KMOD_NONE, true)) );
+	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_NONE, false) );
+	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_LCTRL, true) );
+	CHECK( !Keys::IsLook(Keys::Ours(',', KMOD_NONE, true)) );
 }
 
 TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[layer][keys]" ) {
@@ -82,7 +96,12 @@ TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[l
 	CHECK( Keys::AreAllSet() );
 	std::ostringstream texts;
 	texts << std::ifstream("../data/_ui/layer.txt").rdbuf();
-	for(const Command &command : {Keys::Ours('['), Keys::Ours(']'), Keys::Ours(';'), Keys::Ours(','), Keys::Ours('.')})
+	std::vector<Command> commands;
+	for(const SDL_Keycode key : {SDLK_LEFTBRACKET, SDLK_RIGHTBRACKET, SDLK_SEMICOLON, SDLK_COMMA, SDLK_PERIOD, SDLK_QUOTE})
+		commands.push_back(Keys::Ours(key, KMOD_NONE, false));
+	for(const SDL_Keycode key : {SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT})
+		commands.push_back(Keys::Ours(key, KMOD_NONE, true));
+	for(const Command &command : commands)
 	{
 		CHECK( !command.HasConflict() );
 		CHECK( texts.str().find("tip \"" + command.Description() + "\"") != std::string::npos );
@@ -91,9 +110,9 @@ TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[l
 
 TEST_CASE( "The game keeps its keys, and all of them in a profile without ours", "[layer][keys]" ) {
 	LoadControls(SCREEN_READER);
-	CHECK( !Keys::Ours('w') );
+	CHECK( !Keys::Ours('w', KMOD_NONE, false) );
 	LoadControls("Modern (WASD)");
-	CHECK( !Keys::Ours('[') );
+	CHECK( !Keys::Ours('[', KMOD_NONE, false) );
 	CHECK( !Keys::AreAllSet() );
 }
 

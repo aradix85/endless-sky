@@ -26,19 +26,31 @@ namespace {
 	vector<Command> All()
 	{
 		return {Command::READ_BACK, Command::READ_FORWARD, Command::WHERE, Command::PREVIOUS_VALUE, Command::NEXT_VALUE,
-			Command::EXPLAIN};
+			Command::EXPLAIN, Command::NEXT_THING, Command::PREVIOUS_THING, Command::NEXT_KIND, Command::PREVIOUS_KIND};
+	}
+
+	bool IsAnother(Uint16 mod)
+	{
+		return mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI);
 	}
 }
 
 
 
-Command Keys::Ours(SDL_Keycode key)
+Command Keys::Ours(SDL_Keycode key, Uint16 mod, bool isInFlight)
 {
 	const Command command(key);
 	for(const Command &ours : All())
-		if(command.Has(ours))
+		if(command.Has(ours) && (!IsLook(ours) || (isInFlight && !IsAnother(mod))))
 			return ours;
 	return {};
+}
+
+
+
+bool Keys::IsLook(const Command &command)
+{
+	return command.Has(Command::NEXT_THING | Command::PREVIOUS_THING | Command::NEXT_KIND | Command::PREVIOUS_KIND);
 }
 
 
@@ -84,7 +96,7 @@ bool Keys::IsUse(SDL_Keycode key, Uint16 mod)
 
 Keys::Way Keys::WayOf(SDL_Keycode key, Uint16 mod)
 {
-	if(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI))
+	if(IsAnother(mod))
 		return Way::NONE;
 	switch(key)
 	{

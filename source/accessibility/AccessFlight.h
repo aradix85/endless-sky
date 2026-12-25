@@ -28,8 +28,8 @@ class ShipEvent;
 
 
 
-// Spaceflight: event-driven announcements (targets, damage, threats), the
-// information commands, the "radar" review lists and the audio beacon. All
+// Spaceflight: event-driven announcements (damage, threats), the
+// information commands and the audio beacon. All
 // functions that read ships must run while the engine's calculation thread is
 // idle (inside Accessibility::FlightStep, or after Engine::Wait()).
 class AccessFlight {
@@ -63,8 +63,6 @@ public:
 	// What a fleet formation looks like, by its name in the game data.
 	static std::string FormationDescription(const std::string &name);
 	static std::string Destination();
-	static std::string Nearby();
-	static std::string Hostiles();
 	static std::string Fleet();
 	// Add or remove the targeted escort in the selection (keyboard multi-select).
 	static std::string ToggleEscort();
@@ -83,9 +81,6 @@ public:
 	// The mission's destination compared with the other active missions ("on the
 	// way to Sol, for your mission ..."), or an empty string.
 	static std::string RouteRelation(const Mission &mission);
-
-	// Review cursor groups for flight (planets, ships, asteroids, links).
-	static void BuildReview(std::vector<ReviewGroup> &groups);
 
 	// Spoken description of a ship as the player can see it.
 	static std::string DescribeShip(const Ship &ship, bool brief);

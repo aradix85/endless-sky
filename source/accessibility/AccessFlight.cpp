@@ -191,10 +191,6 @@ namespace {
 
 	const Ship *lastFlagship = nullptr;
 	weak_ptr<Ship> lastTargetShip;
-	bool hadTargetShip = false;
-	const StellarObject *lastTargetStellar = nullptr;
-	weak_ptr<Minable> lastTargetAsteroid;
-	bool hadTargetAsteroid = false;
 	const System *lastTargetSystem = nullptr;
 	double lastShields = 1.;
 	double lastHull = 1.;
@@ -266,19 +262,6 @@ namespace {
 		return "planet";
 	}
 
-	string StellarKind(const StellarObject &object)
-	{
-		if(object.IsStar())
-			return "star";
-		if(object.GetPlanet())
-			return object.GetPlanet()->Noun();
-		if(object.IsStation())
-			return "station";
-		if(object.IsMoon())
-			return "moon";
-		return "planet";
-	}
-
 	// Landing status as the HUD would describe it.
 	string LandingStatus(const StellarObject &object, const Ship &flagship)
 	{
@@ -334,7 +317,7 @@ namespace {
 		vector<shared_ptr<Ship>> result;
 		const Ship *flagship = Player().Flagship();
 		const System *system = Player().GetSystem();
-		for(const shared_ptr<Ship> &ship : AccessInspector::Ships(engine))
+		for(const shared_ptr<Ship> &ship : engine.Ships())
 		{
 			if(ship.get() == flagship || ship->GetSystem() != system || ship->IsDestroyed())
 				continue;
@@ -361,56 +344,6 @@ namespace {
 		return Player().CanScan(target.shared_from_this()) & ScanType::RANGE;
 	}
 
-	// Select the given object the way a left click would.
-	bool SelectShip(const weak_ptr<Ship> &weak)
-	{
-		shared_ptr<Ship> ship = weak.lock();
-		Ship *flagship = Player().Flagship();
-		if(!ship || !flagship || !ship->IsTargetable() || ship->GetSystem() != Player().GetSystem())
-		{
-			AccessContext::Say("That ship can no longer be targeted.");
-			return false;
-		}
-		UI::PlaySound(UI::UISound::TARGET);
-		flagship->SetTargetShip(ship);
-		if(ship->IsYours())
-			Player().SelectEscort(ship.get(), false);
-		return true;
-	}
-
-	bool SelectStellar(const StellarObject *object)
-	{
-		Ship *flagship = Player().Flagship();
-		if(!flagship || !object || !object->GetPlanet() || !object->HasValidPlanet()
-				|| !object->GetPlanet()->IsAccessible(flagship))
-		{
-			AccessContext::Say("You cannot select that as a landing target.");
-			return false;
-		}
-		Engine *engine = AccessContext::GetEngine();
-		UI::PlaySound(UI::UISound::TARGET);
-		flagship->SetTargetStellar(object);
-		if(engine && flagship->Commands().Has(Command::LAND))
-			AccessInspector::GetAI(*engine).DisengageAutopilot();
-		return true;
-	}
-
-	bool SelectAsteroid(const weak_ptr<Minable> &weak)
-	{
-		shared_ptr<Minable> minable = weak.lock();
-		Ship *flagship = Player().Flagship();
-		if(!minable || !flagship)
-			return false;
-		if(!Player().HasScanner(ScanType::ASTEROID) || !(Player().CanScan(minable) & ScanType::ASTEROID))
-		{
-			AccessContext::Say("You need an asteroid scanner in range to select asteroids.");
-			return false;
-		}
-		UI::PlaySound(UI::UISound::TARGET);
-		flagship->SetTargetAsteroid(minable);
-		return true;
-	}
-
 	string ShipLine(const Ship &ship, const Ship &flagship)
 	{
 		string line = AccessFlight::DescribeShip(ship, true);
@@ -427,42 +360,9 @@ namespace {
 		return "minable asteroid";
 	}
 
-	// Announce a newly selected target.
-	void AnnounceTargets(Ship &flagship)
+	// Announce where the next jump goes. Of every other new target the layer tells.
+	void AnnounceJump(Ship &flagship)
 	{
-		shared_ptr<Ship> target = flagship.GetTargetShip();
-		bool hasTarget = static_cast<bool>(target);
-		if(target != lastTargetShip.lock() || hasTarget != hadTargetShip)
-		{
-			if(target)
-				AccessContext::Say("Target: " + ShipLine(*target, flagship));
-			else if(hadTargetShip)
-				AccessContext::Say("No ship targeted.");
-			lastTargetShip = target;
-			hadTargetShip = hasTarget;
-			inRangeState = -1;
-		}
-
-		const StellarObject *stellar = flagship.GetTargetStellar();
-		if(stellar != lastTargetStellar)
-		{
-			if(stellar)
-				AccessContext::Say("Navigation target: " + StellarName(*stellar) + ", " + StellarKind(*stellar)
-					+ ", " + LandingStatus(*stellar, flagship) + ", " + Where(flagship, stellar->Position()));
-			lastTargetStellar = stellar;
-		}
-
-		shared_ptr<Minable> asteroid = flagship.GetTargetAsteroid();
-		bool hasAsteroid = static_cast<bool>(asteroid);
-		if(asteroid != lastTargetAsteroid.lock() || hasAsteroid != hadTargetAsteroid)
-		{
-			if(asteroid)
-				AccessContext::Say("Asteroid target: " + AsteroidName(asteroid) + ", "
-					+ Where(flagship, asteroid->Position()));
-			lastTargetAsteroid = asteroid;
-			hadTargetAsteroid = hasAsteroid;
-		}
-
 		const System *system = flagship.GetTargetSystem();
 		if(system != lastTargetSystem)
 		{
@@ -705,6 +605,11 @@ namespace {
 	void MonitorRange(Ship &flagship)
 	{
 		shared_ptr<Ship> target = flagship.GetTargetShip();
+		if(target != lastTargetShip.lock())
+		{
+			lastTargetShip = target;
+			inRangeState = -1;
+		}
 		if(!target || target->GetSystem() != flagship.GetSystem() || !target->IsTargetable()
 				|| !target->GetGovernment()->IsEnemy())
 		{
@@ -960,10 +865,6 @@ namespace {
 	{
 		knownAttackers.clear();
 		lastTargetShip.reset();
-		hadTargetShip = false;
-		lastTargetStellar = nullptr;
-		lastTargetAsteroid.reset();
-		hadTargetAsteroid = false;
 		lastTargetSystem = nullptr;
 		inRangeState = -1;
 		secondaryKnown = false;
@@ -1035,10 +936,6 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 		Reset();
 		// Do not announce whatever happened to be targeted on arrival.
 		lastTargetShip = flagship->GetTargetShip();
-		hadTargetShip = static_cast<bool>(flagship->GetTargetShip());
-		lastTargetStellar = flagship->GetTargetStellar();
-		lastTargetAsteroid = flagship->GetTargetAsteroid();
-		hadTargetAsteroid = static_cast<bool>(flagship->GetTargetAsteroid());
 		lastTargetSystem = flagship->GetTargetSystem();
 		lastSystem = player.GetSystem();
 		lastFlagship = flagship;
@@ -1068,7 +965,7 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 			AccessContext::Say(hint);
 	}
 
-	AnnounceTargets(*flagship);
+	AnnounceJump(*flagship);
 	MonitorWeapons(*flagship);
 	MonitorCondition(*flagship);
 	MonitorThreats(engine, *flagship);
@@ -1540,69 +1437,6 @@ string AccessFlight::Destination()
 	if(parts.empty())
 		return hint.empty() ? "No destination. Open the map to plan a route, or select a landing target." : hint;
 	return AccessFormat::List(parts) + "." + (hint.empty() ? string() : " " + hint);
-}
-
-
-
-string AccessFlight::Nearby()
-{
-	PlayerInfo &player = Player();
-	const Ship *flagship = player.Flagship();
-	if(!flagship || !player.GetSystem())
-		return "No flagship.";
-	vector<const StellarObject *> objects;
-	for(const StellarObject &object : player.GetSystem()->Objects())
-		if(object.HasSprite() && (object.GetPlanet() || object.IsStar()))
-			objects.push_back(&object);
-	if(objects.empty())
-		return "No planets or stations in this system.";
-	sort(objects.begin(), objects.end(), [flagship](const StellarObject *a, const StellarObject *b)
-	{
-		return a->Position().Distance(flagship->Position()) < b->Position().Distance(flagship->Position());
-	});
-	vector<string> lines;
-	bool landed = player.GetPlanet();
-	for(const StellarObject *object : objects)
-	{
-		string line = StellarName(*object) + ", " + StellarKind(*object);
-		if(object->GetPlanet())
-			line += ", " + LandingStatus(*object, *flagship);
-		if(!landed)
-			line += ", " + Where(*flagship, object->Position());
-		lines.push_back(line);
-	}
-	if(landed)
-		return "Landed on " + player.GetPlanet()->DisplayName() + ". Objects in this system: "
-			+ AccessFormat::List(lines) + ".";
-	return to_string(lines.size()) + " objects. " + AccessFormat::List(lines) + ".";
-}
-
-
-
-string AccessFlight::Hostiles()
-{
-	Engine *engine = AccessContext::GetEngine();
-	const Ship *flagship = Player().Flagship();
-	if(!engine || !flagship)
-		return "No flagship.";
-	vector<shared_ptr<Ship>> hostiles;
-	for(const shared_ptr<Ship> &ship : VisibleShips(*engine))
-	{
-		Kind kind = Classify(*ship);
-		if(kind == Kind::HOSTILE || kind == Kind::HOSTILE_ATTACKING)
-			hostiles.push_back(ship);
-	}
-	if(hostiles.empty())
-		return "No hostile ships in sight.";
-	SortByDistance(hostiles, flagship->Position());
-	vector<string> lines;
-	for(size_t i = 0; i < hostiles.size() && i < 6; ++i)
-		lines.push_back(ShipLine(*hostiles[i], *flagship));
-	string text = AccessFormat::Plural(static_cast<int64_t>(hostiles.size()), "hostile ship") + ". "
-		+ AccessFormat::List(lines) + ".";
-	if(hostiles.size() > 6)
-		text += " Use the review cursor for the full list.";
-	return text;
 }
 
 
@@ -2098,164 +1932,4 @@ string AccessFlight::MissionSummary(const Mission &mission, bool accepted)
 		text += AccessFormat::Sentence(part) + ". ";
 	text += mission.Description();
 	return text;
-}
-
-
-
-void AccessFlight::BuildReview(vector<ReviewGroup> &groups)
-{
-	PlayerInfo &player = Player();
-	Engine *engine = AccessContext::GetEngine();
-	Ship *flagship = player.Flagship();
-	if(!engine || !flagship || !player.GetSystem())
-		return;
-	const Point here = flagship->Position();
-
-	// Planets and stations.
-	ReviewGroup planets;
-	planets.name = "Planets and stations";
-	vector<const StellarObject *> objects;
-	for(const StellarObject &object : player.GetSystem()->Objects())
-		if(object.HasSprite() && (object.GetPlanet() || object.IsStar()))
-			objects.push_back(&object);
-	sort(objects.begin(), objects.end(), [&here](const StellarObject *a, const StellarObject *b)
-	{
-		return a->Position().Distance(here) < b->Position().Distance(here);
-	});
-	for(const StellarObject *object : objects)
-	{
-		ReviewItem item([object]()
-		{
-			const Ship *ship = Player().Flagship();
-			if(!ship)
-				return StellarName(*object);
-			string text = StellarName(*object) + ", " + StellarKind(*object);
-			if(object->GetPlanet())
-				text += ", " + LandingStatus(*object, *ship);
-			if(ship->GetTargetStellar() == object)
-				text += ", selected";
-			return text + ", " + Where(*ship, object->Position());
-		}, [object]() { return SelectStellar(object); });
-		item.detail = [object]() -> string
-		{
-			const Planet *planet = object->GetPlanet();
-			if(!planet)
-				return string();
-			string text;
-			if(planet->GetGovernment())
-				text += "Government " + planet->GetGovernment()->DisplayName() + ". ";
-			if(planet->HasNamedPort())
-				text += "Has a spaceport. ";
-			if(planet->HasShipyard())
-				text += "Has a shipyard. ";
-			if(planet->HasOutfitter())
-				text += "Has an outfitter. ";
-			return text + "Select it, then press the land key to land there.";
-		};
-		planets.items.push_back(std::move(item));
-	}
-	groups.push_back(std::move(planets));
-
-	// Ships, by category.
-	vector<shared_ptr<Ship>> ships = VisibleShips(*engine);
-	SortByDistance(ships, here);
-	ReviewGroup hostile{"Hostile ships", {}};
-	ReviewGroup other{"Other ships", {}};
-	ReviewGroup fleet{"Your fleet", {}};
-	ReviewGroup disabled{"Disabled ships", {}};
-	for(const shared_ptr<Ship> &ship : ships)
-	{
-		weak_ptr<Ship> weak = ship;
-		ReviewItem item([weak]()
-		{
-			shared_ptr<Ship> s = weak.lock();
-			const Ship *flag = Player().Flagship();
-			if(!s || !flag)
-				return string("Ship no longer present");
-			string text = AccessFlight::DescribeShip(*s, false);
-			if(flag->GetTargetShip() == s)
-				text += ", targeted";
-			if(s->GetSystem() != Player().GetSystem() || s->IsDestroyed())
-				return text + ", gone";
-			return text + ", " + Where(*flag, s->Position(), HasRangeFinder(*s));
-		}, [weak]() { return SelectShip(weak); });
-		Kind kind = Classify(*ship);
-		if(kind == Kind::YOURS)
-			fleet.items.push_back(std::move(item));
-		else if(kind == Kind::DISABLED)
-			disabled.items.push_back(std::move(item));
-		else if(kind == Kind::HOSTILE || kind == Kind::HOSTILE_ATTACKING)
-			hostile.items.push_back(std::move(item));
-		else
-			other.items.push_back(std::move(item));
-	}
-	groups.push_back(std::move(hostile));
-	groups.push_back(std::move(other));
-	groups.push_back(std::move(disabled));
-	groups.push_back(std::move(fleet));
-
-	// Asteroids that can be mined (closest twenty).
-	ReviewGroup asteroids{"Minable asteroids", {}};
-	vector<shared_ptr<Minable>> minables(AccessInspector::Asteroids(*engine).Minables().begin(),
-		AccessInspector::Asteroids(*engine).Minables().end());
-	SortByDistance(minables, here);
-	for(size_t i = 0; i < minables.size() && i < 20; ++i)
-	{
-		weak_ptr<Minable> weak = minables[i];
-		asteroids.items.emplace_back([weak]()
-		{
-			shared_ptr<Minable> m = weak.lock();
-			const Ship *flag = Player().Flagship();
-			if(!m || !flag)
-				return string("Asteroid gone");
-			string text = AsteroidName(m);
-			if(flag->GetTargetAsteroid() == m)
-				text += ", targeted";
-			return text + ", " + Where(*flag, m->Position());
-		}, [weak]() { return SelectAsteroid(weak); });
-	}
-	groups.push_back(std::move(asteroids));
-
-	// Flotsam that can be collected.
-	ReviewGroup flotsam{"Flotsam", {}};
-	vector<shared_ptr<Flotsam>> pieces(AccessInspector::FlotsamList(*engine).begin(),
-		AccessInspector::FlotsamList(*engine).end());
-	SortByDistance(pieces, here);
-	for(size_t i = 0; i < pieces.size() && i < 20; ++i)
-	{
-		weak_ptr<Flotsam> weak = pieces[i];
-		flotsam.items.emplace_back([weak]()
-		{
-			shared_ptr<Flotsam> f = weak.lock();
-			const Ship *flag = Player().Flagship();
-			if(!f || !flag)
-				return string("Flotsam gone");
-			string what = f->OutfitType() ? f->OutfitType()->DisplayName() : f->CommodityType();
-			return to_string(f->Count()) + " " + what + ", " + Where(*flag, f->Position());
-		});
-	}
-	groups.push_back(std::move(flotsam));
-
-	// Hyperspace links from this system.
-	ReviewGroup links{"Hyperspace links", {}};
-	const set<const System *> &neighbours = flagship->JumpNavigation().HasJumpDrive()
-		? player.GetSystem()->JumpNeighbors(flagship->JumpNavigation().JumpRange()) : player.GetSystem()->Links();
-	for(const System *system : neighbours)
-	{
-		if(!player.HasSeen(*system))
-			continue;
-		links.items.emplace_back([system]()
-		{
-			const Ship *flag = Player().Flagship();
-			string name = Player().KnowsName(*system) ? system->DisplayName() : string("unexplored system");
-			if(flag && flag->GetTargetSystem() == system)
-				name += ", hyperspace target";
-			if(!flag || !Player().GetSystem())
-				return name;
-			Point direction = system->Position() - Player().GetSystem()->Position();
-			return name + ", " + AccessFormat::Bearing(AccessFormat::RelativeDegrees(flag->Facing(), direction))
-				+ ", " + AccessFormat::CompassDirection(direction);
-		});
-	}
-	groups.push_back(std::move(links));
 }

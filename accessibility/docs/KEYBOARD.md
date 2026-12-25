@@ -77,9 +77,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   rest of the route. Works for any route planned on the map, with or without missions.
   On arrival in each system the progress is spoken too, and "End of your route" when
   you reach the last system.
-- Control+N: planets, stations and stars in this system with landing status,
-  bearing and distance.
-- Control+H: hostile ships in sight, nearest first.
 - Control+F: your fleet (condition, position and formation of each ship), and other
   friendly ships in sight.
 - Control+M: your active missions. Press again for the next mission.
@@ -103,8 +100,7 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
 ### Review cursor
 
 The review cursor reads lists that are built from the game's data for the current
-screen: nearby objects in flight, systems on the map, commodities, shop items,
-missions, dialogue history, settings and so on. Moving the review cursor never
+screen: systems on the map, missions and so on. Moving the review cursor never
 changes the game by itself.
 
 Every review key has two bindings. Use whichever set you prefer.
@@ -115,8 +111,7 @@ Every review key has two bindings. Use whichever set you prefer.
 - Control+End or Shift+F6: last item.
 - Control+Space or F4: read the current item in detail.
 - Control+Enter or F9: activate the item: the same as clicking it with the mouse (for
-  example select a ship or planet as target, plan a route to a system, choose a
-  commodity, select a shop item, press a button). The action happens when you
+  example plan a route to a system). The action happens when you
   release Control, so that the game does not see Control as "buy 20". It acts on the
   item you have just read: after any other key, or once it has been activated, read
   the item again first (Control+Space).
@@ -137,6 +132,13 @@ These are the keys of the controls profile "Classic (Arrow Keys)". Unless you ch
 profile yourself you have "Screen reader (WASD)", where W, A, S and D steer and F12 is
 fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
+### What is around you, in flight (added; with the controls profile "Screen reader (WASD)")
+
+- Down / Up arrow: the next thing of the same kind, the nearest first, or the one before it: what it is, how far, and
+  in which direction. What comes meanwhile is added at the end.
+- Right / Left arrow: another kind: planets where you can land, exits, enemies, other ships, wrecks, asteroids, boxes,
+  your own ships, and the stars and worlds where nobody can land.
+
 ### Flight
 
 - Up arrow: forward thrust. Left / Right arrows: turn. Down arrow: reverse thrust,
@@ -148,7 +150,6 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - Tab: fire primary weapons. Q: fire secondary weapon. W: select the next secondary
   weapon.
 - L: land. Press again within a second to switch to the next landable planet.
-  If you selected a landing target with the review cursor, L lands there.
 - J: hyperspace jump (hold to let escorts prepare). Shift+J: fleet jump.
 - N: select the next ship. Shift+N: cycle through your own escorts.
   R: nearest hostile ship. V: nearest asteroid.

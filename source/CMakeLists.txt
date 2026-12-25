@@ -41,6 +41,8 @@ target_sources(EndlessSkyLib PRIVATE
 	bridge/Channel.h
 	bridge/Questions.cpp
 	bridge/Questions.h
+	layer/Around.cpp
+	layer/Around.h
 	layer/Capture.cpp
 	layer/Capture.h
 	layer/Events.cpp
@@ -51,6 +53,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Layer.h
 	layer/Listing.cpp
 	layer/Listing.h
+	layer/Lookout.cpp
+	layer/Lookout.h
 	layer/Loose.cpp
 	layer/Loose.h
 	layer/Picture.cpp
@@ -61,6 +65,7 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Read.h
 	layer/Reader.cpp
 	layer/Reader.h
+	layer/Thing.h
 	layer/Tiles.cpp
 	layer/Tiles.h
 	layer/Voice.cpp

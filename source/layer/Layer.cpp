@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
+#include "Around.h"
 #include "../GameData.h"
 #include "../Interface.h"
 #include "Keys.h"
@@ -53,18 +54,6 @@ namespace {
 		return {};
 	}
 
-	string Words(const string &name, map<string, string> places)
-	{
-		if(const auto it = places.find("<shown>"); it != places.end())
-		{
-			it->second = ModelOf(it->second);
-			if(it->second.empty())
-				return {};
-		}
-		const Message *message = Find(name);
-		return message ? message->Text(places) : string();
-	}
-
 	string NameOf(const Panel &panel)
 	{
 		return string("screen: ") + panel.AccessibilityId();
@@ -74,7 +63,7 @@ namespace {
 	optional<Read> Now(const Capture &capture, const Panel *panel)
 	{
 		const Picture *picture = capture.Of(panel);
-		return picture ? optional<Read>(in_place, *picture, Words, capture.Under(panel)) : nullopt;
+		return picture ? optional<Read>(in_place, *picture, Layer::Words, capture.Under(panel)) : nullopt;
 	}
 
 	void Type(UI &ui, SDL_Keycode key)
@@ -116,6 +105,20 @@ bool Layer::Reads(const Panel &panel)
 
 
 
+string Layer::Words(const string &name, map<string, string> places)
+{
+	if(const auto it = places.find("<shown>"); it != places.end())
+	{
+		it->second = ModelOf(it->second);
+		if(it->second.empty())
+			return {};
+	}
+	const Message *message = Find(name);
+	return message ? message->Text(places) : string();
+}
+
+
+
 bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
 {
 	return event.type == SDL_MOUSEMOTION && !(event.motion.state & SDL_BUTTON(1)) && panel && Reads(*panel);
@@ -130,8 +133,13 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 		return true;
 	pressedOn = panel;
 	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(capture, panel) : nullopt;
-	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key);
-	const bool isOfScreen = !command.Has(Command::READ_BACK) && !command.Has(Command::READ_FORWARD);
+	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
+	if(Keys::IsLook(command))
+	{
+		Look(command, isHeld);
+		return true;
+	}
+	const bool isOfScreen = !command.Has(Command::READ_BACK | Command::READ_FORWARD);
 	if(!command || (isOfScreen && !now))
 	{
 		// Steering may not silence every warning.
@@ -155,6 +163,16 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 		Answer(command, *now, *panel, ui);
 	}
 	return true;
+}
+
+
+
+void Layer::Look(const Command &command, bool isHeld)
+{
+	if(!isHeld)
+		voice.Key(command.Description());
+	voice.Stop();
+	look = command;
 }
 
 
@@ -236,6 +254,41 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 		Say(readers[screen].Step(*now, isAnswered));
 	}
 	voice.Step();
+}
+
+
+
+void Layer::Fly(const Engine &engine, const PlayerInfo &player, bool isOnTop)
+{
+	const Command command = exchange(look, Command());
+	const Ship *flagship = player.Flagship();
+	if(!isOnTop || !flagship || player.GetPlanet())
+	{
+		lookout.Open();
+		return;
+	}
+	const vector<const void *> before = exchange(chosen, Around::Chosen(*flagship));
+	// What is chosen on arrival the game tells itself.
+	const bool isElsewhere = exchange(system, player.GetSystem()) != player.GetSystem();
+	if(isElsewhere)
+		lookout.Open();
+	const bool isChosen = !isElsewhere && chosen != before;
+	if(!command && !isChosen)
+		return;
+
+	const vector<Thing> things = Around::Look(engine, player, Words);
+	if(command.Has(Command::NEXT_THING | Command::PREVIOUS_THING))
+		Say(lookout.Go(things, command.Has(Command::NEXT_THING), Words));
+	else if(command)
+		Say(lookout.Turn(things, command.Has(Command::NEXT_KIND), Words));
+	if(!isChosen)
+		return;
+	string text;
+	for(size_t i = 0; i < chosen.size(); ++i)
+		if(chosen[i] && chosen[i] != before[i])
+			text = lookout.Follow(things, chosen[i], Words);
+	// A ship that is chosen no longer, and nothing in its place.
+	Say(text.empty() && !chosen.front() && before.front() ? Words("layer: no target", {}) : text);
 }
 
 
