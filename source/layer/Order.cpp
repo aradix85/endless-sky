@@ -163,6 +163,8 @@ namespace {
 	string Meet(const Thing &thing, Engine &engine, PlayerInfo &player, const Wording::Words &words)
 	{
 		const shared_ptr<Ship> ship = Find(engine.Ships(), thing);
+		// An order to attack would put its own target back.
+		engine.GetAI().ClearFlagshipTargetOrders();
 		player.Flagship()->SetTargetShip(ship);
 		if(!ship->IsDisabled() && !ship->IsYours())
 			return {};
