@@ -138,6 +138,10 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   in which direction. What comes meanwhile is added at the end.
 - Right / Left arrow: another kind: planets where you can land, exits, enemies, other ships, wrecks, asteroids, boxes,
   your own ships, and the stars and worlds where nobody can land.
+- Enter: your ship goes to what you heard last and does there what fits: it lands on a planet, jumps to an exit,
+  attacks an enemy, boards a wreck, flies to an asteroid or a star, picks up a box. A friend is hailed, and one of your
+  own ships gets your orders to the fleet from then on. For attacking, picking up and flying somewhere "Control ship
+  with orders" has to be on, in the preferences; it is, unless you turned it off.
 
 ### Flight
 

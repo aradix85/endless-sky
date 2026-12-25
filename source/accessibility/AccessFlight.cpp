@@ -191,7 +191,6 @@ namespace {
 
 	const Ship *lastFlagship = nullptr;
 	weak_ptr<Ship> lastTargetShip;
-	const System *lastTargetSystem = nullptr;
 	double lastShields = 1.;
 	double lastHull = 1.;
 	int shieldBand = 4;
@@ -358,24 +357,6 @@ namespace {
 		if(Player().CanScan(minable) & ScanType::ASTEROID)
 			return minable->DisplayName() + " " + minable->Noun();
 		return "minable asteroid";
-	}
-
-	// Announce where the next jump goes. Of every other new target the layer tells.
-	void AnnounceJump(Ship &flagship)
-	{
-		const System *system = flagship.GetTargetSystem();
-		if(system != lastTargetSystem)
-		{
-			if(system && !flagship.IsEnteringHyperspace())
-			{
-				string name = Player().KnowsName(*system) ? system->DisplayName() + " system" : "unexplored system";
-				// A jump without a route is warned about when the game says it
-				// engages the autopilot (see AccessFlight::OnGameMessage).
-				if(!Player().TravelPlan().empty())
-					AccessContext::Say("Hyperspace target: " + name);
-			}
-			lastTargetSystem = system;
-		}
 	}
 
 	int Band(double fraction)
@@ -865,7 +846,6 @@ namespace {
 	{
 		knownAttackers.clear();
 		lastTargetShip.reset();
-		lastTargetSystem = nullptr;
 		inRangeState = -1;
 		secondaryKnown = false;
 		lastAmmo.clear();
@@ -911,7 +891,7 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 			AccessAudio::Play(AccessAudio::Cue::MISSION_STOP, 0., 1.);
 			if(!player.TravelPlan().empty() && stopAtMissions)
 			{
-				AccessInspector::GetAI(engine).DisengageAutopilot(false);
+				engine.DisengageAutopilot();
 				missionStopHere = true;
 			}
 			hintFrames = 60;
@@ -936,7 +916,6 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 		Reset();
 		// Do not announce whatever happened to be targeted on arrival.
 		lastTargetShip = flagship->GetTargetShip();
-		lastTargetSystem = flagship->GetTargetSystem();
 		lastSystem = player.GetSystem();
 		lastFlagship = flagship;
 		if(newShip)
@@ -965,7 +944,6 @@ void AccessFlight::Step(Engine &engine, const list<ShipEvent> &events, bool isAc
 			AccessContext::Say(hint);
 	}
 
-	AnnounceJump(*flagship);
 	MonitorWeapons(*flagship);
 	MonitorCondition(*flagship);
 	MonitorThreats(engine, *flagship);

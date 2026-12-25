@@ -93,7 +93,8 @@ public:
 	// Give a command on behalf of the player, used for integration tests.
 	void GiveCommand(const Command &command);
 
-	// What is in the system, to be read while the calculations wait.
+	// What is in the system, to be read while the calculations wait, and who gives the orders there.
+	AI &GetAI();
 	const std::list<std::shared_ptr<Ship>> &Ships() const;
 	const std::list<std::shared_ptr<Minable>> &Minables() const;
 	const std::list<std::shared_ptr<Flotsam>> &Boxes() const;

@@ -37,6 +37,8 @@ public:
 	std::string Turn(const std::vector<Thing> &now, bool isForward, const Wording::Words &words);
 	// The game has chosen this one, by a key of its own: go on from there. Its text, if the player may know of it.
 	std::string Follow(const std::vector<Thing> &now, const void *id, const Wording::Words &words);
+	// The one that was said last; nothing if it is gone, or if the order has to be made anew.
+	const Thing *At(const std::vector<Thing> &now) const;
 
 
 private:

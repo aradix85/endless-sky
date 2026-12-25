@@ -134,6 +134,7 @@ const Command Command::NEXT_THING(ONE << 57, "Next thing around you");
 const Command Command::PREVIOUS_THING(ONE << 56, "Previous thing around you");
 const Command Command::NEXT_KIND(ONE << 55, "Next kind of things");
 const Command Command::PREVIOUS_KIND(ONE << 54, "Previous kind of things");
+const Command Command::GO_THERE(ONE << 53, "Go there");
 
 // These commands are not in the preferences panel, and do not have keys
 // assigned to them, but may have descriptions as needed to facilitate

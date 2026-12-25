@@ -55,11 +55,12 @@ TEST_CASE( "Our controls are those of the game with ours beside them, and fast f
 		if(!game.contains(name) || game.at(name) != key)
 			other.insert(name);
 	const std::set<std::string> expected = {
-		"\"Explain what was said\"", "\"Next kind of things\"", "\"Next thing around you\"", "\"Previous kind of things\"",
+		"\"Explain what was said\"", "\"Go there\"", "\"Next kind of things\"", "\"Next thing around you\"",
+		"\"Previous kind of things\"",
 		"\"Previous thing around you\"", "\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say the next value\"",
 		"\"Say the previous value\"", "\"Say where you are\"", "\"Toggle fast-forward\""};
 	CHECK( other == expected );
-	CHECK( ours.size() == game.size() + 10 );
+	CHECK( ours.size() == game.size() + 11 );
 }
 
 TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
@@ -86,6 +87,9 @@ TEST_CASE( "The arrows are ours in flight only, and not with Control or Alt", "[
 	CHECK( Keys::Ours(SDLK_RIGHT, KMOD_NONE, true).Description() == "Next kind of things" );
 	CHECK( Keys::Ours(SDLK_LEFT, KMOD_NONE, true).Description() == "Previous kind of things" );
 	CHECK( Keys::IsLook(Keys::Ours(SDLK_LEFT, KMOD_NONE, true)) );
+	CHECK( Keys::Ours(SDLK_RETURN, KMOD_NONE, true).Description() == "Go there" );
+	// The full screen.
+	CHECK( !Keys::Ours(SDLK_RETURN, KMOD_LALT, true) );
 	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_NONE, false) );
 	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_LCTRL, true) );
 	CHECK( !Keys::IsLook(Keys::Ours(',', KMOD_NONE, true)) );
@@ -99,7 +103,7 @@ TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[l
 	std::vector<Command> commands;
 	for(const SDL_Keycode key : {SDLK_LEFTBRACKET, SDLK_RIGHTBRACKET, SDLK_SEMICOLON, SDLK_COMMA, SDLK_PERIOD, SDLK_QUOTE})
 		commands.push_back(Keys::Ours(key, KMOD_NONE, false));
-	for(const SDL_Keycode key : {SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT})
+	for(const SDL_Keycode key : {SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_RETURN})
 		commands.push_back(Keys::Ours(key, KMOD_NONE, true));
 	for(const Command &command : commands)
 	{

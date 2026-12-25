@@ -44,3 +44,4 @@ Pause 19
 "Previous thing around you" 82
 "Next kind of things" 79
 "Previous kind of things" 80
+"Go there" 40

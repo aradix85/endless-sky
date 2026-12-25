@@ -1182,6 +1182,13 @@ void Engine::GiveCommand(const Command &command)
 
 
 
+AI &Engine::GetAI()
+{
+	return ai;
+}
+
+
+
 const list<shared_ptr<Ship>> &Engine::Ships() const
 {
 	return ships;

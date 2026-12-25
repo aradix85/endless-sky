@@ -83,6 +83,9 @@ tip "Next kind of things"
 tip "Previous kind of things"
 	`In flight: go back to the kind of things before this one.`
 
+tip "Go there"
+	`In flight: your ship goes to what was said last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed, and one of your own ships gets your orders from then on.`
+
 # Of the button "View" in the shops.
 tip "outfitter: v"
 	`Choose what the outfitter shows: what is for sale, in your cargo, in storage here or installed on the selected ships, and what costs more than you have.`
@@ -156,10 +159,10 @@ message "layer: leads to"
 	text "to <system>"
 
 message "layer: unknown system"
-	text "unknown system"
+	text "unexplored system"
 
 message "layer: next jump"
-	text "next on your route"
+	text "next jump"
 
 # A ship that a mission is about.
 message "layer: wanted"
@@ -176,6 +179,28 @@ message "layer: target"
 
 message "layer: no target"
 	text "No target."
+
+# What her ship does with a thing, where the game does not say it, and why it cannot be.
+message "layer: boards"
+	text "Boarding <name>."
+
+message "layer: selected"
+	text "Your orders to the fleet now go to <name> alone."
+
+message "layer: route gone"
+	text "Your route is gone: <system>."
+
+message "layer: needs orders"
+	text `For this "<setting>" has to be on, in the preferences under settings.`
+
+message "layer: no weapon"
+	text "Your ship has no weapon for that."
+
+message "layer: no room"
+	text "There is no room for it in the hold."
+
+message "layer: not that one"
+	text "Your ship does not pick up what it threw out itself."
 
 message "layer: place"
 	text "<distance> <direction>"

@@ -570,6 +570,14 @@ void AI::IssueMoveTarget(const Point &target, const System *moveToSystem)
 
 
 
+void AI::IssueHarvest()
+{
+	OrderSingle newOrder{Orders::Types::HARVEST};
+	IssueOrder(newOrder, "preparing to harvest.");
+}
+
+
+
 // Commands issued via the keyboard (mostly, to the flagship).
 void AI::UpdateKeys(PlayerInfo &player, const Command &activeCommands)
 {
@@ -5083,10 +5091,7 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 	else if(activeCommands.Has(Command::SCAN))
 		command |= Command::SCAN;
 	else if(activeCommands.Has(Command::HARVEST))
-	{
-		OrderSingle newOrder{Orders::Types::HARVEST};
-		IssueOrder(newOrder, "preparing to harvest.");
-	}
+		IssueHarvest();
 	else if(activeCommands.Has(Command::NEAREST_ASTEROID))
 		PlayerTargetMinable(ship);
 
@@ -5504,7 +5509,8 @@ void AI::IssueOrder(const OrderSingle &newOrder, const string &description)
 				ships.push_back(ship.get());
 		}
 		who = (ships.empty() ? destroyedCount : ships.size()) > 1
-			? "The selected escorts are " : "The selected escort is ";
+			? "The selected escorts are " : !ships.empty() && ships.front() == flagship
+			? "Your flagship is " : "The selected escort is ";
 	}
 	if(ships.empty())
 	{

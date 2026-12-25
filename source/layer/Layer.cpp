@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Interface.h"
 #include "Keys.h"
 #include "../Message.h"
+#include "Order.h"
 #include "../Panel.h"
 #include "Picture.h"
 #include "../PlayerInfo.h"
@@ -169,6 +170,9 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 
 void Layer::Look(const Command &command, bool isHeld)
 {
+	// Enter works once, however long it is held.
+	if(isHeld && command.Has(Command::GO_THERE))
+		return;
 	if(!isHeld)
 		voice.Key(command.Description());
 	voice.Stop();
@@ -258,7 +262,7 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 
 
 
-void Layer::Fly(const Engine &engine, const PlayerInfo &player, bool isOnTop)
+void Layer::Fly(Engine &engine, PlayerInfo &player, UI &ui, bool isOnTop)
 {
 	const Command command = exchange(look, Command());
 	const Ship *flagship = player.Flagship();
@@ -267,8 +271,8 @@ void Layer::Fly(const Engine &engine, const PlayerInfo &player, bool isOnTop)
 		lookout.Open();
 		return;
 	}
-	const vector<const void *> before = exchange(chosen, Around::Chosen(*flagship));
-	// What is chosen on arrival the game tells itself.
+	const vector<const void *> before = exchange(chosen, Around::Chosen(player));
+	// What is chosen on arrival the hint tells.
 	const bool isElsewhere = exchange(system, player.GetSystem()) != player.GetSystem();
 	if(isElsewhere)
 		lookout.Open();
@@ -277,18 +281,37 @@ void Layer::Fly(const Engine &engine, const PlayerInfo &player, bool isOnTop)
 		return;
 
 	const vector<Thing> things = Around::Look(engine, player, Words);
-	if(command.Has(Command::NEXT_THING | Command::PREVIOUS_THING))
-		Say(lookout.Go(things, command.Has(Command::NEXT_THING), Words));
-	else if(command)
-		Say(lookout.Turn(things, command.Has(Command::NEXT_KIND), Words));
+	if(command)
+		Follow(command, things, engine, player, ui);
 	if(!isChosen)
 		return;
 	string text;
-	for(size_t i = 0; i < chosen.size(); ++i)
+	for(size_t i = 0; i < before.size(); ++i)
 		if(chosen[i] && chosen[i] != before[i])
-			text = lookout.Follow(things, chosen[i], Words);
+			Say(text = lookout.Follow(things, chosen[i], Words));
 	// A ship that is chosen no longer, and nothing in its place.
-	Say(text.empty() && !chosen.front() && before.front() ? Words("layer: no target", {}) : text);
+	if(text.empty() && !chosen.front() && before.front())
+		Say(Words("layer: no target", {}));
+}
+
+
+
+void Layer::Follow(const Command &command, const vector<Thing> &things, Engine &engine, PlayerInfo &player, UI &ui)
+{
+	const Thing *thing = lookout.At(things);
+	if(command.Has(Command::NEXT_KIND | Command::PREVIOUS_KIND))
+		Say(lookout.Turn(things, command.Has(Command::NEXT_KIND), Words));
+	// Enter works on what was said last, so first there has to be something.
+	else if(!command.Has(Command::GO_THERE) || !thing)
+		Say(lookout.Go(things, !command.Has(Command::PREVIOUS_THING), Words));
+	else
+	{
+		Say(Order::Give(*thing, engine, player, Words));
+		if(Order::IsToHail(*thing, player))
+			Type(ui, SDL_GetKeyFromName(Command::HAIL.KeyName().c_str()));
+		// She knows what was chosen for it.
+		chosen = Around::Chosen(player);
+	}
 }
 
 

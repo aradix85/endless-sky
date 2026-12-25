@@ -26,7 +26,8 @@ namespace {
 	vector<Command> All()
 	{
 		return {Command::READ_BACK, Command::READ_FORWARD, Command::WHERE, Command::PREVIOUS_VALUE, Command::NEXT_VALUE,
-			Command::EXPLAIN, Command::NEXT_THING, Command::PREVIOUS_THING, Command::NEXT_KIND, Command::PREVIOUS_KIND};
+			Command::EXPLAIN, Command::NEXT_THING, Command::PREVIOUS_THING, Command::NEXT_KIND, Command::PREVIOUS_KIND,
+			Command::GO_THERE};
 	}
 
 	bool IsAnother(Uint16 mod)
@@ -50,7 +51,8 @@ Command Keys::Ours(SDL_Keycode key, Uint16 mod, bool isInFlight)
 
 bool Keys::IsLook(const Command &command)
 {
-	return command.Has(Command::NEXT_THING | Command::PREVIOUS_THING | Command::NEXT_KIND | Command::PREVIOUS_KIND);
+	return command.Has(Command::NEXT_THING | Command::PREVIOUS_THING | Command::NEXT_KIND | Command::PREVIOUS_KIND
+		| Command::GO_THERE);
 }
 
 

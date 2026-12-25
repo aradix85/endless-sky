@@ -57,6 +57,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Lookout.h
 	layer/Loose.cpp
 	layer/Loose.h
+	layer/Order.cpp
+	layer/Order.h
 	layer/Picture.cpp
 	layer/Picture.h
 	layer/Pointer.cpp

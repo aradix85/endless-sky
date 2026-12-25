@@ -8,6 +8,11 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: In flight Enter sends your ship to what you heard last, and there it does what fits: it lands, jumps, attacks, boards or picks up; a friend is hailed, and one of your own ships gets your orders to the fleet from
+  then on. The other ships, and those that you had chosen for orders, are left as they are.
+- **mod**: "Control ship with orders" is on for who never set it, for Enter needs it.
+- **mod**: The system for the next jump is said once, in the same words as the other exits.
+- **game**: An order to your own ship alone is told of "your flagship", no longer of "the selected escort".
 - **mod**: In flight the arrows go through what is around you: up and down the things of one kind, nearest first, left and right to another kind. "Enemies, 2. Quicksilver, Sparrow, Pirate, 700 north." Asteroids, and what
   drifts around, are there as far as you could see or scan them. In place of the review list in flight, Control+N and Control+H.
 - **mod**: What the game's own keys choose in flight is said in the same words, and the arrows go on from there.

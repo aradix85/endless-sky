@@ -116,6 +116,13 @@ string Lookout::Follow(const vector<Thing> &now, const void *id, const Wording::
 
 
 
+const Thing *Lookout::At(const vector<Thing> &now) const
+{
+	return isNew ? nullptr : Find(now, at);
+}
+
+
+
 string Lookout::Come(const vector<Thing> &now, int from, int step, const Wording::Words &words)
 {
 	for(int i = from; i >= 0 && cmp_less(i, KINDS.size()); i += step)

@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Lookout.h"
 #include "Pointer.h"
 #include "Reader.h"
+#include "Thing.h"
 #include "Voice.h"
 
 #include "../SDL.h"
@@ -75,7 +76,7 @@ public:
 	void Step(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
 		bool isFastForward);
 	// To be called every frame while the engine waits, also when another screen lies over space.
-	void Fly(const Engine &engine, const PlayerInfo &player, bool isOnTop);
+	void Fly(Engine &engine, PlayerInfo &player, UI &ui, bool isOnTop);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -89,6 +90,8 @@ private:
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
+	// Do in flight what this command of ours asks: look around, or go there.
+	void Follow(const Command &command, const std::vector<Thing> &things, Engine &engine, PlayerInfo &player, UI &ui);
 	// Say what this command of ours asks of the screen.
 	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
 

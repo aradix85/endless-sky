@@ -123,6 +123,20 @@ TEST_CASE( "What the game chooses is said, and the arrows go on from there", "[l
 	CHECK( lookout.Go(now, true, Words) == "Earth, 1200 south" );
 }
 
+TEST_CASE( "Enter is for what was said last, as long as it is there", "[layer][lookout]" ) {
+	Lookout lookout;
+	std::vector<Thing> now = System();
+	CHECK( !lookout.At(now) );
+	lookout.Go(now, true, Words);
+	REQUIRE( lookout.At(now) );
+	CHECK( lookout.At(now)->text == "Luna" );
+	lookout.Open();
+	CHECK( !lookout.At(now) );
+	lookout.Go(now, true, Words);
+	now.erase(now.begin() + 1);
+	CHECK( !lookout.At(now) );
+}
+
 TEST_CASE( "A place is a distance and a direction, or only the last, or here", "[layer][lookout]" ) {
 	const auto Said = [](double x, double y, bool hasDistance) {
 		return Lookout().Go({{PLACES.data(), Thing::Kind::EXIT, "Sol", x, y, 10., hasDistance}}, true, Words);

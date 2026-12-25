@@ -42,7 +42,6 @@ public:
 	static const std::vector<Projectile> &Projectiles(const Engine &engine) { return engine.projectiles; }
 	static const Information &HudInfo(const Engine &engine) { return engine.info; }
 	static bool &TimePaused(Engine &engine) { return engine.timePaused; }
-	static AI &GetAI(Engine &engine) { return engine.ai; }
 
 	// Main panel.
 	static Engine &GetEngine(MainPanel &panel) { return panel.engine; }

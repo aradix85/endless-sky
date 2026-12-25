@@ -250,7 +250,7 @@ void Preferences::Init()
 	settings[BOARDING_TARGET_PRIORITY] = Setting::List("Boarding target priority", {"proximity", "value", "mixed"}, 0,
 		true);
 	settings[CAMERA_ACCELERATION] = Setting::List("Camera acceleration", {"off", "on", "reversed"}, 0);
-	settings[CONTROL_FLAGSHIP_WITH_ORDERS] = Setting::OnOff("Control ship with orders", false);
+	settings[CONTROL_FLAGSHIP_WITH_ORDERS] = Setting::OnOff("Control ship with orders", true);
 	settings[DAMAGED_FIGHTERS_RETREAT] = Setting::OnOff("Damaged fighters retreat", true);
 	settings[DATE_FORMAT] = Setting::List("Date format", {"dd/mm/yyyy", "mm/dd/yyyy", "yyyy-mm-dd"}, 0, true);
 	settings[DESTINATION_NOTIFICATION] = Setting::List("Notify on destination", {"off", "message", "both"}, 1);

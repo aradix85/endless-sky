@@ -31,6 +31,7 @@ class Ship;
 class Around {
 public:
 	static std::vector<Thing> Look(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
-	// The ship, the asteroid and the place to land that this ship has chosen; nothing for what it has not.
-	static std::vector<const void *> Chosen(const Ship &ship);
+	// The ship, the asteroid and the place to land that the player has chosen, and the system for the next jump; nothing
+	// for what is not there.
+	static std::vector<const void *> Chosen(const PlayerInfo &player);
 };

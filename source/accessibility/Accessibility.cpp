@@ -1250,7 +1250,7 @@ void Accessibility::FlightStep(Engine &engine, const list<ShipEvent> &events, bo
 	if(!initialized)
 		return;
 	AccessFlight::Step(engine, events, isActive);
-	Layer::Get().Fly(engine, *player, isActive);
+	Layer::Get().Fly(engine, *player, AccessContext::ActiveUI(), isActive);
 }
 
 
