@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **game**: A ship of yours that is lost to corrosion, fire or its own heat has the same message as one that is shot down; there was none.
 - **mod**: What the game only shows in flight is said when it begins, and again only after it was gone for five seconds: that your ship is hit, "Hit, shields 92%.", or disabled, burning, ionized and so on; how low the shields and the hull are; who
   attacks you; missiles that are locked on you, dangerous and nuclear ones by name and again while they come; that a ship you fight is disabled or destroyed, or your target cloaks or jumps away; and who cannot jump along, or keeps the fleet waiting.
   In place of the tones for a hit and of the alerts there were, which left out most of this.

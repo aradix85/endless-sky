@@ -108,6 +108,15 @@ namespace {
 		available -= transfer;
 	}
 
+	// Tell the player of a ship of theirs that is destroyed.
+	void ReportLoss(const Ship &ship)
+	{
+		if(ship.IsYours())
+			Messages::Add({"Your " + ship.DisplayModelName()
+				+ " \"" + ship.GivenName() + "\" has been destroyed.",
+				GameData::MessageCategories().Get("high duplicating")});
+	}
+
 	// Get an overview of how many weapon-outfits are equipped.
 	map<const Outfit *, int> GetEquipped(const vector<Hardpoint> &weapons)
 	{
@@ -4892,10 +4901,7 @@ int Ship::DoTakeDamage(const DamageDealt &damage, const Government *hitBy, bool 
 	{
 		type |= ShipEvent::DESTROY;
 
-		if(IsYours())
-			Messages::Add({"Your " + DisplayModelName()
-				+ " \"" + GivenName() + "\" has been destroyed.",
-				GameData::MessageCategories().Get("high duplicating")});
+		ReportLoss(*this);
 
 		// If the weapon that killed this ship has kill effects, they replace this
 		// ship's explosion effects.
@@ -5363,7 +5369,10 @@ void Ship::DoGeneration()
 	if(!wasDisabled && levels.hull < minimumHull)
 		unhandledEvents.emplace_back(lastHitBy, shared_from_this(), ShipEvent::DISABLE);
 	if(!wasDestroyed && IsDestroyed())
+	{
 		unhandledEvents.emplace_back(lastHitBy, shared_from_this(), ShipEvent::DESTROY);
+		ReportLoss(*this);
+	}
 
 	double maxShields = MaxShields();
 	levels.shields = min(levels.shields, maxShields);
