@@ -18,10 +18,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Capture.h"
 #include "../Command.h"
 #include "Events.h"
-#include "Lookout.h"
+#include "Flight.h"
 #include "Pointer.h"
 #include "Reader.h"
-#include "Thing.h"
 #include "Voice.h"
 
 #include "../SDL.h"
@@ -30,12 +29,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <map>
 #include <memory>
 #include <string>
-#include <vector>
 
 class Engine;
 class Panel;
 class PlayerInfo;
-class System;
 class UI;
 
 
@@ -85,13 +82,11 @@ public:
 
 
 private:
-	// A key to look around, for what is there can only be read once the engine waits.
+	// A key of ours in flight.
 	void Look(const Command &command, bool isHeld);
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
-	// Do in flight what this command of ours asks: look around, or go there.
-	void Follow(const Command &command, const std::vector<Thing> &things, Engine &engine, PlayerInfo &player, UI &ui);
 	// Say what this command of ours asks of the screen.
 	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
 
@@ -99,7 +94,7 @@ private:
 public:
 	Capture capture;
 	Events events;
-	Lookout lookout;
+	Flight flight;
 	Pointer pointer;
 	Voice voice;
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
@@ -109,11 +104,6 @@ public:
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
-	// The key to look around that was pressed since the engine waited last, and where the ship was then and what it had
-	// chosen.
-	Command look;
-	const System *system = nullptr;
-	std::vector<const void *> chosen;
 	// Whether something was said since the game got a key.
 	std::atomic<bool> isAnswered = false;
 };

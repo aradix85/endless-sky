@@ -15,12 +15,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
-#include "Around.h"
 #include "../GameData.h"
 #include "../Interface.h"
 #include "Keys.h"
 #include "../Message.h"
-#include "Order.h"
 #include "../Panel.h"
 #include "Picture.h"
 #include "../PlayerInfo.h"
@@ -65,18 +63,6 @@ namespace {
 	{
 		const Picture *picture = capture.Of(panel);
 		return picture ? optional<Read>(in_place, *picture, Layer::Words, capture.Under(panel)) : nullopt;
-	}
-
-	void Type(UI &ui, SDL_Keycode key)
-	{
-		SDL_Event event{};
-		event.type = SDL_KEYDOWN;
-#ifdef ES_USE_SDL3
-		event.key.key = key;
-#else
-		event.key.keysym.sym = key;
-#endif
-		ui.Handle(event);
 	}
 
 	// Fill a bar one step more or less, by a click where it then ends. A lying bar fills from the left, a standing one
@@ -176,7 +162,7 @@ void Layer::Look(const Command &command, bool isHeld)
 	if(!isHeld)
 		voice.Key(command.Description());
 	voice.Stop();
-	look = command;
+	flight.Press(command);
 }
 
 
@@ -196,7 +182,7 @@ bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui)
 	else if(thing && way == Keys::Way::ENTER && thing->key)
 	{
 		Passed(thing->key, KMOD_NONE, panel);
-		Type(ui, thing->key);
+		Pointer::Type(thing->key, ui);
 	}
 	else if(thing && way != Keys::Way::ENTER && !now->bars.empty())
 		Fill(ui, *thing, way == Keys::Way::RIGHT);
@@ -264,54 +250,8 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 
 void Layer::Fly(Engine &engine, PlayerInfo &player, UI &ui, bool isOnTop)
 {
-	const Command command = exchange(look, Command());
-	const Ship *flagship = player.Flagship();
-	if(!isOnTop || !flagship || player.GetPlanet())
-	{
-		lookout.Open();
-		return;
-	}
-	const vector<const void *> before = exchange(chosen, Around::Chosen(player));
-	// What is chosen on arrival the hint tells.
-	const bool isElsewhere = exchange(system, player.GetSystem()) != player.GetSystem();
-	if(isElsewhere)
-		lookout.Open();
-	const bool isChosen = !isElsewhere && chosen != before;
-	if(!command && !isChosen)
-		return;
-
-	const vector<Thing> things = Around::Look(engine, player, Words);
-	if(command)
-		Follow(command, things, engine, player, ui);
-	if(!isChosen)
-		return;
-	string text;
-	for(size_t i = 0; i < before.size(); ++i)
-		if(chosen[i] && chosen[i] != before[i])
-			Say(text = lookout.Follow(things, chosen[i], Words));
-	// A ship that is chosen no longer, and nothing in its place.
-	if(text.empty() && !chosen.front() && before.front())
-		Say(Words("layer: no target", {}));
-}
-
-
-
-void Layer::Follow(const Command &command, const vector<Thing> &things, Engine &engine, PlayerInfo &player, UI &ui)
-{
-	const Thing *thing = lookout.At(things);
-	if(command.Has(Command::NEXT_KIND | Command::PREVIOUS_KIND))
-		Say(lookout.Turn(things, command.Has(Command::NEXT_KIND), Words));
-	// Enter works on what was said last, so first there has to be something.
-	else if(!command.Has(Command::GO_THERE) || !thing)
-		Say(lookout.Go(things, !command.Has(Command::PREVIOUS_THING), Words));
-	else
-	{
-		Say(Order::Give(*thing, engine, player, Words));
-		if(Order::IsToHail(*thing, player))
-			Type(ui, SDL_GetKeyFromName(Command::HAIL.KeyName().c_str()));
-		// She knows what was chosen for it.
-		chosen = Around::Chosen(player);
-	}
+	for(const string &text : flight.Step(engine, player, ui, isOnTop, Words))
+		Say(text);
 }
 
 

@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **tool**: What the layer does in flight has a file of its own.
 - **mod**: An order to attack ends when you choose another ship with Enter, as it does with a click.
 - **mod**: In flight Enter sends your ship to what you heard last, and there it does what fits: it lands, jumps, attacks, boards or picks up; a friend is hailed, and one of your own ships gets your orders to the fleet from
   then on. The other ships, and those that you had chosen for orders, are left as they are.

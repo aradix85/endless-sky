@@ -84,6 +84,20 @@ void Pointer::Click(const Point &point, UI &ui)
 
 
 
+void Pointer::Type(SDL_Keycode key, UI &ui)
+{
+	SDL_Event event{};
+	event.type = SDL_KEYDOWN;
+#ifdef ES_USE_SDL3
+	event.key.key = key;
+#else
+	event.key.keysym.sym = key;
+#endif
+	ui.Handle(event);
+}
+
+
+
 void Pointer::Move(const Point &point, UI &ui)
 {
 	at = point;

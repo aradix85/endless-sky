@@ -227,7 +227,6 @@ TEST_CASE( "Any other key goes to the game, stops what is being said and ends re
 	CHECK( Pressed(layer, SDLK_l, Layer::Place::FLIGHT) == L"game: stop. " );
 	// The arrows look around there, once the engine waits.
 	CHECK( Pressed(layer, SDLK_DOWN, Layer::Place::FLIGHT) == L"ours: stop. " );
-	CHECK( layer.look.Has(Command::NEXT_THING) );
 	CHECK( Pressed(layer, '[') == L"ours: stop. three. " );
 }
 
