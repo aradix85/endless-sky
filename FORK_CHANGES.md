@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 25 December 2026
 
+- **mod**: How far a scan of your target has come is behind the period, and that it is out of range: "cargo scan 40%". That somebody begins to scan you is said, and so are the other messages of the lowest category, such as that
+  your ship has not enough crew; they came only with the most talkative setting.
 - **mod**: In flight the period and the comma go through the state of your target and of your ship, one value at a time: the shields and the hull of both first, then energy, heat, fuel with the jumps that are left, the ammunition of each
   secondary weapon and which one is chosen, speed, heading, cargo, what your scanners tell, and where you are; the comma as the first key says the target, with where it is now. The apostrophe says what the game explains of it. In place of Control+S, T, G, O and K, and of the review list in flight;
   so in the shops Control+S sells twenty at a time again, as in the game.

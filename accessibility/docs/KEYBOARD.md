@@ -32,7 +32,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
 - Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
-  (all game messages including chatter).
+  (more detail).
 - Control+F10: audio cues on or off (beacon and damage sounds).
 - Control+P: pause on arrival on or off. When on (the default), the game pauses each time
   you arrive in a new system; P continues.

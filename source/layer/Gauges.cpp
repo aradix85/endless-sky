@@ -93,6 +93,17 @@ namespace {
 		return target && target->GetSystem() == player.GetSystem() && target->IsTargetable() ? target : nullptr;
 	}
 
+	// How far a scan has come is a ring around the target, and it has another colour while that is too far away.
+	string Begun(double scan)
+	{
+		return scan > 0. ? Percent(scan) : string();
+	}
+
+	string Reach(bool isInRange, const Wording::Words &words)
+	{
+		return isInRange ? string() : words("layer: out of range", {});
+	}
+
 	// Of a ship that has none the shields would sound as if they were shot down.
 	void AddTarget(Values &values, const PlayerInfo &player, const Wording::Words &words)
 	{
@@ -102,6 +113,10 @@ namespace {
 			if(target->MaxShields() > 0.)
 				Add(values, "display: target shields", {{"<value>", Percent(target->ShieldFraction())}}, words);
 			Add(values, "display: target hull", {{"<value>", Percent(target->HullFraction())}}, words, StateOf(*target, words));
+			Add(values, "layer: cargo scan", {{"<value>", Begun(player.CargoScanFraction(target))}}, words,
+				Reach(player.CanScan(target) & ScanType::CARGO, words));
+			Add(values, "layer: outfit scan", {{"<value>", Begun(player.OutfitScanFraction(target))}}, words,
+				Reach(player.CanScan(target) & ScanType::OUTFIT, words));
 		}
 		else if(asteroid && !player.Flagship()->GetTargetShip()
 				&& (player.CanScan(asteroid) & (ScanType::TACTICAL | ScanType::STRATEGIC)))

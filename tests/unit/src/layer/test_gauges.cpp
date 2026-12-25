@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 // ... and any system includes needed for the test file.
 #include "../../../../source/AmmoDisplay.h"
+#include "../../../../source/Command.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/Information.h"
 #include "pilot.h"
@@ -105,6 +106,27 @@ TEST_CASE( "The shields and the hull of both ships stand together, those of the 
 	// In another system the display shows nothing of it but who it is.
 	target->SetSystem(nullptr);
 	CHECK( board.Said().front() == "shields 100%" );
+}
+
+TEST_CASE( "How far a scan of the target has come is said, and that it is too far away to go on", "[layer][gauges]" ) {
+	World();
+	Board board;
+	const std::shared_ptr<Ship> target = board.Target();
+	CHECK( board.Value("layer: cargo scan").empty() );
+	// The game counts the scanners of a ship that joins the fleet.
+	const auto scout = std::make_shared<Ship>(*GameData::Ships().Get("Test"));
+	scout->SetSystem(board.player.GetSystem());
+	scout->SetGovernment(GameData::PlayerGovernment());
+	scout->Recharge();
+	board.player.CaptureShip(scout);
+	scout->SetTargetShip(target);
+	scout->SetCommands(Command::SCAN);
+	scout->Scan(board.player);
+	CHECK( board.Value("layer: cargo scan").starts_with("cargo scan ") );
+	CHECK( board.Value("layer: outfit scan").ends_with('%') );
+	// To the display a scanner that does not work reaches nothing.
+	scout->Disable();
+	CHECK( board.Value("layer: outfit scan").ends_with("%, out of range") );
 }
 
 TEST_CASE( "Who the target is the display says, also where it is out of sight", "[layer][gauges]" ) {

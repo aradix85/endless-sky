@@ -65,6 +65,9 @@ ship "Test"
 		"energy capacity" 100
 		"fuel capacity" 300
 		"heat dissipation" 1
+		"cargo scan power" 25
+		"outfit scan power" 25
+		"silent scans" 1
 		"cargo space" 50
 		bunks 3
 		"required crew" 1
@@ -95,7 +98,12 @@ system "Here"
 	pos 0 0
 	habitable 100
 planet "Home"
+government "Escort"
+government "Pirate"
+	"player reputation" -10
 )"); });
+	// Who the government of the player is, and who is an enemy.
+	GameData::FinishLoading();
 }
 
 // A player with a ship of that world, called "Pebble", and with more credits than the display writes out.

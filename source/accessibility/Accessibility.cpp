@@ -761,7 +761,7 @@ namespace {
 			{
 				verbosity = (verbosity + 1) % 3;
 				static const char *NAMES[3] = {"minimal: only alerts and important events",
-					"normal", "verbose: all game messages and more detail"};
+					"normal", "verbose: more detail"};
 				AccessContext::Say(string("Verbosity ") + NAMES[verbosity]);
 				AccessContext::SaveSettings();
 				return;
@@ -1270,8 +1270,7 @@ void Accessibility::OnMessage(const string &text, const string &category)
 
 	bool important = (category == "high" || category == "high no repeat" || category == "high duplicating"
 		|| category == "info");
-	int needed = important ? 0 : category == "low" ? 2 : 1;
-	if(verbosity >= needed)
+	if(important || verbosity)
 		AccessContext::Say(text);
 }
 

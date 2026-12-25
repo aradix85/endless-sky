@@ -363,6 +363,16 @@ message "layer: cargo"
 message "layer: passengers"
 	text "passengers <value> of <most>"
 
+# How far the scan of the target has come, and that it is too far away to go on.
+message "layer: cargo scan"
+	text "cargo scan <value>%"
+
+message "layer: outfit scan"
+	text "outfit scan <value>%"
+
+message "layer: out of range"
+	text "out of range"
+
 message "layer: no weapon chosen"
 	text "No secondary weapon."
 
@@ -393,6 +403,12 @@ message "tip: display: target acceleration"
 
 message "tip: display: target turnrate"
 	text "ship: turning:"
+
+message "tip: layer: cargo scan"
+	text "cargo scan power:"
+
+message "tip: layer: outfit scan"
+	text "outfit scan power:"
 
 message "tip: display: shields"
 	text "ship: shields:"
