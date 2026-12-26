@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: The order to scan your target, "Fleet: Scan my target", does nothing for a ship that is scanned already; it said "scanning" and broke off a landing or a jump.
 - **mod**: The arrows in flight go through all ships that fly along, also those in another system or in the bay of another ship, and say of each what is wrong with it, what it does on your orders and its formation: "Wing, Shuttle, shields 40%, holding position, chosen, 300 north". In place of Control+F. Among the exits a wormhole comes first.
 - **mod**: Enter on one of your ships gives it your orders alone, and once more gives them to the whole fleet again; with Shift it comes to those that get them, or goes. Your target stays what it is, and the semicolon says who gets them. In place of Control+Shift+N and Control+Shift+A.
 - **mod**: Of a target that flies along with you the period tells the energy, the heat and the fuel as well, without a scanner.

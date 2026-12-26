@@ -664,8 +664,10 @@ void AI::UpdateKeys(PlayerInfo &player, const Command &activeCommands)
 	}
 	else if(activeCommands.Has(Command::FIGHT) && !shift && targetAsteroid)
 		IssueAsteroidTarget(targetAsteroid);
-	if(activeCommands.Has(Command::SCAN_ORDER) && target && !target->IsYours() && !shift
-		&& (player.HasScanner(ScanType::CARGO) || player.HasScanner(ScanType::OUTFIT)))
+	// An order for what is scanned already would only take back what the ships are doing.
+	if(activeCommands.Has(Command::SCAN_ORDER) && target && !target->IsYours() && target->IsTargetable() && !shift
+		&& ((player.HasScanner(ScanType::CARGO) && player.CargoScanFraction(target) < 1.)
+			|| (player.HasScanner(ScanType::OUTFIT) && player.OutfitScanFraction(target) < 1.)))
 	{
 		OrderSingle newOrder{Orders::Types::SCAN};
 		newOrder.SetTargetShip(target);

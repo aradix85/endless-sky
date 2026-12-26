@@ -485,6 +485,23 @@ TEST_CASE( "Holding fire or no longer does not end the order to fly somewhere", 
 	CHECK_FALSE( pilot.orders.IsStopping() );
 }
 
+TEST_CASE( "The order to scan a ship that is scanned already changes nothing", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	const std::shared_ptr<Ship> target = pilot.Target();
+	const std::shared_ptr<Ship> scout = pilot.Escort("Scout");
+	CHECK( IsEnding(pilot.orders.Frame(Command::SCAN_ORDER), "scanning \"Quicksilver\".") );
+	scout->SetTargetShip(target);
+	scout->SetCommands(Command::SCAN);
+	// No scan takes longer than ten seconds.
+	for(int i = 0; i < 600; ++i)
+		scout->Scan(pilot.player);
+	pilot.orders.ai.IssueMoveTarget(Point(0., -5000.), pilot.player.GetSystem());
+	pilot.orders.Frame();
+	CHECK( pilot.orders.Frame(Command::SCAN_ORDER).empty() );
+	CHECK_FALSE( pilot.orders.IsStopping() );
+}
+
 TEST_CASE( "A group that is chosen leaves the target of the player, but no ship of its own", "[layer][messages]" ) {
 	World();
 	Pilot pilot;
