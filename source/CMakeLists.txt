@@ -82,6 +82,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Thing.h
 	layer/Tiles.cpp
 	layer/Tiles.h
+	layer/Trigger.cpp
+	layer/Trigger.h
 	layer/Voice.cpp
 	layer/Voice.h
 	layer/Wording.cpp

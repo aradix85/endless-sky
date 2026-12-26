@@ -195,8 +195,11 @@ TEST_CASE( "Who has died hears that once, and again at every key", "[layer][flig
 	space.player.Flagship()->Destroy();
 	CHECK( Dies() );
 	CHECK( space.Frame().empty() );
-	space.flight.Passed();
-	CHECK( Dies() );
+	for(const Command &command : {Command::FIGHT, Command::PRIMARY})
+	{
+		space.flight.Passed(command);
+		CHECK( Dies() );
+	}
 	CHECK( space.Pressed(Command::NEXT_VALUE).starts_with("You have died. ") );
 	CHECK( space.Frame().empty() );
 }
@@ -404,7 +407,7 @@ TEST_CASE( "A secondary weapon is said when a key chooses it, and when its ammun
 	World();
 	Space space;
 	const auto Choose = [&space] {
-		space.flight.Passed();
+		space.flight.Passed(Command::SELECT);
 		space.player.SelectNextSecondary();
 		return space.Frame();
 	};
@@ -415,7 +418,7 @@ TEST_CASE( "A secondary weapon is said when a key chooses it, and when its ammun
 	space.player.Flagship()->AddOutfit(missile, -2);
 	CHECK( space.Frame() == "Launcher, 0" );
 	CHECK( space.Frame().empty() );
-	CHECK( Choose() == "No secondary weapon." );
+	CHECK( Choose() == "No secondary weapon chosen." );
 }
 // #endregion unit tests
 

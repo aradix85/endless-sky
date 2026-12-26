@@ -216,10 +216,10 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel)
 {
 	if(place == Place::FLIGHT)
 	{
-		if(Keys::IsAside(key) || Keys::IsOfGame(key, mod) || Keys::IsHeld(key))
+		if(Keys::IsAside(key) || Keys::IsOfGame(key, mod) || Keys::IsSteering(key))
 			return;
 		isAnswered = false;
-		flight.Passed();
+		flight.Passed(Command(key));
 		return;
 	}
 	const optional<Read> now = Reads(*panel) ? Now(panel) : nullopt;

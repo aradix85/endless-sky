@@ -34,6 +34,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Ship.h"
 #include "Signs.h"
 #include "../StellarObject.h"
+#include "Trigger.h"
 #include "../Weapon.h"
 
 #include <algorithm>
@@ -66,9 +67,12 @@ void Flight::Begin()
 
 
 
-void Flight::Passed()
+void Flight::Passed(const Command &command)
 {
-	outcome.Press();
+	if(Trigger::IsOne(command))
+		pressed = command;
+	else
+		outcome.Press();
 }
 
 
@@ -259,6 +263,8 @@ string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player
 {
 	if(command.Has(Command::WHERE))
 		return Here::Tell(engine, player, words);
+	if(Trigger::IsOne(command))
+		return Trigger::Refusal(command, engine, player, words);
 	const vector<Thing> things = Around::Look(engine, player, words);
 	if(!Keys::IsLook(command))
 		return Value(command, things, engine, player, words);

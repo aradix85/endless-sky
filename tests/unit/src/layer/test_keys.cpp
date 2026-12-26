@@ -47,7 +47,7 @@ std::map<std::string, std::string> Profile(const std::string &name)
 
 
 // #region unit tests
-TEST_CASE( "Our controls are those of the game with ours beside them, and fast forward moved", "[layer][keys]" ) {
+TEST_CASE( "Our controls are those of the game with ours and one to scan, and fast forward moved", "[layer][keys]" ) {
 	const std::map<std::string, std::string> game = Profile("Modern (WASD)");
 	const std::map<std::string, std::string> ours = Profile(SCREEN_READER);
 	std::set<std::string> other;
@@ -55,12 +55,18 @@ TEST_CASE( "Our controls are those of the game with ours beside them, and fast f
 		if(!game.contains(name) || game.at(name) != key)
 			other.insert(name);
 	const std::set<std::string> expected = {
-		"\"Explain what was said\"", "\"Go there\"", "\"Next kind of things\"", "\"Next thing around you\"",
-		"\"Previous kind of things\"",
+		"\"Explain what was said\"", "\"Fleet: Scan my target\"", "\"Go there\"", "\"Next kind of things\"",
+		"\"Next thing around you\"", "\"Previous kind of things\"",
 		"\"Previous thing around you\"", "\"Repeat what came after\"", "\"Repeat what was said\"", "\"Say the next value\"",
 		"\"Say the previous value\"", "\"Say where you are\"", "\"Toggle fast-forward\""};
 	CHECK( other == expected );
 	CHECK( ours.size() == game.size() + 11 );
+}
+
+TEST_CASE( "A ship is scanned with a letter that nothing else has", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( Command::SCAN_ORDER.KeyName() == "O" );
+	CHECK( !Command::SCAN_ORDER.HasConflict() );
 }
 
 TEST_CASE( "Caps Lock is left to NVDA", "[layer][keys]" ) {
@@ -142,6 +148,14 @@ TEST_CASE( "A key for the whole game is told from one for the screen", "[layer][
 	CHECK_FALSE( Keys::IsOfGame(SDLK_RETURN, KMOD_NONE) );
 	// The full screen.
 	CHECK( Keys::IsOfGame(SDLK_RETURN, KMOD_LALT) );
+}
+
+TEST_CASE( "A key that steers is told from one that fires or scans", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	const auto steering = {SDLK_w, SDLK_a, SDLK_s, SDLK_d};
+	CHECK( std::ranges::all_of(steering, &Keys::IsSteering) );
+	for(const Command &command : {Command::PRIMARY, Command::SECONDARY, Command::SCAN})
+		CHECK_FALSE( Keys::IsSteering(SDL_GetKeyFromName(command.KeyName().c_str())) );
 }
 
 TEST_CASE( "With Control or Alt an arrow or Enter is another key", "[layer][keys]" ) {

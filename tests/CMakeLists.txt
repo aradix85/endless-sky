@@ -49,6 +49,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_read.cpp
 	unit/src/layer/test_reader.cpp
 	unit/src/layer/test_signs.cpp
+	unit/src/layer/test_trigger.cpp
 	unit/src/layer/test_voice.cpp
 	unit/src/layer/universe.h
 	unit/src/test_account.cpp

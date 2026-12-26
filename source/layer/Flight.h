@@ -43,8 +43,8 @@ public:
 	void Press(const Command &command);
 	// Any other key was pressed: the values begin with the first again, so that the same keys always say the same ones.
 	void Begin();
-	// The game got a key that is not held.
-	void Passed();
+	// The game got a key, for this command if it has one. Not one that steers.
+	void Passed(const Command &command);
 	// Another screen has the keys now, or space has them again.
 	void Open(bool isInSpace);
 	// Nobody is there to go on after a pause: in the tests of the game.

@@ -273,6 +273,31 @@ TEST_CASE( "The values in flight begin anew after a key that steers or fires, bu
 	}
 }
 
+TEST_CASE( "Nothing is said of a key that steers, but of one that fires or scans in vain", "[layer]" ) {
+	World();
+	Layer layer;
+	Listen(layer);
+	Pilot pilot;
+	Engine engine(pilot.player);
+	const Kept space("MainPanel");
+	const auto Passed = [&layer, &pilot, &engine, &space](SDL_Keycode key) {
+		Command show;
+		layer.Passed(key, KMOD_NONE, Layer::Place::FLIGHT, &space);
+		for(int i = 0; i < 2; ++i)
+		{
+			engine.Step(true);
+			layer.Fly(space, engine, pilot.player, show, true);
+			layer.voice.Step();
+		}
+		return Taken();
+	};
+	CHECK( Passed('w').empty() );
+	CHECK( Passed(SDLK_SPACE) == L"Your ship has no weapon for that.. " );
+	CHECK( Passed('e') == L"No secondary weapon chosen.. " );
+	CHECK( Passed('v') == L"No target.. " );
+	CHECK( Passed('f') == L"Nothing changes here.. " );
+}
+
 TEST_CASE( "Who comes back from another program hears in flight where the ship is", "[layer]" ) {
 	World();
 	Layer layer;

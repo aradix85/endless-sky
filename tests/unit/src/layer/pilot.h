@@ -49,10 +49,25 @@ outfit "Launcher"
 	weapon
 		icon "icon/missile"
 		ammo "Missile"
+		homing 4
+		velocity 10
+		lifetime 50
+		reload 100
 outfit "Cannon"
 	category "Guns"
+	"gun ports" -1
 	weapon
 		"hull damage" 600
+		"firing energy" 60
+		velocity 10
+		lifetime 30
+outfit "Rifle"
+	category "Guns"
+	"gun ports" -1
+	weapon
+		"firing energy" 1000
+		velocity 10
+		lifetime 90
 outfit "Turret"
 	category "Turrets"
 	"turret mounts" -1
@@ -111,6 +126,27 @@ ship "Twin"
 	gun 0 10 "Old Launcher"
 	turret 0 0 "Turret"
 		blindspot -90 90
+ship "Gunner"
+	attributes
+		category "Interceptor"
+		mass 100
+		drag 2
+		hull 1000
+		bunks 1
+		"required crew" 1
+		"gun ports" 3
+		"energy capacity" 100
+		"cargo scan power" 9
+		"outfit scan power" 25
+		"silent scans" 1
+	outfits
+		"Cannon"
+		"Launcher"
+		"Missile" 3
+		"Rifle"
+	gun 0 -10 "Cannon"
+	gun 0 0 "Rifle"
+	gun 0 10 "Launcher"
 ship "Raider"
 	attributes
 		category "Interceptor"

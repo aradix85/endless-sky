@@ -90,11 +90,10 @@ bool Keys::IsOfGame(SDL_Keycode key, Uint16 mod)
 
 
 
-bool Keys::IsHeld(SDL_Keycode key)
+bool Keys::IsSteering(SDL_Keycode key)
 {
 	return Command(key).Has(Command::FORWARD | Command::BACK | Command::LEFT | Command::RIGHT | Command::AFTERBURNER
-		| Command::AUTOSTEER | Command::PRIMARY | Command::SECONDARY | Command::SCAN | Command::MOUSE_TURNING_HOLD
-		| Command::AIM_TURRET_HOLD);
+		| Command::AUTOSTEER | Command::MOUSE_TURNING_HOLD | Command::AIM_TURRET_HOLD);
 }
 
 

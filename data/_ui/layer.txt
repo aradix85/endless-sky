@@ -356,8 +356,23 @@ message "layer: no jump"
 message "layer: no weapon"
 	text "Your ship has no weapon for that."
 
+message "layer: no ammunition"
+	text "Your ship has no ammunition for that."
+
+message "layer: no energy"
+	text "Your ship has too little energy for that."
+
+message "layer: loading"
+	text "Your weapon is still loading."
+
 message "layer: no scanner"
 	text "You have no working asteroid scanner."
+
+message "layer: no ship scanner"
+	text "Your ship has no scanner for ships."
+
+message "layer: too far"
+	text "Your target is out of range."
 
 message "layer: no room"
 	text "There is no room for it in the hold."
@@ -557,7 +572,7 @@ message "layer: blind turrets"
 	text "turrets that cannot fire that way: <value> of <most>"
 
 message "layer: no weapon chosen"
-	text "No secondary weapon."
+	text "No secondary weapon chosen."
 
 # Under which name the game explains each of these values; not to be translated.
 message "tip: display: target shields"

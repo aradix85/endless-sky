@@ -69,7 +69,7 @@ public:
 	// Whether it was for the layer: then the game does not get it.
 	bool Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui);
 	// The game got this key on this screen: say what comes of it, or that nothing does. But one that only moves is silent
-	// where it can go no further, and one that is held in flight.
+	// where it can go no further, and one that steers.
 	void Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel);
 	// To be called every frame, once the panels have been stepped. The screen is the one that gets the keys, and it may be
 	// waiting for a key that it takes over.

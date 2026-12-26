@@ -31,7 +31,7 @@ Pause 19
 "Fleet: Gather around me" 10
 "Fleet: Hold position" 11
 "Fleet: Harvest flotsam" 29
-"Fleet: Scan my target" 0
+"Fleet: Scan my target" 18
 "Fleet: Toggle ammo usage" 24
 "Auto steer" 0
 "Say where you are" 51
