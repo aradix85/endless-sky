@@ -1082,11 +1082,9 @@ void MapPanel::Find(const string &name)
 				selectedSystem = &system;
 				UpdateCache();
 				CenterOnSystem(selectedSystem);
+				selectedPlanet = nullptr;
 				if(!index)
-				{
-					selectedPlanet = nullptr;
 					return;
-				}
 			}
 		}
 	}
@@ -1101,11 +1099,9 @@ void MapPanel::Find(const string &name)
 				selectedSystem = planet.GetSystem();
 				UpdateCache();
 				CenterOnSystem(selectedSystem);
+				selectedPlanet = &planet;
 				if(!index)
-				{
-					selectedPlanet = &planet;
 					return;
-				}
 			}
 		}
 	}

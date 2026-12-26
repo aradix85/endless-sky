@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: Find on the map shows the planet that it finds also if its name does not begin with what was typed, and no longer the one that was chosen before.
 - **mod**: The tones are gone, those of the beacon, of aiming, of weapon range and of the end of a list, and with them the spoken heading and speed while you steer by hand: your ship flies, aims and fires on orders, and the arrows and the period say in text where everything is. Control+F10, Control+B, Control+Shift+B and Control+Shift+O are free,
   so in the shops Control+B buys twenty at a time again. That "Reverse" does not brake is said by the explanation of that key, no longer at its first use.
 - **mod**: A key that fires or scans says why nothing comes of it: no weapon or scanner for it, no ammunition or energy, a launcher that still loads, no target, or one that is out of range or out of sight. In place of "Target in weapons range." and "Target out of range.", which came by themselves again and again in a fight.
