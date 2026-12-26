@@ -167,10 +167,9 @@ double MapShipyardPanel::SystemValue(const System *system) const
 		for(const StellarObject &object : system->Objects())
 			if(object.HasSprite() && object.HasValidPlanet())
 			{
-				const auto &shipyard = object.GetPlanet()->ShipyardStock();
-				if(shipyard.Has(selected))
+				if(object.GetPlanet()->Sells(selected))
 					return 1.;
-				if(!shipyard.empty())
+				if(object.GetPlanet()->HasShipyard())
 					value = 0.;
 			}
 		return value;
@@ -244,7 +243,7 @@ void MapShipyardPanel::DrawItems()
 				isForSale = false;
 				for(const StellarObject &object : selectedSystem->Objects())
 					if(object.HasSprite() && object.HasValidPlanet()
-							&& object.GetPlanet()->ShipyardStock().Has(ship))
+							&& object.GetPlanet()->Sells(ship))
 					{
 						isForSale = true;
 						break;

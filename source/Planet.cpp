@@ -583,6 +583,13 @@ const Sale<Ship> &Planet::ShipyardStock() const
 
 
 
+bool Planet::Sells(const Ship *ship) const
+{
+	return ranges::any_of(shipSales, [ship](const Shop<Ship> *sale) { return sale->Stock().Has(ship); });
+}
+
+
+
 // Get the list of shipyards currently available on this planet.
 // This will include conditionally available shops.
 set<const Shop<Ship> *> Planet::Shipyards() const
@@ -612,6 +619,13 @@ const Sale<Outfit> &Planet::OutfitterStock() const
 		outfitter.Add(sale->Stock());
 
 	return outfitter;
+}
+
+
+
+bool Planet::Sells(const Outfit *outfit) const
+{
+	return ranges::any_of(outfitSales, [outfit](const Shop<Outfit> *sale) { return sale->Stock().Has(outfit); });
 }
 
 

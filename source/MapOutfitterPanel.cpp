@@ -155,10 +155,9 @@ double MapOutfitterPanel::SystemValue(const System *system) const
 			const auto storage = planetStorage.find(object.GetPlanet());
 			if(storage != planetStorage.end() && storage->second.Get(selected))
 				return .5;
-			const auto &outfitter = object.GetPlanet()->OutfitterStock();
-			if(outfitter.Has(selected))
+			if(object.GetPlanet()->Sells(selected))
 				return 1.;
-			if(!outfitter.empty())
+			if(object.GetPlanet()->HasOutfitter())
 				value = 0.;
 		}
 	return value;
@@ -259,7 +258,7 @@ void MapOutfitterPanel::DrawItems()
 						if(pit != storage.end())
 							storedInSystem += pit->second.Get(outfit);
 					}
-					isForSale |= planet.OutfitterStock().Has(outfit);
+					isForSale |= planet.Sells(outfit);
 				}
 			}
 			if(!isForSale && onlyShowSoldHere)

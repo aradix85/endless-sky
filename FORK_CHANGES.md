@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: With many plugins the maps of shipyards and outfitters answer quickly: for every article and every system the stock of each shop was put together anew, each frame, and with 349 plugins a click on a system with outfitters took seconds.
 - **game**: The maps of shipyards and outfitters explain the attributes of the selected article under the mouse, as the shops do.
 - **game**: On the maps of shipyards and outfitters the arrows go on from the selected article after a click in the legend or on a category made the list longer or shorter; they went on from another one. If it is gone from the list, the nearest one is selected.
 - **game**: The map of outfitters counts all units that you have in storage in a system; it left out those on a planet that comes after one where the outfit is for sale.
