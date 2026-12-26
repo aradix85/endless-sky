@@ -1108,7 +1108,7 @@ bool Mission::CanComplete(const PlayerInfo &player) const
 
 // This function dictates whether missions on the player's map are shown in
 // bright or dim text colors, and may be called while in-flight or landed.
-bool Mission::IsSatisfied(const PlayerInfo &player) const
+bool Mission::IsSatisfied(const PlayerInfo &player, bool canBeLate) const
 {
 	if(!waypoints.empty() || !stopovers.empty())
 		return false;
@@ -1125,7 +1125,7 @@ bool Mission::IsSatisfied(const PlayerInfo &player) const
 	// NPCs which must be accompanied or evaded must be present (or not),
 	// and any needed scans, boarding, or assisting must also be completed.
 	for(const NPC &npc : npcs)
-		if(!npc.HasSucceeded(player.GetSystem()))
+		if(!npc.HasSucceeded(player.GetSystem()) && !(canBeLate && npc.IsLeftBehind(player.GetSystem())))
 			return false;
 	// All non-optional timers must be complete.
 	for(const MissionTimer &timer : timers)
@@ -1137,7 +1137,7 @@ bool Mission::IsSatisfied(const PlayerInfo &player) const
 	for(const auto &ship : player.Ships())
 	{
 		// Skip in-system ships, and carried ships whose parent is in-system.
-		if(ship->GetSystem() == player.GetSystem() || (!ship->GetSystem() && ship->CanBeCarried()
+		if(canBeLate || ship->GetSystem() == player.GetSystem() || (!ship->GetSystem() && ship->CanBeCarried()
 				&& ship->GetParent() && ship->GetParent()->GetSystem() == player.GetSystem()))
 			continue;
 

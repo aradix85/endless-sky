@@ -89,6 +89,7 @@ public:
 	void Go();
 	// Whether the player has the game paused.
 	bool IsPaused() const;
+	void TogglePause();
 
 	// Give a command on behalf of the player, used for integration tests.
 	void GiveCommand(const Command &command);
@@ -330,8 +331,6 @@ private:
 	bool doFlash = false;
 	bool doEnterLabels = false;
 	bool doEnter = false;
-
-	friend class AccessInspector;
 	bool hadHostiles = false;
 	int protectionTime = 0;
 	const Government *protectionGov = nullptr;

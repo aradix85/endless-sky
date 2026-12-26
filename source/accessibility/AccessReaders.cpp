@@ -16,18 +16,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessReaders.h"
 
 #include "AccessContext.h"
-#include "AccessFlight.h"
-#include "AccessFormat.h"
-#include "AccessKeys.h"
 
-#include "../Command.h"
 #include "../layer/Layer.h"
 #include "../layer/Picture.h"
 #include "../Panel.h"
-#include "../PlayerInfo.h"
-#include "../Ship.h"
-#include "../SDL.h"
-#include "../System.h"
 
 #include <algorithm>
 
@@ -90,67 +82,6 @@ namespace {
 	};
 
 
-	// Flight (the main panel).
-	class FlightReader : public AccessReader {
-	public:
-		using AccessReader::AccessReader;
-
-		string Title() override
-		{
-			const System *system = Player().GetSystem();
-			return system ? "Flying in " + system->DisplayName() : "Flight";
-		}
-
-		void OnOpen() override
-		{
-			Say(Title());
-		}
-
-		void OnReturn() override
-		{
-			Say(Title());
-		}
-
-		// All that stands there the new layer says.
-		void BuildReview(vector<ReviewGroup> &) override
-		{
-		}
-
-		vector<string> Keys() override
-		{
-			auto key = [](const Command &command)
-			{
-				return command.HasBinding() ? AccessFormat::FriendlyKey(command.KeyName()) : string("unassigned");
-			};
-			return {
-				key(Command::FORWARD) + " thrust, " + key(Command::LEFT) + " and " + key(Command::RIGHT) + " turn, "
-					+ key(Command::BACK) + " reverse or turn around",
-				key(Command::AUTOSTEER) + " hold to steer toward your target",
-				key(Command::LAND) + " land, repeat to choose another planet",
-				key(Command::JUMP) + " hyperspace jump",
-				key(Command::TARGET) + " next ship, " + key(Command::NEAREST) + " nearest hostile, "
-					+ key(Command::NEAREST_ASTEROID) + " nearest asteroid",
-				key(Command::PRIMARY) + " fire primary, " + key(Command::SECONDARY) + " fire secondary, "
-					+ key(Command::SELECT) + " choose secondary weapon",
-				key(Command::BOARD) + " board, " + key(Command::HAIL) + " hail, " + key(Command::SCAN) + " scan",
-				key(Command::MAP) + " map, " + key(Command::INFO) + " player info, " + key(Command::MESSAGE_LOG)
-					+ " message log",
-				"Control plus L location, D destination, F fleet, M missions, B beacon",
-				key(Command::NEXT_VALUE) + " and " + key(Command::PREVIOUS_VALUE) + " go through the state of your target, "
-					"of your ship and of where you are, " + key(Command::EXPLAIN) + " explains it",
-				key(Command::NEXT_THING) + " and " + key(Command::PREVIOUS_THING) + " go through what is around you, "
-					+ key(Command::NEXT_KIND) + " and " + key(Command::PREVIOUS_KIND) + " to another kind, "
-					+ key(Command::GO_THERE) + " sends your ship there"
-			};
-		}
-
-		void PostKey(int32_t key, uint16_t mod) override
-		{
-			// The selection changes in the next engine step.
-			if(key >= '0' && key <= '9' && !(mod & KMOD_ALT))
-				Later(3, &AccessFlight::FollowGroup);
-		}
-	};
 }
 
 
@@ -158,8 +89,6 @@ namespace {
 unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 {
 	string id = panel.AccessibilityId();
-	if(id == "MainPanel")
-		return make_unique<FlightReader>(panel);
 	if(unique_ptr<AccessReader> reader = CreateMapReader(panel, id))
 		return reader;
 	return make_unique<GenericReader>(panel);

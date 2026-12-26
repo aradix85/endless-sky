@@ -233,13 +233,14 @@ TEST_CASE( "Any other key goes to the game, stops what is being said and ends re
 	CHECK( Pressed(layer, '[') == L"ours: stop. three. " );
 }
 
-TEST_CASE( "In flight the values are ours, and what explains them works once, however long it is held", "[layer]" ) {
+TEST_CASE( "In flight the values are ours, and what tells of a place or a value works once", "[layer]" ) {
 	using enum Layer::Place;
 	Layer layer;
 	Begin(layer);
-	for(const SDL_Keycode key : {SDLK_COMMA, SDLK_PERIOD, SDLK_QUOTE})
+	for(const SDL_Keycode key : {SDLK_SEMICOLON, SDLK_COMMA, SDLK_PERIOD, SDLK_QUOTE})
 		CHECK( Pressed(layer, key, FLIGHT) == L"ours: stop. " );
-	CHECK( Held(layer, '\'', FLIGHT) == L"ours: " );
+	for(const SDL_Keycode key : {SDLK_SEMICOLON, SDLK_QUOTE})
+		CHECK( Held(layer, key, FLIGHT) == L"ours: " );
 	CHECK( Held(layer, '.', FLIGHT) == L"ours: stop. " );
 }
 
@@ -270,6 +271,25 @@ TEST_CASE( "The values in flight begin anew after a key that steers or fires, bu
 		Fly(key);
 		CHECK( Fly('.') == L"stop. shields 100%. " );
 	}
+}
+
+TEST_CASE( "Who comes back from another program hears in flight where the ship is", "[layer]" ) {
+	World();
+	Layer layer;
+	Listen(layer);
+	Pilot pilot;
+	Engine engine(pilot.player);
+	const auto space = std::make_shared<Kept>("MainPanel");
+	const auto Fly = [&layer, &pilot, &engine, &space] {
+		Command show;
+		engine.Step(true);
+		layer.Fly(*space, engine, pilot.player, show, true);
+		return Frames(layer, space);
+	};
+	Fly();
+	CHECK( Fly().empty() );
+	layer.Return();
+	CHECK( Fly() == L"Here, Republic. " );
 }
 
 TEST_CASE( "On a planet what the display tells comes last, in place of what is drawn there", "[layer]" ) {
@@ -633,18 +653,22 @@ TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drag
 	GameData::SetUniverse(universe);
 	Load(universe);
 	const Kept ours("PreferencesPanel");
-	const Kept other("MainPanel");
+	const Kept other("MapDetailPanel");
+	const Kept space("MainPanel");
+	Layer layer;
+	layer.space = &space;
 	SDL_Event event{};
 	event.type = SDL_MOUSEMOTION;
-	CHECK( Layer::IsMouse(event, &ours) );
-	CHECK_FALSE( Layer::IsMouse(event, &other) );
-	CHECK_FALSE( Layer::IsMouse(event, nullptr) );
+	CHECK( layer.IsMouse(event, &ours) );
+	CHECK_FALSE( layer.IsMouse(event, &other) );
+	CHECK_FALSE( layer.IsMouse(event, &space) );
+	CHECK_FALSE( layer.IsMouse(event, nullptr) );
 	event.motion.state = SDL_BUTTON(3);
-	CHECK( Layer::IsMouse(event, &ours) );
+	CHECK( layer.IsMouse(event, &ours) );
 	event.motion.state = SDL_BUTTON(1);
-	CHECK_FALSE( Layer::IsMouse(event, &ours) );
+	CHECK_FALSE( layer.IsMouse(event, &ours) );
 	event.type = SDL_MOUSEBUTTONDOWN;
-	CHECK_FALSE( Layer::IsMouse(event, &ours) );
+	CHECK_FALSE( layer.IsMouse(event, &ours) );
 }
 
 TEST_CASE( "A key that only scrolls says nothing of the row that moves with it", "[layer]" ) {
@@ -710,7 +734,7 @@ TEST_CASE( "What the layer does not read keeps its keys", "[layer]" ) {
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("MainPanel");
+	const auto screen = std::make_shared<Kept>("MapDetailPanel");
 	layer.capture.On(screen.get());
 	layer.capture.Button("_Next", 'n', true, Rectangle());
 	CHECK( Frames(layer, screen).empty() );

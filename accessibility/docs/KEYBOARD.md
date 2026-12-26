@@ -23,6 +23,8 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 - Shift+F2: go back to the previous key.
 - ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the logbook, the message log, at boarding, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
+  In flight: the system and whose it is, a mission or an enemy there, your route with the jumps that your fuel
+  is enough for, where there is fuel if you have too little, and the keys that are of use now.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
   value of that is said.
@@ -32,13 +34,6 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
 - Control+F10: audio cues on or off (beacon, aiming, target in range).
-- Control+P: pause on arrival on or off. When on (the default), the game pauses each time
-  you arrive in a new system; P continues.
-- Control+Shift+P: stop at mission systems on or off (on by default). On a route, when
-  you arrive in a system with one of your mission planets, a three-note chime plays at
-  once and the jump autopilot stops, so the ship does not jump past it. The arrival
-  hint then says "Mission stop" and what to do: L to land, or J to go on with the route.
-  Off: the chime still plays but the autopilot goes on.
 - Control+Shift+O: motion announcements on or off. When on (the default), the compass
   direction is spoken while you turn with Left, Right or Down, the exact heading when you
   let go, and "Full speed" when the ship reaches its top speed.
@@ -49,8 +44,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
 
 ### Information
 
-- Control+L: location: system, government, date, planet you are landed on, or the
-  nearest object with its bearing and distance.
 - Control+Shift+S: storage. Says how many outfits you have stored and on how many
   planets (nearest first), and how many ships are parked or waiting in other systems.
   Control+Down then reads the parked and waiting ships (name, model, where, how many
@@ -62,12 +55,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   government with its reputation number, hostile ones first (lowest first), then
   friendly (highest first), then neutral. It lists the governments of every system you
   have seen on the map and of the planets in them. Works landed and in space.
-- Control+D: destination: landing target, planned route with your progress ("Route to
-  Sol: 2 of 5 jumps done, 3 left") and the next mission stop on it ("next mission stop:
-  Relic in Sirius, in 4 jumps"), next jump and its direction, fuel needed for the
-  rest of the route. Works for any route planned on the map, with or without missions.
-  On arrival in each system the progress is spoken too, and "End of your route" when
-  you reach the last system.
 - Control+F: your fleet (condition, position and formation of each ship), and other
   friendly ships in sight.
 - Control+M: your active missions. Press again for the next mission.
@@ -100,8 +87,8 @@ Every review key has two bindings. Use whichever set you prefer.
   item you have just read: after any other key, or once it has been activated, read
   the item again first (Control+Space).
 
-In flight, while Control is held, the keys used by these chords (for example Up or L)
-do not act as flight controls, so Control+L never makes you land.
+In flight, while Control is held, the keys used by these chords (for example Up or F)
+do not act as flight controls, so Control+F never makes your fleet fight.
 
 ### Where the game itself uses Control
 

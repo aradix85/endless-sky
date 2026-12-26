@@ -18,11 +18,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessAudio.h"
 #include "AccessContext.h"
 #include "AccessFormat.h"
-#include "AccessInspector.h"
 
 #include "../DistanceMap.h"
 #include "../FormationPattern.h"
-#include "../audio/Audio.h"
 #include "../Command.h"
 #include "../Date.h"
 #include "../Engine.h"
@@ -36,10 +34,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../Point.h"
-#include "../Port.h"
 #include "../Preferences.h"
 #include "../Ship.h"
-#include "../ShipJumpNavigation.h"
 #include "../StellarObject.h"
 #include "../System.h"
 #include "../Weapon.h"
@@ -56,118 +52,7 @@ using namespace std;
 namespace {
 	// Monitor state.
 	const System *lastSystem = nullptr;
-	// "What to do next" hint after arriving in a system or taking off:
-	// frames left before it is spoken (0 = none pending).
-	int hintFrames = 0;
-	bool wasOnPlanet = false;
-	// Pause the game on arrival in a system (setting), and whether the
-	// current pause was made by that.
-	bool arrivalPause = true;
-	bool pausedOnArrival = false;
-	// The route planned on the map: its final system and how many jumps it
-	// had, to say how far along it the player is.
-	const System *routeFinal = nullptr;
-	int routeTotal = 0;
-	const System *routeEnded = nullptr;
-
-	void TrackRoute(PlayerInfo &player)
-	{
-		const vector<const System *> &plan = player.TravelPlan();
-		if(plan.empty())
-		{
-			// Arrived at the end of the route.
-			if(routeFinal && player.GetSystem() == routeFinal)
-				routeEnded = routeFinal;
-			routeFinal = nullptr;
-			routeTotal = 0;
-			return;
-		}
-		int left = static_cast<int>(plan.size());
-		if(plan.front() != routeFinal || left > routeTotal)
-		{
-			routeFinal = plan.front();
-			routeTotal = left;
-		}
-	}
-
-	// The mission planets (destinations and stopovers still to visit) in a system.
-	vector<const Planet *> MissionPlanetsIn(PlayerInfo &player, const System *system)
-	{
-		vector<const Planet *> result;
-		for(const Mission &mission : player.Missions())
-		{
-			if(!AccessFlight::IsOpen(mission))
-				continue;
-			if(mission.Destination() && mission.Destination()->IsInSystem(system)
-					&& find(result.begin(), result.end(), mission.Destination()) == result.end())
-				result.push_back(mission.Destination());
-			for(const Planet *planet : mission.Stopovers())
-				if(!mission.VisitedStopovers().contains(planet) && planet->IsInSystem(system)
-						&& find(result.begin(), result.end(), planet) == result.end())
-					result.push_back(planet);
-		}
-		return result;
-	}
-
-	string PlanetNames(const vector<const Planet *> &planets)
-	{
-		vector<string> names;
-		for(const Planet *planet : planets)
-			names.push_back(planet->DisplayName());
-		return AccessFormat::List(names);
-	}
-
-	// The first system along the route with a mission planet or waypoint:
-	// "next mission stop: Relic in Sirius, in 18 jumps".
-	string NextMissionStop(PlayerInfo &player)
-	{
-		const vector<const System *> &plan = player.TravelPlan();
-		int jumps = 0;
-		for(auto it = plan.rbegin(); it != plan.rend(); ++it)
-		{
-			++jumps;
-			const System *system = *it;
-			string where = player.KnowsName(*system) ? system->DisplayName() : string("an unexplored system");
-			vector<const Planet *> planets = MissionPlanetsIn(player, system);
-			bool waypoint = false;
-			for(const Mission &mission : player.Missions())
-				if(AccessFlight::IsOpen(mission) && mission.Waypoints().contains(system)
-						&& !mission.VisitedWaypoints().contains(system))
-					waypoint = true;
-			if(planets.empty() && !waypoint)
-				continue;
-			string text = "next mission stop: " + (planets.empty() ? "waypoint " + where
-				: PlanetNames(planets) + " in " + where);
-			return text + (jumps == 1 ? ", the next jump" : ", in " + to_string(jumps) + " jumps");
-		}
-		return string();
-	}
-
-	// "Route to Sol: 2 of 5 jumps done, 3 left".
-	string RouteProgress(PlayerInfo &player)
-	{
-		const vector<const System *> &plan = player.TravelPlan();
-		if(plan.empty())
-			return string();
-		const System *final = plan.front();
-		string text = "Route to " + (player.KnowsName(*final) ? final->DisplayName() : string("an unexplored system"));
-		int left = static_cast<int>(plan.size());
-		int total = final == routeFinal ? max(routeTotal, left) : left;
-		if(total > left)
-			text += ": " + to_string(total - left) + " of " + to_string(total) + " jumps done, "
-				+ to_string(left) + " left";
-		else
-			text += ", " + AccessFormat::Plural(left, "jump");
-		string stop = NextMissionStop(player);
-		if(!stop.empty())
-			text += ", " + stop;
-		return text;
-	}
 	bool motionAnnouncements = true;
-	bool stopAtMissions = true;
-	// Set on arriving at a mission stop where the autopilot was stopped; read
-	// by the arrival hint.
-	bool missionStopHere = false;
 	// Motion monitor state.
 	string lastCompass;
 	bool wasTurning = false;
@@ -175,6 +60,8 @@ namespace {
 	// Escorts chosen with Control+Shift+N; the game's Shift+N replaces the
 	// selection with one ship, so the mod keeps the list it is building.
 	vector<weak_ptr<Ship>> markedEscorts;
+	// After a digit, frames until the engine has chosen the group.
+	int groupFrames = 0;
 
 	const Ship *lastFlagship = nullptr;
 	weak_ptr<Ship> lastTargetShip;
@@ -206,40 +93,6 @@ namespace {
 		Point delta = position - flagship.Position();
 		double degrees = AccessFormat::RelativeDegrees(flagship.Facing(), delta);
 		return AccessFormat::Bearing(degrees) + ", " + AccessFormat::Distance(delta.Length());
-	}
-
-	string StellarName(const StellarObject &object)
-	{
-		if(!object.DisplayName().empty() && object.GetPlanet())
-			return object.DisplayName();
-		if(object.IsStar())
-			return "star";
-		if(object.IsStation())
-			return "station";
-		if(object.IsMoon())
-			return "moon";
-		return "planet";
-	}
-
-	// Landing status as the HUD would describe it.
-	string LandingStatus(const StellarObject &object, const Ship &flagship)
-	{
-		const Planet *planet = object.GetPlanet();
-		if(!planet || !object.HasValidPlanet())
-		{
-			const string &message = object.LandingMessage();
-			return message.empty() ? "cannot land" : AccessFormat::TrimPeriod(message);
-		}
-		if(!planet->IsAccessible(&flagship))
-			return "cannot land";
-		if(planet->IsWormhole())
-			return "wormhole";
-		if(!planet->CanLand(flagship))
-			return "landing refused";
-		string status = "can land";
-		if(planet->HasServices() && planet->GetPort().CanRecharge(Port::RechargeType::Fuel, true))
-			status += ", fuel available";
-		return status;
 	}
 
 	bool IsFriendly(const Ship &ship)
@@ -540,44 +393,6 @@ void AccessFlight::Step(Engine &engine, bool isActive)
 		lastFlagship = nullptr;
 		return;
 	}
-	TrackRoute(player);
-	if(player.GetSystem() != lastSystem && routeEnded && routeEnded != player.GetSystem())
-		routeEnded = nullptr;
-	bool arrived = lastSystem && lastFlagship == flagship && player.GetSystem() != lastSystem;
-	bool tookOff = wasOnPlanet && !player.GetPlanet() && lastFlagship == flagship;
-	wasOnPlanet = player.GetPlanet();
-	// Wait a moment so the hint comes after the game's own arrival messages.
-	if(arrived)
-	{
-		hintFrames = 150;
-		missionStopHere = false;
-		// A mission planet here: a chime at once, like a GPS, and with a route
-		// that goes on, stop the autopilot so the ship does not jump past it.
-		// The arrival hint, a moment later, says what to do.
-		if(!MissionPlanetsIn(player, player.GetSystem()).empty())
-		{
-			AccessAudio::Play(AccessAudio::Cue::MISSION_STOP, 0., 1.);
-			if(!player.TravelPlan().empty() && stopAtMissions)
-			{
-				engine.DisengageAutopilot();
-				missionStopHere = true;
-			}
-			hintFrames = 60;
-		}
-		// Give the player time to listen and decide what to do here.
-		bool &paused = AccessInspector::TimePaused(engine);
-		if(arrivalPause && !paused)
-		{
-			paused = true;
-			Audio::Pause();
-			pausedOnArrival = true;
-		}
-	}
-	else if(tookOff)
-	{
-		hintFrames = 90;
-		missionStopHere = false;
-	}
 	if(flagship != lastFlagship || player.GetSystem() != lastSystem)
 	{
 		Reset();
@@ -587,101 +402,18 @@ void AccessFlight::Step(Engine &engine, bool isActive)
 		lastFlagship = flagship;
 	}
 	// Only monitor while the player is actually flying.
-	if(player.GetPlanet())
-		hintFrames = 0;
 	if(player.GetPlanet() || !isActive)
 		return;
-	if(hintFrames > 0 && --hintFrames == 0 && !flagship->IsEnteringHyperspace())
+	if(groupFrames && !--groupFrames)
 	{
-		string hint = NextStepHint();
-		if(pausedOnArrival && AccessInspector::TimePaused(engine))
-			hint += (hint.empty() ? "" : " ") + string("Game paused. Press ")
-				+ (Command::PAUSE.HasBinding() ? AccessFormat::FriendlyKey(Command::PAUSE.KeyName()) : string("the pause key"))
-				+ " to continue.";
-		pausedOnArrival = false;
-		if(!hint.empty())
-			AccessContext::Say(hint);
+		vector<shared_ptr<Ship>> selected = Selected();
+		markedEscorts.assign(selected.begin(), selected.end());
 	}
 
 	MonitorRange(*flagship);
 	UpdateAim(*flagship);
 	UpdateBeacon(*flagship);
 	MonitorMotion(*flagship);
-}
-
-
-
-string AccessFlight::Location()
-{
-	PlayerInfo &player = Player();
-	if(!player.IsLoaded() || !player.GetSystem())
-		return "No pilot is loaded.";
-	const System &system = *player.GetSystem();
-	string text = "In the " + system.DisplayName() + " system";
-	if(system.GetGovernment())
-		text += ", " + system.GetGovernment()->DisplayName() + " territory";
-	text += ". Date " + player.GetDate().ToString() + ".";
-	if(player.GetPlanet())
-	{
-		text += " Landed on " + player.GetPlanet()->DisplayName() + ".";
-		return text;
-	}
-	const Ship *flagship = player.Flagship();
-	if(!flagship)
-		return text;
-	// Nearest stellar object as a reference point.
-	const StellarObject *nearest = nullptr;
-	double best = 1e18;
-	for(const StellarObject &object : system.Objects())
-		if(object.HasSprite())
-		{
-			double distance = object.Position().Distance(flagship->Position()) - object.Radius();
-			if(distance < best)
-			{
-				best = distance;
-				nearest = &object;
-			}
-		}
-	if(nearest)
-	{
-		double distance = nearest->Position().Distance(flagship->Position());
-		if(distance < nearest->Radius())
-			text += " Over " + StellarName(*nearest) + ".";
-		else
-			text += " Nearest object: " + StellarName(*nearest) + ", " + Where(*flagship, nearest->Position()) + ".";
-	}
-	// Distance from the system centre helps when leaving to jump.
-	text += " " + AccessFormat::Distance(flagship->Position().Length()) + " from the system centre, "
-		+ AccessFormat::CompassDirection(flagship->Position()) + " of it.";
-	return text;
-}
-
-
-
-void AccessFlight::SetArrivalPause(bool on)
-{
-	arrivalPause = on;
-}
-
-
-
-bool AccessFlight::ArrivalPause()
-{
-	return arrivalPause;
-}
-
-
-
-void AccessFlight::SetStopAtMissions(bool on)
-{
-	stopAtMissions = on;
-}
-
-
-
-bool AccessFlight::StopAtMissions()
-{
-	return stopAtMissions;
 }
 
 
@@ -710,137 +442,6 @@ void AccessFlight::SetMotionAnnouncements(bool on)
 bool AccessFlight::MotionAnnouncements()
 {
 	return motionAnnouncements;
-}
-
-
-
-string AccessFlight::NextStepHint()
-{
-	PlayerInfo &player = Player();
-	const System *system = player.GetSystem();
-	if(!player.IsLoaded() || !system || player.GetPlanet())
-		return string();
-	auto keyName = [](const Command &command, const string &fallback)
-	{
-		return command.HasBinding() ? AccessFormat::FriendlyKey(command.KeyName()) : fallback;
-	};
-	const vector<const Planet *> here = MissionPlanetsIn(player, system);
-	const vector<const System *> &plan = player.TravelPlan();
-	const Ship *flagship = player.Flagship();
-	string fuel;
-	if(flagship)
-	{
-		int jumps = flagship->JumpsRemaining();
-		if(jumps <= 0)
-			fuel = " No fuel left for jumping: land on an inhabited planet to refuel.";
-		else if(jumps < 2)
-			fuel = " Fuel for 1 jump only: land on an inhabited planet to refuel.";
-	}
-	if(!here.empty())
-	{
-		// The land key goes to the planet that is the target already, which can be another one.
-		const StellarObject *target = flagship ? flagship->GetTargetStellar() : nullptr;
-		const bool isTarget = target && find(here.begin(), here.end(), target->GetPlanet()) != here.end();
-		return (missionStopHere ? "Mission stop: the autopilot stopped here. " : string())
-			+ (plan.empty() ? "End of your route. " : RouteProgress(player) + ". ") + "Your mission destination "
-			+ PlanetNames(here) + (here.size() == 1 ? " is" : " are") + " in this system. Press "
-			+ keyName(Command::LAND, "the land key") + (isTarget ? " once: the autopilot flies to "
-				+ target->DisplayName() + " and lands." : " until you hear that name: the autopilot flies there and lands.")
-			+ (plan.empty() ? " Do not press " + keyName(Command::JUMP, "the jump key") + " here."
-				: " After that, or to skip it, " + keyName(Command::JUMP, "the jump key") + " goes on with the route.")
-			+ fuel;
-	}
-	if(!plan.empty())
-	{
-		const System *next = plan.back();
-		string name = player.KnowsName(*next) ? next->DisplayName() : string("unexplored system");
-		string progress = RouteProgress(player) + ". ";
-		if(flagship && flagship->JumpsRemaining() <= 0)
-			return progress + "Next jump: " + name + ", but you have no fuel left. Land on an inhabited planet here to refuel"
-				" first: press " + keyName(Command::LAND, "the land key") + ".";
-		return progress + "Next jump: " + name + ". Press " + keyName(Command::JUMP, "the jump key") + " to jump."
-			+ fuel;
-	}
-	if(routeEnded == system)
-	{
-		string text = "End of your route, " + (player.KnowsName(*system) ? system->DisplayName() : string("this system"))
-			+ ".";
-		if(player.TravelDestination() && player.TravelDestination()->IsInSystem(system))
-			text += " Your destination " + player.TravelDestination()->DisplayName() + " is here: press "
-				+ keyName(Command::LAND, "the land key") + " once to fly there and land.";
-		else
-			text += " Press " + keyName(Command::LAND, "the land key") + " to choose a planet to land on.";
-		return text + fuel;
-	}
-	if(!fuel.empty())
-		return fuel.substr(1);
-	if(ranges::any_of(player.Missions(), IsOpen))
-		return "No route planned. Press " + keyName(Command::MAP, "the map key")
-			+ " for the map, then Left and Right arrows to choose your mission destination and Enter to plan the route.";
-	return string();
-}
-
-
-
-string AccessFlight::Destination()
-{
-	PlayerInfo &player = Player();
-	const Ship *flagship = player.Flagship();
-	if(!player.IsLoaded())
-		return "No pilot is loaded.";
-	vector<string> parts;
-	if(flagship && flagship->GetTargetStellar() && !player.GetPlanet())
-	{
-		const StellarObject &object = *flagship->GetTargetStellar();
-		string mode = flagship->Commands().Has(Command::LAND) ? "Landing on " : "Navigation target ";
-		parts.push_back(mode + StellarName(object) + ", " + LandingStatus(object, *flagship) + ", "
-			+ Where(*flagship, object.Position()));
-	}
-	const vector<const System *> &plan = player.TravelPlan();
-	if(!plan.empty())
-	{
-		string route = RouteProgress(player);
-		const System *next = plan.back();
-		route += ". Next: " + (player.KnowsName(*next) ? next->DisplayName() : string("unexplored system"));
-		if(flagship && player.GetSystem() && !player.GetPlanet())
-		{
-			Point direction = next->Position() - player.GetSystem()->Position();
-			route += ", " + AccessFormat::Bearing(AccessFormat::RelativeDegrees(flagship->Facing(), direction));
-		}
-		if(flagship)
-		{
-			// Fuel needed along the route, using the game's jump costs.
-			double fuel = flagship->FuelFraction() * flagship->Attributes().Get("fuel capacity");
-			double needed = 0.;
-			const System *from = player.GetSystem();
-			for(auto it = plan.rbegin(); it != plan.rend(); ++it)
-			{
-				needed += flagship->JumpNavigation().GetCheapestJump(from, *it).fuelCost;
-				from = *it;
-			}
-			route += ". Fuel needed " + AccessFormat::Integer(needed) + ", you have " + AccessFormat::Integer(fuel);
-			if(needed > fuel)
-				route += ". Not enough fuel for the whole route";
-		}
-		if(player.TravelDestination())
-			route += ". Destination planet " + player.TravelDestination()->DisplayName();
-		parts.push_back(route);
-	}
-	else if(flagship && flagship->GetTargetSystem())
-	{
-		const System *system = flagship->GetTargetSystem();
-		parts.push_back("Hyperspace target " + (player.KnowsName(*system) ? system->DisplayName() + " system"
-			: string("unexplored system")));
-	}
-	string hint = NextStepHint();
-	// The hint starts with the route progress already given above.
-	string progress = RouteProgress(player) + ". ";
-	size_t found = plan.empty() ? string::npos : hint.find(progress);
-	if(found != string::npos)
-		hint.erase(found, progress.size());
-	if(parts.empty())
-		return hint.empty() ? "No destination. Open the map to plan a route, or select a landing target." : hint;
-	return AccessFormat::List(parts) + "." + (hint.empty() ? string() : " " + hint);
 }
 
 
@@ -965,8 +566,7 @@ string AccessFlight::ClearEscorts()
 
 void AccessFlight::FollowGroup()
 {
-	vector<shared_ptr<Ship>> selected = Selected();
-	markedEscorts.assign(selected.begin(), selected.end());
+	groupFrames = 3;
 }
 
 

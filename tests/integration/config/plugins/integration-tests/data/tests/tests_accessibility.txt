@@ -42,24 +42,6 @@ test "Accessibility - Choosing in the list does not trade"
 			credits == "test: credits"
 
 
-test "Accessibility - The destination key does not take off"
-	status active
-	description "Control with D says the destination on every screen, so on a planet the ship must stay there. With D by itself it leaves."
-	sequence
-		inject "Fighters and Carriers and Escorts Save"
-		call "Load First Savegame"
-		input
-			key "d"
-				control
-		input
-		assert
-			"flagship landed" == 1
-		call "Depart"
-		input
-		assert
-			"flagship landed" == 0
-
-
 test "Accessibility - One Enter does not delete a pilot"
 	status active
 	description "No name has to be typed, so the dialog has to start on Cancel."

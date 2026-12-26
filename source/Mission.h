@@ -156,7 +156,8 @@ public:
 	bool HasSpace(const PlayerInfo &player) const;
 	bool HasSpace(const Ship &ship) const;
 	bool CanComplete(const PlayerInfo &player) const;
-	bool IsSatisfied(const PlayerInfo &player) const;
+	// Also while ships that fly along, or bring the cargo, are still on their way here, if that is asked.
+	bool IsSatisfied(const PlayerInfo &player, bool canBeLate = false) const;
 	bool IsFailed() const;
 	bool OverridesCapture() const;
 	// Mark a mission failed (e.g. due to a "fail" action in another mission).

@@ -11,9 +11,9 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 - Speaks every screen: menus, dialogs, conversations, planets, trading, job board, bank, hiring, shipyard, outfitter, map, player and ship information, logbook, message log, boarding and hailing.
 - Speech and braille through NVDA. Everything that was said can be gone through again ([ and ]).
 - Flight: targets with direction (degrees or clock position) and distance, shields, hull, fuel, attacks, incoming missiles, weapon range, hyperspace and landing, plus an optional stereo audio beacon toward the target.
-- Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. After every arrival a hint says what to do next, and the game can pause on arrival (Control+P) so you have time to listen.
+- Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. The game pauses on arrival only where something asks for you: a mission, an enemy, the end of your route or too little fuel.
 - Shops: every value of a ship or outfit one at a time with the period, and the same value of your own ship with Tab.
-- In flight the state of your target and of your ship one value at a time with the period. Information commands at any time: location (Control+L), destination (Control+D), fleet (Control+F), missions (Control+M) and more.
+- In flight the state of your target and of your ship one value at a time with the period. The semicolon says where you are, what asks for you there and which way your route goes. Information commands at any time: fleet (Control+F), missions (Control+M) and more.
 - F2 describes the current screen and then reads its keys one at a time. In the menus, the preferences, the gamerules and on a planet the semicolon does that at once.
 - The game's own keys and mechanics are unchanged. Nothing hidden is revealed: unexplored systems stay unexplored.
 

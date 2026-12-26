@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class Engine;
 class PlayerInfo;
 class Ship;
+class System;
 
 
 
@@ -37,11 +38,15 @@ public:
 	// for what is not there.
 	static std::vector<const void *> Chosen(const PlayerInfo &player);
 	static const std::string &NameOf(const Ship &ship);
+	// As far as the player knows it.
+	static std::string NameOf(const System &system, const PlayerInfo &player, const Wording::Words &words);
 	// By the colours of the radar. What flies with the player counts as its own.
 	static Thing::Kind KindOf(const Ship &ship);
 
 	// The ships that attack the fleet, nearest first.
 	static std::vector<Thing> Attackers(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
+	// The names of the ships that a mission is about; they blink on the radar.
+	static std::vector<std::string> Wanted(const Engine &engine, const PlayerInfo &player);
 	// What the sparks on a ship tell, and that it has no energy left to move with.
 	static std::vector<std::string> Effects(const Ship &ship, const Wording::Words &words);
 	// What keeps ships of the fleet from the jump that the player has begun, each with their names.

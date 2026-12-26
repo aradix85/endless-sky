@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Engine.h"
 #include "../GameData.h"
 #include "Gauges.h"
+#include "Here.h"
 #include "../Interface.h"
 #include "Keys.h"
 #include "Order.h"
@@ -50,7 +51,7 @@ using namespace std;
 void Flight::Press(const Command &command)
 {
 	pressed = command;
-	if(Keys::IsLook(command))
+	if(!command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE | Command::EXPLAIN))
 		Begin();
 	if(command.Has(Command::GO_THERE))
 		outcome.Press();
@@ -72,12 +73,21 @@ void Flight::Passed()
 
 
 
-void Flight::Open()
+void Flight::Open(bool isInSpace)
 {
 	lookout.Open();
 	Begin();
 	outcome.Open();
 	isLost = false;
+	if(!isInSpace)
+		isBack = true;
+}
+
+
+
+void Flight::NeverPause()
+{
+	canPause = false;
 }
 
 
@@ -106,16 +116,33 @@ vector<string> Flight::Step(Engine &engine, PlayerInfo &player, Command &show, b
 	if(!player.Flagship())
 		return {};
 	isDead = false;
-	if(!isOnTop)
-		return Alarms(engine, player, isOnTop, words);
+	vector<string> texts;
+	if(isOnTop)
+		texts = Answers(command, engine, player, show, isAnswered, words);
+	if(const auto reasons = Here::Arrival(engine, player, words))
+	{
+		ranges::copy(*reasons, back_inserter(texts));
+		if(canPause && !engine.IsPaused())
+			engine.TogglePause();
+	}
+	ranges::copy(Alarms(engine, player, isOnTop, words), back_inserter(texts));
+	return texts;
+}
+
+
+
+vector<string> Flight::Answers(const Command &command, Engine &engine, PlayerInfo &player, Command &show,
+	bool isAnswered, const Wording::Words &words)
+{
 	vector<string> texts = Chosen(engine, player, words);
+	if(exchange(isBack, false))
+		texts.insert(texts.begin(), Here::Name(engine, player, words));
 	texts.push_back(Armed(engine, player, words));
 	texts.push_back(Ordered(player, words));
 	if(command)
 		texts.insert(texts.begin(), Follow(command, engine, player, show, words));
 	const bool isSaid = isAnswered || ranges::any_of(texts, [](const string &text) { return !text.empty(); });
 	texts.push_back(outcome.Step(Now(engine, player, words), isSaid, words));
-	ranges::copy(Alarms(engine, player, isOnTop, words), back_inserter(texts));
 	return texts;
 }
 
@@ -196,11 +223,12 @@ vector<string> Flight::Chosen(Engine &engine, const PlayerInfo &player, const Wo
 	const shared_ptr<const Minable> ordered = orders ? orders->GetTargetAsteroid() : nullptr;
 	const weak_ptr<const Minable> mined = exchange(asteroid, ordered ? ordered : player.Flagship()->GetTargetAsteroid());
 	const bool isBroken = exchange(isMining, !asteroid.expired()) && mined.expired();
-	// What is chosen on arrival the hint tells.
+	// What is chosen on arrival is behind the key that says where the ship is, and the game has named the system.
 	if(exchange(system, player.GetSystem()) != player.GetSystem())
 	{
 		lookout.Open();
 		isLost = false;
+		isBack = false;
 		return {};
 	}
 	const bool wasLost = exchange(isLost, false);
@@ -228,6 +256,8 @@ vector<string> Flight::Chosen(Engine &engine, const PlayerInfo &player, const Wo
 string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player, Command &show,
 	const Wording::Words &words)
 {
+	if(command.Has(Command::WHERE))
+		return Here::Tell(engine, player, words);
 	const vector<Thing> things = Around::Look(engine, player, words);
 	if(!Keys::IsLook(command))
 		return Value(command, things, engine, player, words);

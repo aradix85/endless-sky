@@ -20,7 +20,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessCrash.h"
 #include "AccessFlight.h"
 #include "AccessFormat.h"
-#include "AccessInspector.h"
 #include "AccessKeys.h"
 #include "AccessReader.h"
 #include "AccessReaders.h"
@@ -127,10 +126,6 @@ namespace {
 			const string &key = node.Token(0);
 			if(key == "audio cues")
 				audioCues = node.Value(1) != 0.;
-			else if(key == "arrival pause")
-				AccessFlight::SetArrivalPause(node.Value(1) != 0.);
-			else if(key == "stop at mission systems")
-				AccessFlight::SetStopAtMissions(node.Value(1) != 0.);
 			else if(key == "aim cues")
 				AccessFlight::SetAimCues(node.Value(1) != 0.);
 			else if(key == "motion announcements")
@@ -220,7 +215,7 @@ namespace {
 	{
 		MainPanel *main = FindMain();
 		if(main)
-			AccessInspector::GetEngine(*main).Wait();
+			main->GetEngine().Wait();
 	}
 
 	// Context help is a short list: the first press describes the screen,
@@ -649,12 +644,6 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::LOCATION:
-				AccessContext::Say(AccessFlight::Location());
-				break;
-			case AccessAction::DESTINATION:
-				AccessContext::Say(AccessFlight::Destination());
-				break;
 			case AccessAction::FLEET:
 				AccessContext::Say(AccessFlight::Fleet());
 				break;
@@ -704,10 +693,8 @@ namespace {
 		switch(action)
 		{
 			case AccessAction::TOGGLE_CUES:
-			case AccessAction::TOGGLE_ARRIVAL_PAUSE:
 			case AccessAction::TOGGLE_MOTION:
 			case AccessAction::TOGGLE_AIM:
-			case AccessAction::TOGGLE_MISSION_STOP:
 				return false;
 			default:
 				return true;
@@ -752,21 +739,6 @@ namespace {
 					AccessContext::Say(audioCues ? "Audio cues on: a chime when your "
 						"target comes into weapon range, aim tones toward an enemy target (Control+Shift+B), and the "
 						"beacon (Control+B)." : "Audio cues off.");
-				AccessContext::SaveSettings();
-				return;
-			case AccessAction::TOGGLE_ARRIVAL_PAUSE:
-				AccessFlight::SetArrivalPause(!AccessFlight::ArrivalPause());
-				AccessContext::Say(AccessFlight::ArrivalPause()
-					? "Pause on arrival on: the game pauses in each new system. Press P to continue."
-					: "Pause on arrival off.");
-				AccessContext::SaveSettings();
-				return;
-			case AccessAction::TOGGLE_MISSION_STOP:
-				AccessFlight::SetStopAtMissions(!AccessFlight::StopAtMissions());
-				AccessContext::Say(AccessFlight::StopAtMissions()
-					? "Stop at mission systems on: on a route, the autopilot stops in each system with a mission "
-						"planet, with a chime."
-					: "Stop at mission systems off: the chime still plays, but the autopilot goes on.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_AIM:
@@ -859,7 +831,7 @@ MainPanel *AccessContext::Main()
 Engine *AccessContext::GetEngine()
 {
 	MainPanel *main = FindMain();
-	return main ? &AccessInspector::GetEngine(*main) : nullptr;
+	return main ? &main->GetEngine() : nullptr;
 }
 
 
@@ -956,10 +928,8 @@ void AccessContext::SaveSettings()
 	out.WriteComment("Endless Sky accessibility settings.");
 	out.Write("audio cues", audioCues ? 1 : 0);
 	out.Write("cue volume", AccessAudio::Volume());
-	out.Write("arrival pause", AccessFlight::ArrivalPause() ? 1 : 0);
 	out.Write("motion announcements", AccessFlight::MotionAnnouncements() ? 1 : 0);
 	out.Write("aim cues", AccessFlight::AimCues() ? 1 : 0);
-	out.Write("stop at mission systems", AccessFlight::StopAtMissions() ? 1 : 0);
 }
 
 
@@ -967,9 +937,8 @@ void AccessContext::SaveSettings()
 // Accessibility (game hooks).
 void Accessibility::SetTestMode()
 {
-	AccessFlight::SetArrivalPause(false);
 	AccessFlight::SetMotionAnnouncements(false);
-	AccessFlight::SetStopAtMissions(false);
+	Layer::Get().flight.NeverPause();
 	Layer::Get().voice.Through({});
 }
 
@@ -1039,7 +1008,7 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 #endif
 		return false;
 	}
-	if(Layer::IsMouse(event, AccessContext::TopPanel()))
+	if(Layer::Get().IsMouse(event, AccessContext::TopPanel()))
 		return true;
 	if(event.type != SDL_KEYDOWN)
 		return false;
@@ -1123,6 +1092,8 @@ void Accessibility::AfterKey(int32_t key, uint16_t mod)
 {
 	if(!initialized)
 		return;
+	if(AccessContext::InFlight() && key >= '0' && key <= '9' && !(mod & KMOD_ALT))
+		AccessFlight::FollowGroup();
 	if(keyPanel && IsOnStack(keyPanel))
 	{
 		AccessReader *reader = LiveReader(keyPanel);

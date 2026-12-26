@@ -15,9 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "../AI.h"
-#include "../Engine.h"
-#include "../MainPanel.h"
 #include "../MapDetailPanel.h"
 #include "../MapPanel.h"
 #include "../MapPlanetCard.h"
@@ -38,12 +35,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // needs to change how those classes work.
 class AccessInspector {
 public:
-	// Engine (only while the calculation thread is idle).
-	static bool &TimePaused(Engine &engine) { return engine.timePaused; }
-
-	// Main panel.
-	static Engine &GetEngine(MainPanel &panel) { return panel.engine; }
-
 	// Map panels.
 	static const System *SelectedSystem(const MapPanel &p) { return p.selectedSystem; }
 	static const DistanceMap &Distances(const MapPanel &p) { return p.distance; }

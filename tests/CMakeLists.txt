@@ -37,6 +37,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_events.cpp
 	unit/src/layer/test_flight.cpp
 	unit/src/layer/test_gauges.cpp
+	unit/src/layer/test_here.cpp
 	unit/src/layer/test_keys.cpp
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp

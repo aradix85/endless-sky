@@ -167,9 +167,10 @@ namespace {
 		const Ship &flagship = *player.Flagship();
 		if(flagship.IsEnteringHyperspace())
 			signs.push_back({"layer: hyperspace", player.GetSystem(), words("layer: hyperspace", {})});
-		// The jump itself takes the fuel bit by bit, so before the end of it that would sound as if it failed.
+		// The jump itself takes the fuel bit by bit, so before the end of it that would sound as if it failed. Along a route
+		// the game says it, as soon as the ship tries.
 		const double needed = flagship.JumpNavigation().JumpFuel(flagship.GetTargetSystem());
-		if(!flagship.IsHyperspacing() && flagship.FuelLevel() < needed)
+		if(!player.HasTravelPlan() && !flagship.IsHyperspacing() && flagship.FuelLevel() < needed)
 			signs.push_back({"layer: no fuel", nullptr, words("layer: no fuel", {})});
 		// The others are not ready as long as they turn, and that only matters once her ship waits for it.
 		const bool isWaiting = flagship.Commands().Has(Command::WAIT) && flagship.IsReadyToJump(true);

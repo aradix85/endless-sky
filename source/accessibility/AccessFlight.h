@@ -34,23 +34,12 @@ public:
 	static void Step(Engine &engine, bool isActive);
 
 	// Information commands.
-	static std::string Location();
-	// What to do next: land on a mission planet here, jump to the next system
-	// of the route, or plan a route on the map. Empty if nothing applies.
-	static std::string NextStepHint();
-	// Pause the game whenever the player arrives in a new system.
-	static void SetArrivalPause(bool on);
-	static bool ArrivalPause();
 	// Spoken heading while turning, and "full speed".
 	static void SetMotionAnnouncements(bool on);
 	// Combat aim tones toward an enemy target.
 	static void SetAimCues(bool on);
-	// Stop the jump autopilot on arriving in a system with a mission planet.
-	static void SetStopAtMissions(bool on);
-	static bool StopAtMissions();
 	static bool AimCues();
 	static bool MotionAnnouncements();
-	static std::string Destination();
 	static std::string Fleet();
 	// Add or remove the targeted escort in the selection (keyboard multi-select).
 	static std::string ToggleEscort();

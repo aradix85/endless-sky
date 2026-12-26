@@ -142,8 +142,8 @@ namespace {
 			if(player.HasSeen(*system))
 			{
 				const bool isNext = Around::Chosen(player).back() == system;
-				const string text = Wording::Together({player.KnowsName(*system) ? system->DisplayName()
-					: words("layer: unknown system", {}), isNext ? words("layer: next jump", {}) : string()});
+				const string text = Wording::Together({Around::NameOf(*system, player, words),
+					isNext ? words("layer: next jump", {}) : string()});
 				const Point place = system->Position() - here.Position();
 				things.push_back({system, Thing::Kind::EXIT, text, place.X(), place.Y(), 0., false});
 			}
@@ -199,6 +199,13 @@ const string &Around::NameOf(const Ship &ship)
 
 
 
+string Around::NameOf(const System &system, const PlayerInfo &player, const Wording::Words &words)
+{
+	return player.KnowsName(system) ? system.DisplayName() : words("layer: unknown system", {});
+}
+
+
+
 Thing::Kind Around::KindOf(const Ship &ship)
 {
 	if(ship.IsYours() || (ship.GetPersonality().IsEscort() && !ship.GetGovernment()->IsEnemy()))
@@ -219,6 +226,17 @@ vector<Thing> Around::Attackers(const Engine &engine, const PlayerInfo &player, 
 			things.push_back(Make(*ship, ship->Radius(), Thing::Kind::OTHER, Names(*ship, words), player, words));
 	ranges::sort(things, {}, [](const Thing &thing) { return hypot(thing.x, thing.y); });
 	return things;
+}
+
+
+
+vector<string> Around::Wanted(const Engine &engine, const PlayerInfo &player)
+{
+	vector<string> names;
+	for(const shared_ptr<Ship> &ship : engine.Ships())
+		if(IsThere(*ship, player) && ship->GetPersonality().IsTarget())
+			names.push_back(NameOf(*ship));
+	return names;
 }
 
 

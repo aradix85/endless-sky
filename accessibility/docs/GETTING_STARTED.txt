@@ -69,15 +69,18 @@ outfitter.
   J  jump. The autopilot turns the ship and jumps to the next system of the
      route. You hear "Entering hyperspace" and then "Entering the ... system".
 
-If the route has several jumps, press J again in each system. After every
-arrival you hear the next step, for example "Next jump: Sol. Press J to jump."
+If the route has several jumps, J once is enough for all of them. The game
+pauses only where something asks for you: a mission, an enemy, the end of your
+route, or too little fuel for the next jump. You hear what it is. Tell your
+ship what to do while time stands still, and press P to go on. With P alone
+the ship goes on with its route.
 
 
 5. Landing
 ----------
 
 When the system you arrive in has your mission's planet, you hear
-"Your mission destination New Greenland is in this system. Press L to land."
+"Mission on New Greenland", and the game pauses. Press L and then P.
 
   L  land. The autopilot flies to the planet and lands. Press L again before
      landing to choose another planet of the system.
@@ -90,8 +93,8 @@ When you land on the right planet, the job is finished and you are paid.
 
 These work at any time while flying:
 
-  Control+D  destination: your route, the next jump and what to do next
-  Control+L  location: the system you are in
+  ; (semicolon)  the system you are in, what asks for you there, your route and
+             how far your fuel goes, and the keys that are of use now
   . (period)  the state of your target and of your ship, one value at a time:
              shields, hull, energy, heat, fuel, speed; the comma goes back
   Down, Up   what is around you, nearest first: how far, and in which direction
@@ -101,7 +104,7 @@ These work at any time while flying:
 
 F2 describes the screen; press F2 again to hear its keys one at a time, and
 Shift+F2 to go back. In the menus, the preferences,
-the gamerules and on a planet the semicolon does it.
+the gamerules, on a planet and in flight the semicolon does it.
 
 
 Only press J when there is a route. Without one, the game jumps to whatever

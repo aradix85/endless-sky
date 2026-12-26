@@ -88,7 +88,6 @@ void AccessAudio::Init()
 	buffers[Cue::BOUNDARY] = MakeBuffer(Tone({{220., .06}}, .35));
 	buffers[Cue::AIM] = MakeBuffer(Tone({{1200., .025}}, .3));
 	buffers[Cue::ON_TARGET] = MakeBuffer(Tone({{1600., .03}, {2100., .04}}, .45));
-	buffers[Cue::MISSION_STOP] = MakeBuffer(Tone({{660., .09}, {880., .09}, {1320., .16}}, .5));
 
 	sources.resize(SOURCE_COUNT);
 	alGenSources(SOURCE_COUNT, sources.data());

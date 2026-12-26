@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Point.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
+#include "../../../../source/SystemEntry.h"
 
 #include <memory>
 #include <string>
@@ -80,8 +81,40 @@ TEST_CASE( "In flight the values begin with the first again after any other key"
 	CHECK( space.Pressed(Command::PREVIOUS_VALUE) == "shields 100%" );
 	space.flight.Begin();
 	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
-	space.Pressed(Command::NEXT_THING);
-	CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
+	for(const Command &command : {Command::NEXT_THING, Command::WHERE})
+	{
+		space.Pressed(command);
+		CHECK( space.Pressed(Command::NEXT_VALUE) == "shields 100%" );
+	}
+}
+
+TEST_CASE( "On arrival the game pauses until the player goes on, but not in its own tests", "[layer][flight]" ) {
+	World();
+	for(const bool canPause : {true, false})
+	{
+		Space space;
+		if(!canPause)
+			space.flight.NeverPause();
+		space.engine.Place();
+		space.player.SetSystemEntry(SystemEntry::HYPERDRIVE);
+		space.player.Flagship()->Place();
+		// At once, for with a jump drive the next jump of a route begins in the same frame.
+		space.Frame();
+		CHECK( space.engine.IsPaused() == canPause );
+	}
+}
+
+TEST_CASE( "Back from another screen the system is said, but not if the game has just done so", "[layer][flight]" ) {
+	World();
+	Space space;
+	space.flight.Open(false);
+	space.flight.Open(true);
+	CHECK( space.Frame() == "Here, Republic" );
+	CHECK( space.Frame().empty() );
+	space.flight.Open(false);
+	space.player.SetSystem(*GameData::Systems().Get("There"));
+	CHECK( space.Frame().empty() );
+	CHECK( space.Frame().empty() );
 }
 
 TEST_CASE( "What the game explains is said of the value that was said last", "[layer][flight]" ) {

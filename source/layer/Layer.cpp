@@ -114,9 +114,10 @@ string Layer::Words(const string &name, map<string, string> places)
 
 
 
-bool Layer::IsMouse(const SDL_Event &event, const Panel *panel)
+bool Layer::IsMouse(const SDL_Event &event, const Panel *panel) const
 {
-	return event.type == SDL_MOUSEMOTION && !(event.motion.state & SDL_BUTTON(1)) && panel && Reads(*panel);
+	return event.type == SDL_MOUSEMOTION && !(event.motion.state & SDL_BUTTON(1)) && panel && panel != space
+		&& Reads(*panel);
 }
 
 
@@ -129,13 +130,12 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	pressedOn = panel;
 	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
-	const bool isValue = command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE | Command::EXPLAIN);
-	if(Keys::IsLook(command) || (isValue && place == Place::FLIGHT))
+	const bool isOfScreen = command && !command.Has(Command::READ_BACK | Command::READ_FORWARD);
+	if(isOfScreen && place == Place::FLIGHT)
 	{
 		Look(command, isHeld);
 		return true;
 	}
-	const bool isOfScreen = !command.Has(Command::READ_BACK | Command::READ_FORWARD);
 	if(!command || (isOfScreen && !now))
 	{
 		Interrupt(key, isHeld, place);
@@ -175,7 +175,7 @@ void Layer::Interrupt(SDL_Keycode key, bool isHeld, Place place)
 void Layer::Look(const Command &command, bool isHeld)
 {
 	// These work once, however long they are held.
-	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN))
+	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN | Command::WHERE))
 		return;
 	if(!isHeld)
 		voice.Key(command.Description());
@@ -253,11 +253,11 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 	for(const string &text : events.Step(isPaused, isFastForward))
 		Say(text);
 
-	const bool isRead = panel && Reads(*panel);
+	const bool isRead = panel && panel.get() != space && Reads(*panel);
 	if(panel != screen.lock())
 	{
 		screen = panel;
-		flight.Open();
+		flight.Open(panel.get() == space);
 		erase_if(readers, [](const auto &it) { return it.first.expired(); });
 		// A planet is called by its name.
 		map<string, string> places;
@@ -290,6 +290,7 @@ void Layer::Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command 
 void Layer::Return()
 {
 	screen.reset();
+	flight.Open(false);
 }
 
 

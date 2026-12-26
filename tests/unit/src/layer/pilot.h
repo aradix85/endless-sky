@@ -163,13 +163,22 @@ system "Busy"
 system "Here"
 	pos 0 0
 	habitable 100
+	government "Republic"
 	link "There"
+	object "Home"
+		sprite "planet/home"
+		distance 1000
+		period 100
 system "There"
 	pos 0 -100
 	habitable 100
 	link "Here"
 planet "Home"
+	port
+		recharges all
+		services all
 government "Escort"
+government "Republic"
 government "Pirate"
 	"player reputation" -10
 	"hostile disabled hail" "surrender"

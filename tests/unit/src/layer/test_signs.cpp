@@ -126,6 +126,9 @@ TEST_CASE( "Too little fuel for a jump is told", "[layer][signs]" ) {
 	Sky sky;
 	sky.player.Flagship()->TransferFuel(201., nullptr);
 	CHECK( sky.Seen() == Texts{"Not enough fuel for a hyperspace jump."} );
+	// The game has a message for it when the ship tries.
+	sky.player.TravelPlan() = {GameData::Systems().Get("There")};
+	CHECK( sky.Seen().empty() );
 }
 
 TEST_CASE( "What becomes of the ships that the player fights is told, and of its own", "[layer][signs]" ) {

@@ -100,6 +100,9 @@ Automatic announcements:
   how many and where, dangerous ones and nuclear ones by name.
 - Target in or out of weapons range (with a sound).
 - Secondary weapon changes and running out of ammunition; pause; fast forward.
+- On arrival the game pauses where something asks for you, and says what: a mission here, enemies, a ship that a mission
+  is about. It also pauses where your ship does not go on by itself. The semicolon says where you are, your route and
+  how far the fuel goes along it.
 - That an asteroid you mine breaks, and that your ship has stopped. It stops by itself when an order is done: the enemy is
   disabled or gone, or there is nothing more that it can pick up.
 - Every message that the game shows (landing, jumping, autopilot, scans, fines, hails...), each time.

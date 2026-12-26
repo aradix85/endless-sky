@@ -66,6 +66,7 @@ color "parked" .75 .75 .75 0.
 
 tip "Say where you are"
 	`Say the name of the screen, what is chosen on it, and what you can do there.`
+	`In flight: say the system, what asks for you there, your route with the jumps that your fuel is enough for, and what you can do now.`
 
 tip "Say the previous value"
 	`Go back through the values, until the whole of what is chosen is said again. In flight that is your target, with where it is now, and there you can also ask for it at once.`
@@ -325,6 +326,44 @@ message "layer: no room"
 message "layer: not that one"
 	text "Your ship does not pick up what it threw out itself."
 
+# Where the ship is, what asks for the player there, and which way it goes. After these come the keys that are of use.
+message "layer: in space"
+	text "<system>, <government>"
+
+message "layer: mission"
+	text "Mission on <planets>"
+
+# Ships that a mission is about.
+message "layer: mission ships"
+	text "Mission target: <names>"
+
+message "layer: route"
+	text "Route to <end>, jumps: <number>, fuel for <reach>"
+
+message "layer: next"
+	text "next: <system>"
+
+message "layer: fuel here"
+	text "Fuel on <planets>"
+
+message "layer: land"
+	text "Land on <name>, <Land on planet / station>"
+
+message "layer: map"
+	text "Star map, <View star map>"
+
+message "layer: jumps to"
+	text "Jumping to <system>"
+
+message "layer: jump"
+	text "Jump, <Initiate hyperspace jump>"
+
+message "layer: fleet jump"
+	text "Jump with the whole fleet, Shift <Initiate hyperspace jump>"
+
+message "layer: go on"
+	text "Go on, <Pause>"
+
 message "layer: place"
 	text "<distance> <direction>"
 
@@ -583,6 +622,10 @@ message "formation: X stable"
 
 message "layer: controls"
 	text `The controls profile "<controls>" leaves out part of what reads the game to you: in the preferences, under controls, set it yourself or select "Default: Screen reader (WASD)".`
+
+# What is there in flight is said in another way than what stands on a screen.
+message "screen: MainPanel"
+	text ""
 
 message "screen: MenuPanel"
 	text "Main menu"

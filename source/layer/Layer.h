@@ -62,8 +62,8 @@ public:
 	static std::string Words(const std::string &name, std::map<std::string, std::string> places);
 
 	// Whether this is the real mouse moving over a screen that the layer reads, and not dragging. The game does not get
-	// that, for there it would light up another row, or have a key work on it.
-	static bool IsMouse(const SDL_Event &event, const Panel *panel);
+	// that, for there it would light up another row, or have a key work on it. In flight it does nothing of the kind.
+	bool IsMouse(const SDL_Event &event, const Panel *panel) const;
 
 	// A key was pressed on this screen, or goes on being held; what it does in a list of ours is done to all panels.
 	// Whether it was for the layer: then the game does not get it.
