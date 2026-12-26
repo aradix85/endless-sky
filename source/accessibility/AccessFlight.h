@@ -41,7 +41,7 @@ public:
 	// Pause the game whenever the player arrives in a new system.
 	static void SetArrivalPause(bool on);
 	static bool ArrivalPause();
-	// Spoken heading while turning, "full speed" and "stopped".
+	// Spoken heading while turning, and "full speed".
 	static void SetMotionAnnouncements(bool on);
 	// Combat aim tones toward an enemy target.
 	static void SetAimCues(bool on);

@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Signs.h"
 
+#include "../AI.h"
 #include "../AlertLabel.h"
 #include "Around.h"
 #include "../Command.h"
@@ -23,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Government.h"
 #include "../Interface.h"
 #include "Lookout.h"
+#include "../orders/OrderSet.h"
 #include "../PlayerInfo.h"
 #include "../Point.h"
 #include "../Projectile.h"
@@ -77,6 +79,19 @@ namespace {
 			signs.push_back({overheated, nullptr, {}, words("layer: is no longer", {{"<state>", overheated}})});
 		for(const string &effect : Around::Effects(ship, words))
 			signs.push_back({effect, nullptr, words("layer: is", {{"<state>", effect}})});
+	}
+
+	// The ship has just come to a standstill, by the autopilot or where it was sent. A ship that holds its position
+	// does that after every push as well, and that is no news.
+	void AddStop(List &signs, const AI &ai, const Ship &ship, const Wording::Words &words)
+	{
+		const OrderSet *orders = ai.FlagshipOrders();
+		const bool isSent = orders && orders->Has(Orders::Types::MOVE_TO);
+		// In one frame it still brakes and lies still already.
+		const bool isStill = ship.Commands().Has(Command::STOP) && ship.Velocity().Length() <= Ship::VELOCITY_ZERO;
+		// As something that can be over it is news each time.
+		if(isStill && (isSent || ai.Autopilot().Has(Command::STOP)))
+			signs.push_back({"layer: stopped", nullptr, words("layer: stopped", {}), string()});
 	}
 
 	// Which kind of missile this is to the player, or nothing.
@@ -138,9 +153,11 @@ namespace {
 				signs.push_back({"layer: ship disabled", ship.get(), words(ship->IsYours() ? "layer: own disabled"
 					: "layer: ship disabled", {{"<name>", name}})});
 		}
-		// One that is cloaked or has just jumped is gone from the picture, and the display still names it.
-		if(target && !target->IsYours() && (target->IsCloaked()
-				|| (target->GetSystem() != flagship.GetSystem() && target->IsHyperspacing())))
+		if(!target || target->IsYours())
+			return;
+		// One that is cloaked, lands or has just jumped goes from the picture, and the display still names it.
+		const bool isHere = target->GetSystem() == flagship.GetSystem();
+		if(target->IsCloaked() || (isHere ? target->IsLanding() : target->IsHyperspacing()))
 			signs.push_back({"layer: out of sight", target.get(), Wording::Together({Around::NameOf(*target),
 				words("layer: out of sight", {})})});
 	}
@@ -175,6 +192,7 @@ vector<Alarm::Sign> Signs::Look(Engine &engine, const PlayerInfo &player, const 
 	const Ship &flagship = *player.Flagship();
 	List signs;
 	AddShip(signs, flagship, words);
+	AddStop(signs, engine.GetAI(), flagship, words);
 	AddAttacks(signs, engine, player, words);
 	AddFates(signs, engine, flagship, words);
 	AddJump(signs, engine, player, words);

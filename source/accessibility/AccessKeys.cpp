@@ -45,7 +45,7 @@ namespace {
 			"Turn on or off the combat aim tones toward an enemy target",
 			{'b', static_cast<uint16_t>(C | S)}},
 		{AccessAction::TOGGLE_MOTION, "motion announcements",
-			"Turn on or off spoken heading while turning, full speed and stopped",
+			"Turn on or off spoken heading while turning, and full speed",
 			{'o', static_cast<uint16_t>(C | S)}},
 		{AccessAction::LOCATION, "location", "Current location", {'l', C}},
 		{AccessAction::DESTINATION, "destination", "Destination, route and fuel", {'d', C}},

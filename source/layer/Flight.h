@@ -24,10 +24,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Wording.h"
 
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
 class Engine;
+class Minable;
 class Outfit;
 class PlayerInfo;
 class System;
@@ -66,7 +68,7 @@ private:
 	// Who gets the orders to the fleet, if that is another than before.
 	std::string Ordered(const PlayerInfo &player, const Wording::Words &words);
 	// What is chosen now and was not before.
-	std::vector<std::string> Chosen(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
+	std::vector<std::string> Chosen(Engine &engine, const PlayerInfo &player, const Wording::Words &words);
 
 
 private:
@@ -80,6 +82,9 @@ private:
 	Command pressed;
 	const System *system = nullptr;
 	std::vector<const void *> chosen;
+	// The asteroid that the ship is after. Nothing but breaking takes it away.
+	std::weak_ptr<const Minable> asteroid;
+	bool isMining = false;
 	std::vector<std::string> ordered;
 	// The secondary weapons that are chosen, with their ammunition.
 	std::map<const Outfit *, int> armed;

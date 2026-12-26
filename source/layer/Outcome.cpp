@@ -48,11 +48,14 @@ string Outcome::Step(const State &state, bool isAnswered, const Wording::Words &
 	now = state;
 	const bool isDone = wait == 1;
 	wait = max(wait - 1, 0);
-	if(!isDone || isAnswered)
+	if(!isDone)
+		return {};
+	// Whatever else was said of the key, this the game leaves out.
+	if(now.course != before.course)
+		return now.course;
+	if(isAnswered)
 		return {};
 	if(now == before)
 		return words("layer: nothing", {});
-	if(now.zoom != before.zoom)
-		return words("layer: zoom", {{"<percent>", to_string(now.zoom)}});
-	return now.course == before.course ? string() : now.course;
+	return now.zoom == before.zoom ? string() : words("layer: zoom", {{"<percent>", to_string(now.zoom)}});
 }

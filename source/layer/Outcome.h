@@ -30,7 +30,7 @@ public:
 	struct State {
 		// The targets, the ships that get the orders and the weapons.
 		std::vector<const void *> chosen;
-		// Where the ship goes by itself, in words if the game may have none for it.
+		// Where the ship goes by itself, if the game has no words for it.
 		std::string course;
 		bool isSteering = false;
 		// How much is in sight, as a percentage.

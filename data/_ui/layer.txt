@@ -211,6 +211,12 @@ message "layer: dead"
 message "layer: hit"
 	text "Hit, <gauge>."
 
+message "layer: stopped"
+	text "Stopped."
+
+message "layer: breaks"
+	text "The asteroid breaks."
+
 message "layer: is"
 	text "Your ship is <state>."
 

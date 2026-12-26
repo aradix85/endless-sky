@@ -81,6 +81,13 @@ namespace {
 			return body == thing.id; });
 	}
 
+	// What the ship did by itself until now is over, and that needs no word where something else takes its place.
+	void Steer(const Command &command, Engine &engine)
+	{
+		engine.DisengageAutopilot();
+		engine.GiveCommand(command);
+	}
+
 	// The next jump goes there. If that is another way than she had planned, her route is gone, but of a single jump
 	// that says nothing new.
 	string Jump(const System &system, Engine &engine, PlayerInfo &player, const Wording::Words &words)
@@ -93,7 +100,7 @@ namespace {
 			flagship.SetTargetSystem(target);
 			return words("layer: no jump", {});
 		}
-		engine.GiveCommand(Command::JUMP);
+		Steer(Command::JUMP, engine);
 		vector<const System *> &plan = player.TravelPlan();
 		if(!plan.empty() && plan.back() == &system)
 			return {};
@@ -190,12 +197,15 @@ namespace {
 	void Meet(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show)
 	{
 		const shared_ptr<Ship> ship = Find(engine.Ships(), thing);
-		// An order to attack would put its own target back.
-		engine.GetAI().ClearFlagshipTargetOrders();
 		player.Flagship()->SetTargetShip(ship);
 		if(ship->IsDisabled())
-			engine.GiveCommand(Command::BOARD);
-		else if(ship->IsYours())
+		{
+			Steer(Command::BOARD, engine);
+			return;
+		}
+		// An order to attack would put its own target back.
+		engine.GetAI().ClearFlagshipTargetOrders();
+		if(ship->IsYours())
 			player.SelectEscort(ship.get(), false);
 		else
 			show = Command::HAIL;
@@ -219,7 +229,7 @@ string Order::Give(const Thing &thing, Engine &engine, PlayerInfo &player, Comma
 		[[fallthrough]];
 	case Thing::Kind::PLANET:
 		player.Flagship()->SetTargetStellar(&FindStellar(*player.GetSystem(), thing));
-		engine.GiveCommand(Command::LAND);
+		Steer(Command::LAND, engine);
 		return {};
 	default:
 		return Send(thing, engine, player, words);

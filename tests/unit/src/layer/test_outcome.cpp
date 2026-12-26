@@ -56,11 +56,12 @@ TEST_CASE( "What a key chooses is told elsewhere", "[layer][outcome]" ) {
 TEST_CASE( "What the ship goes to do is said if the game does not", "[layer][outcome]" ) {
 	Outcome outcome;
 	const Outcome::State landing = {{}, "Landing on Luna.", true, 0};
-	CHECK( After(outcome, landing, true).empty() );
+	CHECK( After(outcome, landing) == "Landing on Luna." );
 	// Of the same key a second time nothing comes.
 	CHECK( After(outcome, landing) == "Nothing changes here." );
 	CHECK( After(outcome, {}).empty() );
-	CHECK( After(outcome, landing) == "Landing on Luna." );
+	// Also if the game said something else, that the ship no longer jumps.
+	CHECK( After(outcome, landing, true) == "Landing on Luna." );
 	CHECK( After(outcome, {{}, "", true, 0}).empty() );
 }
 

@@ -100,6 +100,8 @@ Automatic announcements:
   how many and where, dangerous ones and nuclear ones by name.
 - Target in or out of weapons range (with a sound).
 - Secondary weapon changes and running out of ammunition; pause; fast forward.
+- That an asteroid you mine breaks, and that your ship has stopped. It stops by itself when an order is done: the enemy is
+  disabled or gone, or there is nothing more that it can pick up.
 - Every message that the game shows (landing, jumping, autopilot, scans, fines, hails...), each time.
 
 The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own

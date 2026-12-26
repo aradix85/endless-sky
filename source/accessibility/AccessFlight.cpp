@@ -172,7 +172,6 @@ namespace {
 	string lastCompass;
 	bool wasTurning = false;
 	bool fullSpeedSaid = true;
-	bool movingSaid = false;
 	// Escorts chosen with Control+Shift+N; the game's Shift+N replaces the
 	// selection with one ship, so the mod keeps the list it is building.
 	vector<weak_ptr<Ship>> markedEscorts;
@@ -463,7 +462,7 @@ namespace {
 
 
 	// Speak the compass direction while the player turns, the exact heading
-	// when they let go, and when the ship reaches full speed or stops.
+	// when they let go, and when the ship reaches full speed.
 	void MonitorMotion(Ship &flagship)
 	{
 		string compass = AccessFormat::CompassDirection(flagship.Facing().Unit());
@@ -506,21 +505,11 @@ namespace {
 				AccessContext::Say("Full speed, " + AccessFormat::Integer(speed) + ".");
 				fullSpeedSaid = true;
 			}
-			if(speed >= 30.)
-				movingSaid = true;
-			else if(speed < 2. && movingSaid && flagship.Zoom() >= 1. && !flagship.Commands().Has(Command::LAND))
-			{
-				AccessContext::Say("Stopped.");
-				movingSaid = false;
-			}
 		}
 		if(top > 0. && speed < top * .9)
 			fullSpeedSaid = false;
 		if(jumping)
-		{
 			fullSpeedSaid = true;
-			movingSaid = false;
-		}
 		lastCompass = compass;
 		wasTurning = turning;
 	}
@@ -532,7 +521,6 @@ namespace {
 		lastCompass.clear();
 		wasTurning = false;
 		fullSpeedSaid = true;
-		movingSaid = false;
 	}
 
 	string Fraction(double value)

@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Interface.h"
 #include "Keys.h"
 #include "Order.h"
+#include "../orders/OrderSet.h"
 #include "../Outfit.h"
 #include "Picture.h"
 #include "../PlayerInfo.h"
@@ -85,10 +86,12 @@ vector<string> Flight::Step(Engine &engine, PlayerInfo &player, Command &show, b
 	const Wording::Words &words)
 {
 	const Command command = exchange(pressed, Command());
-	// What was to be seen before the landing is no news after it, nor in another game that is loaded.
+	// What was to be seen before the landing is no news after it, nor in another game that is loaded; and the ship
+	// arrives anew.
 	if(player.GetPlanet())
 	{
 		alarm = Alarm();
+		system = nullptr;
 		return {};
 	}
 	if(player.IsDead() || (player.Flagship() && player.Flagship()->IsDestroyed()))
@@ -136,9 +139,11 @@ Outcome::State Flight::Now(Engine &engine, const PlayerInfo &player, const Wordi
 
 	const Ship &flagship = *player.Flagship();
 	const Command &autopilot = engine.GetAI().Autopilot();
+	// Of a landing the game only says nothing when the ship is above the planet already.
 	string course;
-	if(autopilot.Has(Command::LAND) && flagship.GetTargetStellar())
-		course = words("layer: lands", {{"<name>", flagship.GetTargetStellar()->DisplayName()}});
+	const StellarObject *stellar = flagship.GetTargetStellar();
+	if(autopilot.Has(Command::LAND) && stellar && flagship.Position().Distance(stellar->Position()) < stellar->Radius())
+		course = words("layer: lands", {{"<name>", stellar->DisplayName()}});
 	else if(autopilot.Has(Command::BOARD) && flagship.GetTargetShip())
 		course = words("layer: boards", {{"<name>", Around::NameOf(*flagship.GetTargetShip())}});
 	return {chosen, course, static_cast<bool>(autopilot), static_cast<int>(lround(100. * Preferences::ViewZoom()))};
@@ -183,9 +188,14 @@ string Flight::Ordered(const PlayerInfo &player, const Wording::Words &words)
 
 
 
-vector<string> Flight::Chosen(const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+vector<string> Flight::Chosen(Engine &engine, const PlayerInfo &player, const Wording::Words &words)
 {
 	const vector<const void *> old = exchange(chosen, Around::Chosen(player));
+	// That of its order can be out of scanner range, and then it is no target.
+	const OrderSet *orders = engine.GetAI().FlagshipOrders();
+	const shared_ptr<const Minable> ordered = orders ? orders->GetTargetAsteroid() : nullptr;
+	const weak_ptr<const Minable> mined = exchange(asteroid, ordered ? ordered : player.Flagship()->GetTargetAsteroid());
+	const bool isBroken = exchange(isMining, !asteroid.expired()) && mined.expired();
 	// What is chosen on arrival the hint tells.
 	if(exchange(system, player.GetSystem()) != player.GetSystem())
 	{
@@ -196,10 +206,12 @@ vector<string> Flight::Chosen(const Engine &engine, const PlayerInfo &player, co
 	const bool wasLost = exchange(isLost, false);
 	if(wasLost && !chosen.front())
 		return {words("layer: no target", {})};
-	if(chosen == old)
-		return {};
-
 	vector<string> texts;
+	if(isBroken)
+		texts.push_back(words("layer: breaks", {}));
+	if(chosen == old)
+		return texts;
+
 	const vector<Thing> things = Around::Look(engine, player, words);
 	// What comes by itself, an asteroid that the scanner reaches, does not take her away from where she is.
 	const bool isToFollow = outcome.IsPending() || !lookout.At(things);

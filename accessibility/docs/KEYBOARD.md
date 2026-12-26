@@ -41,7 +41,7 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   Off: the chime still plays but the autopilot goes on.
 - Control+Shift+O: motion announcements on or off. When on (the default), the compass
   direction is spoken while you turn with Left, Right or Down, the exact heading when you
-  let go, "Full speed" when the ship reaches its top speed and "Stopped" when it stops.
+  let go, and "Full speed" when the ship reaches its top speed.
 
 F2 is an unmodified key. If you bind F2 to a game command in Preferences, the game
 command wins and the accessibility help is disabled (you are told about this when the
@@ -128,6 +128,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   mining, picking up and flying somewhere "Control ship with orders" has to be on, in the preferences, and to shoot
   "Automatic firing" as well. Both are on in a new installation. For mining your ship needs a weapon that takes no
   ammunition, and one of your ships an asteroid scanner. What is missing Enter says.
+  When an attack, mining or picking up is done your ship comes to a stop by itself, and you hear when it lies still.
 
 ### The state of your ship and of your target, in flight (added; with the same controls profile)
 
@@ -144,7 +145,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - Up arrow: forward thrust. Left / Right arrows: turn. Down arrow: reverse thrust,
   or, on most ships (no reverse thrusters), turn to face against your motion. Down is
   not a brake: after turning, Up slows you down. The mod explains this the first time.
-- Shift+Down: stop the ship (autopilot brakes).
+- Shift+Down: stop the ship (autopilot brakes). You hear "Stopped." when it lies still.
 - E (hold): auto steer toward your target.
 - A: afterburner.
 - Tab: fire primary weapons. Q: fire secondary weapon. W: select the next secondary

@@ -780,7 +780,7 @@ namespace {
 			case AccessAction::TOGGLE_MOTION:
 				AccessFlight::SetMotionAnnouncements(!AccessFlight::MotionAnnouncements());
 				AccessContext::Say(AccessFlight::MotionAnnouncements()
-					? "Motion announcements on: heading while you turn, full speed and stopped."
+					? "Motion announcements on: heading while you turn, and full speed."
 					: "Motion announcements off.");
 				AccessContext::SaveSettings();
 				return;

@@ -108,8 +108,9 @@ Only press J when there is a route. Without one, the game jumps to whatever
 system your ship faces, and you hear a warning; press an arrow key to cancel.
 
 While you turn with Left or Right you hear the compass direction, and the
-exact heading when you let go. You also hear "Full speed" and "Stopped".
-Shift+Down stops the ship. Control+Shift+O turns these announcements off.
+exact heading when you let go. You also hear "Full speed".
+Control+Shift+O turns these announcements off. Shift+Down stops the ship, and
+you hear "Stopped." when it lies still.
 
 7. Fuel
 -------

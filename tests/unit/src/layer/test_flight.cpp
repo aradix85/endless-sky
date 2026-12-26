@@ -19,12 +19,16 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Flight.h"
 
 // ... and any system includes needed for the test file.
+#include "../../../../source/AI.h"
 #include "../../../../source/Command.h"
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
+#include "../../../../source/Minable.h"
 #include "../../../../source/Outfit.h"
 #include "pilot.h"
 #include "../../../../source/Planet.h"
+#include "../../../../source/Point.h"
+#include "../../../../source/Preferences.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
 
@@ -118,6 +122,22 @@ TEST_CASE( "Who has died hears that once, and again at every key", "[layer][flig
 	CHECK( space.Frame().empty() );
 }
 
+TEST_CASE( "Each time that the ship comes to a stop is said, once", "[layer][flight]" ) {
+	World();
+	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
+	Space space;
+	Ship &flagship = *space.player.Flagship();
+	space.engine.GetAI().IssueMoveTarget(Point(), space.player.GetSystem());
+	for(int i = 0; i < 2; ++i)
+	{
+		flagship.SetCommands(Command::STOP);
+		CHECK( space.Frame() == "Stopped." );
+		CHECK( space.Frame().empty() );
+		flagship.SetCommands(Command());
+		CHECK( space.Frame().empty() );
+	}
+}
+
 TEST_CASE( "What was wrong before the landing is not said to be over after it", "[layer][flight]" ) {
 	World();
 	Space space;
@@ -126,6 +146,48 @@ TEST_CASE( "What was wrong before the landing is not said to be over after it", 
 	space.player.SetPlanet(GameData::Planets().Get("Home"));
 	CHECK( space.Frame().empty() );
 	space.player.Flagship()->Recharge();
+	space.player.SetPlanet(nullptr);
+	CHECK( space.Frame().empty() );
+}
+
+TEST_CASE( "That the asteroid breaks is said, and not that another becomes the target", "[layer][flight]" ) {
+	World();
+	Space space;
+	Ship &flagship = *space.player.Flagship();
+	auto asteroid = std::make_shared<Minable>();
+	const auto other = std::make_shared<Minable>();
+	flagship.SetTargetAsteroid(asteroid);
+	CHECK( space.Frame().empty() );
+	flagship.SetTargetAsteroid(other);
+	CHECK( space.Frame().empty() );
+	flagship.SetTargetAsteroid(asteroid);
+	space.Frame();
+	asteroid.reset();
+	CHECK( space.Frame() == "The asteroid breaks." );
+	CHECK( space.Frame().empty() );
+}
+
+TEST_CASE( "An asteroid that the ship is sent to is heard to break, also out of scanner range", "[layer][flight]" ) {
+	World();
+	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
+	Space space;
+	auto asteroid = std::make_shared<Minable>();
+	space.engine.GetAI().IssueAsteroidTarget(asteroid);
+	CHECK( space.Frame().empty() );
+	asteroid.reset();
+	CHECK( space.Frame() == "The asteroid breaks." );
+	CHECK( space.Frame().empty() );
+}
+
+TEST_CASE( "After a landing the asteroids are others, and did not break", "[layer][flight]" ) {
+	World();
+	Space space;
+	auto asteroid = std::make_shared<Minable>();
+	space.player.Flagship()->SetTargetAsteroid(asteroid);
+	space.Frame();
+	space.player.SetPlanet(GameData::Planets().Get("Home"));
+	space.Frame();
+	asteroid.reset();
 	space.player.SetPlanet(nullptr);
 	CHECK( space.Frame().empty() );
 }

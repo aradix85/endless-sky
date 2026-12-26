@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Signs.h"
 
 // ... and any system includes needed for the test file.
+#include "../../../../source/AI.h"
 #include "../../../../source/Angle.h"
 #include "../../../../source/Command.h"
 #include "../../../../source/DamageDealt.h"
@@ -26,7 +27,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/GameData.h"
 #include "../../../../source/Outfit.h"
 #include "pilot.h"
+#include "../../../../source/Planet.h"
 #include "../../../../source/Point.h"
+#include "../../../../source/Preferences.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/ShipEvent.h"
@@ -96,6 +99,31 @@ TEST_CASE( "A ship that is disabled says so, and each percentage that it fell be
 	CHECK( std::ranges::count(texts, "Your ship is disabled.") == 1 );
 }
 
+TEST_CASE( "A ship that was sent somewhere has stopped once it lies still there", "[layer][signs]" ) {
+	World();
+	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
+	Sky sky;
+	Ship &flagship = *sky.player.Flagship();
+	sky.engine.GetAI().IssueMoveTarget(Point(), sky.player.GetSystem());
+	flagship.SetCommands(Command::STOP);
+	flagship.SetVelocity(Point(0., 1.));
+	CHECK( sky.Seen().empty() );
+	flagship.SetVelocity(Point());
+	CHECK( sky.Seen() == Texts{"Stopped."} );
+	// It lay still already.
+	flagship.SetCommands(Command());
+	CHECK( sky.Seen().empty() );
+}
+
+TEST_CASE( "A ship that only holds its position does not say after each push that it stopped", "[layer][signs]" ) {
+	World();
+	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
+	Sky sky;
+	sky.engine.GetAI().UpdateKeys(sky.player, Command::HOLD_POSITION);
+	sky.player.Flagship()->SetCommands(Command::STOP);
+	CHECK( sky.Seen().empty() );
+}
+
 TEST_CASE( "Too little fuel for a jump is told", "[layer][signs]" ) {
 	World();
 	Sky sky;
@@ -127,6 +155,17 @@ TEST_CASE( "A target that cloaks is out of sight", "[layer][signs]" ) {
 	target->SetCloaked();
 	REQUIRE( target->IsCloaked() );
 	CHECK( sky.Seen() == Texts{"Quicksilver, out of sight"} );
+}
+
+TEST_CASE( "A target that lands is out of sight", "[layer][signs]" ) {
+	World();
+	Sky sky;
+	const std::shared_ptr<Ship> target = sky.Target();
+	target->SetPlanet(GameData::Planets().Get("Home"));
+	CHECK( sky.Seen() == Texts{"Quicksilver, out of sight"} );
+	// Nobody sees that in another system.
+	target->SetSystem(GameData::Systems().Get("There"));
+	CHECK( sky.Seen().empty() );
 }
 
 TEST_CASE( "A ship of the fleet that cannot go along is named when the jump begins", "[layer][signs]" ) {
