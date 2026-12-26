@@ -28,7 +28,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "pilot.h"
 #include "../../../../source/Planet.h"
 #include "../../../../source/Point.h"
-#include "../../../../source/Preferences.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
 
@@ -124,7 +123,6 @@ TEST_CASE( "Who has died hears that once, and again at every key", "[layer][flig
 
 TEST_CASE( "Each time that the ship comes to a stop is said, once", "[layer][flight]" ) {
 	World();
-	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
 	Space space;
 	Ship &flagship = *space.player.Flagship();
 	space.engine.GetAI().IssueMoveTarget(Point(), space.player.GetSystem());
@@ -169,7 +167,6 @@ TEST_CASE( "That the asteroid breaks is said, and not that another becomes the t
 
 TEST_CASE( "An asteroid that the ship is sent to is heard to break, also out of scanner range", "[layer][flight]" ) {
 	World();
-	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
 	Space space;
 	auto asteroid = std::make_shared<Minable>();
 	space.engine.GetAI().IssueAsteroidTarget(asteroid);

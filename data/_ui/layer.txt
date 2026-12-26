@@ -307,9 +307,6 @@ message "layer: orders to"
 message "layer: orders to all"
 	text "Orders to the whole fleet."
 
-message "layer: route gone"
-	text "Your route is gone: <system>."
-
 message "layer: needs setting"
 	text `For this "<setting>" has to be on, in the preferences under settings.`
 

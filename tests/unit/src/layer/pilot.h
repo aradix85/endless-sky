@@ -17,6 +17,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../../../../source/GameData.h"
 #include "../../../../source/PlayerInfo.h"
+#include "../../../../source/Preferences.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/System.h"
 #include "universe.h"
@@ -180,6 +181,8 @@ government "Merchant"
 )"); });
 	// Who the government of the player is, and who is an enemy.
 	GameData::FinishLoading();
+	// The settings of a new installation, whatever another test did with them.
+	Preferences::Init();
 }
 
 // A player with a ship of that world, called "Pebble", and with more credits than the display writes out.

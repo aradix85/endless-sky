@@ -115,6 +115,10 @@ message "no route"
 	text "No route, so your ship will jump to the exit ahead of it. Press <Reverse> to cancel."
 	category "high"
 
+message "route gone"
+	text "Your route is gone: <system>."
+	category "high"
+
 message "no hyperdrive"
 	text "You do not have a hyperdrive installed."
 	category "high"

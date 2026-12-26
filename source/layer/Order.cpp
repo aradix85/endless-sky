@@ -88,8 +88,8 @@ namespace {
 		engine.GiveCommand(command);
 	}
 
-	// The next jump goes there. If that is another way than she had planned, her route is gone, but of a single jump
-	// that says nothing new.
+	// The next jump goes there. If that is another way than she had planned, her route is gone; that a single jump is
+	// says nothing new.
 	string Jump(const System &system, Engine &engine, PlayerInfo &player, const Wording::Words &words)
 	{
 		Ship &flagship = *player.Flagship();
@@ -104,16 +104,11 @@ namespace {
 		vector<const System *> &plan = player.TravelPlan();
 		if(!plan.empty() && plan.back() == &system)
 			return {};
-		string gone;
 		if(plan.size() > 1 || (!plan.empty() && player.TravelDestination()))
-		{
-			const System &end = *plan.front();
-			const string name = player.KnowsName(end) ? end.DisplayName() : words("layer: unknown system", {});
-			gone = words("layer: route gone", {{"<system>", name}});
-		}
+			player.DropTravelPlan();
 		plan = {&system};
 		player.SetTravelDestination(nullptr);
-		return gone;
+		return {};
 	}
 
 	// By itself a ship fires at an asteroid only what takes no ammunition, and not all of that does it harm.

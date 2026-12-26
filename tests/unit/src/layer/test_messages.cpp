@@ -99,7 +99,6 @@ Texts Said()
 void Listen()
 {
 	World();
-	Preferences::Init();
 	Messages::Reset();
 	Layer::Get().voice.Through(NVDA);
 	Said();
@@ -159,7 +158,6 @@ struct Commander : Pilot {
 	explicit Commander(const std::string &model = "Test") : Pilot(model), orders(player)
 	{
 		Listen();
-		Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
 		player.Flagship()->SetVelocity(Point(0., -3.));
 		orders.ships = {player.FlagshipPtr()};
 	}
@@ -293,6 +291,28 @@ TEST_CASE( "A jump without a route says so, and one along a route does not", "[l
 	CHECK( texts[1].starts_with(L"Engaging autopilot ") );
 	pilot.player.TravelPlan().push_back(GameData::Systems().Get("There"));
 	CHECK( orders.Jump().size() == 1 );
+}
+
+TEST_CASE( "A route that leads nowhere any more is said to be gone", "[layer][messages]" ) {
+	Listen();
+	Pilot pilot;
+	Engine engine(pilot.player);
+	// No link leads there.
+	const System &away = *GameData::Systems().Get("Busy");
+	const auto Plan = [&pilot, &engine](const System &end) {
+		pilot.player.TravelPlan() = {&end};
+		engine.Step(true);
+		return Said();
+	};
+	CHECK( Plan(away) == Texts{L"Your route is gone: unexplored system."} );
+	CHECK_FALSE( pilot.player.HasTravelPlan() );
+	Messages::Reset();
+	pilot.player.Visit(away);
+	CHECK( Plan(away) == Texts{L"Your route is gone: Busy."} );
+	const System &near = *GameData::Systems().Get("There");
+	pilot.player.Visit(near);
+	CHECK( Plan(near).empty() );
+	CHECK( pilot.player.HasTravelPlan() );
 }
 
 TEST_CASE( "A ship without fuel hears that, and nothing of a route", "[layer][messages]" ) {

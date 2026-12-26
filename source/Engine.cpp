@@ -654,7 +654,7 @@ void Engine::Step(bool isActive)
 		{
 			if(flagship->GetTargetSystem() == player.TravelPlan().back())
 				flagship->SetTargetSystem(nullptr);
-			player.TravelPlan().clear();
+			player.DropTravelPlan();
 		}
 	}
 	if(doFlash)
@@ -1616,7 +1616,7 @@ void Engine::EnterSystem()
 			// next system will be this system, or accessible.
 			const System *to = player.TravelPlan().back();
 			if(system != to && !flagship->JumpNavigation().JumpFuel(to))
-				player.TravelPlan().clear();
+				player.DropTravelPlan();
 		}
 	}
 

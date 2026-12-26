@@ -3350,6 +3350,17 @@ void PlayerInfo::PopTravel()
 
 
 
+void PlayerInfo::DropTravelPlan()
+{
+	const System &end = *travelPlan.front();
+	const Message &message = *GameData::Messages().Get("route gone");
+	Messages::Add({message.Text({{"<system>", KnowsName(end) ? end.DisplayName() : "unexplored system"}}),
+		message.GetCategory()});
+	travelPlan.clear();
+}
+
+
+
 // Get the planet to land on at the end of the travel path.
 const Planet *PlayerInfo::TravelDestination() const
 {

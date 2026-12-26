@@ -29,7 +29,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "pilot.h"
 #include "../../../../source/Planet.h"
 #include "../../../../source/Point.h"
-#include "../../../../source/Preferences.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/ShipEvent.h"
@@ -101,7 +100,6 @@ TEST_CASE( "A ship that is disabled says so, and each percentage that it fell be
 
 TEST_CASE( "A ship that was sent somewhere has stopped once it lies still there", "[layer][signs]" ) {
 	World();
-	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
 	Sky sky;
 	Ship &flagship = *sky.player.Flagship();
 	sky.engine.GetAI().IssueMoveTarget(Point(), sky.player.GetSystem());
@@ -117,7 +115,6 @@ TEST_CASE( "A ship that was sent somewhere has stopped once it lies still there"
 
 TEST_CASE( "A ship that only holds its position does not say after each push that it stopped", "[layer][signs]" ) {
 	World();
-	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
 	Sky sky;
 	sky.engine.GetAI().UpdateKeys(sky.player, Command::HOLD_POSITION);
 	sky.player.Flagship()->SetCommands(Command::STOP);

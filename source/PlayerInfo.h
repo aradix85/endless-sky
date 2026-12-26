@@ -358,6 +358,8 @@ public:
 	std::vector<const System *> &TravelPlan();
 	// Remove the first or last system from the travel plan.
 	void PopTravel();
+	// Give up a travel plan that leads nowhere any more, and tell the player.
+	void DropTravelPlan();
 	// Get or set the planet to land on at the end of the travel path.
 	const Planet *TravelDestination() const;
 	void SetTravelDestination(const Planet *planet);
