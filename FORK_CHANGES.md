@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: Your own ship comes to a stop when the order that it follows is done or taken back, or when the ship that it was to board can no longer be boarded; it drifted on at the speed it had. Its order to pick up is done when there is nothing more that it can pick up, and it
+  says so; it went on for ever. Your other ships keep theirs, as before.
 - **game**: A ship that stops really comes to a stop. Now and then a speed too small to see was left, and then the autopilot stayed on for ever.
 - **game**: A click with the other mouse button on an asteroid sends your own ship along to mine it, as such a click on a ship does; it took back the order that it gave.
 - **game**: A hit just before landing is no longer shown once more at take-off.

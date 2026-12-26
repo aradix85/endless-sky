@@ -792,7 +792,7 @@ void AI::ClearFlagshipTargetOrders()
 	const OrderSet &shipOrders = it->second;
 	if(shipOrders.Has(Orders::Types::MINE) || shipOrders.Has(Orders::Types::ATTACK)
 			|| shipOrders.Has(Orders::Types::FINISH_OFF) || shipOrders.Has(Orders::Types::SCAN))
-		DisengageAutopilot();
+		orders.erase(it);
 }
 
 
@@ -863,6 +863,11 @@ void AI::Step(Command &activeCommands)
 			// Player cannot do anything if the flagship is landing.
 			if(!ship.IsLanding())
 			{
+				// Without the order that it followed it would drift on at the speed that it has.
+				const auto order = orders.find(flagship);
+				if(flagshipFollowingOrders
+						&& (order == orders.end() || !order->second.AnyExcept(Orders::Types::HOLD_FIRE)))
+					StopFlagship();
 				MovePlayer(ship, activeCommands, command);
 				// If the player's flagship is being controlled like an escort,
 				// determine if any escort orders have been given to the flagship.
@@ -2019,7 +2024,15 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 			ship.SetCommands(firingCommands);
 		}
 		else
+		{
+			// What a tractor beam pulls in still comes.
+			if(isFlagship && ship.GetTractorFlotsam().empty())
+			{
+				Messages::Add(*GameData::Messages().Get("nothing to pick up"));
+				StopFlagship();
+			}
 			return false;
+		}
 	}
 	else if(!target)
 	{
@@ -3482,8 +3495,8 @@ bool AI::DoHarvesting(Ship &ship, Command &command) const
 	}
 	if(!target)
 	{
-		// Only check for new targets every 10 frames, on average.
-		if(Random::Int(10))
+		// Only check for new targets every 10 frames, on average. But for the flagship finding none ends the order.
+		if(&ship != player.Flagship() && Random::Int(10))
 			return false;
 
 		// Don't chase anything that will take more than 10 seconds to reach.
@@ -5219,8 +5232,13 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 		autoPilot.Clear(Command::LAND);
 	if(autoPilot.Has(Command::JUMP | Command::FLEET_JUMP) && !(ship.GetTargetSystem() || isWormhole))
 		autoPilot.Clear(Command::JUMP | Command::FLEET_JUMP);
-	if(autoPilot.Has(Command::BOARD) && !(ship.GetTargetShip() && CanBoard(ship, *ship.GetTargetShip())))
+	if(autoPilot.Has(Command::BOARD) && !(target && CanBoard(ship, *target)))
+	{
 		autoPilot.Clear(Command::BOARD);
+		// A ship that was boarded is no target any more. One that no longer can be has the flagship still on its way.
+		if(target)
+			StopFlagship();
+	}
 
 	if(autoPilot.Has(Command::LAND) || (autoPilot.Has(Command::JUMP | Command::FLEET_JUMP) && isWormhole))
 	{
@@ -5307,6 +5325,15 @@ const Command &AI::Autopilot() const
 
 
 
+// The orders that the flagship has, if any.
+const OrderSet *AI::FlagshipOrders() const
+{
+	const auto it = orders.find(player.Flagship());
+	return it == orders.end() ? nullptr : &it->second;
+}
+
+
+
 void AI::DisengageAutopilot(bool sendMessage)
 {
 	if(sendMessage)
@@ -5327,6 +5354,17 @@ void AI::DisengageAutopilot(bool sendMessage)
 			orders[flagship].Add(newOrder);
 		}
 	}
+}
+
+
+
+// The flagship has no order to follow any more.
+void AI::StopFlagship()
+{
+	DisengageAutopilot(false);
+	autoPilot |= Command::STOP;
+	if(player.Flagship()->Velocity().Length() > Ship::VELOCITY_ZERO)
+		Messages::Add(*GameData::Messages().Get("coming to a stop"));
 }
 
 
@@ -5540,6 +5578,15 @@ void AI::IssueOrder(const OrderSingle &newOrder, const string &description)
 		return;
 	}
 
+	// The flagship is done harvesting before the others are. That is no reason to give them the order anew.
+	const auto IsIdle = [this](const Ship *ship) {
+		const auto it = orders.find(ship);
+		return it == orders.end() || !it->second.Has(Orders::Types::HARVEST);
+	};
+	if(newOrder.type == Orders::Types::HARVEST && ships.size() > 1 && IsIdle(flagship)
+			&& ranges::count_if(ships, IsIdle) == 1)
+		erase(ships, flagship);
+
 	Point centerOfGravity;
 	bool isMoveOrder = newOrder.type == Orders::Types::MOVE_TO;
 	int squadCount = 0;
@@ -5640,14 +5687,6 @@ void AI::IssueOrder(const OrderSingle &newOrder, const string &description)
 			auto it = orders.find(ship);
 			if(it != orders.end() && it->second.Empty())
 				orders.erase(it);
-		}
-
-		// Determine if the flagship is no longer following any order that isn't HOLD_FIRE.
-		if(flagshipFollowingOrders)
-		{
-			auto it = orders.find(flagship);
-			if(it != orders.end() && it->second.AnyExcept(Orders::Types::HOLD_FIRE))
-				flagshipFollowingOrders = false;
 		}
 	}
 }

@@ -307,6 +307,74 @@ TEST_CASE( "A ship without fuel hears that, and nothing of a route", "[layer][me
 	CHECK( texts[1].starts_with(L"You do not have enough fuel ") );
 }
 
+TEST_CASE( "The ship of the player stops when its order to attack is done", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	pilot.orders.ai.IssueShipTarget(enemy);
+	CHECK( pilot.orders.Frame() == Texts{L"Your flagship is focusing fire on \"Quicksilver\"."} );
+	CHECK_FALSE( pilot.orders.IsStopping() );
+	enemy->Disable();
+	CHECK( pilot.orders.Frame() == Texts{L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+	CHECK( pilot.orders.Frame().empty() );
+}
+
+TEST_CASE( "The ship of the player stops when there is nothing left to pick up", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	pilot.orders.flotsam = {std::make_shared<Flotsam>("Food", 1)};
+	pilot.orders.ai.IssueHarvest();
+	pilot.orders.Frame();
+	CHECK( pilot.orders.Frame().empty() );
+	CHECK_FALSE( pilot.orders.IsStopping() );
+	pilot.orders.flotsam.clear();
+	CHECK( pilot.orders.Frame() == Texts{L"Your ship can pick up nothing more here.", L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+	CHECK( pilot.orders.Frame().empty() );
+}
+
+TEST_CASE( "The fleet is told to pick up no longer, also when the ship of the player is done", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	pilot.Escort("Wing");
+	pilot.orders.Frame(Command::HARVEST);
+	CHECK( pilot.orders.ai.FlagshipOrders() == nullptr );
+	CHECK( pilot.orders.Frame(Command::HARVEST) == Texts{L"Your fleet is no longer preparing to harvest."} );
+	pilot.orders.Frame(Command::HARVEST);
+	CHECK( pilot.orders.Frame(Command::HARVEST) == Texts{L"Your fleet is no longer preparing to harvest."} );
+}
+
+TEST_CASE( "The ship of the player stops when its order is taken back, or has another target", "[layer][messages]" ) {
+	World();
+	for(const bool isByKey : {true, false})
+	{
+		Commander pilot;
+		const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
+		enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+		pilot.orders.Frame(Command::FIGHT);
+		REQUIRE( pilot.orders.ai.FlagshipOrders() );
+		if(!isByKey)
+			pilot.orders.ai.ClearFlagshipTargetOrders();
+		pilot.orders.Frame(isByKey ? Command::FIGHT : Command());
+		CHECK( pilot.orders.IsStopping() );
+	}
+}
+
+TEST_CASE( "The ship of the player stops when the other can be boarded no longer", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	const std::shared_ptr<Ship> wreck = pilot.Target("Raider");
+	wreck->SetGovernment(GameData::Governments().Get("Pirate"));
+	wreck->Disable();
+	pilot.orders.Frame(Command::BOARD);
+	CHECK( pilot.orders.ai.Autopilot().Has(Command::BOARD) );
+	wreck->Recharge();
+	CHECK( pilot.orders.Frame() == Texts{L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+}
+
 TEST_CASE( "A ship that brakes lies still in the end, whatever its speed was", "[layer][messages]" ) {
 	World();
 	constexpr int SPEEDS = 100;
@@ -327,6 +395,22 @@ TEST_CASE( "A ship that brakes lies still in the end, whatever its speed was", "
 		CHECK_FALSE( pilot.orders.IsStopping() );
 		CHECK( flagship.Velocity().Length() <= Ship::VELOCITY_ZERO );
 	}
+}
+
+TEST_CASE( "Holding fire or no longer does not end the order to fly somewhere", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	pilot.orders.ai.IssueMoveTarget(Point(0., -5000.), pilot.player.GetSystem());
+	pilot.orders.Frame();
+	for(int i = 0; i < 2; ++i)
+	{
+		pilot.orders.Frame(Command::HOLD_FIRE);
+		CHECK_FALSE( pilot.orders.IsStopping() );
+	}
+	// Whoever takes over the ship hears that the order is gone, and it does not brake.
+	CHECK( pilot.orders.Frame(Command::LEFT) == Texts{L"Disengaging autopilot."} );
+	CHECK( pilot.orders.Frame().empty() );
+	CHECK_FALSE( pilot.orders.IsStopping() );
 }
 
 TEST_CASE( "A formation says what it looks like", "[layer][messages]" ) {

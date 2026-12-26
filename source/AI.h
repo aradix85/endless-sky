@@ -89,6 +89,7 @@ public:
 	void MovePlayer(Ship &ship, Command &activeCommands, Command &command);
 	void DisengageAutopilot(bool sendMessage = true);
 	const Command &Autopilot() const;
+	const OrderSet *FlagshipOrders() const;
 
 	// Set the mouse position for turning the player's flagship.
 	void SetMousePosition(Point position);
@@ -243,6 +244,7 @@ private:
 	void IssueOrder(const OrderSingle &newOrder, const std::string &description);
 	// Convert order types based on fulfillment status.
 	void UpdateOrders(const Ship &ship);
+	void StopFlagship();
 	RoutePlan GetRoutePlan(const Ship &ship, const System *targetSystem);
 
 

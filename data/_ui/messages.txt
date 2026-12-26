@@ -100,6 +100,9 @@ message "no landables"
 	text "There are no planets in this system that you can land on."
 	category "high"
 
+message "nothing to pick up"
+	text "Your ship can pick up nothing more here."
+
 message "no asteroids"
 	text "There are no asteroids within range of your scanner."
 	category "high"
