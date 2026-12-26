@@ -601,7 +601,8 @@ void AI::UpdateKeys(PlayerInfo &player, const Command &activeCommands)
 	if(ShouldCancelAutopilot(*flagship, activeCommands))
 	{
 		bool canceled = (autoPilot.Has(Command::JUMP) && !activeCommands.Has(Command::JUMP | Command::FLEET_JUMP));
-		canceled |= (autoPilot.Has(Command::STOP) && !activeCommands.Has(Command::STOP));
+		// A ship that brakes by itself where its route ends is only sent on.
+		canceled |= (autoPilot.Has(Command::STOP) && !activeCommands.Has(AutopilotCommands()));
 		canceled |= (autoPilot.Has(Command::LAND) && !activeCommands.Has(Command::LAND));
 		canceled |= (autoPilot.Has(Command::BOARD) && !activeCommands.Has(Command::BOARD));
 		canceled |= flagshipFollowingOrders;
@@ -4684,6 +4685,10 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 	// On the frame the player starts jumping or on the frame they take off from a planet.
 	if((ship.IsEnteringHyperspace() && !ship.IsHyperspacing()) || (ship.Zoom() == 0. && !ship.IsLanding()))
 	{
+		// It has landed on a wormhole and is through it, so it is not to land on what is chosen here as well.
+		if(autoPilot.Has(Command::LAND))
+			StopFlagship();
+
 		// Check if there's a particular planet there we want to visit.
 		bool isJumping = ship.IsEnteringHyperspace();
 		const System *system = isJumping ? ship.GetTargetSystem() : ship.GetSystem();
@@ -5225,7 +5230,7 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 			autoPilot |= Command::LAND;
 			ship.SetTargetStellar(ship.GetSystem()->FindStellar(planet));
 		}
-		else if(ship.IsHyperspacing())
+		else if(!activeCommands.Has(Command::JUMP | Command::FLEET_JUMP))
 			StopFlagship();
 	}
 
@@ -5279,8 +5284,8 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 		{
 			Messages::Add(*GameData::Messages().Get("no fuel"));
 			autoPilot.Clear();
-			// It has just come out of a jump, and would drift on.
-			if(ship.IsHyperspacing())
+			// On its way along a route it would drift on.
+			if(!activeCommands.Has(Command::JUMP | Command::FLEET_JUMP))
 				StopFlagship();
 			UI::PlaySound(UI::UISound::FAILURE);
 		}

@@ -424,6 +424,17 @@ TEST_CASE( "The ship of the player stops where its route ends", "[layer][message
 	CHECK( pilot.orders.Frame().empty() );
 }
 
+TEST_CASE( "A ship that brakes where its route ends is sent on without another word", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	pilot.Arrives({GameData::Systems().Get("There")});
+	pilot.player.TravelPlan() = {GameData::Systems().Get("Here")};
+	CHECK( pilot.orders.Frame(Command::JUMP) == Texts{L"Engaging autopilot to jump to the Here system."} );
+	// Who steers takes over, and hears it.
+	pilot.orders.Frame(Command::STOP);
+	CHECK( pilot.orders.Frame(Command::LEFT) == Texts{L"Disengaging autopilot."} );
+}
+
 TEST_CASE( "The ship of the player stops where its fuel ends", "[layer][messages]" ) {
 	World();
 	Commander pilot;

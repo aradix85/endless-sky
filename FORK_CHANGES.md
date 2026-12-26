@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: After a wormhole that you sent it to your ship comes to a stop, and no longer flies on to land where a mission is. "Disengaging autopilot." is not said when you send on a ship that is coming to a stop.
 - **mod**: On arrival the game pauses only where something asks for you, and says what: a mission here, enemies, or a ship that a mission is about; and where your ship does not go on by itself. A route of many jumps is one key now. A bounty that is not won yet no longer sends you back to
   who pays for it. In place of Control+P, Control+Shift+P and the advice at every arrival.
 - **mod**: In flight the semicolon says where you are, what asks for you there, your route with how far the fuel goes along it, where there is fuel if you have too little, and which keys are of use now. In place of Control+L, Control+D and F2 there.
