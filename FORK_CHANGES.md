@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: Your ship comes to a stop where its route ends, or where it has not the fuel for the next jump of it; it drifted on at the speed that it had.
 - **game**: A route that leads nowhere any more, such as after a wormhole that was not part of it, says that it is gone: "Your route is gone: Sol." It vanished without a word.
 - **mod**: Said now: that your ship has come to a stop, "Stopped.", also where you sent it, that the asteroid you mine breaks, and that your target lands. "Boarding Quicksilver." is said whatever else is, and Enter no longer says "Disengaging autopilot." when it sends your ship somewhere else.
 - **game**: Your own ship comes to a stop when the order that it follows is done or taken back, or when the ship that it was to board can no longer be boarded; it drifted on at the speed it had. Its order to pick up is done when there is nothing more that it can pick up, and it

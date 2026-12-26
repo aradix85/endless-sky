@@ -162,6 +162,27 @@ struct Commander : Pilot {
 		orders.ships = {player.FlagshipPtr()};
 	}
 
+	// The ship jumps along this route, the last one first, and comes out of the first jump: what is said then.
+	Texts Arrives(const std::vector<const System *> &route)
+	{
+		player.Visit(*route.back());
+		player.TravelPlan() = route;
+		orders.Frame(Command::JUMP);
+		constexpr int MINUTE = 3600;
+		std::vector<Visual> visuals;
+		Ship &flagship = *player.Flagship();
+		for(int frame = 0; frame < MINUTE && flagship.GetSystem() == player.GetSystem(); ++frame)
+		{
+			orders.Frame();
+			flagship.Move(visuals, orders.flotsam);
+		}
+		REQUIRE( flagship.GetSystem() == route.back() );
+		// This the engine does.
+		player.SetSystem(*route.back());
+		player.PopTravel();
+		return orders.Frame();
+	}
+
 
 	Orders orders;
 };
@@ -392,6 +413,26 @@ TEST_CASE( "The ship of the player stops when the other can be boarded no longer
 	CHECK( pilot.orders.ai.Autopilot().Has(Command::BOARD) );
 	wreck->Recharge();
 	CHECK( pilot.orders.Frame() == Texts{L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+}
+
+TEST_CASE( "The ship of the player stops where its route ends", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	CHECK( pilot.Arrives({GameData::Systems().Get("There")}) == Texts{L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+	CHECK( pilot.orders.Frame().empty() );
+}
+
+TEST_CASE( "The ship of the player stops where its fuel ends", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	pilot.player.Flagship()->TransferFuel(150., nullptr);
+	// Back again, for that there is too little.
+	const Texts texts = pilot.Arrives({pilot.player.GetSystem(), GameData::Systems().Get("There")});
+	REQUIRE( texts.size() == 2 );
+	CHECK( texts[0].starts_with(L"You do not have enough fuel ") );
+	CHECK( texts[1] == L"Coming to a stop." );
 	CHECK( pilot.orders.IsStopping() );
 }
 

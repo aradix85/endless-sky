@@ -5225,6 +5225,8 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 			autoPilot |= Command::LAND;
 			ship.SetTargetStellar(ship.GetSystem()->FindStellar(planet));
 		}
+		else if(ship.IsHyperspacing())
+			StopFlagship();
 	}
 
 	// Clear autopilot actions if actions can't be performed.
@@ -5277,6 +5279,9 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 		{
 			Messages::Add(*GameData::Messages().Get("no fuel"));
 			autoPilot.Clear();
+			// It has just come out of a jump, and would drift on.
+			if(ship.IsHyperspacing())
+				StopFlagship();
 			UI::PlaySound(UI::UISound::FAILURE);
 		}
 		else if(ship.IsLanding())
@@ -5358,7 +5363,7 @@ void AI::DisengageAutopilot(bool sendMessage)
 
 
 
-// The flagship has no order to follow any more.
+// The flagship has no order to follow any more, or is where its route ends.
 void AI::StopFlagship()
 {
 	DisengageAutopilot(false);
