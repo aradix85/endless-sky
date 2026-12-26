@@ -123,6 +123,7 @@ ship "Far Raider"
 		bunks 1
 		"required crew" 1
 	position 0 -900
+formation "Vic"
 system "Here"
 	pos 0 0
 	habitable 100

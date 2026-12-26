@@ -115,6 +115,6 @@ public:
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
-	// Whether something was said since the game got a key, or the game had a message that the old layer leaves out.
+	// Whether something was said since the game got a key.
 	std::atomic<bool> isAnswered = false;
 };

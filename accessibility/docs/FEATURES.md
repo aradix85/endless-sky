@@ -17,7 +17,6 @@ idle, so it can safely read ship positions.
 - NVDA, in speech and in braille the same.
 - A key stops what is being said; everything else waits its turn.
 - What was said before ([), and forward again (]).
-- Three verbosity levels (Control+F11).
 - Announcement when the game window regains focus.
 
 ## Every screen
@@ -100,8 +99,7 @@ Automatic announcements:
   how many and where, dangerous ones and nuclear ones by name.
 - Target in or out of weapons range (with a sound).
 - Secondary weapon changes and running out of ammunition; pause; fast forward.
-- Every game message (landing, jumping, autopilot, scans, fines, hails...) according
-  to the verbosity level.
+- Every message that the game shows (landing, jumping, autopilot, scans, fines, hails...), each time.
 
 The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own
 ships, each with distance and direction.

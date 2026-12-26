@@ -1,0 +1,210 @@
+/* test_messages.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "es-test.hpp"
+
+// Include only the tested class's header.
+#include "../../../../source/Messages.h"
+
+// ... and any system includes needed for the test file.
+#include "../../../../source/AI.h"
+#include "../../../../source/CollisionSet.h"
+#include "../../../../source/CollisionType.h"
+#include "../../../../source/Command.h"
+#include "../../../../source/Flotsam.h"
+#include "../../../../source/GameData.h"
+#include "../../../../source/layer/Layer.h"
+#include "../../../../source/Minable.h"
+#include "../../../../source/Outfit.h"
+#include "pilot.h"
+#include "../../../../source/Ship.h"
+#include "../../../../source/UniverseObjects.h"
+
+#include <algorithm>
+#include <list>
+#include <memory>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
+
+namespace { // test namespace
+
+// #region mock data
+constexpr int MANY = 4000;
+const Message::Category CATEGORY{};
+
+void AddMany(const std::string &name)
+{
+	for(int i = 0; i < MANY; ++i)
+		Messages::Add({name + std::to_string(i), &CATEGORY});
+}
+
+using Texts = std::vector<std::wstring>;
+
+// What reached NVDA. Its functions are given nothing that could hold this.
+Texts &Reached()
+{
+	static Texts texts;
+	return texts;
+}
+
+unsigned long Speak(const wchar_t *text)
+{
+	Reached().emplace_back(text);
+	return 0;
+}
+
+unsigned long Cancel()
+{
+	return 0;
+}
+
+unsigned long Braille(const wchar_t * /* text */)
+{
+	return 0;
+}
+
+const Voice::Nvda NVDA = {Cancel, Speak, Braille};
+
+// What was said since the last time.
+Texts Said()
+{
+	Layer::Get().voice.Step();
+	return std::exchange(Reached(), {});
+}
+
+// From here on it is heard what the layer of the game says.
+void Listen()
+{
+	World();
+	Messages::Reset();
+	Layer::Get().voice.Through(NVDA);
+	Said();
+}
+
+bool IsLogged(const std::string &end)
+{
+	return std::ranges::any_of(Messages::GetLog(), [&end](const auto &entry) { return entry.first.ends_with(end); });
+}
+
+// The orders that the game gives to these ships, without the rest of its engine.
+struct Orders {
+	explicit Orders(PlayerInfo &player) : player(player), ai(player, ships, minables, flotsam, collisions) {}
+
+	// What is said when the player presses the key for it, with a system that was seen ahead.
+	Texts Jump()
+	{
+		player.Visit(*GameData::Systems().Get("There"));
+		Command jump = Command::JUMP;
+		Command command;
+		ai.MovePlayer(*player.Flagship(), jump, command);
+		return Said();
+	}
+
+	PlayerInfo &player;
+	std::list<std::shared_ptr<Ship>> ships;
+	std::list<std::shared_ptr<Minable>> minables;
+	std::list<std::shared_ptr<Flotsam>> flotsam;
+	CollisionSet collisions{256u, 32u, CollisionType::SHIP};
+	AI ai;
+};
+
+// #endregion mock data
+
+
+
+// #region unit tests
+TEST_CASE( "The engine and the player's keys add messages at the same time", "[layer][messages]" ) {
+	// It holds what may be replaced in a text, and GameData keeps pointing at it.
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Messages::Reset();
+	std::thread engine(AddMany, "engine ");
+	AddMany("key ");
+	engine.join();
+	constexpr int ALL = 2 * MANY;
+	CHECK( Messages::GetLog().size() == ALL );
+	const auto IsOfKey = [](const auto &entry) { return entry.first.starts_with("key "); };
+	CHECK( std::ranges::count_if(Messages::GetLog(), IsOfKey) == MANY );
+	Messages::Reset();
+}
+
+TEST_CASE( "What the game shows is said each time, whatever it is and however long", "[layer][messages]" ) {
+	Listen();
+	const std::string text = "Engaging fleet autopilot to jump to the _Sol system. Your fleet will jump when ready.";
+	for(int i = 0; i < 4; ++i)
+		Messages::Add({text, GameData::MessageCategories().Get("normal")});
+	CHECK( Said() == Texts(4, L"Engaging fleet autopilot to jump to the Sol system. Your fleet will jump when ready.") );
+}
+
+TEST_CASE( "What is there already is not said again, nor what is only for the log", "[layer][messages]" ) {
+	Listen();
+	// The game adds it at every frame, and shows it from the next one on.
+	for(int i = 0; i < 4; ++i)
+	{
+		Messages::Add(*GameData::Messages().Get("overheated"));
+		Messages::Add(*GameData::Messages().Get("overheated"));
+		Messages::Get(i, 1);
+	}
+	CHECK( Said() == Texts{L"Your ship has overheated."} );
+	Messages::Add({"The log alone.", GameData::MessageCategories().Get("log only")});
+	CHECK( Said().empty() );
+	CHECK( IsLogged("The log alone.") );
+}
+
+TEST_CASE( "A jump without a route says so, and one along a route does not", "[layer][messages]" ) {
+	Listen();
+	Pilot pilot;
+	Orders orders(pilot.player);
+	const Texts texts = orders.Jump();
+	REQUIRE( texts.size() == 2 );
+	CHECK( texts[0].starts_with(L"No route, ") );
+	CHECK( texts[1].starts_with(L"Engaging autopilot ") );
+	pilot.player.TravelPlan().push_back(GameData::Systems().Get("There"));
+	CHECK( orders.Jump().size() == 1 );
+}
+
+TEST_CASE( "A ship without fuel hears that, and nothing of a route", "[layer][messages]" ) {
+	Listen();
+	Pilot pilot;
+	Orders orders(pilot.player);
+	Ship &flagship = *pilot.player.Flagship();
+	flagship.TransferFuel(flagship.Attributes().Get("fuel capacity"), nullptr);
+	const Texts texts = orders.Jump();
+	REQUIRE( texts.size() == 2 );
+	CHECK( texts[0].starts_with(L"Engaging autopilot ") );
+	CHECK( texts[1].starts_with(L"You do not have enough fuel ") );
+}
+
+TEST_CASE( "A formation says what it looks like", "[layer][messages]" ) {
+	Listen();
+	Pilot pilot;
+	pilot.Escort("Wing");
+	Orders orders(pilot.player);
+	// Each time, for it is the answer to a key.
+	for(int i = 0; i < 2; ++i)
+	{
+		orders.ai.IssueFormationChange(pilot.player);
+		CHECK( Said() == Texts{L"1 ship will assume \"Vic\" formation. A V, two legs angled back behind you."} );
+		orders.ai.IssueFormationChange(pilot.player);
+		CHECK( Said() == Texts{L"1 ship will no longer fly in formation."} );
+	}
+}
+// #endregion unit tests
+
+
+
+} // test namespace

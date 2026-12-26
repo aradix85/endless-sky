@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Hasher.h"
 #include "HitHelper.h"
 #include "JumpType.h"
+#include "layer/Layer.h"
 #include "image/Mask.h"
 #include "Messages.h"
 #include "Minable.h"
@@ -478,7 +479,7 @@ void AI::IssueFormationChange(PlayerInfo &player)
 	const auto &formationPatterns = GameData::Formations();
 	if(formationPatterns.empty())
 	{
-		Messages::Add(*GameData::Messages().Get("no formations"));
+		Messages::Add(*GameData::Messages().Get("no formations available"));
 		return;
 	}
 
@@ -528,8 +529,9 @@ void AI::IssueFormationChange(PlayerInfo &player)
 
 	unsigned int count = targetShips.size();
 	string message = to_string(count) + (count == 1 ? " ship" : " ships") + " will ";
-	message += toSet ? ("assume \"" + toSet->TrueName() + "\" formation.") : "no longer fly in formation.";
-	Messages::Add({message, GameData::MessageCategories().Get("low")});
+	message += toSet ? ("assume \"" + toSet->TrueName() + "\" formation. "
+		+ Layer::Words("formation: " + toSet->TrueName(), {})) : "no longer fly in formation.";
+	Messages::Add({message, GameData::MessageCategories().Get("normal")});
 }
 
 
@@ -5079,6 +5081,8 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 			if(player.KnowsName(*ship.GetTargetSystem()))
 				name = ship.GetTargetSystem()->DisplayName();
 
+			if(player.TravelPlan().empty() && activeCommands.Has(Command::JUMP) && ship.JumpsRemaining())
+				Messages::Add(*GameData::Messages().Get("no route"));
 			if(activeCommands.Has(Command::FLEET_JUMP))
 			{
 				// Note: also has command JUMP on only the first call.

@@ -15,10 +15,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Messages.h"
 
-#include "accessibility/Accessibility.h"
-
 #include "DataWriter.h"
 #include "GameData.h"
+#include "layer/Layer.h"
+#include "layer/Wording.h"
 
 #include <algorithm>
 #include <mutex>
@@ -56,11 +56,11 @@ void Messages::Add(const Message &message)
 
 	if(category->LogOnly())
 		return;
-	// Accessibility: speak displayed messages (thread safe), so not one that is there already and would be ignored below.
+	// What will be shown is said, so not one that is there already and will be ignored below.
 	if(category->MainDuplicatesStrategy() != Message::Category::DuplicatesStrategy::KEEP_OLD
 			|| (ranges::find(recent, text, &Entry::message) == recent.end()
 				&& ranges::find(incoming, text, &pair<string, const Message::Category *>::first) == incoming.end()))
-		Accessibility::OnMessage(text, category->TrueName());
+		Layer::Get().Say(Wording::Plain(text));
 	incoming.emplace_back(text, category);
 }
 

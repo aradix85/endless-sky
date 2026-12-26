@@ -58,9 +58,6 @@ public:
 	static bool AudioCues();
 	static void SetAudioCues(bool on);
 
-	// How much is announced by itself: 0 = minimal, 1 = normal, 2 = verbose.
-	static int Verbosity();
-
 	// Say a text as the game writes it, on any thread. An empty one is silent.
 	static void Say(const std::string &text);
 

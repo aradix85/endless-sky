@@ -66,8 +66,6 @@ source/endless-sky-accessibility-1.0.16.patch.
 - source/CMakeLists.txt: lists the new files.
 - tests/CMakeLists.txt, tests/unit/src/accessibility/test_accessibility.cpp: unit tests.
 
-No gameplay code (physics, AI, combat, economy, missions, saving) was changed.
-
 ## New files (source/accessibility)
 
 - Accessibility.h/.cpp: entry points, reader lifecycle, key dispatch, review cursor,

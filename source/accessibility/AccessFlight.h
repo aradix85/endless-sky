@@ -50,11 +50,6 @@ public:
 	static bool StopAtMissions();
 	static bool AimCues();
 	static bool MotionAnnouncements();
-	// Called for each game message; returns true if it replaced the message
-	// with its own announcement.
-	static bool OnGameMessage(const std::string &text);
-	// What a fleet formation looks like, by its name in the game data.
-	static std::string FormationDescription(const std::string &name);
 	static std::string Destination();
 	static std::string Fleet();
 	// Add or remove the targeted escort in the selection (keyboard multi-select).

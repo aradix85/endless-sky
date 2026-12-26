@@ -40,6 +40,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_keys.cpp
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp
+	unit/src/layer/test_messages.cpp
 	unit/src/layer/test_outcome.cpp
 	unit/src/layer/test_read.cpp
 	unit/src/layer/test_reader.cpp
@@ -60,7 +61,6 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/test_firecommand.cpp
 	unit/src/test_formationPattern.cpp
 	unit/src/test_main.cpp
-	unit/src/test_messages.cpp
 	unit/src/test_point.cpp
 	unit/src/test_random.cpp
 	unit/src/test_scrollVar.cpp

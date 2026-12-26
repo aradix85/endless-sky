@@ -49,10 +49,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-#include <map>
 #include <set>
-
-#include <cstring>
 
 using namespace std;
 
@@ -374,8 +371,7 @@ namespace {
 			{
 				if(AccessContext::AudioCues())
 					AccessAudio::Play(AccessAudio::Cue::IN_RANGE);
-				if(AccessContext::Verbosity() >= 1)
-					AccessContext::Say("Target in weapons range.");
+				AccessContext::Say("Target in weapons range.");
 			}
 			else
 				AccessContext::Say("Target out of range.");
@@ -726,75 +722,6 @@ void AccessFlight::SetMotionAnnouncements(bool on)
 bool AccessFlight::MotionAnnouncements()
 {
 	return motionAnnouncements;
-}
-
-
-
-string AccessFlight::FormationDescription(const string &name)
-{
-	// From the comments in data/formations.txt. Formations only arrange where
-	// escorts fly around the flagship; they change no ship values.
-	static const map<string, string> DESCRIPTIONS = {
-		{"Atomic", "groups in front and on both sides, keeping their directions on the map instead of turning with you"},
-		{"Circle", "a circle around you"},
-		{"Delta (tailing)", "a triangle behind you"},
-		{"Diamond", "a diamond shape around you"},
-		{"Echelon (left)", "a diagonal line behind you to the left"},
-		{"Echelon (right)", "a diagonal line behind you to the right"},
-		{"Hexagon", "a six-sided ring around you"},
-		{"Line (sides)", "a line to your left and right"},
-		{"Line (trailing)", "a line behind you"},
-		{"Nabla (trailing)", "a triangle with you at the front and its point behind"},
-		{"Square", "a square block around you"},
-		{"Vic", "a V shape, two legs angled back behind you"},
-		{"X", "an X shape that turns with you"},
-		{"X stable", "an X or plus shape that does not turn with you"},
-	};
-	auto it = DESCRIPTIONS.find(name);
-	return it == DESCRIPTIONS.end() ? string() : it->second;
-}
-
-
-
-bool AccessFlight::OnGameMessage(const string &text)
-{
-	// "2 ships will assume "Vic" formation." is a low priority message that
-	// is otherwise only spoken at the verbose level, but it is the only answer
-	// to Shift+G, so always say it, with what the formation looks like.
-	static const string ASSUME = "formation.";
-	size_t quote = text.find(" will assume \"");
-	if(quote != string::npos && text.ends_with("\" " + ASSUME))
-	{
-		size_t start = quote + strlen(" will assume \"");
-		string name = text.substr(start, text.size() - start - ASSUME.size() - 2);
-		string description = FormationDescription(name);
-		AccessContext::Say(text + (description.empty() ? string() : " Escorts fly in " + description + ".")
-			+ " Shift+G again for the next formation.");
-		return true;
-	}
-	if(text.find(" will no longer fly in formation.") != string::npos)
-	{
-		AccessContext::Say(text + " Shift+G again to start with the first formation.");
-		return true;
-	}
-	// With no planned route, the jump key picks whichever linked system the
-	// ship is facing. The game only says "Engaging autopilot to jump to the
-	// X system", so make the consequence clear.
-	static const string JUMP = "Engaging autopilot to jump to the ";
-	PlayerInfo &player = Player();
-	if(!text.starts_with(JUMP) || !player.TravelPlan().empty() || !player.Flagship())
-		return false;
-	if(player.Flagship()->JumpsRemaining() <= 0)
-		return false;
-	string name = text.substr(JUMP.size());
-	if(name.ends_with("."))
-		name.pop_back();
-	if(name == "selected star system")
-		name = "unexplored system";
-	AccessContext::Say("Warning: no route planned. Your ship is about to jump to the " + name
-		+ " ahead of you, which is not on a route. Press " + AccessFormat::FriendlyKey(Command::BACK.KeyName())
-		+ " now to cancel.");
-	return true;
 }
 
 

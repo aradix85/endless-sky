@@ -16,9 +16,9 @@
 #
 # What stands between < and > is filled in. The name of a command, as the screen for the controls has it, becomes its key.
 #
-# "screen: ", "list: ", "tile: ", "picture: ", "color: ", "bar: ", "button: " and "use: " stand before a name of the game: the class of a screen,
-# a list that it gives no title, a picture, a colour, a bar or a button in an interface, what a click does; "sign" stands before the signs
-# themselves. The layer reads the screens that have a name here, and the old one reads the others.
+# "screen: ", "list: ", "tile: ", "picture: ", "color: ", "bar: ", "button: ", "use: " and "formation: " stand before a name of the game: the class
+# of a screen, a list that it gives no title, a picture, a colour, a bar or a button in an interface, what a click does, how a fleet flies; "sign"
+# stands before the signs themselves. The layer reads the screens that have a name here, and the old one reads the others.
 
 
 
@@ -531,6 +531,49 @@ message "tip: layer: cargo"
 
 message "tip: layer: passengers"
 	text "bunks:"
+
+# What each formation of a fleet looks like.
+message "formation: Atomic"
+	text "Groups in front of you and on both sides."
+
+message "formation: Circle"
+	text "A circle around you."
+
+message "formation: Delta (tailing)"
+	text "A triangle behind you."
+
+message "formation: Diamond"
+	text "A diamond around you."
+
+message "formation: Echelon (left)"
+	text "A diagonal line behind you to the left."
+
+message "formation: Echelon (right)"
+	text "A diagonal line behind you to the right."
+
+message "formation: Hexagon"
+	text "A six-sided ring around you."
+
+message "formation: Line (sides)"
+	text "A line to your left and right."
+
+message "formation: Line (trailing)"
+	text "A line behind you."
+
+message "formation: Nabla (trailing)"
+	text "A triangle with you at the front and its point behind."
+
+message "formation: Square"
+	text "A square around you."
+
+message "formation: Vic"
+	text "A V, two legs angled back behind you."
+
+message "formation: X"
+	text "An X that turns with you."
+
+message "formation: X stable"
+	text "An X or a plus that does not turn with you."
 
 message "layer: controls"
 	text `The controls profile "<controls>" leaves out part of what reads the game to you: in the preferences, under controls, set it yourself or select "Default: Screen reader (WASD)".`

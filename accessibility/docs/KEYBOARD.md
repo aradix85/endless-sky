@@ -31,12 +31,9 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   was said last. It is silent where the game explains nothing.
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
-- Control+F11: verbosity: minimal (alerts and important events only), normal, verbose
-  (more detail).
 - Control+F10: audio cues on or off (beacon, aiming, target in range).
 - Control+P: pause on arrival on or off. When on (the default), the game pauses each time
   you arrive in a new system; P continues.
-- Control+F9: ship chatter on or off (messages from other ships; they stay in the message log).
 - Control+Shift+P: stop at mission systems on or off (on by default). On a route, when
   you arrive in a system with one of your mission planets, a three-note chime plays at
   once and the jump autopilot stops, so the ship does not jump past it. The arrival

@@ -6,6 +6,10 @@ the help of an AI assistant.
 
 **mod**: the accessibility layer. **game**: a fault of the game itself. **tool**: nothing changes for a player.
 
+## 26 December 2026
+
+- **mod**: Every message that the game shows is said, each time that it shows it; a long one fell silent after the second time. How much is said is no longer a setting, so Control+F11 is gone. A jump without a route, also of the whole fleet, and what a formation looks like are told in the messages of the game itself.
+
 ## 25 December 2026
 
 - **game**: A ship of yours that is lost to corrosion, fire or its own heat has the same message as one that is shot down; there was none.

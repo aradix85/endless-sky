@@ -47,6 +47,4 @@ public:
 	// Called from MainPanel::Step while the engine's calculation thread is
 	// idle, so it is safe to read ships, asteroids and other objects.
 	static void FlightStep(const Panel &space, Engine &engine, Command &show, bool isActive);
-	// Called (possibly from another thread) whenever the game shows a message.
-	static void OnMessage(const std::string &text, const std::string &category);
 };

@@ -48,13 +48,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../UI.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <chrono>
 #include <deque>
 #include <map>
-#include <mutex>
 #include <set>
 
 using namespace std;
@@ -104,14 +102,8 @@ namespace {
 	deque<AccessAction> pendingActions;
 	bool pendingActivate = false;
 
-	// 0 = minimal, 1 = normal, 2 = verbose. Read on the engine's thread too, when the game shows a message.
-	atomic<int> verbosity = 1;
 	bool audioCues = true;
-	// Speak the chatter of other ships ("Merchant ship ...: ...").
-	bool shipChatter = true;
 	int missionIndex = -1;
-
-	mutex messageMutex;
 
 	filesystem::path SettingsPath()
 	{
@@ -133,12 +125,8 @@ namespace {
 			if(node.Size() < 2)
 				continue;
 			const string &key = node.Token(0);
-			if(key == "verbosity")
-				verbosity = max(0, min(2, static_cast<int>(node.Value(1))));
-			else if(key == "audio cues")
+			if(key == "audio cues")
 				audioCues = node.Value(1) != 0.;
-			else if(key == "ship chatter")
-				shipChatter = node.Value(1) != 0.;
 			else if(key == "arrival pause")
 				AccessFlight::SetArrivalPause(node.Value(1) != 0.);
 			else if(key == "stop at mission systems")
@@ -715,9 +703,7 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::VERBOSITY:
 			case AccessAction::TOGGLE_CUES:
-			case AccessAction::TOGGLE_CHATTER:
 			case AccessAction::TOGGLE_ARRIVAL_PAUSE:
 			case AccessAction::TOGGLE_MOTION:
 			case AccessAction::TOGGLE_AIM:
@@ -757,15 +743,6 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::VERBOSITY:
-			{
-				verbosity = (verbosity + 1) % 3;
-				static const char *NAMES[3] = {"minimal: only alerts and important events",
-					"normal", "verbose: more detail"};
-				AccessContext::Say(string("Verbosity ") + NAMES[verbosity]);
-				AccessContext::SaveSettings();
-				return;
-			}
 			case AccessAction::TOGGLE_CUES:
 				audioCues = !audioCues;
 				if(audioCues && !AccessAudio::IsAvailable())
@@ -775,11 +752,6 @@ namespace {
 					AccessContext::Say(audioCues ? "Audio cues on: a chime when your "
 						"target comes into weapon range, aim tones toward an enemy target (Control+Shift+B), and the "
 						"beacon (Control+B)." : "Audio cues off.");
-				AccessContext::SaveSettings();
-				return;
-			case AccessAction::TOGGLE_CHATTER:
-				shipChatter = !shipChatter;
-				AccessContext::Say(shipChatter ? "Ship chatter on." : "Ship chatter off. It is still in the message log.");
 				AccessContext::SaveSettings();
 				return;
 			case AccessAction::TOGGLE_ARRIVAL_PAUSE:
@@ -971,13 +943,6 @@ void AccessContext::SetAudioCues(bool on)
 
 
 
-int AccessContext::Verbosity()
-{
-	return verbosity;
-}
-
-
-
 void AccessContext::Say(const string &text)
 {
 	Layer::Get().Say(AccessFormat::Clean(text));
@@ -989,10 +954,8 @@ void AccessContext::SaveSettings()
 {
 	DataWriter out(SettingsPath());
 	out.WriteComment("Endless Sky accessibility settings.");
-	out.Write("verbosity", Verbosity());
 	out.Write("audio cues", audioCues ? 1 : 0);
 	out.Write("cue volume", AccessAudio::Volume());
-	out.Write("ship chatter", shipChatter ? 1 : 0);
 	out.Write("arrival pause", AccessFlight::ArrivalPause() ? 1 : 0);
 	out.Write("motion announcements", AccessFlight::MotionAnnouncements() ? 1 : 0);
 	out.Write("aim cues", AccessFlight::AimCues() ? 1 : 0);
@@ -1236,41 +1199,6 @@ void Accessibility::FlightStep(const Panel &space, Engine &engine, Command &show
 		return;
 	AccessFlight::Step(engine, isActive);
 	Layer::Get().Fly(space, engine, *player, show, isActive);
-}
-
-
-
-namespace {
-	// How often each long game message has been spoken this session.
-	map<string, int> spokenCount;
-}
-
-
-
-void Accessibility::OnMessage(const string &text, const string &category)
-{
-	if(!initialized || text.empty())
-		return;
-	Layer::Get().isAnswered = true;
-	if(AccessFlight::OnGameMessage(text))
-		return;
-	// Ship and planet chatter: "<government> ship "<name>": <text>".
-	if(!shipChatter && category == "normal" && text.find(" ship \"") != string::npos
-			&& text.find("\": ") != string::npos)
-		return;
-	// Long normal messages (first-time help repeated on every arrival) are
-	// spoken twice per session; they stay in the message log.
-	if(category == "normal" && text.size() >= 60)
-	{
-		lock_guard<mutex> lock(messageMutex);
-		if(++spokenCount[text] > 2)
-			return;
-	}
-
-	bool important = (category == "high" || category == "high no repeat" || category == "high duplicating"
-		|| category == "info");
-	if(important || verbosity)
-		AccessContext::Say(text);
 }
 
 
