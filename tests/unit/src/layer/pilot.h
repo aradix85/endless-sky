@@ -82,6 +82,7 @@ ship "Test"
 		bunks 3
 		"required crew" 1
 		thrust 10
+		turn 100
 		hyperdrive 1
 		"jump fuel" 100
 		"gun ports" 1
@@ -127,6 +128,17 @@ ship "Far Raider"
 		bunks 1
 		"required crew" 1
 	position 0 -900
+ship "Racer"
+	attributes
+		category "Interceptor"
+		mass 100
+		drag 2
+		hull 1000
+		bunks 1
+		"required crew" 1
+		"energy capacity" 100
+		thrust 100
+		turn 300
 formation "Vic"
 phrase "greeting"
 	word

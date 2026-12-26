@@ -2793,9 +2793,9 @@ bool AI::Stop(const Ship &ship, Command &command, double maxSpeed, const Point &
 	// you to a stop, make sure you're pointed perfectly in the right direction.
 	// This is a fudge factor for how straight you must be facing: it increases
 	// from 0.8 when it will take many frames to stop, to nearly 1 when it will
-	// take less than 1 frame to stop.
+	// take less than 1 frame to stop. An angle has steps, so exactly the right direction may not exist.
 	double stopTime = speed / ship.Acceleration();
-	double limit = .8 + .2 / (1. + stopTime * stopTime * stopTime * .001);
+	double limit = min(.999999, .8 + .2 / (1. + stopTime * stopTime * stopTime * .001));
 
 	// If you have a reverse thruster, figure out whether using it is faster
 	// than turning around and using your main thruster.

@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: A ship that stops really comes to a stop. Now and then a speed too small to see was left, and then the autopilot stayed on for ever.
 - **game**: A click with the other mouse button on an asteroid sends your own ship along to mine it, as such a click on a ship does; it took back the order that it gave.
 - **game**: A hit just before landing is no longer shown once more at take-off.
 - **mod**: What other ships say to nobody in particular is a setting of the game, "Chatter of other ships", and off at first: then it goes only to the message log. Who asks for your help, answers you or is attacked by you is always heard. In place of Control+F9.

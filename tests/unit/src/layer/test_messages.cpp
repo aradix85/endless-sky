@@ -34,9 +34,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Outfit.h"
 #include "../../../../source/Personality.h"
 #include "pilot.h"
+#include "../../../../source/Point.h"
 #include "../../../../source/Preferences.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/UniverseObjects.h"
+#include "../../../../source/Visual.h"
 #include "../../../../source/Weapon.h"
 
 #include <algorithm>
@@ -129,12 +131,41 @@ struct Orders {
 		return Said();
 	}
 
+	// What is said in one frame of the game, at this key.
+	Texts Frame(Command key = {})
+	{
+		ai.UpdateKeys(player, key);
+		ai.Step(key);
+		return Said();
+	}
+
+	// Whether the ship of the player brakes by itself.
+	bool IsStopping() const
+	{
+		return ai.Autopilot().Has(Command::STOP);
+	}
+
+
 	PlayerInfo &player;
 	std::list<std::shared_ptr<Ship>> ships;
 	std::list<std::shared_ptr<Minable>> minables;
 	std::list<std::shared_ptr<Flotsam>> flotsam;
 	CollisionSet collisions{256u, 32u, CollisionType::SHIP};
 	AI ai;
+};
+
+// A player whose own ship is on orders, and flies.
+struct Commander : Pilot {
+	explicit Commander(const std::string &model = "Test") : Pilot(model), orders(player)
+	{
+		Listen();
+		Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS);
+		player.Flagship()->SetVelocity(Point(0., -3.));
+		orders.ships = {player.FlagshipPtr()};
+	}
+
+
+	Orders orders;
 };
 
 // A merchant that is shot at gives up its cargo, with a word to whoever does it: is that heard?
@@ -274,6 +305,28 @@ TEST_CASE( "A ship without fuel hears that, and nothing of a route", "[layer][me
 	REQUIRE( texts.size() == 2 );
 	CHECK( texts[0].starts_with(L"Engaging autopilot ") );
 	CHECK( texts[1].starts_with(L"You do not have enough fuel ") );
+}
+
+TEST_CASE( "A ship that brakes lies still in the end, whatever its speed was", "[layer][messages]" ) {
+	World();
+	constexpr int SPEEDS = 100;
+	constexpr int MINUTE = 3600;
+	for(int i = 1; i <= SPEEDS; ++i)
+	{
+		Commander pilot("Racer");
+		Ship &flagship = *pilot.player.Flagship();
+		flagship.SetVelocity(Point(.0013 * i, -.0029 * i));
+		pilot.orders.Frame(Command::STOP);
+		REQUIRE( pilot.orders.IsStopping() );
+		std::vector<Visual> visuals;
+		for(int frame = 0; frame < MINUTE && pilot.orders.IsStopping(); ++frame)
+		{
+			flagship.Move(visuals, pilot.orders.flotsam);
+			pilot.orders.Frame();
+		}
+		CHECK_FALSE( pilot.orders.IsStopping() );
+		CHECK( flagship.Velocity().Length() <= Ship::VELOCITY_ZERO );
+	}
 }
 
 TEST_CASE( "A formation says what it looks like", "[layer][messages]" ) {
