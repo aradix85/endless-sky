@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: On the maps of shipyards and outfitters the arrows go on from the selected article after a click in the legend or on a category made the list longer or shorter; they went on from another one. If it is gone from the list, the nearest one is selected.
+- **game**: The map of outfitters counts all units that you have in storage in a system; it left out those on a planet that comes after one where the outfit is for sale.
 - **mod**: Going through the places of the star map is a part of its own now, for the other maps to use. Nothing changes for a player.
 - **mod**: The star map is a tree to walk through: Up and Down go through the places, first those where your missions lead, then your route, every system, where jobs lead and the governments, and Page Down goes to the next of these. Right goes into a system, to its planets and its exits, and Left out again. The arrows only look; Enter
   sends your ship there, and lands it on a planet, or where nothing else is left of a mission. In place of the five ways there were to choose a system, W and R for missions and prices, and Control+Shift+R.

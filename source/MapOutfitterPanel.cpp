@@ -259,11 +259,7 @@ void MapOutfitterPanel::DrawItems()
 						if(pit != storage.end())
 							storedInSystem += pit->second.Get(outfit);
 					}
-					if(planet.OutfitterStock().Has(outfit))
-					{
-						isForSale = true;
-						break;
-					}
+					isForSale |= planet.OutfitterStock().Has(outfit);
 				}
 			}
 			if(!isForSale && onlyShowSoldHere)

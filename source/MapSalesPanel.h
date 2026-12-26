@@ -79,9 +79,11 @@ protected:
 		bool isHovering, const std::string &name, const std::string &variantName, const std::string &price,
 		const std::string &info, const std::string &storage);
 
+	// List everything, or only what the selected system sells, or only what the player has there.
+	void Show(bool onlySold, bool onlyStored);
 	void DoFind(const std::string &text);
 	void ScrollTo(int index);
-	void ClickCategory(const std::string &name) const;
+	void ClickCategory(const std::string &name);
 
 
 protected:
@@ -115,6 +117,9 @@ private:
 	std::vector<ClickZone<int>> zones;
 	int selected = -1;
 	int compare = -1;
+	// Whether the selected item is in the list, and whether the list is another one since the last frame.
+	bool isListed = false;
+	bool isNewList = false;
 
 	LoadingCircle loadingCircle;
 

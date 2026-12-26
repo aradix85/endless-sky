@@ -102,6 +102,7 @@ void MapSalesPanel::Draw()
 
 	zones.clear();
 	hidPrevious = true;
+	isListed = false;
 
 	// Adjust the scroll amount if for some reason the display has changed so
 	// that no items are visible.
@@ -111,6 +112,13 @@ void MapSalesPanel::Draw()
 	DrawSalesKey(info);
 	DrawPanel();
 	DrawItems();
+	// If what was selected is gone from the list, it is what stands nearest to that place.
+	if(isNewList && !isListed)
+	{
+		Select(selected = min(selected, static_cast<int>(zones.size()) - 1));
+		ScrollTo(selected);
+	}
+	isNewList = false;
 	DrawInfo();
 	FinishDrawing(isOutfitters ? "is outfitters" : "is shipyards");
 }
@@ -190,24 +198,8 @@ bool MapSalesPanel::Click(int x, int y, MouseButton button, int clicks)
 		int clickRow = (y - keyContentBox.Top()) / 20;
 
 		// This click was in the map key.
-		if(clickRow == 2)
-		{
-			onlyShowSoldHere = !onlyShowSoldHere;
-			onlyShowStorageHere = false;
-			UI::PlaySound(UI::UISound::NORMAL);
-		}
-		else if(clickRow == 3)
-		{
-			onlyShowSoldHere = false;
-			onlyShowStorageHere = !onlyShowStorageHere;
-			UI::PlaySound(UI::UISound::NORMAL);
-		}
-		else
-		{
-			onlyShowSoldHere = false;
-			onlyShowStorageHere = false;
-			UI::PlaySound(UI::UISound::NORMAL);
-		}
+		Show(clickRow == 2 && !onlyShowSoldHere, clickRow == 3 && !onlyShowStorageHere);
+		UI::PlaySound(UI::UISound::NORMAL);
 	}
 	else
 		return MapPanel::Click(x, y, button, clicks);
@@ -446,6 +438,11 @@ void MapSalesPanel::Draw(Point &corner, const Drawable &drawable, const Swizzle 
 		infoOffset = storageOffset;
 	}
 	Point blockSize(WIDTH, ICON_HEIGHT);
+	if(isSelected)
+	{
+		selected = zones.size();
+		isListed = true;
+	}
 
 	if(corner.Y() < Screen::Bottom() && corner.Y() + ICON_HEIGHT >= Screen::Top())
 	{
@@ -469,6 +466,15 @@ void MapSalesPanel::Draw(Point &corner, const Drawable &drawable, const Swizzle 
 	}
 	zones.emplace_back(corner + .5 * blockSize, blockSize, zones.size());
 	corner.Y() += ICON_HEIGHT;
+}
+
+
+
+void MapSalesPanel::Show(bool onlySold, bool onlyStored)
+{
+	onlyShowSoldHere = onlySold;
+	onlyShowStorageHere = onlyStored;
+	isNewList = true;
 }
 
 
@@ -500,8 +506,9 @@ void MapSalesPanel::ScrollTo(int index)
 
 
 
-void MapSalesPanel::ClickCategory(const string &name) const
+void MapSalesPanel::ClickCategory(const string &name)
 {
+	isNewList = true;
 	bool isHidden = collapsed.contains(name);
 	if(SDL_GetModState() & KMOD_SHIFT)
 	{
