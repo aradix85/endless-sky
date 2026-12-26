@@ -43,12 +43,15 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_keys.cpp
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp
+	unit/src/layer/test_map.cpp
 	unit/src/layer/test_messages.cpp
 	unit/src/layer/test_order.cpp
 	unit/src/layer/test_outcome.cpp
 	unit/src/layer/test_read.cpp
 	unit/src/layer/test_reader.cpp
+	unit/src/layer/test_route.cpp
 	unit/src/layer/test_signs.cpp
+	unit/src/layer/test_trail.cpp
 	unit/src/layer/test_trigger.cpp
 	unit/src/layer/test_voice.cpp
 	unit/src/layer/universe.h

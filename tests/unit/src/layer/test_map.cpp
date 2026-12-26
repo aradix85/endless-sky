@@ -1,0 +1,186 @@
+/* test_map.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "es-test.hpp"
+
+// Include only the tested class's header.
+#include "../../../../source/layer/Map.h"
+
+// ... and any system includes needed for the test file.
+#include "../../../../source/DistanceMap.h"
+#include "../../../../source/GameData.h"
+#include "pilot.h"
+#include "../../../../source/Planet.h"
+#include "../../../../source/PlayerInfo.h"
+#include "saved.h"
+#include "screens.h"
+#include "../../../../source/System.h"
+
+#include <string>
+#include <vector>
+
+namespace { // test namespace
+
+// #region mock data
+using Kind = Trail::Kind;
+
+const System *Named(const std::string &name)
+{
+	return GameData::Systems().Get(name);
+}
+
+// The map of a saved game, that says each place as the player comes there.
+struct Opened : Loaded {
+	explicit Opened(const std::string &more = {}, const System *special = nullptr)
+		: Loaded(more), distance(player), map(player, distance, special, words)
+	{
+		// Then the player has seen what lies next to it.
+		player.Visit(*player.GetSystem());
+		Again();
+	}
+
+	// What has been seen since then is there as well.
+	void Again()
+	{
+		distance = DistanceMap(player);
+		trail.Open(map.Places());
+	}
+
+	std::string Here() const
+	{
+		return Wording::Sentences({map.Title(trail), Wording::Together({map.Name(trail), map.About(trail)})});
+	}
+
+	std::string Next()
+	{
+		trail.Go(true);
+		return Here();
+	}
+
+	std::string Into()
+	{
+		trail.Into(map.Inside(trail));
+		return Here();
+	}
+
+
+	const Wording::Words words = Words;
+	DistanceMap distance;
+	Map map;
+	Trail trail;
+};
+// #endregion mock data
+
+
+
+// #region unit tests
+TEST_CASE( "The map begins with the missions, and then says every system it draws", "[layer][map]" ) {
+	World();
+	Opened opened(Mission("\twaypoint There\n"));
+	CHECK( opened.Here() == "Missions. Here, you are here, Parcel, Home, unfinished requirements" );
+	CHECK( opened.Next() == "Missions. unexplored system, 1 jump, north, Parcel, fly through" );
+	CHECK( opened.Next() == "Systems. Here, you are here, Parcel, Home, unfinished requirements" );
+	CHECK( opened.Next() == "Systems. unexplored system, 1 jump, north, Parcel, fly through" );
+}
+
+TEST_CASE( "A place without a mission is its name, the jumps and the direction", "[layer][map]" ) {
+	World();
+	Opened opened;
+	CHECK( opened.Here() == "Systems. Here, you are here" );
+	// The player has seen it from here, and does not know its name.
+	CHECK( opened.Next() == "Systems. unexplored system, 1 jump, north" );
+	opened.player.Visit(*Named("Far"));
+	opened.Again();
+	opened.Next();
+	// That one is only seen as well, and no way goes there.
+	CHECK( opened.Next() == "Systems. unexplored system, no known route, south" );
+	CHECK( opened.Next() == "Systems. Far, no known route, south" );
+}
+
+TEST_CASE( "What a mission asks is said, and how much time there is for it", "[layer][map]" ) {
+	World();
+	const std::string here = "Missions. Here, you are here, Parcel, Home, ";
+	CHECK( Opened(Mission("\tdeadline 20 11 3013\n")).Here() == here + "days left: 4, to spare: 4" );
+	CHECK( Opened(Mission("\tstopover Home\n")).Here() == here + "unfinished requirements" );
+	Opened marked(Mission("\tmark There\n"));
+	CHECK( marked.Next() == "Missions. unexplored system, 1 jump, north, Parcel, marked" );
+	// It leads nowhere any more.
+	CHECK( Opened(Mission("\tfailed\n")).Here() == "Systems. Here, you are here" );
+}
+
+TEST_CASE( "Inside a system are its missions, its planets and its exits", "[layer][map]" ) {
+	World();
+	std::string second = Mission();
+	second.replace(second.find("8fdba276"), 8, "8fdba277");
+	Opened opened(Mission() + second);
+	CHECK( opened.Here() == "Missions. Here, you are here, missions: 2" );
+	CHECK( opened.Into() == "Missions in Here. Parcel, Home" );
+	// Nothing is inside a mission.
+	CHECK( opened.Into() == "Missions in Here. Parcel, Home" );
+	opened.Next();
+	CHECK( opened.Next() == "Exits in Here. unexplored system, north" );
+	CHECK( opened.Into() == "Exits in unexplored system. Here, south, missions: 2" );
+}
+
+TEST_CASE( "Nothing is said that the map does not draw", "[layer][map]" ) {
+	World();
+	// It lies too far away to be seen.
+	const System *far = Named("Far");
+	Opened opened;
+	for(const Trail::Group &group : opened.map.Places())
+		for(const Trail::Place &place : group.places)
+			CHECK( place.system != far );
+	// But the one that the map was opened for it does draw.
+	Opened offered({}, far);
+	offered.trail.To(far, Kind::MISSIONS);
+	CHECK( offered.Here() == "Systems. unexplored system, no known route, south, a mission on offer" );
+}
+
+TEST_CASE( "The ship lands where nothing but that is left of a mission", "[layer][map]" ) {
+	World();
+	const Planet *home = GameData::Planets().Get("Home");
+	Opened opened(Mission());
+	CHECK( opened.map.Landing(opened.trail) == home );
+	Opened unfinished(Mission("\twaypoint There\n"));
+	CHECK( !unfinished.map.Landing(unfinished.trail) );
+	unfinished.trail.Turn(true);
+	CHECK( !unfinished.map.Landing(unfinished.trail) );
+	// Of two missions there, only the one that is finished.
+	std::string second = Mission("\twaypoint There\n");
+	second.replace(second.find("8fdba276"), 8, "8fdba277");
+	Opened both(Mission() + second);
+	both.Into();
+	CHECK( both.map.Landing(both.trail) == home );
+	both.Next();
+	CHECK( !both.map.Landing(both.trail) );
+}
+
+TEST_CASE( "Without a ship there is no route, and the places are said all the same", "[layer][map]" ) {
+	World();
+	Opened opened;
+	opened.player.Visit(*Named("There"));
+	opened.player.TravelPlan() = {Named("There")};
+	opened.Again();
+	CHECK( opened.Here() == "Route. There, jump 1, north" );
+	opened.player.ParkShip(opened.player.Ships().front().get(), true);
+	CHECK( !opened.player.Flagship() );
+	opened.Again();
+	CHECK( opened.Here() == "Systems. Here, you are here" );
+}
+// #endregion unit tests
+
+
+
+} // test namespace

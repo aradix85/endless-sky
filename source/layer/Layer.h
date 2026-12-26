@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Capture.h"
+#include "Chart.h"
 #include "../Command.h"
 #include "Events.h"
 #include "Flight.h"
@@ -78,6 +79,9 @@ public:
 	// To be called every frame while the engine waits, also when another screen lies over space. The game is to show next
 	// what is put in show.
 	void Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
+	// A key that the game gives to this map. Whether it was for the layer: then the map does nothing with it.
+	bool OnMap(SDL_Keycode key, Uint16 mod, const Panel &map);
+	void OnMap(Chart::Use use);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -101,6 +105,7 @@ private:
 
 public:
 	Capture capture;
+	Chart chart;
 	Events events;
 	Flight flight;
 	Pointer pointer;

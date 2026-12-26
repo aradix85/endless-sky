@@ -166,6 +166,20 @@ TEST_CASE( "With Control or Alt an arrow or Enter is another key", "[layer][keys
 	CHECK( Keys::IsMovement(SDLK_DOWN) );
 }
 
+TEST_CASE( "On the map some keys go further than an arrow, and not with Control or Alt", "[layer][keys]" ) {
+	LoadControls(SCREEN_READER);
+	CHECK( Keys::LeapOf(SDLK_HOME, KMOD_NONE) == Keys::Leap::HOME );
+	CHECK( Keys::LeapOf(SDLK_SPACE, KMOD_NONE) == Keys::Leap::HOME );
+	CHECK( Keys::LeapOf(SDLK_PAGEDOWN, KMOD_NONE) == Keys::Leap::NEXT );
+	CHECK( Keys::LeapOf(SDLK_PAGEUP, KMOD_NONE) == Keys::Leap::PREVIOUS );
+	CHECK( Keys::LeapOf(SDLK_PAGEUP, KMOD_LCTRL) == Keys::Leap::NONE );
+	CHECK( Keys::LeapOf(SDLK_DOWN, KMOD_NONE) == Keys::Leap::NONE );
+	// Those with which the game chooses another exit.
+	CHECK( Keys::IsLink(SDLK_TAB) );
+	CHECK( Keys::IsLink(SDL_GetKeyFromName(Command::JUMP.KeyName().c_str())) );
+	CHECK_FALSE( Keys::IsLink(SDLK_DELETE) );
+}
+
 TEST_CASE( "With Shift a letter is a capital, as a button of the game has it", "[layer][keys]" ) {
 	CHECK( Keys::Typed('r', KMOD_LSHIFT) == 'R' );
 	CHECK( Keys::Typed('r', KMOD_CTRL) == 'r' );

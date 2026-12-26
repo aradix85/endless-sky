@@ -282,6 +282,23 @@ interface "map detail panel"
 	button c "_Cancel order"
 		center -256 56
 		dimensions 90 30
+	visible
+	anchor bottom right
+	sprite "ui/wide button"
+		center -599 -25
+	button e "S_end Fleet"
+		center -599 -25
+		dimensions 90 30
+	sprite "ui/wide button"
+		center -709 -25
+	button w "All Missions (_W)"
+		center -709 -25
+		dimensions 90 30
+	sprite "ui/wide button"
+		center -819 -25
+	button r "Orde_r"
+		center -819 -25
+		dimensions 90 30
 
 
 

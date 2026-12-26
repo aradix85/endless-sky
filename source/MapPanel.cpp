@@ -32,6 +32,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Government.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "shader/LineShader.h"
 #include "MapDetailPanel.h"
 #include "MapOutfitterPanel.h"
@@ -1003,7 +1004,7 @@ const System *MapPanel::ClickedSystem(int x, int y) const
 
 
 
-void MapPanel::Select(const System *system)
+void MapPanel::Select(const System *system, Uint16 mod)
 {
 	if(!system)
 		return;
@@ -1024,7 +1025,6 @@ void MapPanel::Select(const System *system)
 	bool isJumping = flagship->IsEnteringHyperspace();
 	const System *source = isJumping ? flagship->GetTargetSystem() : &playerSystem;
 
-	auto mod = SDL_GetModState();
 	// TODO: Whoever called Select should tell us what to do with this system vis-a-vis the travel plan, rather than
 	// possibly manipulating it both here and there. Or, we entirely separate Select from travel plan modifications.
 	bool shift = (mod & KMOD_SHIFT) && !plan.empty();
@@ -1105,6 +1105,8 @@ void MapPanel::Find(const string &name)
 			}
 		}
 	}
+	if(bestIndex == 9999)
+		Layer::Get().OnMap(Chart::Use::FOUND_NOTHING);
 }
 
 
@@ -1337,6 +1339,7 @@ void MapPanel::UpdateCache()
 			(&system == &playerSystem || &system == selectedSystem) ? closeNameColor : farNameColor,
 			canViewSystem ? system.GetGovernment() : nullptr,
 			canViewSystem ? system.GetMapIcons() : unmappedSystem);
+		nodes.back().system = &system;
 	}
 
 	// Now, update the cache of the links.

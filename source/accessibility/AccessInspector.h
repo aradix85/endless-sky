@@ -15,9 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "../MapDetailPanel.h"
 #include "../MapPanel.h"
-#include "../MapPlanetCard.h"
 #include "../MapOutfitterPanel.h"
 #include "../MapSalesPanel.h"
 #include "../MapShipyardPanel.h"
@@ -43,21 +41,12 @@ public:
 	static double SystemValue(const MapPanel &p, const System *system) { return p.SystemValue(system); }
 	static const Outfit *MapOutfit(const MapOutfitterPanel &p) { return p.selected; }
 	static const Ship *MapShipModel(const MapShipyardPanel &p) { return p.selected; }
-	static int Commodity(const MapPanel &p) { return p.commodity; }
 	static void Select(MapPanel &p, const System *system) { p.Select(system); }
 	static void SetSelectedSystem(MapPanel &p, const System *system)
 	{
 		p.selectedSystem = system;
 		p.UpdateCache();
 		p.CenterOnSystem(system);
-	}
-	static bool PlanetViewSelected(const MapDetailPanel &p) { return p.isPlanetViewSelected; }
-	static const Planet *SelectedCard(const MapDetailPanel &p)
-	{
-		for(const MapPlanetCard &card : p.planetCards)
-			if(card.IsSelected())
-				return card.GetPlanet();
-		return nullptr;
 	}
 
 	// Missions.

@@ -8,6 +8,11 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **mod**: The star map is a tree to walk through: Up and Down go through the places, first those where your missions lead, then your route, every system, where jobs lead and the governments, and Page Down goes to the next of these. Right goes into a system, to its planets and its exits, and Left out again. The arrows only look; Enter
+  sends your ship there, and lands it on a planet, or where nothing else is left of a mission. In place of the five ways there were to choose a system, W and R for missions and prices, and Control+Shift+R.
+- **mod**: On the map the period says in words all that it can be coloured by, "danger: low", "friendly", "Plastic 520, high, +98", and also the region, your ships, your stored outfits and the stars. That value stays while you go on, the quote gives its legend, and R puts the systems in its order.
+- **mod**: E sends your ships to the system or planet where you are on the map, which only the mouse could; and it is said who goes, when you take that back with C, and when Find finds nothing.
+- **mod**: The route says the first mission on the way, "Mission on the way: Alioth, jumps: 2", in flight behind the semicolon as well. A ship of yours that you sent to another system from the map no longer has the game paused at each arrival on its way.
 - **game**: Find on the map shows the planet that it finds also if its name does not begin with what was typed, and no longer the one that was chosen before.
 - **mod**: The tones are gone, those of the beacon, of aiming, of weapon range and of the end of a list, and with them the spoken heading and speed while you steer by hand: your ship flies, aims and fires on orders, and the arrows and the period say in text where everything is. Control+F10, Control+B, Control+Shift+B and Control+Shift+O are free,
   so in the shops Control+B buys twenty at a time again. That "Reverse" does not brake is said by the explanation of that key, no longer at its first use.

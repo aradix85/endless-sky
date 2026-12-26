@@ -170,6 +170,42 @@ test "Accessibility - Enter in flight lands on what was said last"
 			"flagship landed" == 1
 
 
+test "Accessibility - Enter on an exit of the map sends the ship there"
+	status active
+	description "Right goes into the system where the ship is, Page Down to its exits, clockwise from the north, and Enter plans the route."
+	sequence
+		inject "Three Earthly Barges Save"
+		call "Load First Savegame"
+		call "Depart"
+		input
+			key "m"
+		# The systems in the order of what the map is coloured by, and back in that of their distance.
+		input
+			key "r"
+		input
+			key "r"
+		input
+			key "r"
+		input
+			key "home"
+		input
+			key "right"
+		input
+			key "pagedown"
+		input
+			key "return"
+		# Looking around changes nothing of it.
+		input
+			key "down"
+		input
+			key "escape"
+		input
+			command jump
+		label "jump"
+		branch "jump"
+			not "flagship system: Sirius"
+
+
 test-data "Prospector Save"
 	category "savegame"
 	contents

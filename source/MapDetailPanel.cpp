@@ -29,6 +29,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Government.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "text/Layout.h"
 #include "MapOutfitterPanel.h"
 #include "MapShipyardPanel.h"
@@ -99,6 +100,7 @@ MapDetailPanel::MapDetailPanel(PlayerInfo &player, const System *system, bool fr
 	: MapPanel(player, system ? MapPanel::SHOW_REPUTATION : player.MapColoring(), system, fromMission)
 {
 	InitTextArea();
+	Layer::Get().chart.Open(*this, system, Layer::Words);
 }
 
 
@@ -112,6 +114,14 @@ MapDetailPanel::MapDetailPanel(const MapPanel &panel, bool isStars)
 	commodity = isStars ? SHOW_STARS : player.MapColoring();
 
 	InitTextArea();
+	Layer::Get().chart.Open(*this, selectedSystem, Layer::Words);
+}
+
+
+
+MapDetailPanel::~MapDetailPanel()
+{
+	Layer::Get().chart.Close(*this);
 }
 
 
@@ -145,7 +155,9 @@ void MapDetailPanel::Draw()
 
 	DrawOrbits();
 	DrawInfo();
+	Layer::Get().capture.About("legend");
 	DrawKey();
+	Layer::Get().capture.About({});
 	FinishDrawing(isStars ? "is stars" : "is ports");
 }
 
@@ -211,6 +223,8 @@ bool MapDetailPanel::Scroll(double dx, double dy)
 bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, bool isNewPress)
 {
 	const double planetCardHeight = MapPlanetCard::Height();
+	if(Layer::Get().OnMap(key, mod, *this))
+		return true;
 	if(command.Has(Command::HELP))
 	{
 		DoHelp("map advanced danger", true);
@@ -369,7 +383,16 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 		}
 	}
 	else if(key == 'c')
+	{
+		Layer::Get().OnMap(Chart::Use::CALL_BACK);
 		player.SetEscortDestination();
+	}
+	else if(key == 'r')
+		Layer::Get().OnMap(Chart::Use::ORDER);
+	else if(key == 'w' && !(mod & (KMOD_CTRL | KMOD_GUI)))
+		Layer::Get().OnMap(Chart::Use::MISSIONS);
+	else if(key == 'e')
+		Layer::Get().OnMap(Chart::Use::SEND);
 	else
 		return MapPanel::KeyDown(key, mod, command, isNewPress);
 
@@ -399,13 +422,7 @@ bool MapDetailPanel::Click(int x, int y, MouseButton button, int clicks)
 			if(uiClick.Length() > 130)
 				return true;
 
-			// Only issue movement orders if the player is in-flight.
-			if(player.GetPlanet())
-				GetUI().Push(DialogPanel::Info("You cannot issue fleet movement orders while docked."));
-			else if(!player.CanView(*selectedSystem))
-				GetUI().Push(DialogPanel::Info("You must visit this system before you can send your fleet there."));
-			else
-				player.SetEscortDestination(selectedSystem, uiClick / scale);
+			SendFleet(uiClick / scale);
 		}
 		return true;
 	}
@@ -825,6 +842,23 @@ void MapDetailPanel::DrawInfo()
 	if(player.HasEscortDestination())
 		mapInterfaceInfo.SetCondition("has escort destination");
 	mapInterface->Draw(mapInterfaceInfo, this);
+}
+
+
+
+bool MapDetailPanel::SendFleet(const Point &place)
+{
+	// Only issue movement orders if the player is in-flight.
+	if(player.GetPlanet())
+		GetUI().Push(DialogPanel::Info("You cannot issue fleet movement orders while docked."));
+	else if(!player.CanView(*selectedSystem))
+		GetUI().Push(DialogPanel::Info("You must visit this system before you can send your fleet there."));
+	else
+	{
+		player.SetEscortDestination(selectedSystem, place);
+		return true;
+	}
+	return false;
 }
 
 

@@ -128,6 +128,9 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	if(isHeld && (panel != pressedOn || isUse))
 		return true;
 	pressedOn = panel;
+	// The key before this one can have changed the route in the same frame.
+	if(chart.IsOn(panel))
+		chart.Follow(Words);
 	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
 	const bool isOfScreen = command && !command.Has(Command::READ_BACK | Command::READ_FORWARD);
@@ -254,6 +257,8 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 		Say(text);
 
 	const bool isRead = panel && panel.get() != space && Reads(*panel);
+	if(chart.IsOn(panel.get()))
+		chart.Follow(Words);
 	if(panel != screen.lock())
 	{
 		screen = panel;
@@ -287,6 +292,31 @@ void Layer::Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command 
 
 
 
+bool Layer::OnMap(SDL_Keycode key, Uint16 mod, const Panel &map)
+{
+	// Why no route goes to the chosen system the game writes over the map. A key can come before it is drawn.
+	const Picture *picture = capture.Of(&map);
+	const vector<Picture::Text> texts = picture ? picture->texts : vector<Picture::Text>();
+	const auto refusal = ranges::find(texts, optional(Words("layer: route error", {})), &Picture::Text::color);
+	const optional<string> text = chart.Press(key, mod, refusal == texts.end() ? string() : refusal->text, Words);
+	Say(text.value_or(string()));
+	return text.has_value();
+}
+
+
+
+void Layer::OnMap(Chart::Use use)
+{
+	// Without a value that was said the order is by the one that the map is coloured by, and that stays from then on.
+	Reader &reader = readers[screen];
+	const optional<Read> now = Now(screen.lock().get());
+	if(use == Chart::Use::ORDER && !reader.Staying() && now)
+		reader.Value(*now, true);
+	Say(chart.Do(use, reader.Staying() ? reader.Staying()->name : string(), Words));
+}
+
+
+
 void Layer::Return()
 {
 	screen.reset();
@@ -310,6 +340,20 @@ optional<Read> Layer::Now(const Panel *panel) const
 	const Picture *picture = capture.Of(panel);
 	if(!picture)
 		return nullopt;
+	if(chart.IsOn(panel))
+	{
+		// What stands beside the map is said of the place where the player is.
+		Picture buttons;
+		buttons.buttons = picture->buttons;
+		buttons.lists.push_back({{}, {}, true});
+		vector<string> legend;
+		for(const Picture::Text &text : picture->texts)
+			if(text.list)
+				legend.push_back(Wording::Bare(text.text));
+		optional<Read> now(in_place, buttons, Words);
+		chart.Tell(*now, Wording::Together(legend), Words);
+		return now;
+	}
 	// Beside a planet the display stands, and that is said in the same words as in flight.
 	vector<const Picture *> under = capture.Under(panel);
 	const bool hasDisplay = erase(under, capture.Of(space));
@@ -327,8 +371,12 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 	if(command.Has(Command::WHERE))
 		Say(reader.Where(now));
 	else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
+	{
 		Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));
-	else if(const Picture::Place *spot = reader.Place(now))
+		if(chart.IsOn(&panel) && reader.Staying())
+			chart.Color(reader.Staying()->name);
+	}
+	else if(const Picture::Place *spot = chart.IsOn(&panel) ? nullptr : reader.Place(now))
 		Say(Wording::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
 	else
 		Say(Wording::Plain(reader.Explanation(now)));

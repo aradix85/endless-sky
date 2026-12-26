@@ -13,7 +13,7 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Readers for the galaxy map (all its modes) and the job board / missions map.
+// Readers for the maps of shipyards and outfitters and the job board / missions map.
 
 #include "AccessReaders.h"
 
@@ -34,7 +34,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../ShipJumpNavigation.h"
 #include "../StellarObject.h"
 #include "../System.h"
-#include "../Trade.h"
 
 #include <algorithm>
 #include <set>
@@ -43,15 +42,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
-	// The game shows trade prices only for systems with an inhabited planet
-	// the flagship can land on.
-	bool HasMarket(const System *system)
-	{
-		return system && system->IsInhabited(AccessContext::Player().Flagship());
-	}
-
-
-
 	string SystemName(const System *system)
 	{
 		if(!system)
@@ -132,21 +122,6 @@ namespace {
 				++missions;
 		if(missions)
 			parts.push_back(AccessFormat::Plural(missions, "mission") + " here");
-		// The price of the trade good chosen with Up and Down, if known.
-		int commodity = AccessInspector::Commodity(map);
-		const auto &commodities = GameData::Commodities();
-		if(canView && commodity >= 0 && commodity < static_cast<int>(commodities.size()))
-		{
-			// Like the game's map: only inhabited systems have a market,
-			// even though every system has price data.
-			const string &name = commodities[static_cast<size_t>(commodity)].name;
-			if(!HasMarket(system))
-				parts.push_back("no trading here, uninhabited");
-			else if(system->Trade(name))
-				parts.push_back(name + " " + AccessFormat::Credits(system->Trade(name)));
-		}
-		else if(!canView && commodity >= 0 && commodity < static_cast<int>(commodities.size()))
-			parts.push_back(commodities[static_cast<size_t>(commodity)].name + " price unknown");
 		string text = AccessFormat::List(parts) + ".";
 		if(withPlanets && canView)
 		{
@@ -241,12 +216,7 @@ namespace {
 
 		string Title() override
 		{
-			string id = panel.AccessibilityId();
-			if(id == "MapShipyardPanel")
-				return "Map of shipyards";
-			if(id == "MapOutfitterPanel")
-				return "Map of outfitters";
-			return "Galaxy map";
+			return string(panel.AccessibilityId()) == "MapShipyardPanel" ? "Map of shipyards" : "Map of outfitters";
 		}
 
 		void OnOpen() override
@@ -291,17 +261,9 @@ namespace {
 					"your planned route",
 				"Enter plans a route to the system under the cursor or chosen with Left and Right",
 				"Shift Enter adds the chosen destination as one more stop after the end of the route",
-				"W plans one route through all your mission destinations, each time to the nearest next one",
-				"Up and Down choose a trade good, such as Food or Medical; after that, Left and Right also say "
-					"its price in each system, to find where to buy cheap and sell high",
-				"R sorts the destinations by the chosen trade good's price: cheapest first, most expensive "
-					"first, or back to nearest first",
-				"Tab or the jump key add the next hyperspace link to your route; hold Shift to extend the route",
-				"Backspace or Delete removes the last jump of the route",
 				"F finds a system or planet by name",
 				"Control plus arrows browse systems: route, nearby, missions, all known, and planets",
 				"Control plus Enter plans a route to the system under the review cursor",
-				"C on the map of ports calls off the system your escorts were sent to",
 				"P ports, T stars, S shipyards, O outfitters and I missions map modes",
 				"In the shipyard and outfitter maps, Up and Down choose a ship or outfit and say where it is "
 					"sold, nearest first; then Left and Right go only through the systems that sell it and that "
@@ -346,16 +308,6 @@ namespace {
 			}
 			if(mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI | KMOD_SHIFT))
 				return false;
-			if(key == 'w' && string(panel.AccessibilityId()) == "MapDetailPanel")
-			{
-				Say(PlanAllMissions());
-				return true;
-			}
-			if(key == 'r' && string(panel.AccessibilityId()) == "MapDetailPanel")
-			{
-				Say(CycleSort());
-				return true;
-			}
 			if(key == 'r' && IsSalesMap())
 			{
 				Say(CycleSalesSort());
@@ -428,30 +380,8 @@ namespace {
 
 		void PostKey(int32_t key, uint16_t mod) override
 		{
-			if(key == SDLK_TAB || key == SDLK_BACKSPACE || key == SDLK_DELETE || Command(key).Has(Command::JUMP))
-				Later(1, [this]()
-				{
-					Say(SystemName(AccessInspector::SelectedSystem(map)) + ". " + RouteInfo());
-				});
-			else if(key == SDLK_UP || key == SDLK_DOWN)
-				Later(1, [this]()
-				{
-					// Another trade good: the price order must be made again.
-					if(sortMode)
-					{
-						destinations.clear();
-						destinationIndex = -1;
-					}
-					string id = panel.AccessibilityId();
-					if(id == "MapDetailPanel" && AccessInspector::PlanetViewSelected(static_cast<MapDetailPanel &>(panel)))
-						Say(PlanetCard());
-					else if(id == "MapOutfitterPanel" || id == "MapShipyardPanel")
-						Say(SalesItem());
-					else
-						Say(Coloring());
-				});
-			else if(key == 'c' && string(panel.AccessibilityId()) == "MapDetailPanel")
-				Say("Your escorts are no longer sent to a system.");
+			if(key == SDLK_UP || key == SDLK_DOWN)
+				Later(1, [this]() { Say(SalesItem()); });
 		}
 
 		void BuildReview(vector<ReviewGroup> &groups) override
@@ -543,35 +473,6 @@ namespace {
 		}
 
 	private:
-		// The chosen trade good, or an empty string.
-		string TradeGood()
-		{
-			int commodity = AccessInspector::Commodity(map);
-			const vector<Trade::Commodity> &commodities = GameData::Commodities();
-			if(commodity < 0 || commodity >= static_cast<int>(commodities.size()))
-				return string();
-			return commodities[static_cast<size_t>(commodity)].name;
-		}
-
-		// R: nearest first, cheapest first, most expensive first.
-		string CycleSort()
-		{
-			string good = TradeGood();
-			if(good.empty())
-				return "First choose a trade good with Up and Down; then R sorts the systems by its price.";
-			sortMode = (sortMode + 1) % 3;
-			destinations.clear();
-			destinationIndex = -1;
-			BuildDestinations();
-			string text = sortMode == 0 ? "Nearest first: mission destinations, then reachable systems."
-				: string(sortMode == 1 ? "Cheapest " : "Most expensive ") + good + " first, "
-					+ AccessFormat::Plural(static_cast<int64_t>(destinations.size()), "system")
-					+ " with a known price.";
-			return text + " Left and Right go through them.";
-		}
-
-		// Mission destinations first, then reachable known systems by distance;
-		// or, sorted by price, the known markets of the chosen trade good.
 		// The system Enter acts on: the cursor's if it moved last, otherwise the
 		// destination chosen with Left and Right.
 		const System *ChosenSystem()
@@ -728,58 +629,6 @@ namespace {
 			return "Added " + SystemName(system) + " as the next stop. " + StopsText();
 		}
 
-		// W: one route through every mission system, each time to the nearest
-		// one not visited yet.
-		string PlanAllMissions()
-		{
-			PlayerInfo &player = Player();
-			Ship *flagship = player.Flagship();
-			if(!flagship)
-				return "No flagship.";
-			if(flagship->IsEnteringHyperspace())
-				return "Wait until the jump is over.";
-			vector<const System *> toVisit;
-			for(const auto &it : MissionSystems())
-				toVisit.push_back(it.first);
-			if(toVisit.empty())
-				return "No mission destinations to plan a route through.";
-			vector<const System *> plan;
-			vector<const System *> order;
-			vector<string> unreachable;
-			const System *from = player.GetSystem();
-			while(!toVisit.empty())
-			{
-				DistanceMap distance(player, from);
-				auto best = toVisit.end();
-				for(auto it = toVisit.begin(); it != toVisit.end(); ++it)
-					if(distance.HasRoute(**it) && (best == toVisit.end() || distance.Days(**it) < distance.Days(**best)))
-						best = it;
-				if(best == toVisit.end())
-				{
-					for(const System *system : toVisit)
-						unreachable.push_back(SystemName(system));
-					break;
-				}
-				vector<const System *> leg = distance.Plan(**best);
-				plan.insert(plan.begin(), leg.begin(), leg.end());
-				order.push_back(*best);
-				from = *best;
-				toVisit.erase(best);
-			}
-			if(order.empty())
-				return "No known route to any of your mission destinations.";
-			flagship->SetTargetSystem(nullptr);
-			player.TravelPlan() = plan;
-			player.SetTravelDestination(nullptr);
-			stops = order;
-			destinations.clear();
-			destinationIndex = -1;
-			string text = "Planned a route through your missions, nearest first. " + StopsText();
-			if(!unreachable.empty())
-				text += " No known route yet to " + AccessFormat::List(unreachable) + ".";
-			return text;
-		}
-
 		bool IsSalesMap()
 		{
 			string id = panel.AccessibilityId();
@@ -860,33 +709,6 @@ namespace {
 				});
 				for(const auto &it : sellers)
 					destinations.emplace_back(it.second, string());
-				return;
-			}
-			string good = sortMode ? TradeGood() : string();
-			if(!good.empty())
-			{
-				vector<const System *> markets;
-				for(const auto &it : GameData::Systems())
-				{
-					const System &system = it.second;
-					if(system.IsValid() && !system.Inaccessible() && player.CanView(system) && HasMarket(&system)
-							&& system.Trade(good))
-						markets.push_back(&system);
-				}
-				bool cheapest = sortMode == 1;
-				const DistanceMap &distance = AccessInspector::Distances(map);
-				sort(markets.begin(), markets.end(), [&](const System *a, const System *b)
-				{
-					int pa = a->Trade(good);
-					int pb = b->Trade(good);
-					if(pa != pb)
-						return cheapest ? pa < pb : pa > pb;
-					int da = a == player.GetSystem() ? 0 : distance.HasRoute(*a) ? distance.Days(*a) : 9999;
-					int db = b == player.GetSystem() ? 0 : distance.HasRoute(*b) ? distance.Days(*b) : 9999;
-					return da != db ? da < db : SystemName(a) < SystemName(b);
-				});
-				for(const System *system : markets)
-					destinations.emplace_back(system, string());
 				return;
 			}
 			set<const System *> added;
@@ -984,29 +806,6 @@ namespace {
 				: string("the jump key");
 		}
 
-		string PlanetCard()
-		{
-			const Planet *planet = AccessInspector::SelectedCard(static_cast<MapDetailPanel &>(panel));
-			if(!planet)
-				return "No planet selected.";
-			string text = "Planet " + planet->DisplayName();
-			if(Player().HasVisited(*planet))
-			{
-				vector<string> services;
-				if(planet->HasNamedPort())
-					services.push_back("spaceport");
-				if(planet->HasShipyard())
-					services.push_back("shipyard");
-				if(planet->HasOutfitter())
-					services.push_back("outfitter");
-				if(!services.empty())
-					text += ", " + AccessFormat::List(services);
-			}
-			else
-				text += ", not visited";
-			return text + ".";
-		}
-
 		// The outfit or ship chosen with Up and Down in the outfitter or
 		// shipyard map, and the known systems that sell it, nearest first.
 		string SalesItem()
@@ -1075,45 +874,11 @@ namespace {
 			return text;
 		}
 
-		string Coloring()
-		{
-			int commodity = AccessInspector::Commodity(map);
-			const auto &commodities = GameData::Commodities();
-			if(commodity >= 0 && commodity < static_cast<int>(commodities.size()))
-			{
-				const string &name = commodities[static_cast<size_t>(commodity)].name;
-				string text = "Trade good " + name;
-				const System *system = Player().GetSystem();
-				if(system && Player().CanView(*system) && HasMarket(system) && system->Trade(name))
-					text += ": " + AccessFormat::Credits(system->Trade(name)) + " here in " + SystemName(system);
-				else if(system && !HasMarket(system))
-					text += ". No trading here in " + SystemName(system);
-				// Also give the price at the destination chosen with Left and
-				// Right, so goods can be compared without moving away from it.
-				if(destinationIndex >= 0 && destinationIndex < static_cast<int>(destinations.size()))
-				{
-					const System *chosen = destinations[static_cast<size_t>(destinationIndex)].first;
-					if(Player().CanView(*chosen) && !HasMarket(chosen))
-						text += ". No trading in " + SystemName(chosen) + ": it is uninhabited";
-					else if(Player().CanView(*chosen) && chosen->Trade(name))
-						text += ". " + AccessFormat::Credits(chosen->Trade(name)) + " in " + SystemName(chosen);
-					else
-						text += ". Price in " + SystemName(chosen) + " unknown: you have not been there or bought a map"
-							" covering it";
-					return text + ".";
-				}
-				return text + ". Left and Right now also say its price in each system.";
-			}
-			return "Map colouring changed";
-		}
-
 	private:
 		MapPanel &map;
 		vector<pair<const System *, string>> destinations;
 		int destinationIndex = -1;
-		// Order of the destinations: 0 nearest first, 1 cheapest first, 2 most
-		// expensive first (by the price of the chosen trade good). In the
-		// outfitter and shipyard maps: 0 nearest first, 1 farthest first.
+		// Order of the destinations: 0 nearest first, 1 farthest first.
 		int sortMode = 0;
 		// The item the outfitter or shipyard map destinations were made for.
 		const void *builtFor = nullptr;
@@ -1288,8 +1053,7 @@ unique_ptr<AccessReader> CreateMapReader(Panel &panel, const string &id)
 {
 	if(id == "MissionPanel")
 		return make_unique<MissionReader>(panel);
-	if(id == "MapPanel" || id == "MapDetailPanel" || id == "MapShipyardPanel" || id == "MapOutfitterPanel"
-			|| id == "MapSalesPanel")
+	if(id == "MapShipyardPanel" || id == "MapOutfitterPanel")
 		return make_unique<MapReader>(panel);
 	return nullptr;
 }

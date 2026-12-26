@@ -1020,6 +1020,28 @@ TEST_CASE( "The place is that of a button and not of its number", "[layer][reade
 	CHECK( reader.Go(Buttons({"Enter Ship", "Quit"}), true) == "Enter Ship, E" );
 	CHECK( reader.Go(Buttons({}), true).empty() );
 }
+TEST_CASE( "The values begin where the screen says, if it says so", "[layer][reader]" ) {
+	Reader reader;
+	Read now(Goods("Food", "307", "1"), Words);
+	now.first = "In Hold";
+	CHECK( reader.Value(now, true) == "In Hold 1" );
+	CHECK( reader.Staying().value_or(Read::Value()).name == "In Hold" );
+	CHECK( reader.Value(now, false) == "Price 307" );
+	reader.Value(now, false);
+	CHECK( !reader.Staying() );
+	now.first = "nothing here";
+	CHECK( reader.Value(now, true) == "Price 307" );
+}
+
+TEST_CASE( "The same row under another title is said, for the list is in another order", "[layer][reader]" ) {
+	Reader reader;
+	Read now(Goods("Food", "307", "1"), Words);
+	now.list = "goods";
+	Shown(reader, now);
+	Read other = now;
+	other.title = "Highest price first";
+	CHECK( Answered(reader, now, other) == "Highest price first. " + now.row );
+}
 // #endregion unit tests
 
 

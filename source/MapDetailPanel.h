@@ -40,6 +40,7 @@ class MapDetailPanel : public MapPanel {
 public:
 	explicit MapDetailPanel(PlayerInfo &player, const System *system = nullptr, bool fromMission = false);
 	explicit MapDetailPanel(const MapPanel &panel, bool isStars);
+	virtual ~MapDetailPanel() override;
 
 	virtual void Step() override;
 	virtual void Draw() override;
@@ -69,6 +70,8 @@ private:
 	void ResizeTextArea();
 	void GeneratePlanetCards(const System &system);
 	void DrawInfo();
+	// Send the fleet to this place in the selected system. Whether the player may do that now.
+	bool SendFleet(const Point &place);
 
 	// Set the commodity coloring, and update the player info as well.
 	void SetCommodity(int index);
@@ -97,5 +100,7 @@ private:
 
 	std::vector<ClickZone<int>> clickZones;
 
+	friend class Chart;
+	friend class Coloring;
 	ES_ACCESSIBLE_PANEL(MapDetailPanel)
 };

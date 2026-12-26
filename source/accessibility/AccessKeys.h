@@ -32,7 +32,6 @@ enum class AccessAction : int {
 	// Speech and help.
 	CONTEXT_HELP,
 	CONTEXT_HELP_PREVIOUS,
-	REPUTATIONS,
 	STORAGE,
 	// Information commands.
 	MISSIONS,

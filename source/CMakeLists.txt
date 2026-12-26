@@ -45,6 +45,10 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Around.h
 	layer/Capture.cpp
 	layer/Capture.h
+	layer/Chart.cpp
+	layer/Chart.h
+	layer/Coloring.cpp
+	layer/Coloring.h
 	layer/Events.cpp
 	layer/Events.h
 	layer/Flight.cpp
@@ -61,6 +65,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Listing.h
 	layer/Lookout.cpp
 	layer/Lookout.h
+	layer/Map.cpp
+	layer/Map.h
 	layer/Loose.cpp
 	layer/Loose.h
 	layer/Order.cpp
@@ -75,11 +81,15 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Read.h
 	layer/Reader.cpp
 	layer/Reader.h
+	layer/Route.cpp
+	layer/Route.h
 	layer/Signs.cpp
 	layer/Signs.h
 	layer/Thing.h
 	layer/Tiles.cpp
 	layer/Tiles.h
+	layer/Trail.cpp
+	layer/Trail.h
 	layer/Trigger.cpp
 	layer/Trigger.h
 	layer/Voice.cpp

@@ -128,6 +128,23 @@ Keys::Way Keys::WayOf(SDL_Keycode key, Uint16 mod)
 
 
 
+Keys::Leap Keys::LeapOf(SDL_Keycode key, Uint16 mod)
+{
+	if(IsAnother(mod))
+		return Leap::NONE;
+	return key == SDLK_HOME || key == SDLK_SPACE ? Leap::HOME : key == SDLK_PAGEUP ? Leap::PREVIOUS
+		: key == SDLK_PAGEDOWN ? Leap::NEXT : Leap::NONE;
+}
+
+
+
+bool Keys::IsLink(SDL_Keycode key)
+{
+	return key == SDLK_TAB || Command(key).Has(Command::JUMP);
+}
+
+
+
 SDL_Keycode Keys::Typed(SDL_Keycode key, Uint16 mod)
 {
 	const auto letter = static_cast<unsigned char>(key);

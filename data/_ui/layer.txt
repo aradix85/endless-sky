@@ -34,6 +34,11 @@ interface "layer"
 		25
 		10
 		1
+	# The reputations that the legend of the map draws, of who is friendly and of who is hostile.
+	list "shades of reputation"
+		.1
+		100
+		10000
 	# From how much on an effect on a ship is told. With 1 of it ions take one unit of energy a frame.
 	value "least effect" 1
 
@@ -394,8 +399,356 @@ message "layer: mission ships"
 message "layer: route"
 	text "Route to <end>, jumps: <number>, fuel for <reach>"
 
+# The places on the map: each kind with how many there are, and inside which system.
+message "layer: missions"
+	text "Missions"
+
+message "layer: route group"
+	text "Route"
+
+message "layer: systems"
+	text "Systems"
+
+message "layer: governments"
+	text "Governments"
+
+message "layer: jobs"
+	text "Where jobs lead"
+
+message "layer: inside"
+	text "<group> in <system>"
+
+# The systems in another order.
+message "layer: highest first"
+	text "<group>, highest <value> first"
+
+message "layer: lowest first"
+	text "<group>, lowest <value> first"
+
+# What is said of a place there.
+message "layer: you are here"
+	text "you are here"
+
+message "layer: one jump"
+	text "1 jump"
+
+message "layer: many jumps"
+	text "<number> jumps"
+
+message "layer: no route"
+	text "no known route"
+
+message "layer: no plan"
+	text "No route."
+
+message "layer: plan"
+	text "plan the route there"
+
+# In which colour the game writes over the map why no route goes to the chosen system; not to be translated.
+message "layer: route error"
+	text "map route error text"
+
+message "layer: nearest"
+	text "This is the nearest to it that you can reach."
+
+message "layer: you are in"
+	text "You are in <system>"
+
+message "layer: fuel there"
+	text "fuel"
+
+message "layer: on route"
+	text "jump <number>"
+
+message "layer: unexplored"
+	text "unexplored"
+
+message "layer: fleet sent"
+	text "your ships are to fly here"
+
+# Of the fleet, that the player sends to a place on the map.
+message "layer: flies to"
+	text "Flying to <place>."
+
+message "layer: called back"
+	text "Your ships no longer fly there."
+
+message "layer: not sent"
+	text "Your ships were not sent anywhere from this map."
+
+# After looking for a name on the map, and after asking for one route past all missions.
+message "layer: not found"
+	text "Nothing found where you have been."
+
+message "layer: no way to"
+	text "No known route to: <names>."
+
+message "layer: offered"
+	text "a mission on offer"
+
+message "layer: jump drive"
+	text "jump drive"
+
+message "layer: missions there"
+	text "missions: <number>"
+
+message "layer: jobs there"
+	text "jobs: <number>"
+
+# What the map can be coloured by, and what it shows of the player. The legend of the game has these words, but for how
+# friendly and how hostile: that it only draws.
+message "layer: value"
+	text "<name>: <value>"
+
+message "layer: government"
+	text "government"
+
+message "layer: danger"
+	text "danger"
+
+message "layer: reputation"
+	text "reputation"
+
+message "layer: visited"
+	text "visited"
+
+message "layer: ships for sale"
+	text "ships for sale"
+
+message "layer: outfits for sale"
+	text "outfits for sale"
+
+message "layer: stars"
+	text "stars"
+
+message "layer: region"
+	text "region"
+
+message "layer: jobs here"
+	text "jobs"
+
+message "layer: ships there"
+	text "your ships"
+
+message "layer: parked there"
+	text "parked"
+
+message "layer: stored there"
+	text "stored outfits"
+
+message "layer: uninhabited"
+	text "uninhabited"
+
+message "layer: no danger"
+	text "none"
+
+message "layer: minimal danger"
+	text "minimal"
+
+message "layer: low danger"
+	text "low"
+
+message "layer: moderate danger"
+	text "moderate"
+
+message "layer: high danger"
+	text "high"
+
+message "layer: very hostile"
+	text "very hostile"
+
+message "layer: hostile"
+	text "hostile"
+
+message "layer: slightly hostile"
+	text "slightly hostile"
+
+message "layer: restricted"
+	text "restricted"
+
+message "layer: slightly friendly"
+	text "slightly friendly"
+
+message "layer: friendly"
+	text "friendly"
+
+message "layer: very friendly"
+	text "very friendly"
+
+message "layer: dominated"
+	text "dominated"
+
+# What the card of a planet draws.
+message "layer: no port"
+	text "no spaceport"
+
+message "layer: shipyard"
+	text "shipyard"
+
+message "layer: outfitter"
+	text "outfitter"
+
+message "layer: not visited"
+	text "not yet visited"
+
+message "layer: none visited"
+	text "none"
+
+message "layer: some visited"
+	text "some"
+
+message "layer: all visited"
+	text "all planets"
+
+message "layer: price"
+	text "<name> <value>"
+
+# How much more than where the player is.
+message "layer: more"
+	text "+<number>"
+
+message "layer: not for sale"
+	text "not for sale"
+
+message "layer: very low"
+	text "very low"
+
+message "layer: low"
+	text "low"
+
+message "layer: medium"
+	text "medium"
+
+message "layer: high"
+	text "high"
+
+message "layer: very high"
+	text "very high"
+
+# The words that stand over the stars.
+message "picture: label/arachi"
+	text "Arachi"
+
+message "picture: label/core"
+	text "The Core"
+
+message "picture: label/deep"
+	text "The Deep"
+
+message "picture: label/dirt belt"
+	text "The Dirt Belt"
+
+message "picture: label/earth"
+	text "Earth"
+
+message "picture: label/gegno"
+	text "Gegno Space"
+
+message "picture: label/graveyard"
+	text "The Graveyard"
+
+message "picture: label/hai"
+	text "Hai Space"
+
+message "picture: label/incipias"
+	text "Incipias Space"
+
+message "picture: label/kimek"
+	text "Kimek"
+
+message "picture: label/korath"
+	text "Korath Space"
+
+message "picture: label/north"
+	text "Far North"
+
+message "picture: label/outer limits"
+	text "Outer Limits"
+
+message "picture: label/paradise"
+	text "Paradise Planets"
+
+message "picture: label/rim"
+	text "The Rim"
+
+message "picture: label/saryds"
+	text "Saryds"
+
+message "picture: label/south"
+	text "The South"
+
+message "picture: label/successors"
+	text "Successors"
+
+message "picture: label/tangled shroud"
+	text "Tangled Shroud"
+
+message "picture: label/twilight"
+	text "The Twilight"
+
+message "picture: label/umbral"
+	text "Umbral Reach"
+
+message "picture: label/wanderers"
+	text "Wanderer Space"
+
+message "picture: label/waste"
+	text "Ember Waste"
+
+# Which attribute the systems there have, if it is another word than the name of the picture; not to be translated.
+message "region: earth"
+	text "near earth"
+
+message "region: saryds"
+	text "saryd"
+
+message "region: successors"
+	text "successor"
+
+message "region: umbral"
+	text "umbral reach"
+
+message "region: waste"
+	text "ember waste"
+
+# What a mission asks of the player there, if that is not its end, and how much time there is.
+message "layer: stop"
+	text "stop on <planet>"
+
+message "layer: fly through"
+	text "fly through"
+
+message "layer: marked"
+	text "marked"
+
+message "layer: days left"
+	text "days left: <number>"
+
+message "layer: to spare"
+	text "to spare: <number>"
+
+message "layer: too late"
+	text "too late"
+
+# What the colour of a pointer tells of a mission and of a job.
+message "layer: unfinished"
+	text "unfinished requirements"
+
+message "layer: no space"
+	text "too little space"
+
+# What the colour of the route tells of a jump.
+message "layer: beyond reach"
+	text "out of reach of your fuel"
+
+message "layer: own reach"
+	text "within reach of your own ship only"
+
 message "layer: next"
 	text "next: <system>"
+
+message "layer: mission on the way"
+	text "Mission on the way: <system>, jumps: <number>"
 
 message "layer: fuel here"
 	text "Fuel on <planets>"
@@ -744,6 +1097,9 @@ message "screen: ConversationPanel"
 message "screen: HailPanel"
 	text "Hail"
 
+message "screen: MapDetailPanel"
+	text "Star map"
+
 # What stands over the list is its name; and that of the others is what they say or ask.
 message "screen: ListDialogPanel"
 	text ""
@@ -904,6 +1260,15 @@ message "use: [ok]"
 	text "ok"
 
 # A button that has only a sign.
+message "button: Order"
+	text "order the systems by this value"
+
+message "button: All Missions (W)"
+	text "route past all missions"
+
+message "button: Send Fleet"
+	text "send your ships there"
+
 message "button: +"
 	text "zoom in"
 

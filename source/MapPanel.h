@@ -120,7 +120,7 @@ protected:
 	virtual double SystemValue(const System *system) const;
 
 	const System *ClickedSystem(int x, int y) const;
-	void Select(const System *system);
+	void Select(const System *system, Uint16 mod = SDL_GetModState());
 	void Find(const std::string &name);
 
 	double Zoom() const;
@@ -201,6 +201,7 @@ private:
 		Color nameColor;
 		const Government *government;
 		std::vector<const Sprite *> mapIcons;
+		const System *system = nullptr;
 	};
 
 	class Link {
@@ -240,5 +241,6 @@ private:
 	std::vector<Node> nodes;
 	std::vector<Link> links;
 
+	friend class Coloring;
 	ES_ACCESSIBLE_PANEL(MapPanel)
 };

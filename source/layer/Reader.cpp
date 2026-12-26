@@ -259,7 +259,8 @@ string Reader::Value(const Read &now, bool isForward)
 		++paragraph;
 	else if(isForward)
 	{
-		const auto after = isHere ? next(it) : now.values.begin();
+		const auto first = ranges::find(now.values, now.first, &Read::Value::name);
+		const auto after = isHere ? next(it) : now.first.empty() || first == now.values.end() ? now.values.begin() : first;
 		if(after == now.values.end())
 			return {};
 		kept = *after;
@@ -281,6 +282,13 @@ string Reader::Value(const Read &now, bool isForward)
 		paragraph = Wording::Paragraphs(kept->text).size() - 1;
 	}
 	return Paragraph(now);
+}
+
+
+
+const optional<Read::Value> &Reader::Staying() const
+{
+	return kept;
 }
 
 
@@ -351,7 +359,8 @@ string Reader::News(const Read &now, const State &state)
 		isMoved = false;
 	vector<string> parts;
 	// After what was said in a conversation come the answers, also if they are the same as before.
-	if(!isHere || isOther || state.chosen != said.chosen || (!about.empty() && !now.row.empty()))
+	if(!isHere || isOther || state.chosen != said.chosen || state.title != said.title
+			|| (!about.empty() && !now.row.empty()))
 	{
 		isKeptLast = isKeptLast && state.chosen.empty();
 		parts.push_back(isOther ? Other(now) : asked && isHere ? Changed(now) : state.chosen);

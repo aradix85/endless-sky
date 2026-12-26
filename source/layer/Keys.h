@@ -35,6 +35,14 @@ public:
 		ENTER
 	};
 
+	// Further than an arrow goes: to where the player is, and from group to group.
+	enum class Leap {
+		NONE,
+		HOME,
+		PREVIOUS,
+		NEXT
+	};
+
 
 public:
 	// The one of ours that has this key here, or nothing. Those that look around are for flight, and not with Control or
@@ -55,6 +63,9 @@ public:
 	static bool IsUse(SDL_Keycode key, Uint16 mod);
 	// With Control or Alt it is another key.
 	static Way WayOf(SDL_Keycode key, Uint16 mod);
+	static Leap LeapOf(SDL_Keycode key, Uint16 mod);
+	// Whether the map of the game chooses another exit with it as the end of the route.
+	static bool IsLink(SDL_Keycode key);
 	// As a button of the game has it: with Shift a letter is a capital.
 	static SDL_Keycode Typed(SDL_Keycode key, Uint16 mod);
 };

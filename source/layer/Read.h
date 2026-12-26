@@ -125,4 +125,6 @@ public:
 	bool isText = false;
 	// First what else stands in the chosen row, then what the arrows, the title and the buttons do not say.
 	std::vector<Value> values;
+	// The name of the one that they begin with, if that is not the first.
+	std::string first;
 };

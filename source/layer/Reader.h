@@ -51,6 +51,9 @@ public:
 	// text, or nothing at the end; before the first one comes the whole of what is chosen.
 	std::string Value(const Read &now, bool isForward);
 
+	// The value that stays while the player goes through the things, if there is one.
+	const std::optional<Read::Value> &Staying() const;
+
 	// Where that stands which was said last: the value, or else what is chosen; or nothing.
 	const Picture::Place *Place(const Read &now) const;
 	// What the game explains of the value that was said last, if that comes with it.

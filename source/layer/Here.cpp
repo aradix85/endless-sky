@@ -22,9 +22,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Government.h"
 #include "Lookout.h"
 #include "../Mission.h"
+#include "../orders/OrderSet.h"
 #include "../Planet.h"
 #include "../PlayerInfo.h"
-#include "../RoutePlan.h"
+#include "Route.h"
 #include "../Ship.h"
 #include "../ShipEvent.h"
 #include "../ShipJumpNavigation.h"
@@ -37,9 +38,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cmath>
 #include <iterator>
 #include <memory>
-#include <ranges>
 #include <set>
-#include <utility>
 
 using namespace std;
 
@@ -81,49 +80,20 @@ namespace {
 		return texts;
 	}
 
-	// How many jumps of the route the ship has the fuel for.
-	size_t Reach(const PlayerInfo &player)
-	{
-		const Ship &flagship = *player.Flagship();
-		// What a jump has taken already counts, as on the map.
-		double fuel = flagship.FuelLevel() + flagship.FuelUsedForHyperspacing();
-		const System *from = player.GetSystem();
-		size_t count = 0;
-		for(const System *to : player.TravelPlan() | views::reverse)
-		{
-			fuel -= RoutePlan(*exchange(from, to), *to, &player).RequiredFuel();
-			if(fuel < 0.)
-				break;
-			++count;
-		}
-		return count;
-	}
-
-	string Route(const PlayerInfo &player, const Wording::Words &words)
-	{
-		if(!player.HasTravelPlan())
-			return {};
-		const vector<const System *> &plan = player.TravelPlan();
-		const Planet *planet = player.TravelDestination();
-		const string end = Wording::Together({planet && planet->IsInSystem(plan.front()) ? planet->DisplayName() : string(),
-			Around::NameOf(*plan.front(), player, words)});
-		const string route = words("layer: route", {{"<end>", end}, {"<number>", to_string(plan.size())},
-			{"<reach>", to_string(Reach(player))}});
-		return plan.size() == 1 ? route
-			: Wording::Together({route, words("layer: next", {{"<system>", Around::NameOf(*plan.back(), player, words)}})});
-	}
-
 	// Where the ship can take fuel here, if it has too little to go on.
 	string Fuel(const PlayerInfo &player, const Wording::Words &words)
 	{
 		const Ship &flagship = *player.Flagship();
-		if(flagship.FuelLevel() >= flagship.JumpNavigation().JumpFuel() && Reach(player) == player.TravelPlan().size())
+		if(flagship.FuelLevel() >= flagship.JumpNavigation().JumpFuel() && Route::IsWithinReach(player))
 			return {};
-		vector<string> names;
-		for(const StellarObject &object : player.GetSystem()->Objects())
-			if(object.HasValidPlanet() && object.GetPlanet()->HasFuelFor(flagship))
-				names.push_back(object.DisplayName());
+		const vector<string> names = Route::Fuel(*player.GetSystem(), player);
 		return names.empty() ? string() : words("layer: fuel here", {{"<planets>", Wording::Together(names)}});
+	}
+
+	bool IsSent(const Engine &engine, const PlayerInfo &player)
+	{
+		const OrderSet *orders = engine.GetAI().OrdersOf(*player.Flagship());
+		return orders && orders->GetTargetSystem() && orders->GetTargetSystem() != player.GetSystem();
 	}
 
 	// What the ship does by itself, and the keys that would have it do something else.
@@ -171,7 +141,7 @@ string Here::Tell(Engine &engine, const PlayerInfo &player, const Wording::Words
 {
 	vector<string> texts = {Name(engine, player, words), Missions(player, words)};
 	ranges::copy(Ships(engine, player, words), back_inserter(texts));
-	texts.push_back(Route(player, words));
+	texts.push_back(Route::Tell(player, words));
 	texts.push_back(Fuel(player, words));
 	if(const string names = Around::Commanded(player); !names.empty())
 		texts.push_back(words("layer: orders to", {{"<names>", names}}));
@@ -197,8 +167,9 @@ optional<vector<string>> Here::Arrival(Engine &engine, const PlayerInfo &player,
 	{
 		if(const string missions = Missions(player, words); !missions.empty())
 			reasons.insert(reasons.begin(), missions);
-		// Without a route or the fuel for it the ship comes to a stop here, and the game says so.
-		else if(!autopilot.Has(Command::JUMP | Command::FLEET_JUMP))
+		// Without a route or the fuel for it the ship comes to a stop here, and the game says so; unless it was sent to
+		// another system from the map.
+		else if(!autopilot.Has(Command::JUMP | Command::FLEET_JUMP) && !IsSent(engine, player))
 			return reasons;
 	}
 	return reasons.empty() ? nullopt : optional(reasons);
