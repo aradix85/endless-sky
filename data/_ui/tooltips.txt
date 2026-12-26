@@ -1521,7 +1521,7 @@ tip "Turn right"
 
 tip "Reverse"
 	`Turn your flagship opposite its current direction of flight. If reverse thrusters are installed, accelerate backwards.`
-	`With <shift>, stop your ship.`
+	`With Shift, stop your ship.`
 
 tip "Fire afterburner"
 	`Fire your flagship's afterburner, if one is installed.`
@@ -1534,7 +1534,7 @@ tip "Land on planet / station"
 
 tip "Initiate hyperspace jump"
 	`Initiate a hyperspace jump to follow your current travel plan. If you have no travel plan, initiates a jump nearest to your current facing angle. When held, commands your escorts to get ready to jump and only initiates the jump when released.`
-	`With <shift>, your fleet will not jump until every ship in the fleet is ready for every system in the travel plan instead of needing to hold the key at each system.`
+	`With Shift, your fleet will not jump until every ship in the fleet is ready for every system in the travel plan instead of needing to hold the key at each system.`
 
 tip "View star map"
 	`Open the star map panel.`
@@ -1544,19 +1544,19 @@ tip "View player info"
 
 tip "Select nearest hostile ship"
 	`Select the nearest hostile ship.`
-	`With <shift>, select the nearest ship regardless of hostility.`
+	`With Shift, select the nearest ship regardless of hostility.`
 
 tip "Select next ship"
 	`Select the next non-escort ship in the system, cycling through all ships.`
-	`With <shift>, cycle through escorts.`
+	`With Shift, cycle through escorts.`
 
 tip "Talk to selected ship"
 	`Hail the selected ship or planet. If both a ship and planet are selected, hails the ship.`
-	`With <shift>, hails the planet.`
+	`With Shift, hails the planet.`
 
 tip "Board selected ship"
 	`Board the selected ship. If no boardable ship is selected, selects a ship to board based on the "Boarding target priority" setting.`
-	`With <shift>, selects an escort to board.`
+	`With Shift, selects an escort to board.`
 
 tip "Select nearest asteroid"
 	`Select the nearest asteroid based on the "Target asteroid based on" setting.`
@@ -1610,7 +1610,7 @@ tip "Toggle performance info"
 tip "Deploy / recall fighters"
 	`Deploy or recall carried ships (e.g. fighters, drones) in your fleet. Requires carriers with space to hold the carried ships.`
 	`Carried ships may automatically return to the carrier when damaged and redeploy when healed based off of the "Damaged fighters retreat" setting.`
-	`When used while holding <shift> or with the aforementioned setting disabled, fighters will remain deployed until manually recalled.`
+	`When used while holding Shift or with the aforementioned setting disabled, fighters will remain deployed until manually recalled.`
 
 tip "Fleet: Fight my target"
 	`Command your entire fleet to focus fire on the selected target. If only some escorts are selected, only sends the command to those escorts. This command can also be sent by right clicking on a hostile ship.`
@@ -1620,7 +1620,7 @@ tip "Fleet: Toggle hold fire"
 
 tip "Fleet: Gather around me"
 	`Command your fleet to gather around your flagship. If only some escorts are selected, only sends the command to those escorts. You can also command escorts to gather around another ship by right clicking on a friendly ship.`
-	`With <shift>, change the formation pattern in your fleet.`
+	`With Shift, change the formation pattern in your fleet.`
 
 tip "Fleet: Hold position"
 	`Command your fleet to hold its current position. If only some escorts are selected, only sends the command to those escorts. This command can also be sent by right clicking on empty space.`
@@ -1838,7 +1838,7 @@ tip "Repair fighters in"
 
 tip "Damaged fighters retreat"
 	`When deployed, your fighters and drones will automatically recall themselves to the carrier if their health drops below 50%, then automatically deploy again after healing above 75% if a manual recall command has not been sent.`
-	`If your fighters cannot be repaired above this threshold while docked in their carrier, they will not leave the carrier if you send another deploy command without holding <shift>.`
+	`If your fighters cannot be repaired above this threshold while docked in their carrier, they will not leave the carrier if you send another deploy command without holding Shift.`
 	`The health of a ship is calculated as its shields plus the amount of hull prior to the ship becoming disabled.`
 
 tip "Fighters transfer cargo"
