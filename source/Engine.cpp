@@ -2089,6 +2089,10 @@ void Engine::MoveShip(const shared_ptr<Ship> &ship)
 			// If this is a player ship, make sure it's no longer selected.
 			if(ship->IsYours())
 				player.DeselectEscort(ship.get());
+			// Nor are those that were lost in its bays.
+			for(const Ship::Bay &bay : ship->Bays())
+				if(bay.ship)
+					player.DeselectEscort(bay.ship.get());
 		}
 		return;
 	}

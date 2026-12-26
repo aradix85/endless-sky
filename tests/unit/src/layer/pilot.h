@@ -140,6 +140,28 @@ ship "Racer"
 		"energy capacity" 100
 		thrust 100
 		turn 300
+category "bay type"
+	"Fighter"
+ship "Wasp"
+	attributes
+		category "Fighter"
+		mass 40
+		drag 1
+		hull 100
+		bunks 1
+		"required crew" 1
+ship "Hive"
+	attributes
+		category "Transport"
+		mass 100
+		drag 2
+		hull 1000
+		bunks 3
+		"required crew" 1
+		"fuel capacity" 300
+		hyperdrive 1
+		"jump fuel" 100
+	bay "Fighter" 0 0
 formation "Vic"
 phrase "greeting"
 	word
@@ -160,6 +182,9 @@ system "Busy"
 	habitable 100
 	link "Here"
 	fleet "Talkers" 100
+system "Far"
+	pos 0 500
+	habitable 100
 system "Here"
 	pos 0 0
 	habitable 100
@@ -212,7 +237,7 @@ struct Pilot {
 		auto ship = std::make_shared<Ship>(*GameData::Ships().Get(model));
 		ship->SetGivenName("Quicksilver");
 		ship->SetSystem(player.GetSystem());
-		ship->SetGovernment(GameData::PlayerGovernment());
+		ship->SetGovernment(GameData::Governments().Get("Merchant"));
 		ship->Recharge();
 		player.Flagship()->SetTargetShip(ship);
 		return ship;

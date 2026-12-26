@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: A digit that chooses a group of ships leaves your target, unless that is one of your own ships; so you can choose the enemy first and then who is to fight it. Ships that are parked or lost are not chosen, nor is one any longer that was lost in the bay of another.
 - **game**: After a wormhole that you sent it to your ship comes to a stop, and no longer flies on to land where a mission is. "Disengaging autopilot." is not said when you send on a ship that is coming to a stop.
 - **mod**: On arrival the game pauses only where something asks for you, and says what: a mission here, enemies, or a ship that a mission is about; and where your ship does not go on by itself. A route of many jumps is one key now. A bounty that is not won yet no longer sends you back to
   who pays for it. In place of Control+P, Control+Shift+P and the advice at every arrival.

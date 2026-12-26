@@ -3599,12 +3599,16 @@ void PlayerInfo::ClearSelectedEscorts()
 void PlayerInfo::SelectEscortGroup(int group, bool hasShift)
 {
 	int bit = (1 << group);
+	// Those that are parked or destroyed cannot be given orders.
+	const auto IsInGroup = [this, bit](const shared_ptr<Ship> &ship) {
+		return (groups[ship.get()] & bit) && !ship->IsParked() && !ship->IsDestroyed(); };
 	// If the shift key is held down and all the ships in the given group are
 	// already selected, deselect them all. Otherwise, select them all. The easy
 	// way to do this is first to remove all the ships that match in one pass,
 	// then add them in a subsequent pass if any were not selected.
+	// What is not one of these ships stays the target, for that is what they are to fight.
 	const Ship *oldTarget = nullptr;
-	if(Flagship() && Flagship()->GetTargetShip())
+	if(Flagship() && Flagship()->GetTargetShip() && Flagship()->GetTargetShip()->IsYours())
 	{
 		oldTarget = Flagship()->GetTargetShip().get();
 		Flagship()->SetTargetShip(shared_ptr<Ship>());
@@ -3613,7 +3617,7 @@ void PlayerInfo::SelectEscortGroup(int group, bool hasShift)
 	{
 		bool allWereSelected = true;
 		for(const shared_ptr<Ship> &ship : ships)
-			if(groups[ship.get()] & bit)
+			if(IsInGroup(ship))
 			{
 				auto it = selectedEscorts.begin();
 				for( ; it != selectedEscorts.end(); ++it)
@@ -3633,7 +3637,7 @@ void PlayerInfo::SelectEscortGroup(int group, bool hasShift)
 	// Now, go through and add any ships in the group to the selection. Even if
 	// shift is held they won't be added twice, because we removed them above.
 	for(const shared_ptr<Ship> &ship : ships)
-		if(groups[ship.get()] & bit)
+		if(IsInGroup(ship))
 		{
 			selectedEscorts.push_back(ship);
 			if(ship.get() == oldTarget)

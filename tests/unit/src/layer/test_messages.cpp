@@ -485,6 +485,62 @@ TEST_CASE( "Holding fire or no longer does not end the order to fly somewhere", 
 	CHECK_FALSE( pilot.orders.IsStopping() );
 }
 
+TEST_CASE( "A group that is chosen leaves the target of the player, but no ship of its own", "[layer][messages]" ) {
+	World();
+	Pilot pilot;
+	PlayerInfo &player = pilot.player;
+	const std::shared_ptr<Ship> wing = pilot.Escort("Wing");
+	const std::shared_ptr<Ship> other = pilot.Escort("Other");
+	player.SelectEscort(wing.get(), false);
+	player.SetEscortGroup(1);
+	const std::shared_ptr<Ship> enemy = pilot.Target();
+	player.SelectEscortGroup(1, false);
+	CHECK( player.SelectedEscorts().size() == 1 );
+	CHECK( player.Flagship()->GetTargetShip() == enemy );
+	player.Flagship()->SetTargetShip(other);
+	player.SelectEscortGroup(1, false);
+	CHECK( !player.Flagship()->GetTargetShip() );
+}
+
+TEST_CASE( "Who is parked or destroyed is not chosen with its group", "[layer][messages]" ) {
+	World();
+	Pilot pilot;
+	PlayerInfo &player = pilot.player;
+	const std::shared_ptr<Ship> wing = pilot.Escort("Wing");
+	player.SelectEscort(wing.get(), false);
+	player.SetEscortGroup(1);
+	wing->SetIsParked(true);
+	player.SelectEscortGroup(1, false);
+	CHECK( player.SelectedEscorts().empty() );
+	wing->SetIsParked(false);
+	player.SelectEscortGroup(1, false);
+	CHECK( player.SelectedEscorts().size() == 1 );
+	wing->Destroy();
+	player.SelectEscortGroup(1, false);
+	CHECK( player.SelectedEscorts().empty() );
+}
+
+TEST_CASE( "Who is lost with its carrier is not chosen any more", "[layer][messages]" ) {
+	World();
+	Pilot pilot;
+	PlayerInfo &player = pilot.player;
+	const std::shared_ptr<Ship> hive = pilot.Escort("Hive One", "Hive");
+	const std::shared_ptr<Ship> wasp = pilot.Escort("Wasp One", "Wasp");
+	Engine engine(player);
+	engine.Place();
+	REQUIRE( hive->Carry(wasp) );
+	player.SelectEscort(wasp.get(), false);
+	hive->Destroy();
+	constexpr int MINUTE = 3600;
+	for(int i = 0; i < MINUTE && !player.SelectedEscorts().empty(); ++i)
+	{
+		engine.Go();
+		engine.Wait();
+		engine.Step(true);
+	}
+	CHECK( player.SelectedEscorts().empty() );
+}
+
 TEST_CASE( "A formation says what it looks like", "[layer][messages]" ) {
 	Listen();
 	Pilot pilot;
