@@ -5741,6 +5741,8 @@ bool Ship::DoLandingLogic()
 			SetTargetShip(nullptr);
 			SetTargetStellar(nullptr);
 			inertialessThrottle = 0.;
+			// The last hit before the landing is no news at the next take-off.
+			damageOverlayTimer = 0;
 
 			zoom = 0.f;
 		}

@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **game**: A hit just before landing is no longer shown once more at take-off.
 - **mod**: What other ships say to nobody in particular is a setting of the game, "Chatter of other ships", and off at first: then it goes only to the message log. Who asks for your help, answers you or is attacked by you is always heard. In place of Control+F9.
 - **mod**: Every message that the game shows is said, each time that it shows it; a long one fell silent after the second time. How much is said is no longer a setting, so Control+F11 is gone. A jump without a route, also of the whole fleet, and what a formation looks like are told in the messages of the game itself.
 
