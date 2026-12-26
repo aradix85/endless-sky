@@ -242,5 +242,6 @@ private:
 	std::vector<Link> links;
 
 	friend class Coloring;
+	friend class Course;
 	ES_ACCESSIBLE_PANEL(MapPanel)
 };

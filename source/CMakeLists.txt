@@ -49,6 +49,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Chart.h
 	layer/Coloring.cpp
 	layer/Coloring.h
+	layer/Course.cpp
+	layer/Course.h
 	layer/Events.cpp
 	layer/Events.h
 	layer/Flight.cpp

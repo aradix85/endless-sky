@@ -16,7 +16,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Coloring.h"
-#include "Map.h"
+#include "Course.h"
+#include "Picture.h"
 #include "Read.h"
 #include "Trail.h"
 #include "Wording.h"
@@ -56,25 +57,18 @@ public:
 	void Follow(const Wording::Words &words);
 
 	// The game gives this key to the map. What there is to say besides the place where the player then is; or nothing at
-	// all if the key is not for us. The game writes on the map why no route goes to the chosen system, if that is so.
+	// all if the key is not for us. The refusal is what the game writes on the map.
 	std::optional<std::string> Press(SDL_Keycode key, Uint16 mod, const std::string &refusal,
 		const Wording::Words &words);
 	// A button was pressed; this is the name of the value that the player heard last. What there is to say besides.
 	std::string Do(Use use, const std::string &value, const Wording::Words &words);
-	// What there is to say of the place where the player is. The legend is that of how the map is coloured now.
-	void Tell(Read &now, const std::string &legend, const Wording::Words &words) const;
+	// What there is to say of the place where the player is.
+	Read Tell(const Picture &picture, const Wording::Words &words) const;
 	// The map is coloured by the value with this name, if it can be: that is the one that the player hears.
 	void Color(const std::string &value);
 
 
 private:
-	Map Asked(const Wording::Words &words) const;
-	bool Walk(SDL_Keycode key, Uint16 mod, const Wording::Words &words);
-	// The picture of the map goes along with the player.
-	void Look(const System *system);
-	// The route goes to where the player is, or with Shift from its end on to there. Why not, if it does not.
-	std::string Go(bool isAdded, const std::string &refusal, const Wording::Words &words);
-
 	// The groups of the map, with the systems in the order that was asked for.
 	std::vector<Trail::Group> Places(const Wording::Words &words) const;
 	// Another order of the systems by this value: highest first, lowest first, and nearest first again.
@@ -86,7 +80,7 @@ private:
 
 private:
 	MapDetailPanel *map = nullptr;
-	Trail trail;
+	Course course;
 	std::unique_ptr<const Coloring> coloring;
 	// By which value the systems stand, if not by their distance, and whether the highest comes first.
 	std::string order;

@@ -448,6 +448,10 @@ message "layer: plan"
 message "layer: route error"
 	text "map route error text"
 
+# The name of what the game draws beside a map to tell its colours; not to be translated.
+message "layer: legend"
+	text "legend"
+
 message "layer: nearest"
 	text "This is the nearest to it that you can reach."
 

@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **mod**: Going through the places of the star map is a part of its own now, for the other maps to use. Nothing changes for a player.
 - **mod**: The star map is a tree to walk through: Up and Down go through the places, first those where your missions lead, then your route, every system, where jobs lead and the governments, and Page Down goes to the next of these. Right goes into a system, to its planets and its exits, and Left out again. The arrows only look; Enter
   sends your ship there, and lands it on a planet, or where nothing else is left of a mission. In place of the five ways there were to choose a system, W and R for missions and prices, and Control+Shift+R.
 - **mod**: On the map the period says in words all that it can be coloured by, "danger: low", "friendly", "Plastic 520, high, +98", and also the region, your ships, your stored outfits and the stars. That value stays while you go on, the quote gives its legend, and R puts the systems in its order.

@@ -1,0 +1,166 @@
+/* Course.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "Course.h"
+
+#include "Around.h"
+#include "../DistanceMap.h"
+#include "Keys.h"
+#include "../MapPanel.h"
+#include "../Planet.h"
+#include "../PlayerInfo.h"
+#include "../Point.h"
+#include "Route.h"
+#include "../System.h"
+
+#include <algorithm>
+#include <vector>
+
+using namespace std;
+
+
+
+void Course::Open(MapPanel &map)
+{
+	this->map = &map;
+}
+
+
+
+Map Course::Asked(const Wording::Words &words) const
+{
+	return Map(map->player, map->distance, map->specialSystem, words);
+}
+
+
+
+bool Course::Walk(SDL_Keycode key, Uint16 mod, const Wording::Words &words)
+{
+	const Keys::Way way = Keys::WayOf(key, mod);
+	const Keys::Leap leap = Keys::LeapOf(key, mod);
+	if(way == Keys::Way::UP || way == Keys::Way::DOWN)
+		trail.Go(way == Keys::Way::DOWN);
+	else if(way == Keys::Way::RIGHT)
+		trail.Into(Asked(words).Inside(trail));
+	else if(way == Keys::Way::LEFT)
+		trail.Out();
+	else if(leap == Keys::Leap::HOME)
+		trail.To(&map->playerSystem, Trail::Kind::SYSTEMS);
+	else if(leap != Keys::Leap::NONE)
+		trail.Turn(leap == Keys::Leap::NEXT);
+	else
+		return false;
+	Look(trail.At().system);
+	return true;
+}
+
+
+
+void Course::Look(const System *system) const
+{
+	map->selectedSystem = system;
+	// What was chosen in the system before this one.
+	map->selectedPlanet = nullptr;
+	map->UpdateCache();
+	map->CenterOnSystem(system);
+}
+
+
+
+string Course::Go(bool isAdded, const string &refusal, const Wording::Words &words)
+{
+	PlayerInfo &player = map->player;
+	// A government is no place.
+	if(trail.At().government)
+		return {};
+	const System &system = *trail.At().system;
+	if(&system != &map->playerSystem && !map->distance.HasRoute(system))
+	{
+		// The nearest to it that is known.
+		const auto known = map->distance.Systems();
+		const auto nearest = ranges::min_element(known, {}, [&system](const System *it) {
+			return it->Position().Distance(system.Position()); });
+		if(nearest == known.end())
+			return refusal;
+		trail.To(*nearest, Trail::Kind::SYSTEMS);
+		Look(*nearest);
+		return Wording::Sentences({refusal, words("layer: nearest", {})});
+	}
+	const Planet *landing = Asked(words).Landing(trail);
+	const bool isAfter = isAdded && player.HasTravelPlan();
+	// A planet in the system where the player is needs no route.
+	if(trail.At().planet && &system == &map->playerSystem && !isAfter)
+	{
+		if(!landing || landing == player.GetPlanet())
+			return {};
+		player.SetTravelDestination(landing);
+		return words("layer: land", {{"<name>", landing->DisplayName()}});
+	}
+	map->Select(&system, isAdded ? KMOD_SHIFT : KMOD_NONE);
+	// From the end of the route no way may lead there.
+	if(isAfter && player.TravelPlan().front() != &system)
+		return words("layer: no way to", {{"<names>", Around::NameOf(system, player, words)}});
+	player.SetTravelDestination(landing);
+	return {};
+}
+
+
+
+Read Course::Tell(const Picture &picture, const Wording::Words &words) const
+{
+	Picture buttons;
+	buttons.buttons = picture.buttons;
+	buttons.lists.push_back({{}, {}, true});
+	Read now(buttons, words);
+	const Map places = Asked(words);
+	const Trail::Group &here = trail.Here();
+	now.list = words("layer: systems", {});
+	now.title = places.Title(trail);
+	now.count = to_string(here.places.size());
+	now.thing = places.Name(trail);
+	now.row = Wording::Together({now.thing, places.About(trail),
+		here.kind == Trail::Kind::ROUTE ? Route::Leg(trail.Number(), map->player, words) : string()});
+	now.position = words("layer: position",
+		{{"<number>", to_string(trail.Number() + 1)}, {"<count>", now.count}});
+	if(!trail.At().government && (trail.At().system != &map->playerSystem || trail.At().planet))
+		now.uses = {words("layer: enter", {{"<use>", words("layer: plan", {})}})};
+	AddRoute(now, words);
+	if(const string description = Wording::Plain(Map::Description(trail, map->player)); !description.empty())
+		now.values.insert(now.values.begin(), {{}, 0, false, description});
+	return now;
+}
+
+
+
+void Course::AddRoute(Read &now, const Wording::Words &words) const
+{
+	const string plan = Route::Tell(map->player, words);
+	const string route = plan.empty() ? words("layer: no plan", {}) : plan;
+	const auto buttons = ranges::find_if(now.values, &Read::Value::isButton);
+	now.values.insert(buttons, {"layer: route group", 0, false, route});
+	now.others = {words("layer: you are in", {{"<system>", map->playerSystem.DisplayName()}}), route};
+}
+
+
+
+string Course::Legend(const Picture &picture, const Wording::Words &words)
+{
+	const string name = words("layer: legend", {});
+	vector<string> legend;
+	for(const Picture::Text &text : picture.texts)
+		if(text.list == name)
+			legend.push_back(Wording::Bare(text.text));
+	return Wording::Together(legend);
+}

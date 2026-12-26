@@ -341,19 +341,7 @@ optional<Read> Layer::Now(const Panel *panel) const
 	if(!picture)
 		return nullopt;
 	if(chart.IsOn(panel))
-	{
-		// What stands beside the map is said of the place where the player is.
-		Picture buttons;
-		buttons.buttons = picture->buttons;
-		buttons.lists.push_back({{}, {}, true});
-		vector<string> legend;
-		for(const Picture::Text &text : picture->texts)
-			if(text.list)
-				legend.push_back(Wording::Bare(text.text));
-		optional<Read> now(in_place, buttons, Words);
-		chart.Tell(*now, Wording::Together(legend), Words);
-		return now;
-	}
+		return chart.Tell(*picture, Words);
 	// Beside a planet the display stands, and that is said in the same words as in flight.
 	vector<const Picture *> under = capture.Under(panel);
 	const bool hasDisplay = erase(under, capture.Of(space));
