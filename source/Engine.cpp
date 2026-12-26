@@ -2527,7 +2527,8 @@ void Engine::HandleMouseClicks()
 				flagship->SetTargetAsteroid(minable);
 				if(mouseButton == secondaryMouseButton)
 					ai.IssueAsteroidTarget(minable);
-				ai.ClearFlagshipTargetOrders();
+				else
+					ai.ClearFlagshipTargetOrders();
 			}
 		}
 	}
