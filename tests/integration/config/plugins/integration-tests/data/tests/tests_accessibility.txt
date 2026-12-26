@@ -206,6 +206,45 @@ test "Accessibility - Enter on an exit of the map sends the ship there"
 			not "flagship system: Sirius"
 
 
+test "Accessibility - Enter on the map of ships sends the ship to the nearest shipyard"
+	status active
+	description "Of a shop in this system the way is to land there. Going into it and back out changes nothing."
+	sequence
+		inject "Three Earthly Barges Save"
+		call "Load First Savegame"
+		call "Depart"
+		input
+			key "m"
+		input
+			key "s"
+		# Only what this system sells, and everything again. Nothing is drawn here, so there is nothing to compare.
+		input
+			key "v"
+		input
+			key "c"
+		input
+			key "v"
+		input
+			key "right"
+		input
+			key "right"
+		input
+			key "left"
+		input
+			key "left"
+		input
+			key "return"
+		input
+			key "escape"
+		input
+			command land
+		label "landing"
+		branch "landing"
+			"flagship landed" == 0
+		assert
+			"flagship planet: Luna" == 1
+
+
 test-data "Prospector Save"
 	category "savegame"
 	contents

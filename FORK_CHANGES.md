@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **mod**: The maps of ships and outfits go as the star map does: Up and Down go through the articles and Page Down to the next kind, Right goes to the places where the article is for sale, where you mined it and where you keep it, and Enter sends your ship there, or from the article to the nearest. The period says where it is and then all its values. In place of the list of sellers on Left and Right, R, and Control+Shift+S.
+- **mod**: On those maps a mineral that you mined somewhere no longer counts as for sale there, and what you keep where it is for sale is said as both.
+- **mod**: On those maps V lists only what the chosen system sells or what you keep there, C says each value beside that of the article where you pressed it, and Home chooses no article, for the places of every shop. Only the mouse could; and the arrows no longer end a comparison.
 - **game**: With many plugins the maps of shipyards and outfitters answer quickly: for every article and every system the stock of each shop was put together anew, each frame, and with 349 plugins a click on a system with outfitters took seconds.
 - **game**: The maps of shipyards and outfitters explain the attributes of the selected article under the mouse, as the shops do.
 - **game**: On the maps of shipyards and outfitters the arrows go on from the selected article after a click in the legend or on a category made the list longer or shorter; they went on from another one. If it is gone from the list, the nearest one is selected.

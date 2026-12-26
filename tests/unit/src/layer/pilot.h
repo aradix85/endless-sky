@@ -238,6 +238,49 @@ planet "Home"
 	port
 		recharges all
 		services all
+outfitter "Guns"
+	"Cannon"
+outfitter "Rifles"
+	"Cannon"
+	"Rifle"
+shipyard "Yard"
+	"Wasp"
+system "Bazaar"
+	pos 500 0
+	habitable 100
+	government "Republic"
+	object "Stall"
+		sprite "planet/market"
+		distance 1000
+		period 100
+	object "Booth"
+		sprite "planet/market"
+		distance 2000
+		period 100
+system "Corner"
+	pos 500 200
+	habitable 100
+	government "Merchant"
+	object "Kiosk"
+		sprite "planet/market"
+		distance 1000
+		period 100
+planet "Stall"
+	port
+		recharges all
+		services all
+	outfitter "Guns"
+planet "Booth"
+	port
+		recharges all
+		services all
+	outfitter "Guns"
+	shipyard "Yard"
+planet "Kiosk"
+	port
+		recharges all
+		services all
+	outfitter "Rifles"
 government "Escort"
 government "Republic"
 government "Pirate"

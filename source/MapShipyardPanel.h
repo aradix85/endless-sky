@@ -75,5 +75,6 @@ private:
 	ShipInfoDisplay selectedInfo;
 	ShipInfoDisplay compareInfo;
 
+	friend class Market;
 	ES_ACCESSIBLE_PANEL(MapShipyardPanel)
 };

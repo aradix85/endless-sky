@@ -69,6 +69,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Lookout.h
 	layer/Map.cpp
 	layer/Map.h
+	layer/Market.cpp
+	layer/Market.h
 	layer/Loose.cpp
 	layer/Loose.h
 	layer/Order.cpp
@@ -96,6 +98,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Trigger.h
 	layer/Voice.cpp
 	layer/Voice.h
+	layer/Wares.cpp
+	layer/Wares.h
 	layer/Wording.cpp
 	layer/Wording.h
 	AI.cpp

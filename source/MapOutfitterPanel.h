@@ -70,5 +70,6 @@ private:
 	OutfitInfoDisplay selectedInfo;
 	OutfitInfoDisplay compareInfo;
 
+	friend class Market;
 	ES_ACCESSIBLE_PANEL(MapOutfitterPanel)
 };

@@ -26,6 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../System.h"
 
 #include <algorithm>
+#include <utility>
 #include <vector>
 
 using namespace std;
@@ -94,7 +95,12 @@ string Course::Go(bool isAdded, const string &refusal, const Wording::Words &wor
 			return it->Position().Distance(system.Position()); });
 		if(nearest == known.end())
 			return refusal;
-		trail.To(*nearest, Trail::Kind::SYSTEMS);
+		Trail there = trail;
+		there.To(*nearest, Trail::Kind::SYSTEMS);
+		// The maps of the shops have only the places where something is.
+		if(there.Here().kind != Trail::Kind::SYSTEMS)
+			return refusal;
+		trail = std::move(there);
 		Look(*nearest);
 		return Wording::Sentences({refusal, words("layer: nearest", {})});
 	}
@@ -148,8 +154,10 @@ void Course::AddRoute(Read &now, const Wording::Words &words) const
 {
 	const string plan = Route::Tell(map->player, words);
 	const string route = plan.empty() ? words("layer: no plan", {}) : plan;
-	const auto buttons = ranges::find_if(now.values, &Read::Value::isButton);
-	now.values.insert(buttons, {"layer: route group", 0, false, route});
+	Read::Value value = {"layer: route group", 0, false, route};
+	// It stands nowhere on the map, so the pointer would find something else.
+	value.explanation = string();
+	now.values.insert(ranges::find_if(now.values, &Read::Value::isButton), value);
 	now.others = {words("layer: you are in", {{"<system>", map->playerSystem.DisplayName()}}), route};
 }
 

@@ -41,6 +41,7 @@ class MapSalesPanel : public MapPanel {
 public:
 	MapSalesPanel(PlayerInfo &player, bool isOutfitters);
 	MapSalesPanel(const MapPanel &panel, bool isOutfitters);
+	virtual ~MapSalesPanel() override;
 
 	virtual void Step() override;
 	virtual void Draw() override;
@@ -71,6 +72,8 @@ protected:
 	virtual void DrawItems() = 0;
 
 	virtual void DrawSalesKey(Information &info) const;
+	// How many items each category has.
+	void DrawCounts() const;
 	void DrawPanel() const;
 	void DrawInfo();
 
@@ -83,6 +86,10 @@ protected:
 	// List everything, or only what the selected system sells, or only what the player has there.
 	void Show(bool onlySold, bool onlyStored);
 	void DoFind(const std::string &text);
+	// Select this item and scroll to it.
+	void Choose(int index);
+	// Select the first item of the next category, or of the one before.
+	void ChooseCategory(bool isNext);
 	void ScrollTo(int index);
 	void ClickCategory(const std::string &name);
 
@@ -109,6 +116,14 @@ protected:
 
 
 private:
+	// A category in the list: which of the items is its first, and where its name ends.
+	struct Header {
+		int first;
+		Point end;
+	};
+
+
+private:
 	bool isDragging = false;
 	bool isOutfitters = false;
 
@@ -116,6 +131,7 @@ private:
 	std::set<std::string> &collapsed;
 
 	std::vector<ClickZone<int>> zones;
+	std::vector<Header> headers;
 	int selected = -1;
 	int compare = -1;
 	// Whether the selected item is in the list, and whether the list is another one since the last frame.
@@ -126,5 +142,6 @@ private:
 
 	LoadingCircle loadingCircle;
 
+	friend class Market;
 	ES_ACCESSIBLE_PANEL(MapSalesPanel)
 };

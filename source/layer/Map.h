@@ -43,6 +43,8 @@ public:
 
 	// The places of the whole map, nearest first.
 	std::vector<Trail::Group> Places() const;
+	// By the number of jumps, and those to which no way is known last, by how far they lie.
+	void Sort(std::vector<Trail::Place> &places) const;
 	// What there is to go through inside this place.
 	std::vector<Trail::Group> Inside(const Trail &trail) const;
 
@@ -50,7 +52,8 @@ public:
 	// but the landing is left; or nothing.
 	const Planet *Landing(const Trail &trail) const;
 
-	// What stands over the places where the player is.
+	// What these places are called together, and what stands over those where the player is.
+	static std::string Called(Trail::Kind kind, const Wording::Words &words);
 	std::string Title(const Trail &trail) const;
 	// How the place where the player is is known, and what else is said of it.
 	std::string Name(const Trail &trail) const;
@@ -61,8 +64,6 @@ public:
 
 private:
 	std::string NameOf(const System &system) const;
-	// By the number of jumps, and those to which no way is known last, by how far they lie.
-	void Sort(std::vector<Trail::Place> &places) const;
 	// Every system that the map draws.
 	std::vector<Trail::Place> Drawn() const;
 	// Whose the systems and planets are that the player knows, each with the nearest of these systems; and those of one

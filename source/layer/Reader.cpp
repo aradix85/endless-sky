@@ -300,7 +300,7 @@ const Picture::Place *Reader::Place(const Read &now) const
 	const auto it = Kept(now.values);
 	// Of what lies under the screen the pointer finds nothing.
 	if(isKeptLast && it != now.values.end())
-		return it->isUnder ? nullptr : &it->place;
+		return it->isUnder || it->explanation ? nullptr : &it->place;
 	const Read::Thing *thing = At(now);
 	return !now.thing.empty() ? &now.place : thing ? &thing->place : nullptr;
 }

@@ -131,6 +131,8 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	// The key before this one can have changed the route in the same frame.
 	if(chart.IsOn(panel))
 		chart.Follow(Words);
+	if(market.IsOn(panel))
+		market.Follow(Words);
 	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
 	const bool isOfScreen = command && !command.Has(Command::READ_BACK | Command::READ_FORWARD);
@@ -259,6 +261,8 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 	const bool isRead = panel && panel.get() != space && Reads(*panel);
 	if(chart.IsOn(panel.get()))
 		chart.Follow(Words);
+	if(market.IsOn(panel.get()))
+		market.Follow(Words);
 	if(panel != screen.lock())
 	{
 		screen = panel;
@@ -298,7 +302,9 @@ bool Layer::OnMap(SDL_Keycode key, Uint16 mod, const Panel &map)
 	const Picture *picture = capture.Of(&map);
 	const vector<Picture::Text> texts = picture ? picture->texts : vector<Picture::Text>();
 	const auto refusal = ranges::find(texts, optional(Words("layer: route error", {})), &Picture::Text::color);
-	const optional<string> text = chart.Press(key, mod, refusal == texts.end() ? string() : refusal->text, Words);
+	const string why = refusal == texts.end() ? string() : refusal->text;
+	const optional<string> text = market.IsOn(&map) ? market.Press(key, mod, why, Words)
+		: chart.Press(key, mod, why, Words);
 	Say(text.value_or(string()));
 	return text.has_value();
 }
@@ -313,6 +319,13 @@ void Layer::OnMap(Chart::Use use)
 	if(use == Chart::Use::ORDER && !reader.Staying() && now)
 		reader.Value(*now, true);
 	Say(chart.Do(use, reader.Staying() ? reader.Staying()->name : string(), Words));
+}
+
+
+
+void Layer::OnMap(Market::Use use)
+{
+	Say(market.Do(use, Words));
 }
 
 
@@ -342,6 +355,8 @@ optional<Read> Layer::Now(const Panel *panel) const
 		return nullopt;
 	if(chart.IsOn(panel))
 		return chart.Tell(*picture, Words);
+	if(market.IsOn(panel))
+		return market.Tell(*picture, Words);
 	// Beside a planet the display stands, and that is said in the same words as in flight.
 	vector<const Picture *> under = capture.Under(panel);
 	const bool hasDisplay = erase(under, capture.Of(space));
@@ -364,7 +379,8 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 		if(chart.IsOn(&panel) && reader.Staying())
 			chart.Color(reader.Staying()->name);
 	}
-	else if(const Picture::Place *spot = chart.IsOn(&panel) ? nullptr : reader.Place(now))
+	// What is said of a place on a map is drawn nowhere.
+	else if(const Picture::Place *spot = chart.IsOn(&panel) || market.IsAmongPlaces(&panel) ? nullptr : reader.Place(now))
 		Say(Wording::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
 	else
 		Say(Wording::Plain(reader.Explanation(now)));

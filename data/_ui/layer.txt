@@ -418,6 +418,82 @@ message "layer: jobs"
 message "layer: inside"
 	text "<group> in <system>"
 
+# On the maps of the shops: where an article is, or where any shop is.
+message "layer: for sale"
+	text "For sale"
+
+message "layer: shipyards"
+	text "Shipyards"
+
+message "layer: outfitters"
+	text "Outfitters"
+
+message "layer: mined"
+	text "Where you mined it"
+
+message "layer: in storage"
+	text "In storage"
+
+message "layer: parked ships"
+	text "Parked"
+
+message "layer: several places"
+	text "<number> places, the nearest <place>"
+
+message "layer: nowhere"
+	text "nowhere you know"
+
+message "layer: refuses"
+	text "<planet> refuses landing"
+
+message "layer: sold in"
+	text "for sale in <system>"
+
+message "layer: plan nearest"
+	text "plan the route to the nearest place"
+
+message "layer: into"
+	text "its places, Right"
+
+# Which articles these maps list.
+message "layer: map of outfits"
+	text "Map of outfits"
+
+message "layer: outfits sold"
+	text "Outfits for sale in <system>"
+
+message "layer: outfits stored"
+	text "Outfits stored in <system>"
+
+message "layer: map of ships"
+	text "Map of ships"
+
+message "layer: ships sold"
+	text "Ships for sale in <system>"
+
+message "layer: ships parked"
+	text "Ships parked in <system>"
+
+message "layer: nothing there"
+	text "Nothing for sale and nothing of yours in <system>."
+
+message "layer: not in list"
+	text "Nothing found in this list."
+
+# Two articles beside each other: each value of the chosen one, and then that of the other.
+message "layer: compared"
+	text "Comparing with <name>."
+
+message "layer: not compared"
+	text "No longer comparing."
+
+message "layer: beside"
+	text "<value>. <name>: <other>"
+
+# The name of the attributes of the other one on the screen; not to be translated.
+message "layer: compared list"
+	text "compared"
+
 # The systems in another order.
 message "layer: highest first"
 	text "<group>, highest <value> first"
@@ -1104,6 +1180,13 @@ message "screen: HailPanel"
 message "screen: MapDetailPanel"
 	text "Star map"
 
+# What these list is said as their name.
+message "screen: MapShipyardPanel"
+	text ""
+
+message "screen: MapOutfitterPanel"
+	text ""
+
 # What stands over the list is its name; and that of the others is what they say or ask.
 message "screen: ListDialogPanel"
 	text ""
@@ -1272,6 +1355,9 @@ message "button: All Missions (W)"
 
 message "button: Send Fleet"
 	text "send your ships there"
+
+message "button: Only Here (V)"
+	text "show only what the chosen system has"
 
 message "button: +"
 	text "zoom in"

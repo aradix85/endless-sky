@@ -43,17 +43,13 @@ Escape on a planet opens the main menu (E on the main menu returns to the game).
 3. Planning a route on the map
 ------------------------------
 
-After taking off, you hear what to do next, for example
-"No route planned. Press M for the map..."
-
-  M          open the map. It says where you are and lists your mission
-             destinations.
-  Right      the first choice is your mission destination, for example
-             "Mission Passenger to New Greenland: Arcturus, 1 jump away".
-             Right and Left go through the other systems you can reach,
-             nearest first.
-  Enter      plans the route to the system you chose. It says how many jumps
-             and how much fuel the route needs.
+  M          open the map. It begins with where your missions lead, the
+             nearest first, for example "Missions, 2. Arcturus, 1 jump,
+             north-west, Passenger to New Greenland".
+  Down       the next place. After your missions come your route and then
+             every system you know, nearest first.
+  Enter      plans the route to that place. It says how many jumps the route
+             takes and how many of them your fuel is enough for.
   M again    closes the map.
 
 Systems you have never visited may be called "unexplored system": the game
@@ -118,8 +114,8 @@ Shift+Down stops the ship, and you hear "Stopped." when it lies still.
 -------
 
 Each jump uses fuel (usually 100). You can refuel on most inhabited planets,
-which happens automatically when you land. If the map says
-"not enough fuel", land somewhere to refuel first.
+which happens automatically when you land. If a route takes more jumps than
+your fuel is enough for, land somewhere on the way first.
 
 If you run out of fuel in an empty system: press Shift+Down to stop, press
 Right until you hear "Other ships", choose one with Down, press Enter to hail

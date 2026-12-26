@@ -15,10 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "../MapPanel.h"
-#include "../MapOutfitterPanel.h"
-#include "../MapSalesPanel.h"
-#include "../MapShipyardPanel.h"
 #include "../MissionPanel.h"
 #include "../Panel.h"
 
@@ -33,22 +29,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // needs to change how those classes work.
 class AccessInspector {
 public:
-	// Map panels.
-	static const System *SelectedSystem(const MapPanel &p) { return p.selectedSystem; }
-	static const DistanceMap &Distances(const MapPanel &p) { return p.distance; }
-	// The map's colouring value for a system (in outfitter and shipyard maps,
-	// 1 means the selected item is sold there).
-	static double SystemValue(const MapPanel &p, const System *system) { return p.SystemValue(system); }
-	static const Outfit *MapOutfit(const MapOutfitterPanel &p) { return p.selected; }
-	static const Ship *MapShipModel(const MapShipyardPanel &p) { return p.selected; }
-	static void Select(MapPanel &p, const System *system) { p.Select(system); }
-	static void SetSelectedSystem(MapPanel &p, const System *system)
-	{
-		p.selectedSystem = system;
-		p.UpdateCache();
-		p.CenterOnSystem(system);
-	}
-
 	// Missions.
 	static const std::list<Mission> &Available(const MissionPanel &p) { return p.available; }
 	static const std::list<Mission> &Accepted(const MissionPanel &p) { return p.accepted; }

@@ -218,6 +218,36 @@ void Read::AddToRow(const string &text)
 
 
 
+void Read::Compare(const string &name, const Picture &other, const Wording::Words &words)
+{
+	// Without its label, for that stands before the value of what is chosen.
+	const auto Bare = [](const Loose &loose) { return Wording::Bare(loose.text.substr(loose.text.find(':') + 1)); };
+	vector<Loose> theirs = Loose::In(other, {}, words);
+	// A label over other labels has nothing to compare.
+	erase_if(theirs, [&Bare](const Loose &loose) { return Bare(loose).empty(); });
+	for(Value &value : values | views::filter(&Value::isOfRow))
+	{
+		const auto it = ranges::find(theirs, value.name, &Loose::name);
+		if(value.name.empty() || it == theirs.end())
+			continue;
+		value.text = words("layer: beside", {{"<value>", value.text}, {"<name>", name}, {"<other>", Bare(*it)}});
+		theirs.erase(it);
+	}
+	const auto end = ranges::find_if(values | views::reverse, [](const Value &value) {
+		return value.isInRow || value.isOfRow; }).base();
+	vector<Value> alone;
+	for(const Loose &loose : theirs)
+	{
+		alone.push_back({name + loose.name, 0, false, words("layer: value", {{"<name>", name}, {"<value>", loose.text}})});
+		alone.back().isOfRow = true;
+		// The pointer would find that of another value there.
+		alone.back().place = loose.place;
+	}
+	values.insert(end, alone.begin(), alone.end());
+}
+
+
+
 span<const Read::Thing> Read::Things() const
 {
 	if(!button.empty())

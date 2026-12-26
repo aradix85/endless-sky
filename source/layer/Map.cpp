@@ -47,7 +47,8 @@ namespace {
 
 	// In the order of the kinds.
 	const array KINDS = {"layer: missions", "layer: route group", "layer: systems", "layer: jobs",
-		"layer: governments", "layer: missions", "layer: planets", "layer: exits"};
+		"layer: governments", "layer: for sale", "layer: shipyards", "layer: outfitters", "layer: mined", "layer: in storage",
+		"layer: parked ships", "layer: missions", "layer: planets", "layer: exits"};
 	static_assert(KINDS.size() == static_cast<size_t>(Kind::EXITS) + 1);
 
 	// In the order of the friendliness of a planet.
@@ -177,9 +178,16 @@ const Planet *Map::Landing(const Trail &trail) const
 
 
 
+string Map::Called(Kind kind, const Wording::Words &words)
+{
+	return words(KINDS.at(static_cast<size_t>(kind)), {});
+}
+
+
+
 string Map::Title(const Trail &trail) const
 {
-	const string kind = words(KINDS.at(static_cast<size_t>(trail.Here().kind)), {});
+	const string kind = Called(trail.Here().kind, words);
 	const Place *inside = trail.Inside();
 	return inside ? words("layer: inside", {{"<group>", kind},
 		{"<system>", inside->government ? inside->government->DisplayName() : NameOf(*inside->system)}}) : kind;

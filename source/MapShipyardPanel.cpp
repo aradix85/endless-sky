@@ -22,6 +22,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "Gamerules.h"
 #include "Information.h"
+#include "layer/Layer.h"
 #include "Planet.h"
 #include "PlayerInfo.h"
 #include "Point.h"
@@ -282,6 +283,7 @@ void MapShipyardPanel::Init()
 {
 	selectedInfo.Hover();
 	compareInfo.Hover();
+	Layer::Get().market.Open(*this, nullptr, this, Layer::Words);
 
 	catalog.clear();
 	set<const Ship *> seen;

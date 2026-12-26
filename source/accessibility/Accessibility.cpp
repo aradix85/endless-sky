@@ -24,20 +24,15 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessReaders.h"
 
 #include "../Command.h"
-#include "../DistanceMap.h"
 #include "../Engine.h"
 #include "../Files.h"
 #include "../GameData.h"
 #include "../layer/Keys.h"
 #include "../layer/Layer.h"
 #include "../MainPanel.h"
-#include "../Outfit.h"
 #include "../Panel.h"
-#include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../SDL.h"
-#include "../Ship.h"
-#include "../System.h"
 #include "../UI.h"
 
 #include <algorithm>
@@ -78,10 +73,8 @@ namespace {
 
 	// Review cursor.
 	vector<ReviewGroup> review;
-	string reviewTitle;
 	const Panel *reviewPanel = nullptr;
 	weak_ptr<Panel> reviewOwner;
-	bool reviewIsCustom = false;
 	int reviewGroup = 0;
 	int reviewItem = -1;
 	// Whether the item was the last thing the player asked for. After any other key, or once it has been
@@ -208,101 +201,6 @@ namespace {
 		return result;
 	}
 
-	// Outfits stored on planets and ships parked or left elsewhere, nearest
-	// first, loaded into the review list.
-	string StorageReport()
-	{
-		PlayerInfo &player = AccessContext::Player();
-		if(!player.IsLoaded())
-			return "No pilot loaded.";
-		const System *here = player.GetSystem();
-		DistanceMap distance(player, here);
-		auto where = [&](const Planet *planet, const System *system)
-		{
-			string text = planet ? planet->DisplayName() : string();
-			if(!system && planet)
-				system = planet->GetSystem();
-			if(system)
-			{
-				string name = player.KnowsName(*system) ? system->DisplayName() : string("an unexplored system");
-				text += (text.empty() ? "" : ", ") + name;
-				if(system == here)
-					text += ", here";
-				else if(distance.HasRoute(*system))
-					text += ", " + AccessFormat::Plural(distance.Days(*system), "jump");
-			}
-			return text;
-		};
-		auto jumps = [&](const System *system)
-		{
-			return !system ? 99999 : system == here ? 0 : distance.HasRoute(*system) ? distance.Days(*system) : 9999;
-		};
-
-		vector<ReviewGroup> groups;
-		// Stored outfits and goods, one group per planet.
-		vector<pair<int, ReviewGroup>> planets;
-		int outfitCount = 0;
-		for(const auto &[planet, hold] : player.PlanetaryStorage())
-		{
-			if(!planet || hold.IsEmpty())
-				continue;
-			ReviewGroup group{"Stored on " + where(planet, nullptr), {}};
-			for(const auto &[outfit, count] : hold.Outfits())
-				if(count > 0)
-				{
-					group.items.emplace_back(to_string(count) + " " + (count == 1 ? outfit->DisplayName()
-						: outfit->PluralName()));
-					outfitCount += count;
-				}
-			for(const auto &[commodity, tons] : hold.Commodities())
-				if(tons > 0)
-					group.items.emplace_back(AccessFormat::Plural(tons, "ton") + " of " + commodity);
-			if(!group.items.empty())
-				planets.emplace_back(jumps(planet->GetSystem()), std::move(group));
-		}
-		stable_sort(planets.begin(), planets.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
-
-		// Ships not flying with you: parked, or left in another system.
-		vector<pair<int, string>> ships;
-		for(const shared_ptr<Ship> &ship : player.Ships())
-		{
-			if(ship->IsDestroyed() || ship.get() == player.Flagship())
-				continue;
-			bool away = ship->GetSystem() != here;
-			if(!ship->IsParked() && !away)
-				continue;
-			string line = ship->GivenName() + ", " + ship->DisplayModelName() + ", "
-				+ (ship->IsParked() ? "parked " : "waiting ") + "at " + where(ship->GetPlanet(), ship->GetSystem());
-			ships.emplace_back(jumps(ship->GetSystem()), line);
-		}
-		stable_sort(ships.begin(), ships.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
-
-		if(planets.empty() && ships.empty())
-			return "Nothing in storage, and no ships parked or left elsewhere.";
-		if(!ships.empty())
-		{
-			ReviewGroup group{"Parked and waiting ships", {}};
-			for(const auto &it : ships)
-				group.items.push_back(it.second);
-			groups.push_back(std::move(group));
-		}
-		// Name the nearest planet before the groups are moved into the review.
-		string nearest = planets.empty() ? string() : planets.front().second.name.substr(string("Stored on ").size());
-		for(auto &it : planets)
-			groups.push_back(std::move(it.second));
-		AccessContext::LoadReview("Storage", std::move(groups));
-
-		string text = "Storage: ";
-		if(planets.empty())
-			text += "no stored outfits";
-		else
-			text += AccessFormat::Plural(outfitCount, "outfit") + " stored on "
-				+ AccessFormat::Plural(static_cast<int64_t>(planets.size()), "planet") + ", nearest " + nearest;
-		text += ". " + (ships.empty() ? string("No ships parked or waiting elsewhere")
-			: AccessFormat::Plural(static_cast<int64_t>(ships.size()), "ship") + " parked or waiting elsewhere");
-		return text + ". " + AccessKeys::KeyName(AccessAction::REVIEW_NEXT) + " reads them one by one.";
-	}
-
 	string ContextHelp(int step)
 	{
 		Panel *top = AccessContext::TopPanel();
@@ -361,14 +259,11 @@ namespace {
 		reviewIsFresh = true;
 	}
 
-	void RebuildReview(bool force)
+	void RebuildReview()
 	{
 		Panel *top = AccessContext::TopPanel();
 		AccessReader *reader = ReaderFor(top);
 		bool samePanel = (top == reviewPanel && reviewOwner.lock().get() == top);
-		if(reviewIsCustom && samePanel && !force)
-			return;
-
 		vector<ReviewGroup> groups;
 		if(reader)
 			reader->BuildReview(groups);
@@ -383,12 +278,11 @@ namespace {
 		review = std::move(groups);
 		reviewPanel = top;
 		reviewOwner = FindShared(top);
-		reviewIsCustom = false;
 	}
 
 	void Review(AccessAction action)
 	{
-		RebuildReview(false);
+		RebuildReview();
 		if(review.empty())
 		{
 			AccessContext::Say("Nothing to review on this screen.");
@@ -408,7 +302,7 @@ namespace {
 				break;
 			case AccessAction::REVIEW_FIRST:
 				// Refresh the list: the first item of a fresh snapshot.
-				RebuildReview(true);
+				RebuildReview();
 				reviewItem = 0;
 				announceGroup = true;
 				break;
@@ -425,16 +319,13 @@ namespace {
 				announceGroup = true;
 				// Lists are refreshed when changing groups (distances change, and
 				// groups may appear or disappear); keep the chosen group by name.
-				if(!reviewIsCustom)
-				{
-					string wanted = review[static_cast<size_t>(reviewGroup)].name;
-					int keepGroup = reviewGroup;
-					RebuildReview(true);
-					reviewGroup = min(keepGroup, static_cast<int>(review.size()) - 1);
-					for(size_t i = 0; i < review.size(); ++i)
-						if(review[i].name == wanted)
-							reviewGroup = static_cast<int>(i);
-				}
+				string wanted = review[static_cast<size_t>(reviewGroup)].name;
+				int keepGroup = reviewGroup;
+				RebuildReview();
+				reviewGroup = min(keepGroup, static_cast<int>(review.size()) - 1);
+				for(size_t i = 0; i < review.size(); ++i)
+					if(review[i].name == wanted)
+						reviewGroup = static_cast<int>(i);
 				break;
 			}
 			case AccessAction::REVIEW_CURRENT:
@@ -538,9 +429,6 @@ namespace {
 				break;
 			case AccessAction::CONTEXT_HELP_PREVIOUS:
 				AccessContext::Say(ContextHelp(-1));
-				break;
-			case AccessAction::STORAGE:
-				AccessContext::Say(StorageReport());
 				break;
 			default:
 				break;
@@ -697,20 +585,6 @@ bool AccessContext::PressKey(int32_t key, uint16_t mod)
 	bool handled = ActiveUI().Handle(event);
 	Accessibility::AfterKey(key, mod);
 	return handled;
-}
-
-
-
-void AccessContext::LoadReview(const string &title, vector<ReviewGroup> groups)
-{
-	review = std::move(groups);
-	reviewTitle = title;
-	reviewPanel = TopPanel();
-	reviewOwner = FindShared(reviewPanel);
-	reviewIsCustom = true;
-	reviewGroup = 0;
-	reviewItem = -1;
-	reviewIsFresh = false;
 }
 
 
@@ -903,9 +777,6 @@ void Accessibility::Step(bool isFastForward)
 		if(top)
 		{
 			ReaderFor(top);
-			// Leaving a custom review list on screen change.
-			if(reviewIsCustom && reviewPanel != top)
-				reviewIsCustom = false;
 			pendingOpen = top;
 			pendingIsReturn = known && previous;
 			pendingOpenFrames = 0;

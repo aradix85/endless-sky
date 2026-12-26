@@ -54,6 +54,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_trail.cpp
 	unit/src/layer/test_trigger.cpp
 	unit/src/layer/test_voice.cpp
+	unit/src/layer/test_wares.cpp
 	unit/src/layer/universe.h
 	unit/src/test_account.cpp
 	unit/src/test_angle.cpp

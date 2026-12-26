@@ -41,17 +41,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
 
 ### Information
 
-- Control+Shift+S: storage. Says how many outfits you have stored and on how many
-  planets (nearest first), and how many ships are parked or waiting in other systems.
-  Control+Down then reads the parked and waiting ships (name, model, where, how many
-  jumps away), then each planet's stored outfits, nearest planet first. Works landed and
-  in space. In the outfitter map (M, then O), choosing an outfit also names the planets
-  where you have it in storage; in the shipyard map (S), where you have one parked.
-- Control+Shift+R: reputations. Says how many governments are hostile, friendly and
-  neutral to you, and loads the list into the review: Control+Down reads each
-  government with its reputation number, hostile ones first (lowest first), then
-  friendly (highest first), then neutral. It lists the governments of every system you
-  have seen on the map and of the planets in them. Works landed and in space.
 - Control+M: your active missions. Press again for the next mission.
 
 ### Review cursor
@@ -211,46 +200,33 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Map
 
-- Left / Right: choose a destination. Your mission destinations come first, then the
-  systems you can reach, nearest first. The list does not wrap around: at the ends you
-  hear "First destination" or "Last destination".
-- Enter: plan the route to the chosen destination. Then close the map (M) and press J.
+The star map is a tree to walk through: groups of places, the places, and what is inside a system. The arrows only look;
+Enter changes the route.
 
-- Tab or J: add the next hyperspace link to the route (Shift extends the route).
-  Backspace or Delete: remove the last jump.
-- F: find a system or planet by name (a text dialog; letters are echoed as you type).
-- Up / Down: choose a trade good (Food, Clothing, Medical...). You hear its price here.
-  After that, Left and Right also say its price in each system you know, to find where
-  to buy cheap and sell high. (With a planet card selected, Up / Down move between the
-  planets instead.)
-- Map cursor (mod keys): Shift+Left / Right / Up / Down move a cursor from system to
-  system along the hyperspace links, in that direction (Up is north). Each system is
-  read with its government, prices, planets and their services, its place on your
-  route, and its links with their directions. Shift+Home puts the cursor back on your
-  system. Page Up / Page Down move it along your planned route. Enter plans a route to
-  the system under the cursor; Shift+Enter adds it as one more stop. Left / Right go
-  back to the destination list.
-- Mission destinations come first in the Left / Right list, nearest first. One that
-  lies on the way to another mission's system says so ("on the way to Sirius").
-- Shift+Enter (mod key): add the chosen destination as one more stop after the end of
-  the planned route (the game's waypoints). The route and its stops are read, for
-  example "Route with 2 stops: Arcturus, then Menkent. 3 jumps...". Enter on its own
-  plans a new route to one system, as before.
-- W (mod key): plan one route through all your mission destinations, each time on to
-  the nearest one not visited yet. Destinations with no known route are named.
-- R (mod key, after choosing a trade good): sort the destinations by its price. First
-  press: cheapest first; second: most expensive first; third: back to nearest first.
-  Sorted by price, Left and Right go only through systems whose price you know (visited
-  or mapped, with a market), with equal prices nearest first. Choosing another trade
-  good keeps the sort order and sorts by the new good.
-- C: send escorts to the selected system.
-- P, T, S, O, I: ports, stars, shipyards, outfitters and missions modes.
-- In the outfitter (O) and shipyard (S) maps: Up / Down choose an outfit or ship model
-  and say its price and the known systems that sell it, nearest first (and where you
-  have one stored or parked). Left / Right then go only through the systems that sell
-  it and that you can plan a route to, nearest first; Enter plans the route there. R
-  switches between nearest first and farthest first.
+- Up / Down: the next or previous place. The groups: your missions, your route, every system, where jobs lead, governments.
+- Page Up / Page Down: the previous or next group.
+- Right: into the chosen system, to its missions, planets and exits, and from an exit on into the next one. Left: back out.
+- Home or Space: your own system.
+- Enter: plan the route there; on a planet your ship also lands there. Shift+Enter: the route goes on to there from its end.
+- . and , (period and comma): the values of the chosen system: government, danger, reputation, the price of each good, and more.
+  The value stays while you go on. ' (apostrophe): the legend of its colours.
+- R: the systems in the order of that value: highest first, lowest first, nearest first again.
+- W: one route past all your missions. E: send your ships to the chosen place; C takes that back.
+- Tab or J: another exit as the end of the route (Shift: one jump more). Backspace or Delete: one jump less.
+- F: find a system or planet by name.
+- P, T, S, O, I: ports, stars, shipyards, outfitters and missions. The chosen system goes along.
 - M, D or Escape: close.
+
+The maps of ships (S) and outfits (O):
+
+- Up / Down: the next or previous article. Page Up / Page Down: the previous or next kind.
+- Period: where it is for sale, where you mined it and where you keep it, the nearest first; then its values.
+- Right: go through those places, Enter plans the route there; Left: back to the articles. Enter on an article plans the route to
+  the nearest place where it is for sale, or else where you mined it or keep it.
+- Home or Space: no article. Then these places are every shop, and all that you keep. Among the places: your own system, if it is one of them.
+- V: list only what is for sale in the chosen system, only what you keep there, or everything. Among the places it does that for the one where you are.
+- C: compare. From then on each value is said with that of the article where you pressed C; once more ends it.
+- F: find an article by name.
 
 ### Conversations and dialogs
 

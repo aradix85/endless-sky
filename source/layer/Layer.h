@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Command.h"
 #include "Events.h"
 #include "Flight.h"
+#include "Market.h"
 #include "Pointer.h"
 #include "Read.h"
 #include "Reader.h"
@@ -82,6 +83,7 @@ public:
 	// A key that the game gives to this map. Whether it was for the layer: then the map does nothing with it.
 	bool OnMap(SDL_Keycode key, Uint16 mod, const Panel &map);
 	void OnMap(Chart::Use use);
+	void OnMap(Market::Use use);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -108,6 +110,7 @@ public:
 	Chart chart;
 	Events events;
 	Flight flight;
+	Market market;
 	Pointer pointer;
 	Voice voice;
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.

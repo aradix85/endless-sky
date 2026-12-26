@@ -251,9 +251,9 @@ TEST_CASE( "A list that has nothing chosen as it opens has after the first arrow
 	const std::string ship = "Calico Doubt, flagship, Star Barge, Rutilicus, shields 100%, hull 100%, fuel 300, crew 1";
 	CHECK( Chosen("player information", "opened") == "Your ships / nothing chosen" );
 	CHECK( Chosen("player information", "down") == "Your ships / " + ship );
-	CHECK( Chosen("map of ships", "down") == "Shuttle, 338,000 credits, 500 shields / 600 hull, 1 ship parked" );
-	const std::string outfit = "Energy Blaster, 16,000 credits, 5 tons of weapon space, 2 units in storage";
-	CHECK( Chosen("map of outfits", "down") == outfit );
+	CHECK( Chosen("map of ships", "opened") == "Articles / nothing chosen" );
+	CHECK( Chosen("map of ships", "down") == "Transport / Shuttle, 338,000 credits, 500 shields / 600 hull" );
+	CHECK( Chosen("map of outfits", "down") == "Guns / Energy Blaster, 16,000 credits, 5 tons of weapon space" );
 }
 
 TEST_CASE( "Of several chosen ships the one with the keys is read, and how many there are", "[layer][read]" ) {
@@ -790,6 +790,26 @@ TEST_CASE( "In a shop the chosen tile is the row, and its kind the title", "[lay
 	CHECK( blaster.title == "Guns" );
 	CHECK( blaster.row == "Energy Blaster, in storage: 2" );
 	CHECK( Said(blaster.buttons).front() == "Buy, B, unavailable" );
+}
+
+TEST_CASE( "Each value is said with that of what it is compared with", "[layer][read]" ) {
+	Read shuttle(Kept("map of ships", "down"), Words);
+	const std::vector<std::string> before = Said(shuttle.values);
+	Picture barge;
+	barge.texts = {{0., 0., 1., "cost:"}, {90., 0., 1., "395,000"}, {0., 20., 1., "movement (full - no cargo):"},
+		{0., 60., 1., "drone bays free:"}, {90., 60., 1., "2 / 2"}};
+	shuttle.Compare("Star Barge", barge, Words);
+	const std::vector<std::string> values = Said(shuttle.values);
+	const auto Count = [&values](const std::string &text) { return std::ranges::count(values, text); };
+	CHECK( Count("cost: 338,000. Star Barge: 395,000") == 1 );
+	// What the one has and the other has not, comes last of what is about them.
+	const auto alone = std::ranges::find(shuttle.values, "Star Barge: drone bays free: 2 / 2", &Read::Value::text);
+	REQUIRE( alone != shuttle.values.end() );
+	CHECK( std::next(alone) != shuttle.values.end() );
+	CHECK( !std::next(alone)->isOfRow );
+	CHECK( Count("hull: 600") == 1 );
+	// A label over other labels has nothing to compare.
+	CHECK( values.size() == before.size() + 1 );
 }
 
 TEST_CASE( "A text that begins at a checkbox says whether it is on", "[layer][read]" ) {

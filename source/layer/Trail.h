@@ -36,6 +36,13 @@ public:
 		SYSTEMS,
 		JOBS,
 		GOVERNMENTS,
+		// Those of a map of the shops: where an article is for sale or where any shop is, and where the player has it.
+		FOR_SALE,
+		SHIPYARDS,
+		OUTFITTERS,
+		MINED,
+		STORED,
+		PARKED,
 		ASKED,
 		PLANETS,
 		EXITS

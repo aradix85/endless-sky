@@ -2660,6 +2660,21 @@ interface "hail panel"
 
 
 
+interface "map: sales buttons" bottom left
+	sprite "ui/wide button"
+		center 555 -25
+	button v "Only Here (_V)"
+		center 555 -25
+		dimensions 90 30
+	active if "can compare"
+	sprite "ui/wide button"
+		center 665 -25
+	button c "_Compare"
+		center 665 -25
+		dimensions 90 30
+
+
+
 interface "map: sales key"
 	anchor bottom left
 	box "content"

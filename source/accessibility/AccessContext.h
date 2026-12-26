@@ -20,7 +20,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cstdint>
 #include <string>
 #include <utility>
-#include <vector>
 
 class Engine;
 class MainPanel;
@@ -49,10 +48,6 @@ public:
 
 	// Deliver a key press to the active UI as if typed by the player.
 	static bool PressKey(int32_t key, uint16_t mod = 0);
-
-	// Replace the review cursor contents with a custom list. It is discarded
-	// when the screen changes.
-	static void LoadReview(const std::string &title, std::vector<ReviewGroup> groups);
 
 	// Say a text as the game writes it, on any thread. An empty one is silent.
 	static void Say(const std::string &text);

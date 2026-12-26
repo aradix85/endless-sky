@@ -76,15 +76,14 @@ idle, so it can safely read ship positions.
   ship with one key.
 - What buying, selling, installing, uninstalling and storing changes, and why one cannot.
 
-## Galaxy map
+## Star map
 
-- Selected system: name, government, visited or not, jumps away, direction, missions
-  there, planets and their services (only what the map shows you), restrictions.
-- Route: jumps, destination, fuel needed against fuel available.
-- Review lists: the route, reachable systems nearest first, mission destinations, all
-  known systems alphabetically, and the map's own text. Control+Enter plans a route
-  exactly as clicking the system does.
-- Commodity colouring and planet card selection announced.
+- The places as a tree: missions, the route, every system, where jobs lead and governments; inside a system its missions, planets
+  and exits. Each with how many jumps away it is, in which direction, and what a mission asks there.
+- In words what the map is coloured by: government, danger, reputation, prices, visited; and your ships and stored outfits there.
+- The route: where it goes, how many jumps, how far your fuel is enough, and a mission on the way.
+- Of every ship and outfit where it is for sale, where you mined it and where you keep it, with the route there; its values, also beside
+  those of another one.
 - Unexplored systems are never named or described beyond what the map shows.
 
 ## Flight

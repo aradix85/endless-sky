@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Information.h"
 #include "Interface.h"
 #include "ItemInfoDisplay.h"
+#include "layer/Layer.h"
 #include "text/Layout.h"
 #include "PlayerInfo.h"
 #include "Point.h"
@@ -44,6 +45,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "UI.h"
 
 #include <algorithm>
+#include <iterator>
+#include <ranges>
 
 using namespace std;
 
@@ -78,6 +81,13 @@ MapSalesPanel::MapSalesPanel(const MapPanel &panel, bool isOutfitters)
 
 
 
+MapSalesPanel::~MapSalesPanel()
+{
+	Layer::Get().market.Close(*this);
+}
+
+
+
 void MapSalesPanel::Step()
 {
 	MapPanel::Step();
@@ -98,9 +108,12 @@ void MapSalesPanel::Step()
 
 void MapSalesPanel::Draw()
 {
+	Capture &capture = Layer::Get().capture;
+	capture.About("map");
 	MapPanel::Draw();
 
 	zones.clear();
+	headers.clear();
 	hidPrevious = true;
 	isListed = false;
 
@@ -109,17 +122,23 @@ void MapSalesPanel::Draw()
 	scroll = min(0., max(-maxScroll, scroll));
 
 	Information info;
+	capture.About("legend");
 	DrawSalesKey(info);
 	DrawPanel();
+	capture.About("articles");
 	DrawItems();
+	DrawCounts();
 	// If what was selected is gone from the list, it is what stands nearest to that place.
 	if(isNewList && !isListed)
-	{
-		Select(selected = min(selected, static_cast<int>(zones.size()) - 1));
-		ScrollTo(selected);
-	}
+		Choose(min(selected, static_cast<int>(zones.size()) - 1));
 	isNewList = false;
+	capture.List("articles", Rectangle::FromCorner(Screen::TopLeft(), Point(WIDTH, maxScroll + Screen::Height())), true,
+		{isListed ? selected + 1 : 0, static_cast<int>(zones.size())});
 	DrawInfo();
+	capture.About({});
+	if(isListed || compare >= 0)
+		info.SetCondition("can compare");
+	GameData::Interfaces().Get("map: sales buttons")->Draw(info, this);
 	FinishDrawing(isOutfitters ? "is outfitters" : "is shipyards");
 	if(selected >= 0)
 		SelectedInfo().DrawTooltips();
@@ -131,16 +150,21 @@ void MapSalesPanel::Draw()
 
 bool MapSalesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, bool isNewPress)
 {
+	if(Layer::Get().OnMap(key, mod, *this))
+		return true;
 	UI::UISound sound = UI::UISound::NONE;
 	if(command.Has(Command::HELP))
 		DoHelp("map advanced shops", true);
 	else if(key == SDLK_PAGEUP || key == SDLK_PAGEDOWN)
+		ChooseCategory(key == SDLK_PAGEDOWN);
+	else if(key == SDLK_HOME || key == SDLK_SPACE)
 	{
-		scroll += static_cast<double>((Screen::Height() - 100) * ((key == SDLK_PAGEUP) - (key == SDLK_PAGEDOWN)));
-		scroll = min(0., max(-maxScroll, scroll));
-	}
-	else if(key == SDLK_HOME)
+		// Every shop, and what the system of the player has.
+		selectedSystem = &playerSystem;
+		CenterOnSystem(selectedSystem);
+		Select(selected = -1);
 		scroll = 0;
+	}
 	else if(key == SDLK_END)
 		scroll = -maxScroll;
 	else if((key == SDLK_DOWN || key == SDLK_UP) && !zones.empty())
@@ -152,12 +176,20 @@ bool MapSalesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command,
 		else if(selected > static_cast<int>(zones.size() - 1))
 			selected = 0;
 
-		Compare(compare = -1);
-		Select(selected);
-		ScrollTo(selected);
+		Choose(selected);
+	}
+	else if(key == 'v')
+		Layer::Get().OnMap(Market::Use::FILTER);
+	else if(key == 'c' && (isListed || compare >= 0))
+	{
+		Compare(compare = compare < 0 ? selected : -1);
+		Layer::Get().OnMap(Market::Use::COMPARE);
 	}
 	else if(key == 'f')
+	{
+		Layer::Get().OnMap(Market::Use::FIND);
 		GetUI().Push(DialogPanel::RequestString(this, &MapSalesPanel::DoFind, "Search for:"));
+	}
 	else
 		return MapPanel::KeyDown(key, mod, command, isNewPress);
 
@@ -312,6 +344,19 @@ void MapSalesPanel::DrawSalesKey(Information &info) const
 
 
 
+void MapSalesPanel::DrawCounts() const
+{
+	int end = zones.size();
+	for(const Header &header : headers | views::reverse)
+	{
+		if(end > header.first)
+			FontSet::Get(18).Draw(to_string(end - header.first), header.end, *GameData::Colors().Get("dim"));
+		end = header.first;
+	}
+}
+
+
+
 void MapSalesPanel::DrawPanel() const
 {
 	const Color &back = *GameData::Colors().Get("map side panel background");
@@ -362,7 +407,9 @@ void MapSalesPanel::DrawInfo()
 
 		if(compare >= 0)
 		{
+			Layer::Get().capture.About("compared");
 			compareInfo.DrawAttributes(topLeft);
+			Layer::Get().capture.About("articles");
 			topLeft.X() += ItemInfoDisplay::PanelWidth() + box->Width();
 
 			SpriteShader::Draw(box, topLeft + Point(-50., 100.));
@@ -393,6 +440,7 @@ bool MapSalesPanel::DrawHeader(Point &corner, const string &category)
 	const Color &textColor = *GameData::Colors().Get(hide ? "medium" : "bright");
 	const Font &bigFont = FontSet::Get(18);
 	bigFont.Draw(category, corner + Point(30., 15.), textColor);
+	headers.push_back({static_cast<int>(zones.size()), corner + Point(40. + bigFont.Width(category), 15.)});
 	AddZone(Rectangle::FromCorner(corner, Point(WIDTH, 40.)), [this, category](){ ClickCategory(category); });
 	corner.Y() += 40.;
 
@@ -455,8 +503,12 @@ void MapSalesPanel::Draw(Point &corner, const Drawable &drawable, const Swizzle 
 		selected = zones.size();
 		isListed = true;
 	}
+	Capture &capture = Layer::Get().capture;
+	capture.About(isSelected ? "articles" : "other articles");
+	capture.Row(isSelected);
 
-	if(corner.Y() < Screen::Bottom() && corner.Y() + ICON_HEIGHT >= Screen::Top())
+	// The selected one is always drawn, for the layer reads it also when it is scrolled out of view.
+	if(isSelected || (corner.Y() < Screen::Bottom() && corner.Y() + ICON_HEIGHT >= Screen::Top()))
 	{
 		if(isSelected || isHovering)
 			FillShader::Fill(Rectangle::FromCorner(corner, blockSize), isSelected ? selectionColor : highlightColor);
@@ -476,6 +528,8 @@ void MapSalesPanel::Draw(Point &corner, const Drawable &drawable, const Swizzle 
 		if(!storage.empty())
 			font.Draw({storage, layout}, corner + storageOffset, textColor);
 	}
+	capture.About("articles");
+	capture.Row(false);
 	zones.emplace_back(corner + .5 * blockSize, blockSize, zones.size());
 	corner.Y() += ICON_HEIGHT;
 }
@@ -495,11 +549,30 @@ void MapSalesPanel::DoFind(const string &text)
 {
 	int index = FindItem(text);
 	if(index >= 0 && index < static_cast<int>(zones.size()))
-	{
-		Compare(compare = -1);
-		Select(selected = index);
-		ScrollTo(index);
-	}
+		Choose(index);
+	else
+		Layer::Get().OnMap(Market::Use::FOUND_NOTHING);
+}
+
+
+
+void MapSalesPanel::Choose(int index)
+{
+	Select(selected = index);
+	ScrollTo(index);
+}
+
+
+
+void MapSalesPanel::ChooseCategory(bool isNext)
+{
+	// Some have no items.
+	const auto After = [this](int index) { return ranges::upper_bound(headers, index, {}, &Header::first); };
+	const auto next = After(selected);
+	if(isNext && next != headers.end() && next->first < static_cast<int>(zones.size()))
+		Choose(next->first);
+	else if(!isNext && next != headers.begin() && prev(next)->first)
+		Choose(prev(After(prev(next)->first - 1))->first);
 }
 
 

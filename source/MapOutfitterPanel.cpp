@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Format.h"
 #include "GameData.h"
 #include "Information.h"
+#include "layer/Layer.h"
 #include "Outfit.h"
 #include "Planet.h"
 #include "PlayerInfo.h"
@@ -286,6 +287,7 @@ void MapOutfitterPanel::Init()
 {
 	selectedInfo.Hover();
 	compareInfo.Hover();
+	Layer::Get().market.Open(*this, this, nullptr, Layer::Words);
 
 	catalog.clear();
 	set<const Outfit *> seen;
