@@ -32,8 +32,8 @@ class UI;
 class ReviewItem {
 public:
 	ReviewItem() = default;
-	ReviewItem(std::string fixedText, std::function<bool()> activate = nullptr);
-	ReviewItem(std::function<std::string()> text, std::function<bool()> activate = nullptr);
+	ReviewItem(std::string fixedText, std::function<void()> activate = nullptr);
+	ReviewItem(std::function<std::string()> text, std::function<void()> activate = nullptr);
 
 	std::string Text() const;
 
@@ -41,8 +41,8 @@ public:
 	std::function<std::string()> text;
 	// Extra detail read by the "review current" command.
 	std::function<std::string()> detail;
-	// Activation (Ctrl+Enter). Returns false if nothing could be done.
-	std::function<bool()> activate;
+	// Activation (Ctrl+Enter).
+	std::function<void()> activate;
 };
 
 

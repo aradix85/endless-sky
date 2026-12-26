@@ -10,7 +10,7 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 
 - Speaks every screen: menus, dialogs, conversations, planets, trading, job board, bank, hiring, shipyard, outfitter, map, player and ship information, logbook, message log, boarding and hailing.
 - Speech and braille through NVDA. Everything that was said can be gone through again ([ and ]).
-- Flight: targets with direction and distance, shields, hull, fuel, attacks, incoming missiles, weapon range, hyperspace and landing, plus an optional stereo audio beacon toward the target.
+- Flight: targets with direction and distance, shields, hull, fuel, attacks, incoming missiles, hyperspace and landing. Your ship flies, fights and mines by itself where you send it.
 - Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. The game pauses on arrival only where something asks for you: a mission, an enemy, the end of your route or too little fuel.
 - Shops: every value of a ship or outfit one at a time with the period, and the same value of your own ship with Tab.
 - In flight the state of your target and of your ship one value at a time with the period. The semicolon says where you are, what asks for you there and which way your route goes. The arrows tell of each of your ships what is wrong with it, what it does on your orders and where it is. Information commands at any time: missions (Control+M) and more.
@@ -44,7 +44,7 @@ New to the game? Read [docs/GETTING_STARTED.txt](docs/GETTING_STARTED.txt). All 
 
 This repository is a fork of Endless Sky. The `accessibility` branch is the official game at tag v0.11.4 plus the mod:
 
-- `source/accessibility/`: the accessibility layer (speech, key handling, one reader per screen, flight monitor, audio cues).
+- `source/accessibility/`: the accessibility layer (speech, key handling, one reader per screen).
 - Small hooks in about 30 original files, listed in [docs/MODIFIED_FILES.md](docs/MODIFIED_FILES.md).
 - `tests/unit/src/accessibility/`: unit tests.
 - `accessibility/build-scripts/`: scripts used to cross-compile the Windows build with MinGW-w64 and to run the game tests.

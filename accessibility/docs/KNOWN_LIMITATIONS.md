@@ -1,8 +1,7 @@
 # Known limitations
 
 Verification
-- The Windows build has been compiled but never run on Windows. The audio cues could not be
-  heard in testing because the test machine had no sound device.
+- The Windows build has been compiled but never run on Windows.
 - Wine could not run in the build environment, so not even a Windows smoke test was
   possible.
 
@@ -10,12 +9,8 @@ Version
 - The build matches Endless Sky 0.11.4 data. Other data versions may produce errors.
 
 Flight
-- Steering is still the game's own real-time control. The mod reports bearings, distances,
-  drift and threats, plays a beacon, and relies on the game's autopilot (land, jump, auto
-  steer, stop, automatic firing) for precision. Dogfighting without automatic firing will
-  remain hard.
-- The beacon uses stereo panning plus pitch for front and back; true 3D audio (HRTF) is
-  not used.
+- Nothing helps to steer or aim by hand: your ship flies and fights on the orders of the
+  game, and for that "Control ship with orders" and "Automatic firing" have to be on.
 - Ship distances are rounded unless you have a range finder (the game shows exact ranges
   only with one).
 

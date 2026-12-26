@@ -109,12 +109,10 @@ the gamerules, on a planet and in flight the semicolon does it.
 
 
 Only press J when there is a route. Without one, the game jumps to whatever
-system your ship faces, and you hear a warning; press an arrow key to cancel.
+system your ship faces, and you hear a warning that names the key to cancel it.
 
-While you turn with Left or Right you hear the compass direction, and the
-exact heading when you let go. You also hear "Full speed".
-Control+Shift+O turns these announcements off. Shift+Down stops the ship, and
-you hear "Stopped." when it lies still.
+You do not have to steer: Enter sends your ship to what the arrows say.
+Shift+Down stops the ship, and you hear "Stopped." when it lies still.
 
 7. Fuel
 -------
@@ -161,13 +159,9 @@ Control+Shift+Up. The first ship in the list is your flagship. Escorts need thei
 -----------
 
 Right and Left go to your enemies, R targets the nearest one, and the period
-says its shields and hull, and then yours. A chime tells you when it comes into weapon range.
-Then listen to the aim cues: a short tick on the side you must turn toward,
-faster as you line up, and a bright chirp when your guns are lined up. Turn
-with Left and Right, and fire (Tab, or the key you set) on the chirp. Holding
-the auto steer key (E) turns toward the target for you. "Missiles at you" and
-"Hit, shields 92%" tell you that you are under fire. Control+Shift+B turns the
-aim cues off.
+says its shields and hull, and then yours. Enter attacks the one that you went
+to: your ship flies, aims and fires by itself until the other is disabled.
+"Missiles at you" and "Hit, shields 92%" tell you that you are under fire.
 
 10. Your first trip
 ------------------

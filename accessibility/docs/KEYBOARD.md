@@ -34,10 +34,6 @@ the period and the apostrophe are commands of the game: change them in Preferenc
   was said last. It is silent where the game explains nothing.
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
-- Control+F10: audio cues on or off (beacon, aiming, target in range).
-- Control+Shift+O: motion announcements on or off. When on (the default), the compass
-  direction is spoken while you turn with Left, Right or Down, the exact heading when you
-  let go, and "Full speed" when the ship reaches its top speed.
 
 F2 is an unmodified key. If you bind F2 to a game command in Preferences, the game
 command wins and the accessibility help is disabled (you are told about this when the
@@ -57,15 +53,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   friendly (highest first), then neutral. It lists the governments of every system you
   have seen on the map and of the planets in them. Works landed and in space.
 - Control+M: your active missions. Press again for the next mission.
-- Control+B: audio beacon on or off. The beacon pings from the direction of your
-  target ship, landing target, asteroid or hyperspace destination. It is panned left
-  or right relative to your ship's nose, and its pitch is high when the object is
-  ahead and low when it is behind. It pings faster when you are close or lined up.
-- Control+Shift+B: aim cues on or off (on by default; they need audio cues on). With an
-  enemy ship targeted within about one and a half times your gun range, a short tick
-  sounds from the side you must turn toward, faster as you line up, and a bright
-  two-note chirp sounds while your forward guns are lined up, leading a moving target.
-  Fire on the chirp. While aim cues are playing, the beacon is quiet for that target.
 
 ### Review cursor
 
@@ -91,10 +78,9 @@ do not act as flight controls, so Control+M never opens the map.
 
 ### Where the game itself uses Control
 
-The commands of the accessibility layer mean the same on every screen, so Control+B
-in a shop is the beacon and buys nothing. Where the layer has no command, the game
-keeps its own "20 at a time": Control plus plus, minus, Backspace or Delete in trading
-and hiring, and Control plus S, U, I or C in the shops.
+The commands of the accessibility layer mean the same on every screen. Where the layer
+has no command, the game keeps its own "20 at a time": Control plus plus, minus,
+Backspace or Delete in trading and hiring, and Control plus B, S, U, I or C in the shops.
 
 ## 2. Game keys (unchanged originals)
 
@@ -117,6 +103,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   "Automatic firing" as well. Both are on in a new installation. For mining your ship needs a weapon that takes no
   ammunition, and one of your ships an asteroid scanner. What is missing Enter says.
   When an attack, mining or picking up is done your ship comes to a stop by itself, and you hear when it lies still.
+- O: the ships that get your orders, yours among them, fly to the ship that is your target and scan it.
 
 ### The state of your ship and of your target, in flight (added; with the same controls profile)
 
@@ -132,12 +119,14 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 - Up arrow: forward thrust. Left / Right arrows: turn. Down arrow: reverse thrust,
   or, on most ships (no reverse thrusters), turn to face against your motion. Down is
-  not a brake: after turning, Up slows you down. The mod explains this the first time.
+  not a brake: after turning, Up slows you down. To steer by hand is not needed: Enter
+  sends your ship to what the arrows say. The period says your speed and heading.
 - Shift+Down: stop the ship (autopilot brakes). You hear "Stopped." when it lies still.
 - E (hold): auto steer toward your target.
 - A: afterburner.
 - Tab: fire primary weapons. Q: fire secondary weapon. W: select the next secondary
-  weapon.
+  weapon. If nothing comes of firing or scanning you hear why, such as that your target
+  is out of range.
 - L: land. Press again within a second to switch to the next landable planet.
 - J: hyperspace jump (hold to let escorts prepare). Shift+J: fleet jump.
 - N: select the next ship. Shift+N: cycle through your own escorts.

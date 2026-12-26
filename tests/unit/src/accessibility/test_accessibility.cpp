@@ -17,7 +17,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../../../../source/accessibility/AccessFormat.h"
 #include "../../../../source/accessibility/AccessReaders.h"
-#include "../../../../source/Angle.h"
 #include "../../../../source/Point.h"
 
 #include <string>
@@ -26,21 +25,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 namespace { // test namespace
 
 // #region unit tests
-TEST_CASE( "Relative bearings follow the game's angle convention", "[accessibility][format]" ) {
-	// The game's angle 0 points up the screen and positive angles turn clockwise.
-	Angle facingUp(0.);
-	CHECK_THAT( AccessFormat::RelativeDegrees(facingUp, Point(0., -100.)), Catch::Matchers::WithinAbs(0., 0.001) );
-	CHECK_THAT( AccessFormat::RelativeDegrees(facingUp, Point(100., 0.)), Catch::Matchers::WithinAbs(90., 0.001) );
-	CHECK_THAT( AccessFormat::RelativeDegrees(facingUp, Point(-100., 0.)), Catch::Matchers::WithinAbs(-90., 0.001) );
-	CHECK_THAT( std::abs(AccessFormat::RelativeDegrees(facingUp, Point(0., 100.))),
-		Catch::Matchers::WithinAbs(180., 0.001) );
-
-	// Facing right (east): a target to the north is on the left.
-	Angle facingRight(90.);
-	CHECK_THAT( AccessFormat::RelativeDegrees(facingRight, Point(0., -50.)), Catch::Matchers::WithinAbs(-90., 0.001) );
-	CHECK_THAT( AccessFormat::RelativeDegrees(facingRight, Point(50., 0.)), Catch::Matchers::WithinAbs(0., 0.001) );
-}
-
 TEST_CASE( "Compass directions use screen up as north", "[accessibility][format]" ) {
 	CHECK( AccessFormat::CompassDirection(Point(0., -1.)) == "north" );
 	CHECK( AccessFormat::CompassDirection(Point(1., 0.)) == "east" );

@@ -1,4 +1,4 @@
-/* AccessFlight.h
+/* AccessMissions.h
 Copyright (c) 2026 by the Endless Sky Accessibility contributors
 
 Endless Sky is free software: you can redistribute it and/or modify it under the
@@ -15,32 +15,15 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "AccessReader.h"
-
 #include <string>
-#include <vector>
 
-class Engine;
 class Mission;
 
 
 
-// Spaceflight: event-driven announcements (damage, threats), the
-// information commands and the audio beacon. All
-// functions that read ships must run while the engine's calculation thread is
-// idle (inside Accessibility::FlightStep, or after Engine::Wait()).
-class AccessFlight {
+// What a mission asks, for the job board and the list of active missions.
+class AccessMissions {
 public:
-	static void Step(Engine &engine, bool isActive);
-
-	// Information commands.
-	// Spoken heading while turning, and "full speed".
-	static void SetMotionAnnouncements(bool on);
-	// Combat aim tones toward an enemy target.
-	static void SetAimCues(bool on);
-	static bool AimCues();
-	static bool MotionAnnouncements();
-	static std::string ToggleBeacon();
 	// Whether a mission still leads somewhere. A failed one stays in the list,
 	// but is no reason to go to its destination.
 	static bool IsOpen(const Mission &mission);

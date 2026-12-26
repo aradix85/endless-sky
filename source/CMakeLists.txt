@@ -14,18 +14,16 @@ endif()
 # Every source file (and header file) should be listed here, except main.cpp.
 # If you add a new file, add it to this list.
 target_sources(EndlessSkyLib PRIVATE
-	accessibility/AccessAudio.cpp
-	accessibility/AccessAudio.h
 	accessibility/AccessContext.h
 	accessibility/AccessCrash.cpp
 	accessibility/AccessCrash.h
-	accessibility/AccessFlight.cpp
-	accessibility/AccessFlight.h
 	accessibility/AccessFormat.cpp
 	accessibility/AccessFormat.h
 	accessibility/AccessInspector.h
 	accessibility/AccessKeys.cpp
 	accessibility/AccessKeys.h
+	accessibility/AccessMissions.cpp
+	accessibility/AccessMissions.h
 	accessibility/AccessPanelId.h
 	accessibility/AccessReader.h
 	accessibility/AccessReaders.cpp

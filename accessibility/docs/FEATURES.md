@@ -98,7 +98,7 @@ Automatic announcements:
   your own ships is disabled, cannot jump, or keeps the fleet waiting.
 - Ships that start attacking you, those that come shortly after each other together; missiles that are locked on you, with
   how many and where, dangerous ones and nuclear ones by name.
-- Target in or out of weapons range (with a sound).
+- Why nothing comes of firing or scanning: no weapon or scanner for it, no ammunition, no target, or one that is out of range.
 - Secondary weapon changes and running out of ammunition; pause; fast forward.
 - On arrival the game pauses where something asks for you, and says what: a mission here, enemies, a ship that a mission
   is about. It also pauses where your ship does not go on by itself. The semicolon says where you are, your route and
@@ -110,20 +110,15 @@ Automatic announcements:
 The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own
 ships, each with distance and direction.
 The period goes through the state of your target and of your ship, one value at a time, the shields and the hull of both first.
-Commands: missions, beacon (see KEYBOARD.md).
+Commands: missions (see KEYBOARD.md).
 
 Directions are those of the compass, and a distance has two digits that count: "700 north-east".
-
-Audio cues (synthesised, played through the game's own audio): beacon,
-target in range, end of a list, and aim cues (a tick toward the side to turn,
-a chirp when the guns are lined up on an enemy target, leading it).
 
 ## Combat, fleet, mining, boarding
 
 - Combat information through the period and automatic alerts.
-  The game's "Automatic firing" preference and auto steer (E) are the original aiming
-  aids. The mod's aim cues (Control+Shift+B) tell you by sound which way to turn and
-  when to fire; the mod does not aim or fire for you.
+  Enter on an enemy gives your ship the game's own order to attack: it flies, aims and
+  fires by itself. The key "Fleet: Scan my target", O, sends it to a ship that you chose, to scan its cargo and outfits.
 - Fleet: the arrows go through your ships, also those in another system or in the bay of another ship. Of each you hear
   what is not full of its shields, hull and fuel, that it is disabled or cannot jump, what it does on your orders, its
   formation, and where it is. Enter chooses who gets your orders; the game's fleet keys give them, and the game's

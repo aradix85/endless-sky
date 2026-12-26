@@ -19,7 +19,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <string>
 #include <vector>
 
-class Angle;
 class Point;
 
 
@@ -27,9 +26,6 @@ class Point;
 // Text formatting helpers for spoken output. Everything here is pure (no game
 // state), so it is covered by unit tests.
 namespace AccessFormat {
-	// Relative bearing in degrees in the range (-180, 180]; positive is to the
-	// right (clockwise) of the given facing. "delta" is target minus observer.
-	double RelativeDegrees(const Angle &facing, const Point &delta);
 	// Compass-style direction on the map (screen up is north).
 	std::string CompassDirection(const Point &delta);
 	// "1,234 credits".

@@ -15,19 +15,15 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Accessibility.h"
 
-#include "AccessAudio.h"
 #include "AccessContext.h"
 #include "AccessCrash.h"
-#include "AccessFlight.h"
 #include "AccessFormat.h"
 #include "AccessKeys.h"
+#include "AccessMissions.h"
 #include "AccessReader.h"
 #include "AccessReaders.h"
 
 #include "../Command.h"
-#include "../DataFile.h"
-#include "../DataNode.h"
-#include "../DataWriter.h"
 #include "../DistanceMap.h"
 #include "../Engine.h"
 #include "../Files.h"
@@ -101,38 +97,11 @@ namespace {
 	deque<AccessAction> pendingActions;
 	bool pendingActivate = false;
 
-	bool audioCues = true;
 	int missionIndex = -1;
-
-	filesystem::path SettingsPath()
-	{
-		return Files::Config() / "accessibility.txt";
-	}
 
 	filesystem::path KeysPath()
 	{
 		return Files::Config() / "accessibility keys.txt";
-	}
-
-	void LoadSettings()
-	{
-		if(!Files::Exists(SettingsPath()))
-			return;
-		DataFile file(SettingsPath());
-		for(const DataNode &node : file)
-		{
-			if(node.Size() < 2)
-				continue;
-			const string &key = node.Token(0);
-			if(key == "audio cues")
-				audioCues = node.Value(1) != 0.;
-			else if(key == "aim cues")
-				AccessFlight::SetAimCues(node.Value(1) != 0.);
-			else if(key == "motion announcements")
-				AccessFlight::SetMotionAnnouncements(node.Value(1) != 0.);
-			else if(key == "cue volume")
-				AccessAudio::SetVolume(node.Value(1));
-		}
 	}
 
 	shared_ptr<Panel> FindShared(const Panel *panel)
@@ -503,31 +472,20 @@ namespace {
 		RebuildReview(false);
 		if(review.empty())
 		{
-			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
 			AccessContext::Say("Nothing to review on this screen.");
 			return;
 		}
 		reviewGroup = max(0, min(static_cast<int>(review.size()) - 1, reviewGroup));
 		int count = static_cast<int>(review[static_cast<size_t>(reviewGroup)].items.size());
-		bool boundary = false;
 		bool announceGroup = false;
 		switch(action)
 		{
 			case AccessAction::REVIEW_NEXT:
-				if(reviewItem + 1 >= count)
-					boundary = true;
-				else
-					++reviewItem;
+				reviewItem = min(reviewItem + 1, count - 1);
 				announceGroup = reviewItem == 0;
 				break;
 			case AccessAction::REVIEW_PREVIOUS:
-				if(reviewItem <= 0)
-				{
-					boundary = reviewItem == 0;
-					reviewItem = 0;
-				}
-				else
-					--reviewItem;
+				reviewItem = max(reviewItem - 1, 0);
 				break;
 			case AccessAction::REVIEW_FIRST:
 				// Refresh the list: the first item of a fresh snapshot.
@@ -587,8 +545,6 @@ namespace {
 			default:
 				break;
 		}
-		if(boundary)
-			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
 		SpeakReviewItem(announceGroup);
 	}
 
@@ -617,8 +573,7 @@ namespace {
 			return;
 		}
 		reviewIsFresh = false;
-		if(!item.activate())
-			AccessAudio::Play(AccessAudio::Cue::BOUNDARY);
+		item.activate();
 	}
 
 	string MissionsReport()
@@ -635,7 +590,7 @@ namespace {
 		const Mission &mission = *visible[static_cast<size_t>(missionIndex)];
 		string text = mission.DisplayName() + ", mission " + to_string(missionIndex + 1) + " of "
 			+ to_string(visible.size()) + ". ";
-		text += AccessFlight::MissionSummary(mission);
+		text += AccessMissions::MissionSummary(mission);
 		return text;
 	}
 
@@ -646,9 +601,6 @@ namespace {
 		{
 			case AccessAction::MISSIONS:
 				AccessContext::Say(MissionsReport());
-				break;
-			case AccessAction::BEACON:
-				AccessContext::Say(AccessFlight::ToggleBeacon());
 				break;
 			case AccessAction::REVIEW_PREVIOUS:
 			case AccessAction::REVIEW_NEXT:
@@ -679,19 +631,6 @@ namespace {
 		}
 	}
 
-	bool NeedsEngine(AccessAction action)
-	{
-		switch(action)
-		{
-			case AccessAction::TOGGLE_CUES:
-			case AccessAction::TOGGLE_MOTION:
-			case AccessAction::TOGGLE_AIM:
-				return false;
-			default:
-				return true;
-		}
-	}
-
 	bool ModifiersHeld()
 	{
 		return SDL_GetModState() & (KMOD_CTRL | KMOD_SHIFT | KMOD_ALT | KMOD_GUI);
@@ -719,41 +658,9 @@ namespace {
 
 	void HandleAction(AccessAction action)
 	{
-		switch(action)
-		{
-			case AccessAction::TOGGLE_CUES:
-				audioCues = !audioCues;
-				if(audioCues && !AccessAudio::IsAvailable())
-					AccessContext::Say("Audio cues on, but the sound system could not be started, so they cannot be "
-						"heard.");
-				else
-					AccessContext::Say(audioCues ? "Audio cues on: a chime when your "
-						"target comes into weapon range, aim tones toward an enemy target (Control+Shift+B), and the "
-						"beacon (Control+B)." : "Audio cues off.");
-				AccessContext::SaveSettings();
-				return;
-			case AccessAction::TOGGLE_AIM:
-				AccessFlight::SetAimCues(!AccessFlight::AimCues());
-				AccessContext::Say(AccessFlight::AimCues()
-					? "Aim cues on. With an enemy targeted near weapons range, a tick on the side to turn toward, "
-						"faster as you line up, and a bright chirp when your guns are lined up."
-					: "Aim cues off.");
-				AccessContext::SaveSettings();
-				return;
-			case AccessAction::TOGGLE_MOTION:
-				AccessFlight::SetMotionAnnouncements(!AccessFlight::MotionAnnouncements());
-				AccessContext::Say(AccessFlight::MotionAnnouncements()
-					? "Motion announcements on: heading while you turn, and full speed."
-					: "Motion announcements off.");
-				AccessContext::SaveSettings();
-				return;
-			case AccessAction::REVIEW_ACTIVATE:
-				pendingActivate = true;
-				return;
-			default:
-				break;
-		}
-		if(NeedsEngine(action))
+		if(action == AccessAction::REVIEW_ACTIVATE)
+			pendingActivate = true;
+		else
 			pendingActions.push_back(action);
 	}
 
@@ -892,20 +799,6 @@ void AccessContext::LoadReview(const string &title, vector<ReviewGroup> groups)
 
 
 
-bool AccessContext::AudioCues()
-{
-	return audioCues && AccessAudio::IsAvailable();
-}
-
-
-
-void AccessContext::SetAudioCues(bool on)
-{
-	audioCues = on;
-}
-
-
-
 void AccessContext::Say(const string &text)
 {
 	Layer::Get().Say(AccessFormat::Clean(text));
@@ -913,22 +806,9 @@ void AccessContext::Say(const string &text)
 
 
 
-void AccessContext::SaveSettings()
-{
-	DataWriter out(SettingsPath());
-	out.WriteComment("Endless Sky accessibility settings.");
-	out.Write("audio cues", audioCues ? 1 : 0);
-	out.Write("cue volume", AccessAudio::Volume());
-	out.Write("motion announcements", AccessFlight::MotionAnnouncements() ? 1 : 0);
-	out.Write("aim cues", AccessFlight::AimCues() ? 1 : 0);
-}
-
-
-
 // Accessibility (game hooks).
 void Accessibility::SetTestMode()
 {
-	AccessFlight::SetMotionAnnouncements(false);
 	Layer::Get().flight.NeverPause();
 	Layer::Get().voice.Through({});
 }
@@ -942,14 +822,12 @@ void Accessibility::Init(PlayerInfo &playerInfo, UI &menuPanels, UI &gamePanels)
 	gameUI = &gamePanels;
 
 	AccessCrash::Install(Files::Config() / "crash report.txt");
-	LoadSettings();
 	Layer::Get().voice.Open(Files::Config());
 	Layer::Get().voice.Through(Voice::Load(Files::Resources()));
 	AccessKeys::Load(KeysPath());
 	// Rewrite the file so that it always lists every command (the player's own
 	// choices were loaded first and are kept).
 	AccessKeys::Save(KeysPath());
-	AccessAudio::Init();
 	initialized = true;
 
 	// The mod's version, so players and bug reports can tell which one runs.
@@ -966,7 +844,6 @@ void Accessibility::Quit()
 		return;
 	readers.clear();
 	review.clear();
-	AccessAudio::Quit();
 	initialized = false;
 }
 
@@ -1157,21 +1034,20 @@ void Accessibility::FlightStep(const Panel &space, Engine &engine, Command &show
 {
 	if(!initialized)
 		return;
-	AccessFlight::Step(engine, isActive);
 	Layer::Get().Fly(space, engine, *player, show, isActive);
 }
 
 
 
 // ReviewItem and AccessReader base implementation.
-ReviewItem::ReviewItem(string fixedText, function<bool()> activate)
+ReviewItem::ReviewItem(string fixedText, function<void()> activate)
 	: text([fixedText]() { return fixedText; }), activate(std::move(activate))
 {
 }
 
 
 
-ReviewItem::ReviewItem(function<string()> text, function<bool()> activate)
+ReviewItem::ReviewItem(function<string()> text, function<void()> activate)
 	: text(std::move(text)), activate(std::move(activate))
 {
 }
@@ -1327,12 +1203,10 @@ void AccessReader::AddScreenText(vector<ReviewGroup> &groups) const
 			+ ", key " + string(1, static_cast<char>(toupper(static_cast<unsigned char>(key))));
 		buttons.items.emplace_back(label, [key, active]()
 		{
-			if(!active)
-			{
+			if(active)
+				AccessContext::PressKey(key);
+			else
 				AccessContext::Say("That button is unavailable right now.");
-				return false;
-			}
-			return AccessContext::PressKey(key);
 		});
 	}
 	if(!text.items.empty())

@@ -32,14 +32,10 @@ enum class AccessAction : int {
 	// Speech and help.
 	CONTEXT_HELP,
 	CONTEXT_HELP_PREVIOUS,
-	TOGGLE_CUES,
-	TOGGLE_MOTION,
-	TOGGLE_AIM,
 	REPUTATIONS,
 	STORAGE,
 	// Information commands.
 	MISSIONS,
-	BEACON,
 	// Review cursor.
 	REVIEW_PREVIOUS,
 	REVIEW_NEXT,

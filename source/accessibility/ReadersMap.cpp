@@ -18,9 +18,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessReaders.h"
 
 #include "AccessContext.h"
-#include "AccessFlight.h"
 #include "AccessFormat.h"
 #include "AccessInspector.h"
+#include "AccessMissions.h"
 
 #include "../Command.h"
 #include "../DistanceMap.h"
@@ -127,7 +127,7 @@ namespace {
 		// Missions involving this system.
 		int missions = 0;
 		for(const Mission &mission : player.Missions())
-			if(AccessFlight::IsOpen(mission) && ((mission.Destination() && mission.Destination()->IsInSystem(system))
+			if(AccessMissions::IsOpen(mission) && ((mission.Destination() && mission.Destination()->IsInSystem(system))
 					|| mission.Waypoints().contains(system)))
 				++missions;
 		if(missions)
@@ -217,7 +217,7 @@ namespace {
 		PlayerInfo &player = AccessContext::Player();
 		for(const Mission &mission : player.Missions())
 		{
-			if(!AccessFlight::IsOpen(mission))
+			if(!AccessMissions::IsOpen(mission))
 				continue;
 			vector<const System *> systems;
 			if(mission.Destination() && mission.Destination()->GetSystem())
@@ -467,7 +467,6 @@ namespace {
 					AccessInspector::SetSelectedSystem(map, system);
 					AccessInspector::Select(map, system);
 					Say("Selected " + SystemName(system) + ". " + RouteInfo());
-					return true;
 				});
 				item.detail = [this, system]() { return SystemInfo(map, system, true); };
 				return item;
@@ -511,7 +510,7 @@ namespace {
 			set<const System *> added;
 			for(const Mission &mission : player.Missions())
 			{
-				if(!AccessFlight::IsOpen(mission))
+				if(!AccessMissions::IsOpen(mission))
 					continue;
 				vector<const System *> systems;
 				if(mission.Destination() && mission.Destination()->GetSystem())
@@ -1194,7 +1193,7 @@ namespace {
 			{
 				const Mission *m = &mission;
 				available.items.emplace_back([this, m]() { return Describe(*m, true); });
-				available.items.back().detail = [m]() { return AccessFlight::MissionSummary(*m, false); };
+				available.items.back().detail = [m]() { return AccessMissions::MissionSummary(*m, false); };
 			}
 			groups.push_back(std::move(available));
 			ReviewGroup accepted{"Accepted missions", {}};
@@ -1203,7 +1202,7 @@ namespace {
 				{
 					const Mission *m = &mission;
 					accepted.items.emplace_back([this, m]() { return Describe(*m, false); });
-					accepted.items.back().detail = [m]() { return AccessFlight::MissionSummary(*m); };
+					accepted.items.back().detail = [m]() { return AccessMissions::MissionSummary(*m); };
 				}
 			groups.push_back(std::move(accepted));
 		}
@@ -1255,7 +1254,7 @@ namespace {
 					text += "Not enough cargo space or bunks to accept. ";
 				else
 					text += "Cannot be accepted now. ";
-				return text + AccessFlight::MissionSummary(*availableIt, false);
+				return text + AccessMissions::MissionSummary(*availableIt, false);
 			}
 			if(acceptedIt != accepted.end())
 			{
@@ -1269,7 +1268,7 @@ namespace {
 							index = count;
 					}
 				return acceptedIt->DisplayName() + ", accepted mission " + to_string(index) + " of "
-					+ to_string(count) + ". " + AccessFlight::MissionSummary(*acceptedIt);
+					+ to_string(count) + ". " + AccessMissions::MissionSummary(*acceptedIt);
 			}
 			if(available.empty())
 				return "No jobs are available here.";

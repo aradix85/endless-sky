@@ -54,13 +54,6 @@ public:
 	// when the screen changes.
 	static void LoadReview(const std::string &title, std::vector<ReviewGroup> groups);
 
-	// Audio cue settings.
-	static bool AudioCues();
-	static void SetAudioCues(bool on);
-
 	// Say a text as the game writes it, on any thread. An empty one is silent.
 	static void Say(const std::string &text);
-
-	// Persist the accessibility settings.
-	static void SaveSettings();
 };

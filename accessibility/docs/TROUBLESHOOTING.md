@@ -8,7 +8,6 @@
 - Configuration folder (shared with the normal game): %APPDATA%\endless-sky
   - accessibility log.txt: everything that was spoken in the last session, and every key,
     with times. Overwritten at each start.
-  - accessibility.txt: audio cues, cue volume.
   - accessibility keys.txt: the accessibility key bindings (created on first start).
   - errors.txt: the game's own error log.
   - saves, preferences.txt, keys.txt: the game's own files.
@@ -50,8 +49,6 @@ the source folder can be applied to a newer version by a developer).
 ## Too much or too little speech
 
 - "Chatter of other ships", in the preferences, has what other ships say to nobody in particular said or left out.
-- Control+F10 turns the audio cues off.
-- In accessibility.txt, "cue volume" sets the beacon and cue volume (0 to 1).
 
 ## A key does nothing
 

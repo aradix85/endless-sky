@@ -69,11 +69,10 @@ source/endless-sky-accessibility-1.0.16.patch.
 ## New files (source/accessibility)
 
 - Accessibility.h/.cpp: entry points, reader lifecycle, key dispatch, review cursor,
-  information commands, settings.
+  information commands.
 - AccessKeys.h/.cpp: accessibility key bindings, conflict detection, chord reservation.
-- AccessAudio.h/.cpp: synthesised OpenAL beacon and cues.
-- AccessFlight.h/.cpp: flight monitor, information commands, radar review lists.
-- AccessFormat.h/.cpp: bearings, distances, numbers and lists for speech.
+- AccessMissions.h/.cpp: what a mission asks, for the job board and the list of missions.
+- AccessFormat.h/.cpp: directions, numbers and lists for speech.
 - AccessInspector.h: read access to private game state.
 - AccessReader.h, AccessReaders.h/.cpp, AccessContext.h, AccessPanelId.h: reader
   framework and generic/flight readers.

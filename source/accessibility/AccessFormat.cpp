@@ -15,29 +15,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessFormat.h"
 
-#include "../Angle.h"
 #include "../Point.h"
 
 #include <cmath>
 #include <numbers>
 
 using namespace std;
-
-
-
-double AccessFormat::RelativeDegrees(const Angle &facing, const Point &delta)
-{
-	if(!delta.X() && !delta.Y())
-		return 0.;
-	// The game's angles: 0 points up the screen, positive is clockwise.
-	double target = atan2(delta.X(), -delta.Y()) * 180. / numbers::pi;
-	double relative = target - facing.Degrees();
-	while(relative > 180.)
-		relative -= 360.;
-	while(relative <= -180.)
-		relative += 360.;
-	return relative;
-}
 
 
 
