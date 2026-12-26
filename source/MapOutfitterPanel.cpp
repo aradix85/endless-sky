@@ -285,6 +285,9 @@ void MapOutfitterPanel::DrawItems()
 
 void MapOutfitterPanel::Init()
 {
+	selectedInfo.Hover();
+	compareInfo.Hover();
+
 	catalog.clear();
 	set<const Outfit *> seen;
 

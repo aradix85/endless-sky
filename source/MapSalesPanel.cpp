@@ -121,6 +121,10 @@ void MapSalesPanel::Draw()
 	isNewList = false;
 	DrawInfo();
 	FinishDrawing(isOutfitters ? "is outfitters" : "is shipyards");
+	if(selected >= 0)
+		SelectedInfo().DrawTooltips();
+	if(compare >= 0)
+		CompareInfo().DrawTooltips();
 }
 
 
@@ -217,6 +221,13 @@ bool MapSalesPanel::Hover(int x, int y)
 	isDragging = (x < Screen::Left() + WIDTH);
 	const Rectangle keyContentBox = GameData::Interfaces().Get("map: sales key")->GetBox("content");
 	bool hoveringKey = keyContentBox.Contains(hoverPoint);
+	if(selected >= 0 && infoBox.Contains(hoverPoint))
+	{
+		// The systems that lie behind the attributes explain nothing there.
+		hoverSystem = nullptr;
+		tooltip.Clear();
+		return true;
+	}
 	if(!isDragging && !hoveringKey)
 		return MapPanel::Hover(x, y);
 
@@ -314,7 +325,7 @@ void MapSalesPanel::DrawPanel() const
 
 
 
-void MapSalesPanel::DrawInfo() const
+void MapSalesPanel::DrawInfo()
 {
 	if(selected >= 0)
 	{
@@ -335,7 +346,8 @@ void MapSalesPanel::DrawInfo() const
 		const Color &back = *GameData::Colors().Get("map side panel background");
 		Point size(width, height);
 		Point topLeft(Screen::Right() - size.X(), Screen::Top());
-		FillShader::Fill(Rectangle::FromCorner(topLeft, size), back);
+		infoBox = Rectangle::FromCorner(topLeft, size);
+		FillShader::Fill(infoBox, back);
 
 		Point leftPos = topLeft + Point(
 			-.5 * left->Width(),

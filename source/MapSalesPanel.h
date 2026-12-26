@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "ClickZone.h"
 #include "LoadingCircle.h"
+#include "Rectangle.h"
 
 #include <set>
 #include <string>
@@ -71,7 +72,7 @@ protected:
 
 	virtual void DrawSalesKey(Information &info) const;
 	void DrawPanel() const;
-	void DrawInfo() const;
+	void DrawInfo();
 
 	bool DrawHeader(Point &corner, const std::string &category);
 	void DrawSprite(const Point &corner, const Drawable &drawable, bool animate, const Swizzle *swizzle) const;
@@ -120,6 +121,8 @@ private:
 	// Whether the selected item is in the list, and whether the list is another one since the last frame.
 	bool isListed = false;
 	bool isNewList = false;
+	// Where the attributes of the selected item stand.
+	Rectangle infoBox;
 
 	LoadingCircle loadingCircle;
 

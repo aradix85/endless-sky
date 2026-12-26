@@ -281,6 +281,9 @@ void MapShipyardPanel::DrawItems()
 
 void MapShipyardPanel::Init()
 {
+	selectedInfo.Hover();
+	compareInfo.Hover();
+
 	catalog.clear();
 	set<const Ship *> seen;
 	for(const auto &planet : GameData::Planets() | views::values)
