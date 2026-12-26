@@ -98,6 +98,9 @@ tip "Previous kind of things"
 tip "Go there"
 	`In flight: your ship goes to the thing that you went to last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed, and one of your own ships gets your orders from then on.`
 
+tip "Chatter of other ships"
+	`Show what other ships say to nobody in particular. Without this it only goes to the message log. Whoever asks for your help, answers you or is attacked by you is always shown.`
+
 # Of the button "View" in the shops.
 tip "outfitter: v"
 	`Choose what the outfitter shows: what is for sale, in your cargo, in storage here or installed on the selected ships, and what costs more than you have.`

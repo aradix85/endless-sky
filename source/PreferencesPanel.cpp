@@ -780,6 +780,7 @@ void PreferencesPanel::DrawSettings()
 		Preferences::HUD_CLICKABLE_RADAR,
 		Preferences::ALERT_INDICATOR,
 		Preferences::HUD_EXTRA_STATUS_MSGS,
+		Preferences::SHIP_CHATTER,
 		"\n",
 		"Other",
 		Preferences::UNDERLINE_SHORTCUTS,

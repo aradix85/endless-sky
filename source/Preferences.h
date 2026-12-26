@@ -370,6 +370,7 @@ public:
 	static const std::string SAVE_MSG_LOGS;
 	static const std::string SCREEN_MAXIMIZED;
 	static const std::string SCROLL_SPEED;
+	static const std::string SHIP_CHATTER;
 	static const std::string SHIP_HIGHLIGHTS;
 	static const std::string SHIP_OUTLINES_CLOAKED;
 	static const std::string SHIP_OUTLINES_HUD;

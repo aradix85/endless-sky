@@ -117,7 +117,7 @@ namespace {
 	}
 
 	// Author the given message from the given ship.
-	void SendMessage(const shared_ptr<const Ship> &ship, const string &message)
+	void SendMessage(const shared_ptr<const Ship> &ship, const string &message, const string &category = "normal")
 	{
 		if(message.empty())
 			return;
@@ -130,7 +130,7 @@ namespace {
 		else
 			tag = ship->DisplayModelName() + " (" + gov + "): ";
 
-		Messages::Add({tag + message, GameData::MessageCategories().Get("normal")});
+		Messages::Add({tag + message, GameData::MessageCategories().Get(category)});
 	}
 
 	const Color &GetTargetOutlineColor(int type)
@@ -2300,8 +2300,10 @@ void Engine::SendHails() const
 	unsigned i = Random::Int(canSend.size());
 	shared_ptr<const Ship> source = canSend[i];
 
-	// Generate a random hail message.
-	SendMessage(source, source->GetHail(player.GetSubstitutions()));
+	// Generate a random hail message. It is chatter, but a friend that lies still asks for help.
+	const bool isShown = Preferences::Has(Preferences::SHIP_CHATTER)
+		|| (source->IsDisabled() && !source->GetGovernment()->IsEnemy());
+	SendMessage(source, source->GetHail(player.GetSubstitutions()), isShown ? "normal" : "log only");
 }
 
 

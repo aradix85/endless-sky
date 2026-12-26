@@ -48,6 +48,10 @@ outfit "Launcher"
 	weapon
 		icon "icon/missile"
 		ammo "Missile"
+outfit "Cannon"
+	category "Guns"
+	weapon
+		"hull damage" 600
 outfit "Turret"
 	category "Turrets"
 	"turret mounts" -1
@@ -124,6 +128,25 @@ ship "Far Raider"
 		"required crew" 1
 	position 0 -900
 formation "Vic"
+phrase "greeting"
+	word
+		"Nice day."
+phrase "plea"
+	word
+		"Patch us up."
+phrase "surrender"
+	word
+		"We surrender."
+fleet "Talkers"
+	government "Merchant"
+	cargo 0
+	variant
+		"Test"
+system "Busy"
+	pos 0 100
+	habitable 100
+	link "Here"
+	fleet "Talkers" 100
 system "Here"
 	pos 0 0
 	habitable 100
@@ -136,6 +159,12 @@ planet "Home"
 government "Escort"
 government "Pirate"
 	"player reputation" -10
+	"hostile disabled hail" "surrender"
+government "Merchant"
+	"friendly hail" "greeting"
+	"friendly disabled hail" "plea"
+	"attitude toward"
+		"Pirate" -1
 )"); });
 	// Who the government of the player is, and who is an enemy.
 	GameData::FinishLoading();

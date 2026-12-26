@@ -23,14 +23,21 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/CollisionSet.h"
 #include "../../../../source/CollisionType.h"
 #include "../../../../source/Command.h"
+#include "../../../../source/DamageDealt.h"
+#include "../../../../source/DamageProfile.h"
+#include "datanode-factory.h"
+#include "../../../../source/Engine.h"
 #include "../../../../source/Flotsam.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/layer/Layer.h"
 #include "../../../../source/Minable.h"
 #include "../../../../source/Outfit.h"
+#include "../../../../source/Personality.h"
 #include "pilot.h"
+#include "../../../../source/Preferences.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/UniverseObjects.h"
+#include "../../../../source/Weapon.h"
 
 #include <algorithm>
 #include <list>
@@ -90,6 +97,7 @@ Texts Said()
 void Listen()
 {
 	World();
+	Preferences::Init();
 	Messages::Reset();
 	Layer::Get().voice.Through(NVDA);
 	Said();
@@ -98,6 +106,13 @@ void Listen()
 bool IsLogged(const std::string &end)
 {
 	return std::ranges::any_of(Messages::GetLog(), [&end](const auto &entry) { return entry.first.ends_with(end); });
+}
+
+bool IsEnding(const Texts &texts, const std::string &end)
+{
+	return std::ranges::any_of(texts, [&end](const std::wstring &text) {
+		return text.ends_with(std::wstring(end.begin(), end.end()));
+	});
 }
 
 // The orders that the game gives to these ships, without the rest of its engine.
@@ -122,6 +137,61 @@ struct Orders {
 	AI ai;
 };
 
+// A merchant that is shot at gives up its cargo, with a word to whoever does it: is that heard?
+bool IsHeard(bool isByPlayer, const std::string &traits = "appeasing")
+{
+	Listen();
+	Pilot pilot;
+	const std::shared_ptr<Ship> merchant = pilot.Target("Raider");
+	merchant->SetGovernment(GameData::Governments().Get(isByPlayer ? "Pirate" : "Merchant"));
+	Personality personality;
+	personality.Load(AsDataNode("personality " + traits));
+	merchant->SetPersonality(personality);
+	merchant->Cargo().SetSize(10);
+	merchant->Cargo().Add("Food", 10);
+	const Weapon &cannon = *GameData::Outfits().Get("Cannon")->GetWeapon();
+	merchant->TakeDamage(DamageProfile(*merchant, cannon, 1.).CalculateDamage(), nullptr);
+	const std::shared_ptr<Ship> foe = isByPlayer ? pilot.player.FlagshipPtr() : pilot.Target("Raider");
+	if(!isByPlayer)
+		foe->SetGovernment(GameData::Governments().Get("Pirate"));
+	foe->SetTargetShip(merchant);
+
+	Orders orders(pilot.player);
+	orders.ships = {merchant, foe};
+	Command none;
+	orders.ai.Step(none);
+	const std::string plea = "Please, just take my cargo and leave me alone.";
+	REQUIRE( IsLogged(plea) );
+	return IsEnding(Said(), plea);
+}
+
+// One of the ships in this system says this, as they do now and then: is that heard?
+bool IsHeardAround(const std::string &hail, const std::string &government, bool isDisabled, bool isWanted = false)
+{
+	Listen();
+	Preferences::Set(Preferences::SHIP_CHATTER, isWanted);
+	Pilot pilot;
+	pilot.player.SetSystem(*GameData::Systems().Get("Busy"));
+	pilot.player.Flagship()->SetSystem(pilot.player.GetSystem());
+	Engine engine(pilot.player);
+	// About every ten seconds of the game one of them speaks.
+	for(int i = 0; i < 20000 && !IsLogged(hail); ++i)
+	{
+		engine.Go();
+		engine.Wait();
+		// A fleet begins in the system beside this one, and here it does not have to fly.
+		for(const std::shared_ptr<Ship> &ship : engine.Ships())
+		{
+			ship->SetSystem(pilot.player.GetSystem());
+			ship->SetGovernment(GameData::Governments().Get(government));
+			if(isDisabled)
+				ship->Disable();
+		}
+		engine.Step(true);
+	}
+	REQUIRE( IsLogged(hail) );
+	return IsEnding(Said(), hail);
+}
 // #endregion mock data
 
 
@@ -163,6 +233,23 @@ TEST_CASE( "What is there already is not said again, nor what is only for the lo
 	Messages::Add({"The log alone.", GameData::MessageCategories().Get("log only")});
 	CHECK( Said().empty() );
 	CHECK( IsLogged("The log alone.") );
+}
+
+TEST_CASE( "What other ships say to nobody is only for the log, unless it is asked for", "[layer][messages]" ) {
+	CHECK_FALSE( IsHeardAround("Nice day.", "Merchant", false) );
+	CHECK_FALSE( IsHeardAround("We surrender.", "Pirate", true) );
+	CHECK( IsHeardAround("Nice day.", "Merchant", false, true) );
+}
+
+TEST_CASE( "A friend that lies still is heard when it asks for help", "[layer][messages]" ) {
+	CHECK( IsHeardAround("Patch us up.", "Merchant", true) );
+}
+
+TEST_CASE( "Who gives up its cargo to the player is heard, and to another only as chatter", "[layer][messages]" ) {
+	CHECK( IsHeard(true) );
+	CHECK_FALSE( IsHeard(false) );
+	// One that flies along on a mission.
+	CHECK( IsHeard(false, "appeasing escort") );
 }
 
 TEST_CASE( "A jump without a route says so, and one along a route does not", "[layer][messages]" ) {

@@ -49,6 +49,7 @@ the source folder can be applied to a newer version by a developer).
 
 ## Too much or too little speech
 
+- "Chatter of other ships", in the preferences, has what other ships say to nobody in particular said or left out.
 - Control+F10 turns the audio cues off.
 - In accessibility.txt, "cue volume" sets the beacon and cue volume (0 to 1).
 

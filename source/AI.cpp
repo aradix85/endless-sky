@@ -3196,6 +3196,10 @@ void AI::DoAppeasing(const shared_ptr<Ship> &ship, double *threshold) const
 	if(ranges::none_of(enemies, [&ship](const Ship *foe) noexcept -> bool
 			{ return !foe->IsDisabled() && foe->GetTargetShip() == ship; }))
 		return;
+	// Only what others do to each other is chatter, and not what is done to a ship that flies along.
+	const bool isShown = Preferences::Has(Preferences::SHIP_CHATTER) || ship->GetPersonality().IsEscort()
+		|| ranges::any_of(enemies, [&ship](const Ship *foe) noexcept -> bool
+			{ return foe->IsYours() && foe->GetTargetShip() == ship; });
 
 	int toDump = 11 + (1. - health) * .5 * ship->Cargo().Size();
 	for(const auto &[commodity, count] : ship->Cargo().Commodities())
@@ -3215,7 +3219,7 @@ void AI::DoAppeasing(const shared_ptr<Ship> &ship, double *threshold) const
 	if(language.empty() || player.Conditions().Get("language: " + language))
 		Messages::Add({government->DisplayName() + " " + ship->Noun() + " \"" + ship->GivenName()
 			+ "\": Please, just take my cargo and leave me alone.",
-			GameData::MessageCategories().Get("low")});
+			GameData::MessageCategories().Get(isShown ? "low" : "log only")});
 
 }
 

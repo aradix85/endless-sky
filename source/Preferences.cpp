@@ -197,6 +197,7 @@ const string Preferences::REHIRE_LOST_CREW = "Rehire extra crew when lost";
 const string Preferences::SAVE_MSG_LOGS = "Save message log";
 const string Preferences::SCREEN_MAXIMIZED = "maximized";
 const string Preferences::SCROLL_SPEED = "scroll speed";
+const string Preferences::SHIP_CHATTER = "Ship chatter";
 const string Preferences::SHIP_HIGHLIGHTS = "Highlight ships";
 const string Preferences::SHIP_OUTLINES_CLOAKED = "Cloaked ship outlines";
 const string Preferences::SHIP_OUTLINES_HUD = "Ship outlines in HUD";
@@ -366,6 +367,7 @@ void Preferences::Init()
 	});
 
 	settings[SCREEN_MAXIMIZED] = Setting::OnOff("Screen maximized", false);
+	settings[SHIP_CHATTER] = Setting::OnOff("Chatter of other ships", false);
 	settings[SHIP_HIGHLIGHTS] = Setting::List("Highlight ships", {"off", "flagship", "owned ships", "all"}, 0);
 	settings[SHIP_OUTLINES_CLOAKED] = Setting::List("Cloaked ship outlines", {"fast", "fancy"}, 1, true);
 	settings[SHIP_OUTLINES_HUD] = Setting::List("Ship outlines in HUD", {"fast", "fancy"}, 1, true);

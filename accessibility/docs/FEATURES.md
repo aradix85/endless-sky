@@ -17,6 +17,7 @@ idle, so it can safely read ship positions.
 - NVDA, in speech and in braille the same.
 - A key stops what is being said; everything else waits its turn.
 - What was said before ([), and forward again (]).
+- What other ships say to nobody in particular is off, and can be switched on in the preferences.
 - Announcement when the game window regains focus.
 
 ## Every screen
