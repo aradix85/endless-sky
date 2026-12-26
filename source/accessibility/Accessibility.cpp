@@ -644,15 +644,6 @@ namespace {
 	{
 		switch(action)
 		{
-			case AccessAction::FLEET:
-				AccessContext::Say(AccessFlight::Fleet());
-				break;
-			case AccessAction::TOGGLE_ESCORT:
-				AccessContext::Say(AccessFlight::ToggleEscort());
-				break;
-			case AccessAction::CLEAR_ESCORTS:
-				AccessContext::Say(AccessFlight::ClearEscorts());
-				break;
 			case AccessAction::MISSIONS:
 				AccessContext::Say(MissionsReport());
 				break;
@@ -1092,8 +1083,6 @@ void Accessibility::AfterKey(int32_t key, uint16_t mod)
 {
 	if(!initialized)
 		return;
-	if(AccessContext::InFlight() && key >= '0' && key <= '9' && !(mod & KMOD_ALT))
-		AccessFlight::FollowGroup();
 	if(keyPanel && IsOnStack(keyPanel))
 	{
 		AccessReader *reader = LiveReader(keyPanel);

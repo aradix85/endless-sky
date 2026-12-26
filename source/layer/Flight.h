@@ -93,7 +93,8 @@ private:
 	// The asteroid that the ship is after. Nothing but breaking takes it away.
 	std::weak_ptr<const Minable> asteroid;
 	bool isMining = false;
-	std::vector<std::string> ordered;
+	// The ships that get the orders to the fleet, or nothing if all of them do.
+	std::vector<const void *> ordered;
 	// The secondary weapons that are chosen, with their ammunition.
 	std::map<const Outfit *, int> armed;
 	// A ship is chosen no longer, and nothing in its place. That is said a frame later, for at boarding a screen opens.

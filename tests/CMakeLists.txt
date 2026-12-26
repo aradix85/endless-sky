@@ -31,8 +31,10 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/helpers/logger-output.cpp
 	unit/src/layer/controls.h
 	unit/src/layer/pilot.h
+	unit/src/layer/saved.h
 	unit/src/layer/screens.h
 	unit/src/layer/test_alarm.cpp
+	unit/src/layer/test_around.cpp
 	unit/src/layer/test_capture.cpp
 	unit/src/layer/test_events.cpp
 	unit/src/layer/test_flight.cpp
@@ -42,6 +44,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp
 	unit/src/layer/test_messages.cpp
+	unit/src/layer/test_order.cpp
 	unit/src/layer/test_outcome.cpp
 	unit/src/layer/test_read.cpp
 	unit/src/layer/test_reader.cpp

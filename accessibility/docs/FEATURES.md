@@ -110,10 +110,9 @@ Automatic announcements:
 The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own
 ships, each with distance and direction.
 The period goes through the state of your target and of your ship, one value at a time, the shields and the hull of both first.
-Commands: location, destination, fleet, missions, beacon (see KEYBOARD.md).
+Commands: missions, beacon (see KEYBOARD.md).
 
-Directions are those of the compass, and a distance has two digits that count: "700 north-east". Only the reports of
-the fleet and of the destination go by your ship's nose: "dead ahead", "15 degrees right", "at 4 o'clock".
+Directions are those of the compass, and a distance has two digits that count: "700 north-east".
 
 Audio cues (synthesised, played through the game's own audio): beacon,
 target in range, end of a list, and aim cues (a tick toward the side to turn,
@@ -125,10 +124,12 @@ a chirp when the guns are lined up on an enemy target, leading it).
   The game's "Automatic firing" preference and auto steer (E) are the original aiming
   aids. The mod's aim cues (Control+Shift+B) tell you by sound which way to turn and
   when to fire; the mod does not aim or fire for you.
-- Fleet: Control+F lists your ships; the game's fleet keys issue orders and the game's
+- Fleet: the arrows go through your ships, also those in another system or in the bay of another ship. Of each you hear
+  what is not full of its shields, hull and fuel, that it is disabled or cannot jump, what it does on your orders, its
+  formation, and where it is. Enter chooses who gets your orders; the game's fleet keys give them, and the game's
   messages confirm them.
 - Formations: Shift+G cycles the escort formations; each change is spoken with the
-  formation's name and shape, and Control+F says each escort's formation.
+  formation's name and shape.
 - Mining: the arrows go through the asteroids that are in sight or within your scanner, and Enter sends your ship to
   mine the one that you heard last and to pick up what comes out. V selects the nearest one within your scanner.
 - Boarding: the ship, each item of loot (value, size, whether you can take it and why

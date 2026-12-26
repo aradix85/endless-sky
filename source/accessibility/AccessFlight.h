@@ -40,13 +40,6 @@ public:
 	static void SetAimCues(bool on);
 	static bool AimCues();
 	static bool MotionAnnouncements();
-	static std::string Fleet();
-	// Add or remove the targeted escort in the selection (keyboard multi-select).
-	static std::string ToggleEscort();
-	// Select no escorts, so orders go to the whole fleet.
-	static std::string ClearEscorts();
-	// After a digit the list that Control+Shift+N builds is the group that was chosen.
-	static void FollowGroup();
 	static std::string ToggleBeacon();
 	// Whether a mission still leads somewhere. A failed one stays in the list,
 	// but is no reason to go to its destination.

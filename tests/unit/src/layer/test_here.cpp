@@ -23,24 +23,17 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Command.h"
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
-#include "../../../../source/image/ImageBuffer.h"
 #include "pilot.h"
-#include "../../../../source/PilotProfile.h"
 #include "../../../../source/Planet.h"
 #include "../../../../source/PlayerInfo.h"
+#include "saved.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
-#include "../../../../source/image/Sprite.h"
-#include "../../../../source/image/SpriteSet.h"
 #include "../../../../source/StellarObject.h"
 #include "../../../../source/System.h"
 #include "../../../../source/SystemEntry.h"
 
-#include <filesystem>
-#include <fstream>
-#include <memory>
 #include <optional>
-#include <random>
 #include <string>
 #include <vector>
 
@@ -50,42 +43,8 @@ namespace { // test namespace
 // What there is to say where the player is not waited for.
 const std::string NOT_KEPT = "not kept";
 
-// A mission that ends on the planet of the system "Here", with what else it asks.
-std::string Mission(const std::string &more = {})
-{
-	return "mission Parcel\n\tname Parcel\n\tuuid 8fdba276-5761-4c5c-b2fb-27881ebb9bac\n\tdestination Home\n" + more;
-}
-
-// Somebody whom that mission is about, in this system.
-std::string Somebody(const std::string &what, const std::string &system)
-{
-	return "\tnpc\n\t\t" + what + "\n\t\tgovernment Pirate\n\t\tpersonality target\n\t\tship Raider\n"
-		"\t\t\tname Abaddon\n\t\t\tsprite ship/raider\n"
-		"\t\t\tattributes\n\t\t\t\tmass 100\n\t\t\t\tdrag 2\n\t\t\t\thull 1000\n"
-		"\t\t\t\tbunks 1\n\t\t\tcrew 1\n\t\t\thull 1000\n\t\t\tsystem " + system + "\n";
-}
-
-// A saved game with this in it, that goes on in space.
-struct Saved {
-	explicit Saved(const std::string &more = {}) : engine(player)
-	{
-		// Without a picture a ship counts as cloaked.
-		ImageBuffer picture;
-		picture.Allocate(1, 1);
-		SpriteSet::Modify("ship/raider")->LoadDimensions(picture);
-		const std::filesystem::path file = std::filesystem::temp_directory_path()
-			/ ("endless sky test_here " + std::to_string(std::random_device()()) + ".txt");
-		std::ofstream(file) << "pilot Ann Test\ndate 16 11 3013\nsystem Here\nplanet Home\n"
-			"start Test\n\tsystem Here\n\tplanet Home\n" << more;
-		const auto pilot = std::make_shared<PilotProfile>();
-		pilot->SetIdentifier("test_here");
-		player.Load(file, pilot);
-		std::filesystem::remove(file);
-		player.SetPlanet(nullptr);
-		player.Accounts().AddCredits(1234567);
-		player.BuyShip(GameData::Ships().Get("Test"), "Pebble");
-		player.Flagship()->Recharge();
-	}
+struct Saved : Loaded {
+	using Loaded::Loaded;
 
 	// Why the player is waited for, whose ship comes out of a jump or has taken off.
 	std::string Arrives(SystemEntry entry = SystemEntry::HYPERDRIVE)
@@ -122,10 +81,6 @@ struct Saved {
 	{
 		return Here::Tell(engine, player, Words);
 	}
-
-
-	PlayerInfo player;
-	Engine engine;
 };
 // #endregion mock data
 

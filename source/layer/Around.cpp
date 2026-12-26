@@ -15,13 +15,16 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Around.h"
 
+#include "../AI.h"
 #include "../Command.h"
 #include "../Engine.h"
 #include "../Flotsam.h"
+#include "../FormationPattern.h"
 #include "../GameData.h"
 #include "../Government.h"
 #include "../Interface.h"
 #include "../Minable.h"
+#include "../orders/OrderSet.h"
 #include "../Outfit.h"
 #include "../Personality.h"
 #include "../Planet.h"
@@ -38,6 +41,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Wormhole.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <string>
@@ -46,6 +50,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+	// What a ship is doing on orders, in the order of the game.
+	const array ORDERS = {"order: hold position", "order: hold position", "order: move", "order: follow", "order: gather",
+		"order: attack", "order: attack", "order: hold fire", "order: mine", "order: pick up", "order: scan"};
+	static_assert(ORDERS.size() == static_cast<size_t>(Orders::Types::TYPES_COUNT));
+
 	// Whether some of it stands on the picture, with the ship in the middle.
 	bool IsInSight(const Body &body, const Ship &flagship)
 	{
@@ -61,6 +70,8 @@ namespace {
 		const vector<const void *> chosen = Around::Chosen(player);
 		if(ranges::find(chosen, &body) != chosen.end())
 			parts.push_back(words("layer: target", {}));
+		if(Around::IsCommanded(body, player))
+			parts.push_back(words("layer: chosen", {}));
 		const Point place = body.Position() - player.Flagship()->Position();
 		return {&body, kind, Wording::Together(parts), place.X(), place.Y(), radius};
 	}
@@ -102,17 +113,17 @@ namespace {
 		return Around::KindOf(ship) == Thing::Kind::ENEMY && target && target->IsYours();
 	}
 
-	// What keeps this ship of the fleet from the jump that the player has begun, as the colours of the fleet have it. But
-	// a fighter that has a bay goes into it first.
+	// What keeps this ship of the fleet from a jump, and from the one that the player has begun, as the colours of the
+	// fleet have it. But a fighter that has a bay goes into it first.
 	string Obstacle(const Ship &ship, const PlayerInfo &player, const Wording::Words &words)
 	{
 		const shared_ptr<const Ship> parent = ship.GetParent();
-		if(!player.Flagship()->Commands().Has(Command::JUMP) || ship.IsDisabled() || ship.IsHyperspacing()
-				|| (parent && parent->CanCarry(ship)))
+		if(ship.IsDisabled() || ship.IsHyperspacing() || (parent && parent->CanCarry(ship)))
 			return {};
 		if(!ship.JumpsRemaining())
 			return words("layer: cannot jump", {});
-		return ship.IsReadyToJump(true) ? string() : words("layer: not ready", {});
+		const bool isJumping = player.Flagship()->Commands().Has(Command::JUMP);
+		return !isJumping || ship.IsReadyToJump(true) ? string() : words("layer: not ready", {});
 	}
 
 	// Who a ship is.
@@ -128,9 +139,85 @@ namespace {
 		vector<string> parts = Names(ship, words);
 		if(IsAttacker(ship))
 			parts.push_back(words("layer: attacks", {}));
-		if(kind == Thing::Kind::OWN)
-			parts.push_back(ship.IsDisabled() ? words("layer: disabled", {}) : Obstacle(ship, player, words));
+		// Fighters of somebody who flies along have no place in the list of the fleet.
+		if(kind == Thing::Kind::OWN && ship.IsDisabled())
+			parts.push_back(words("layer: disabled", {}));
 		return Make(ship, ship.Radius(), kind, parts, player, words);
+	}
+
+	// What it does on orders of the player, and the formation in which it flies.
+	void AddOrders(vector<string> &parts, const Ship &ship, const Engine &engine, const Wording::Words &words)
+	{
+		if(const OrderSet *orders = engine.GetAI().OrdersOf(ship))
+			for(size_t i = 0; i < ORDERS.size(); ++i)
+				if(orders->Has(static_cast<Orders::Types>(i)))
+					parts.push_back(words(ORDERS.at(i), {}));
+		if(const FormationPattern *formation = ship.GetFormationPattern())
+			parts.push_back(words("layer: formation", {{"<name>", formation->TrueName()}}));
+	}
+
+	// What of its shields, its hull and its fuel is not full; the list of the fleet draws them for each ship.
+	void AddBars(vector<string> &parts, const Ship &ship, const Wording::Words &words)
+	{
+		const auto Percent = [](double fraction) { return to_string(lround(100. * fraction)); };
+		const auto Add = [&parts, &Percent](double most, double fraction, const string &text) {
+			if(most > 0. && Percent(fraction) != Percent(1.))
+				parts.push_back(text);
+		};
+		Add(ship.MaxShields(), ship.ShieldFraction(),
+			words("display: shields", {{"<value>", Percent(ship.ShieldFraction())}}));
+		Add(ship.MaxHull(), ship.HullFraction(), words("display: hull", {{"<value>", Percent(ship.HullFraction())}}));
+		// One that is carried gives its fuel to its carrier, and gets some as it takes off.
+		Add(ship.GetSystem() ? ship.MaxFuel() : 0., ship.FuelFraction(),
+			words("display: fuel", {{"<value>", Percent(ship.FuelFraction())}}));
+	}
+
+	// A ship that flies along. One that is carried is where its carrier is.
+	Thing Member(const Ship &ship, const Ship &carrier, const Engine &engine, const PlayerInfo &player,
+		const Wording::Words &words)
+	{
+		const System &here = *player.GetSystem();
+		const System &there = *carrier.GetSystem();
+		vector<string> parts = Names(ship, words);
+		if(&ship != &carrier)
+			parts.push_back(words("layer: aboard", {{"<name>", Around::NameOf(carrier)}}));
+		if(&there != &here)
+			parts.push_back(words("layer: in system", {{"<system>", Around::NameOf(there, player, words)}}));
+		if(ship.IsDisabled())
+			parts.push_back(words("layer: disabled", {}));
+		if(ship.IsOverheated())
+			parts.push_back(words("layer: overheated", {}));
+		ranges::copy(Around::Effects(ship, words), back_inserter(parts));
+		if(&ship == &carrier)
+			parts.push_back(Obstacle(ship, player, words));
+		AddBars(parts, ship, words);
+		// One that is carried keeps its orders until it takes off.
+		if(&ship == &carrier)
+			AddOrders(parts, ship, engine, words);
+
+		Thing thing = Make(ship, carrier.Radius(), Thing::Kind::OWN, parts, player, words);
+		thing.hasDistance = &there == &here;
+		// It can go where the player does not know the way, and that is not told.
+		const Point place = thing.hasDistance ? carrier.Position() - player.Flagship()->Position()
+			: player.HasSeen(there) ? there.Position() - here.Position() : Point();
+		thing.x = place.X();
+		thing.y = place.Y();
+		return thing;
+	}
+
+	void AddShips(vector<Thing> &things, const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+	{
+		for(const shared_ptr<Ship> &ship : engine.Ships())
+			// One that has just gone into a bay the engine still has for a moment, but it is in no system any more.
+			if(ship.get() != player.Flagship() && ship->GetSystem() && Around::IsListed(*ship))
+				things.push_back(Member(*ship, *ship, engine, player, words));
+			else if(IsThere(*ship, player))
+				things.push_back(Vessel(*ship, player, words));
+		for(const shared_ptr<Ship> &carrier : player.Ships())
+			if(!carrier->IsDestroyed())
+				for(const Ship::Bay &bay : carrier->Bays())
+					if(bay.ship)
+						things.push_back(Member(*bay.ship, *carrier, engine, player, words));
 	}
 
 	void AddExits(vector<Thing> &things, const PlayerInfo &player, const Wording::Words &words)
@@ -160,9 +247,7 @@ vector<Thing> Around::Look(const Engine &engine, const PlayerInfo &player, const
 		if(object.HasSprite() && object.IsVisible(flagship.Position()))
 			things.push_back(Stellar(object, player, words));
 	AddExits(things, player, words);
-	for(const shared_ptr<Ship> &ship : engine.Ships())
-		if(IsThere(*ship, player))
-			things.push_back(Vessel(*ship, player, words));
+	AddShips(things, engine, player, words);
 	// What an asteroid is only the scanner tells, and of what drifts around only that with a picture of its own.
 	for(const shared_ptr<Minable> &minable : engine.Minables())
 	{
@@ -206,13 +291,42 @@ string Around::NameOf(const System &system, const PlayerInfo &player, const Word
 
 
 
+string Around::Commanded(const PlayerInfo &player)
+{
+	vector<string> names;
+	for(const weak_ptr<Ship> &escort : player.SelectedEscorts())
+		if(const shared_ptr<const Ship> ship = escort.lock())
+			names.push_back(NameOf(*ship));
+	return Wording::Together(names);
+}
+
+
+
 Thing::Kind Around::KindOf(const Ship &ship)
 {
-	if(ship.IsYours() || (ship.GetPersonality().IsEscort() && !ship.GetGovernment()->IsEnemy()))
+	const Government &government = *ship.GetGovernment();
+	const bool isAlong = government.IsPlayer() || ship.GetPersonality().IsEscort();
+	if(ship.IsYours() || (isAlong && !government.IsEnemy()))
 		return Thing::Kind::OWN;
 	if(ship.IsDisabled())
 		return Thing::Kind::WRECK;
-	return ship.GetGovernment()->IsEnemy() ? Thing::Kind::ENEMY : Thing::Kind::OTHER;
+	return government.IsEnemy() ? Thing::Kind::ENEMY : Thing::Kind::OTHER;
+}
+
+
+
+bool Around::IsListed(const Ship &ship)
+{
+	return KindOf(ship) == Thing::Kind::OWN && !ship.IsDestroyed() && (ship.IsYours() || !ship.CanBeCarried());
+}
+
+
+
+bool Around::IsCommanded(const Body &body, const PlayerInfo &player)
+{
+	return ranges::any_of(player.SelectedEscorts(), [&body](const weak_ptr<Ship> &ship) {
+		const Body *chosen = ship.lock().get();
+		return chosen == &body; });
 }
 
 
@@ -268,6 +382,8 @@ map<string, vector<string>> Around::Obstacles(const Engine &engine, const Player
 	const Wording::Words &words)
 {
 	map<string, vector<string>> obstacles;
+	if(!player.Flagship()->Commands().Has(Command::JUMP))
+		return obstacles;
 	for(const shared_ptr<Ship> &ship : engine.Ships())
 		if(IsThere(*ship, player) && KindOf(*ship) == Thing::Kind::OWN)
 			if(const string obstacle = Obstacle(*ship, player, words); !obstacle.empty())

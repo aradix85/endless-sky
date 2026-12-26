@@ -20,21 +20,17 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessFormat.h"
 
 #include "../DistanceMap.h"
-#include "../FormationPattern.h"
 #include "../Command.h"
 #include "../Date.h"
 #include "../Engine.h"
 #include "../Government.h"
 #include "../Hardpoint.h"
-#include "../layer/Layer.h"
 #include "../Minable.h"
 #include "../Mission.h"
 #include "../Outfit.h"
-#include "../Personality.h"
 #include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../Point.h"
-#include "../Preferences.h"
 #include "../Ship.h"
 #include "../StellarObject.h"
 #include "../System.h"
@@ -57,11 +53,6 @@ namespace {
 	string lastCompass;
 	bool wasTurning = false;
 	bool fullSpeedSaid = true;
-	// Escorts chosen with Control+Shift+N; the game's Shift+N replaces the
-	// selection with one ship, so the mod keeps the list it is building.
-	vector<weak_ptr<Ship>> markedEscorts;
-	// After a digit, frames until the engine has chosen the group.
-	int groupFrames = 0;
 
 	const Ship *lastFlagship = nullptr;
 	weak_ptr<Ship> lastTargetShip;
@@ -86,37 +77,6 @@ namespace {
 	{
 		// Velocities are per frame; the game runs at 60 frames per second.
 		return ship.Velocity().Length() * 60.;
-	}
-
-	string Where(const Ship &flagship, const Point &position)
-	{
-		Point delta = position - flagship.Position();
-		double degrees = AccessFormat::RelativeDegrees(flagship.Facing(), delta);
-		return AccessFormat::Bearing(degrees) + ", " + AccessFormat::Distance(delta.Length());
-	}
-
-	bool IsFriendly(const Ship &ship)
-	{
-		return !ship.IsDisabled() && !ship.IsYours() && !ship.GetPersonality().IsEscort() && !ship.GetGovernment()->IsEnemy();
-	}
-
-	// Ships the player can see: in this system, and not cloaked (unless yours).
-	vector<shared_ptr<Ship>> VisibleShips(const Engine &engine)
-	{
-		vector<shared_ptr<Ship>> result;
-		const Ship *flagship = Player().Flagship();
-		const System *system = Player().GetSystem();
-		for(const shared_ptr<Ship> &ship : engine.Ships())
-		{
-			if(ship.get() == flagship || ship->GetSystem() != system || ship->IsDestroyed())
-				continue;
-			if(ship->IsCloaked() && !ship->IsYours())
-				continue;
-			if(!ship->IsTargetable() && !ship->IsYours() && !ship->IsDisabled())
-				continue;
-			result.push_back(ship);
-		}
-		return result;
 	}
 
 	// Speed of the flagship's forward guns, used to lead a moving target.
@@ -295,25 +255,6 @@ namespace {
 		beaconTimer = interval;
 	}
 
-	vector<shared_ptr<Ship>> Selected()
-	{
-		vector<shared_ptr<Ship>> result;
-		for(const weak_ptr<Ship> &weak : Player().SelectedEscorts())
-			if(shared_ptr<Ship> ship = weak.lock())
-				if(!ship->IsDestroyed())
-					result.push_back(ship);
-		return result;
-	}
-
-	string ShipNames(const vector<shared_ptr<Ship>> &ships)
-	{
-		vector<string> names;
-		for(const shared_ptr<Ship> &ship : ships)
-			names.push_back(ship->GivenName());
-		return AccessFormat::List(names);
-	}
-
-
 	// Speak the compass direction while the player turns, the exact heading
 	// when they let go, and when the ship reaches full speed.
 	void MonitorMotion(Ship &flagship)
@@ -376,10 +317,6 @@ namespace {
 		fullSpeedSaid = true;
 	}
 
-	string Fraction(double value)
-	{
-		return AccessFormat::Percent(value);
-	}
 }
 
 
@@ -404,11 +341,6 @@ void AccessFlight::Step(Engine &engine, bool isActive)
 	// Only monitor while the player is actually flying.
 	if(player.GetPlanet() || !isActive)
 		return;
-	if(groupFrames && !--groupFrames)
-	{
-		vector<shared_ptr<Ship>> selected = Selected();
-		markedEscorts.assign(selected.begin(), selected.end());
-	}
 
 	MonitorRange(*flagship);
 	UpdateAim(*flagship);
@@ -442,131 +374,6 @@ void AccessFlight::SetMotionAnnouncements(bool on)
 bool AccessFlight::MotionAnnouncements()
 {
 	return motionAnnouncements;
-}
-
-
-
-string AccessFlight::Fleet()
-{
-	PlayerInfo &player = Player();
-	if(!player.IsLoaded())
-		return "No pilot is loaded.";
-	const Ship *flagship = player.Flagship();
-	vector<string> lines;
-	int parked = 0;
-	for(const shared_ptr<Ship> &ship : player.Ships())
-	{
-		if(ship->IsDestroyed())
-			continue;
-		if(ship->IsParked())
-		{
-			++parked;
-			continue;
-		}
-		string line = ship->GivenName() + ", " + ship->DisplayModelName();
-		if(ship.get() == flagship)
-			line += ", flagship";
-		else if(ship->GetFormationPattern())
-			line += ", " + ship->GetFormationPattern()->TrueName() + " formation";
-		vector<string> inGroups;
-		for(int group = 0; group < 10; ++group)
-			if(player.GetEscortGroup(group).contains(ship.get()))
-				inGroups.push_back(to_string(group));
-		if(!inGroups.empty())
-			line += string(inGroups.size() == 1 ? ", group " : ", groups ") + AccessFormat::List(inGroups);
-		line += ", shields " + Fraction(ship->ShieldFraction()) + ", hull " + Fraction(ship->HullFraction());
-		if(ship->IsDisabled())
-			line += ", disabled";
-		if(ship->GetSystem() != player.GetSystem())
-			line += ", in " + (ship->GetSystem() ? ship->GetSystem()->DisplayName() : string("another system"));
-		else if(flagship && ship.get() != flagship && !player.GetPlanet() && ship->GetSystem() == flagship->GetSystem())
-			line += ", " + Where(*flagship, ship->Position());
-		lines.push_back(line);
-	}
-	string text = lines.empty() ? string("No active ships.")
-		: AccessFormat::Plural(static_cast<int64_t>(lines.size()), "active ship") + ". "
-			+ AccessFormat::List(lines) + ".";
-	Engine *engine = AccessContext::GetEngine();
-	if(engine && !player.GetPlanet())
-	{
-		int friendly = 0;
-		for(const shared_ptr<Ship> &ship : VisibleShips(*engine))
-			if(IsFriendly(*ship))
-				++friendly;
-		if(friendly)
-			text += " " + AccessFormat::Plural(friendly, "other friendly ship") + " in sight.";
-	}
-	if(parked)
-		text += " " + AccessFormat::Plural(parked, "parked ship") + ".";
-	vector<shared_ptr<Ship>> selected = Selected();
-	if(!selected.empty())
-		text += " Selected for orders: " + ShipNames(selected) + ".";
-	// Escort orders currently configured.
-	text += " " + Preferences::DisplayName(Preferences::ESCORT_AMMO_USAGE) + ": "
-		+ Preferences::DisplayValue(Preferences::ESCORT_AMMO_USAGE).first + ".";
-	return text;
-}
-
-
-
-string AccessFlight::ToggleEscort()
-{
-	PlayerInfo &player = Player();
-	Ship *flagship = player.Flagship();
-	if(!player.IsLoaded() || !flagship || player.GetPlanet())
-		return "Select escorts while flying.";
-	shared_ptr<Ship> target = flagship->GetTargetShip();
-	if(!target || !target->IsYours() || target.get() == flagship)
-		return "First target one of your escorts with Shift+N.";
-	// The list being built plus whatever the game has selected now.
-	vector<shared_ptr<Ship>> list;
-	auto add = [&list](const shared_ptr<Ship> &ship)
-	{
-		if(ship && !ship->IsDestroyed() && find(list.begin(), list.end(), ship) == list.end())
-			list.push_back(ship);
-	};
-	bool wasMarked = false;
-	for(const weak_ptr<Ship> &weak : markedEscorts)
-		if(shared_ptr<Ship> ship = weak.lock())
-		{
-			wasMarked |= ship == target;
-			add(ship);
-		}
-	for(const shared_ptr<Ship> &ship : Selected())
-		add(ship);
-	if(wasMarked)
-		list.erase(remove(list.begin(), list.end(), target), list.end());
-	else
-		add(target);
-	player.ClearSelectedEscorts();
-	markedEscorts.clear();
-	for(const shared_ptr<Ship> &ship : list)
-	{
-		player.SelectEscort(ship.get(), true);
-		markedEscorts.push_back(ship);
-	}
-	return {};
-}
-
-
-
-string AccessFlight::ClearEscorts()
-{
-	PlayerInfo &player = Player();
-	if(!player.IsLoaded() || !player.Flagship() || player.GetPlanet())
-		return "Select escorts while flying.";
-	markedEscorts.clear();
-	if(player.SelectedEscorts().empty())
-		return Layer::Words("layer: nothing", {});
-	player.ClearSelectedEscorts();
-	return {};
-}
-
-
-
-void AccessFlight::FollowGroup()
-{
-	groupFrames = 3;
 }
 
 

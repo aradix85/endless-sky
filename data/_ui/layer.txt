@@ -66,7 +66,7 @@ color "parked" .75 .75 .75 0.
 
 tip "Say where you are"
 	`Say the name of the screen, what is chosen on it, and what you can do there.`
-	`In flight: say the system, what asks for you there, your route with the jumps that your fuel is enough for, and what you can do now.`
+	`In flight: say the system, what asks for you there, your route with the jumps that your fuel is enough for, which ships get your orders if not all of them do, and what you can do now.`
 
 tip "Say the previous value"
 	`Go back through the values, until the whole of what is chosen is said again. In flight that is your target, with where it is now, and there you can also ask for it at once.`
@@ -97,7 +97,8 @@ tip "Previous kind of things"
 	`In flight: go back to the kind of things before this one.`
 
 tip "Go there"
-	`In flight: your ship goes to the thing that you went to last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed, and one of your own ships gets your orders from then on.`
+	`In flight: your ship goes to the thing that you went to last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed.`
+	`Of your own ships the one that you went to gets your orders from then on, alone; do it again, and the whole fleet does. With Shift, it comes to those that get them, or no longer belongs to them. One that lies there disabled is boarded instead, to get it going again.`
 
 tip "Chatter of other ships"
 	`Show what other ships say to nobody in particular. Without this it only goes to the message log. Whoever asks for your help, answers you or is attacked by you is always shown.`
@@ -198,6 +199,44 @@ message "layer: yours"
 
 message "layer: target"
 	text "target"
+
+# How a ship of the player flies along: in the bay of another one, in another system, or in a formation.
+message "layer: aboard"
+	text "aboard <name>"
+
+message "layer: in system"
+	text "in <system>"
+
+message "layer: formation"
+	text "<name> formation"
+
+# What it does on orders of the player.
+message "order: hold position"
+	text "holding position"
+
+message "order: move"
+	text "flying where you sent it"
+
+message "order: follow"
+	text "following another ship"
+
+message "order: gather"
+	text "gathering around you"
+
+message "order: attack"
+	text "attacking"
+
+message "order: hold fire"
+	text "holding fire"
+
+message "order: mine"
+	text "mining"
+
+message "order: pick up"
+	text "picking up"
+
+message "order: scan"
+	text "scanning"
 
 message "layer: out of sight"
 	text "out of sight"
@@ -479,6 +518,10 @@ message "display: date"
 
 message "display: credits"
 	text "<value>"
+
+# Of a ship of the fleet that is the target the same is told as of the ship of the player.
+message "layer: of target"
+	text "target <gauge>"
 
 # What else there is to say of these.
 message "layer: overheated"

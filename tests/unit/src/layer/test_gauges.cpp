@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/PlayerInfo.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
+#include "../../../../source/System.h"
 
 #include <algorithm>
 #include <map>
@@ -107,6 +108,28 @@ TEST_CASE( "The shields and the hull of both ships stand together, those of the 
 	CHECK( board.Value("display: target hull").ends_with("%, disabled") );
 	// In another system the display shows nothing of it but who it is.
 	target->SetSystem(nullptr);
+	CHECK( board.Said().front() == "shields 100%" );
+}
+
+TEST_CASE( "Of a target of the fleet as much is told as of the ship of the player", "[layer][gauges]" ) {
+	World();
+	Board board;
+	const std::shared_ptr<Ship> wing = board.Escort("Wing");
+	board.player.Flagship()->SetTargetShip(wing);
+	wing->TransferFuel(150., nullptr);
+	const Texts texts = {"target shields 100%", "target hull 100%", "target energy 100%", "target heat 0%",
+		"target fuel 50%, jumps left: 1", "shields 100%", "hull 100%"};
+	board.display.SetString("target fuel", "150");
+	for(const System *system : {board.player.GetSystem(), GameData::Systems().Get("There")})
+	{
+		wing->SetSystem(system);
+		Texts said = board.Said();
+		said.resize(7);
+		CHECK( said == texts );
+		// The scanners tell that in another way.
+		CHECK( board.Value("display: target fuel").empty() );
+	}
+	wing->Destroy();
 	CHECK( board.Said().front() == "shields 100%" );
 }
 

@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Point.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
+#include "../../../../source/System.h"
 #include "../../../../source/SystemEntry.h"
 
 #include <memory>
@@ -67,6 +68,52 @@ struct Space : Pilot {
 
 	Engine engine;
 	Flight flight;
+};
+
+// The same with three more ships in the fleet: one here, one in another system, and one in the bay of the first.
+struct Fleet : Space {
+	Fleet()
+	{
+		hive = Escort("Hive One", "Hive");
+		wasp = Escort("Wasp One", "Wasp");
+		wing = Escort("Wing");
+		wing->SetSystem(GameData::Systems().Get("There"));
+		engine.Place();
+		// As in the game, where the engine still has it for a moment.
+		hive->Carry(wasp);
+		Frame();
+		// Where the game puts them differs each time.
+		player.Flagship()->Place(Point());
+		hive->Place(Point(0., -300.));
+		Frame();
+	}
+
+	// Go to this one in the list of the fleet, and say it.
+	std::string At(const std::string &name)
+	{
+		flight.Open(true);
+		std::string said = Pressed(Command::NEXT_THING);
+		while(!said.empty() && !said.starts_with("Your ships"))
+			said = Pressed(Command::NEXT_KIND);
+		said.erase(0, said.find(". ") + 2);
+		while(!said.empty() && !said.starts_with(name))
+			said = Pressed(Command::NEXT_THING);
+		return said;
+	}
+
+	// Enter on this one, with Shift or without.
+	std::string Choose(const std::string &name, const Command &shift = Command())
+	{
+		At(name);
+		// Who gets them is said a frame later.
+		Pressed(Command::GO_THERE | shift);
+		return Frame();
+	}
+
+
+	std::shared_ptr<Ship> hive;
+	std::shared_ptr<Ship> wasp;
+	std::shared_ptr<Ship> wing;
 };
 // #endregion mock data
 
@@ -220,6 +267,137 @@ TEST_CASE( "After a landing the asteroids are others, and did not break", "[laye
 	asteroid.reset();
 	space.player.SetPlanet(nullptr);
 	CHECK( space.Frame().empty() );
+}
+
+TEST_CASE( "The ships of the fleet are told wherever they are", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	fleet.At("Hive One");
+	fleet.flight.Open(true);
+	CHECK( fleet.Pressed(Command::NEXT_THING).starts_with("Your ships, 3. ") );
+	CHECK( fleet.At("Hive One") == "Hive One, Hive, 300 north" );
+	CHECK( fleet.At("Wasp One") == "Wasp One, Wasp, aboard Hive One, 300 north" );
+	CHECK( fleet.At("Wing") == "Wing, Test, in unexplored system, north" );
+	fleet.player.Visit(*GameData::Systems().Get("There"));
+	CHECK( fleet.At("Wing") == "Wing, Test, in There, north" );
+	// The way to this one she does not know.
+	fleet.wing->SetSystem(GameData::Systems().Get("Far"));
+	CHECK( fleet.At("Wing") == "Wing, Test, in unexplored system" );
+}
+
+TEST_CASE( "Of a ship of the fleet is told what is not full, and what it cannot do", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	fleet.hive->TransferFuel(150., nullptr);
+	CHECK( fleet.At("Hive One") == "Hive One, Hive, fuel 50%, 300 north" );
+	fleet.hive->TransferFuel(75., nullptr);
+	CHECK( fleet.At("Hive One") == "Hive One, Hive, cannot jump, fuel 25%, 300 north" );
+	// One that is carried goes along with its carrier.
+	CHECK( fleet.At("Wasp One") == "Wasp One, Wasp, aboard Hive One, 300 north" );
+	fleet.hive->Disable();
+	CHECK( fleet.At("Hive One").starts_with("Hive One, Hive, disabled, hull ") );
+}
+
+TEST_CASE( "A ship of the fleet tells what it does on orders, and its formation", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	AI &ai = fleet.engine.GetAI();
+	fleet.Choose("Hive One");
+	ai.UpdateKeys(fleet.player, Command::HOLD_POSITION);
+	ai.UpdateKeys(fleet.player, Command::HOLD_FIRE);
+	CHECK( fleet.At("Hive One") == "Hive One, Hive, holding position, holding fire, chosen, 300 north" );
+	ai.IssueFormationChange(fleet.player);
+	const std::string orders = "gathering around you, holding fire, Vic formation";
+	CHECK( fleet.At("Hive One") == "Hive One, Hive, " + orders + ", chosen, 300 north" );
+	CHECK( fleet.At("Wing").find("holding") == std::string::npos );
+}
+
+TEST_CASE( "Every order that a ship of the fleet can have is told", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	AI &ai = fleet.engine.GetAI();
+	const std::shared_ptr<Ship> target = fleet.Target();
+	const auto asteroid = std::make_shared<Minable>();
+	const auto Doing = [&fleet](const std::string &order) {
+		CHECK( fleet.At("Hive One") == "Hive One, Hive, " + order + ", chosen, 300 north" );
+	};
+	fleet.Choose("Hive One");
+	ai.IssueShipTarget(target);
+	Doing("following another ship");
+	target->SetGovernment(GameData::Governments().Get("Pirate"));
+	ai.IssueShipTarget(target);
+	Doing("attacking");
+	ai.IssueMoveTarget(Point(), fleet.player.GetSystem());
+	Doing("flying where you sent it");
+	ai.IssueAsteroidTarget(asteroid);
+	Doing("mining");
+	ai.IssueHarvest();
+	Doing("picking up");
+	// One in a bay cannot follow them yet.
+	fleet.player.ClearSelectedEscorts();
+	ai.IssueHarvest();
+	CHECK( fleet.At("Wasp One").find("picking") == std::string::npos );
+}
+
+TEST_CASE( "That a ship with the same name gets the orders is said as well", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	fleet.Choose("Hive One");
+	fleet.wing->SetGivenName("Hive One");
+	fleet.player.SelectEscort(fleet.wing.get(), false);
+	CHECK( fleet.Frame().find("Orders to Hive One.") != std::string::npos );
+}
+
+TEST_CASE( "Enter gives the orders to one ship of the fleet, and once more to all", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	CHECK( fleet.Choose("Hive One") == "Orders to Hive One." );
+	CHECK( fleet.Choose("Wing") == "Orders to Wing." );
+	CHECK( fleet.Choose("Wasp One") == "Orders to Wasp One." );
+	CHECK( fleet.Choose("Wasp One") == "Orders to the whole fleet." );
+	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Hive One." );
+	CHECK( fleet.Choose("Wing", Command::SHIFT) == "Orders to Hive One, Wing." );
+	// Which of them there are the semicolon tells as well.
+	CHECK( fleet.Pressed(Command::WHERE).find(". Orders to Hive One, Wing. ") != std::string::npos );
+	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Wing." );
+	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Wing, Hive One." );
+	CHECK( fleet.Choose("Hive One") == "Orders to Hive One." );
+	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to the whole fleet." );
+	CHECK( fleet.Pressed(Command::WHERE).find("Orders") == std::string::npos );
+}
+
+TEST_CASE( "Who gets the orders is chosen without another target", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	const std::shared_ptr<Ship> target = fleet.Target();
+	fleet.Frame();
+	fleet.Choose("Hive One");
+	CHECK( fleet.player.Flagship()->GetTargetShip() == target );
+	// But the keys of the game can make it both.
+	fleet.player.Flagship()->SetTargetShip(fleet.hive);
+	fleet.Frame();
+	CHECK( fleet.At("Hive One") == "Hive One, Hive, target, chosen, 300 north" );
+}
+
+TEST_CASE( "With Shift Enter is only for the ships of the player", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	fleet.flight.Open(true);
+	const std::string said = fleet.Pressed(Command::NEXT_THING);
+	REQUIRE( said.starts_with("Exits") );
+	CHECK( fleet.Pressed(Command::GO_THERE | Command::SHIFT).empty() );
+	CHECK( fleet.Frame() == "Nothing changes here." );
+	CHECK( !fleet.player.HasTravelPlan() );
+}
+
+TEST_CASE( "A ship of the fleet that lies here disabled is boarded", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	fleet.hive->Disable();
+	fleet.Choose("Hive One");
+	CHECK( fleet.player.SelectedEscorts().empty() );
+	CHECK( fleet.player.Flagship()->GetTargetShip() == fleet.hive );
+	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Hive One." );
 }
 
 TEST_CASE( "A secondary weapon is said when a key chooses it, and when its ammunition is gone", "[layer][flight]" ) {

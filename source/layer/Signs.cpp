@@ -85,7 +85,7 @@ namespace {
 	// does that after every push as well, and that is no news.
 	void AddStop(List &signs, const AI &ai, const Ship &ship, const Wording::Words &words)
 	{
-		const OrderSet *orders = ai.FlagshipOrders();
+		const OrderSet *orders = ai.OrdersOf(ship);
 		const bool isSent = orders && orders->Has(Orders::Types::MOVE_TO);
 		// In one frame it still brakes and lies still already.
 		const bool isStill = ship.Commands().Has(Command::STOP) && ship.Velocity().Length() <= Ship::VELOCITY_ZERO;

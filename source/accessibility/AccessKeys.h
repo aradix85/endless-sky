@@ -35,12 +35,9 @@ enum class AccessAction : int {
 	TOGGLE_CUES,
 	TOGGLE_MOTION,
 	TOGGLE_AIM,
-	TOGGLE_ESCORT,
-	CLEAR_ESCORTS,
 	REPUTATIONS,
 	STORAGE,
 	// Information commands.
-	FLEET,
 	MISSIONS,
 	BEACON,
 	// Review cursor.

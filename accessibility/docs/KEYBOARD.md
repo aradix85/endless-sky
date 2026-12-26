@@ -24,7 +24,8 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 - ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the logbook, the message log, at boarding, in dialogs, hails and conversations, in
   place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
   In flight: the system and whose it is, a mission or an enemy there, your route with the jumps that your fuel
-  is enough for, where there is fuel if you have too little, and the keys that are of use now.
+  is enough for, where there is fuel if you have too little, which ships get your orders if not all of them do, and the
+  keys that are of use now.
 - . (period): on the same screens, the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
   value of that is said.
@@ -55,8 +56,6 @@ game starts). Change the help key in "accessibility keys.txt" in that case.
   government with its reputation number, hostile ones first (lowest first), then
   friendly (highest first), then neutral. It lists the governments of every system you
   have seen on the map and of the planets in them. Works landed and in space.
-- Control+F: your fleet (condition, position and formation of each ship), and other
-  friendly ships in sight.
 - Control+M: your active missions. Press again for the next mission.
 - Control+B: audio beacon on or off. The beacon pings from the direction of your
   target ship, landing target, asteroid or hyperspace destination. It is panned left
@@ -87,8 +86,8 @@ Every review key has two bindings. Use whichever set you prefer.
   item you have just read: after any other key, or once it has been activated, read
   the item again first (Control+Space).
 
-In flight, while Control is held, the keys used by these chords (for example Up or F)
-do not act as flight controls, so Control+F never makes your fleet fight.
+In flight, while Control is held, the keys used by these chords (for example Up or M)
+do not act as flight controls, so Control+M never opens the map.
 
 ### Where the game itself uses Control
 
@@ -111,7 +110,9 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   your own ships, and the stars and worlds where nobody can land.
 - Enter: your ship goes to the thing that you went to last and does there what fits: it lands on a planet, jumps to an exit,
   attacks an enemy, boards a wreck, mines an asteroid and picks up what comes out, flies to a star, picks up a box.
-  A friend is hailed, and one of your own ships gets your orders to the fleet from then on. For attacking,
+  A friend is hailed. One of your own ships gets your orders to the fleet from then on, alone; Enter once more and the
+  whole fleet does. With Shift it is added to those that get them, or taken away. One that lies there disabled is boarded
+  instead, to get it going again. For attacking,
   mining, picking up and flying somewhere "Control ship with orders" has to be on, in the preferences, and to shoot
   "Automatic firing" as well. Both are on in a new installation. For mining your ship needs a weapon that takes no
   ammunition, and one of your ships an asteroid scanner. What is missing Enter says.
@@ -120,7 +121,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 ### The state of your ship and of your target, in flight (added; with the same controls profile)
 
 - Period / comma: the next value or the one before it. First what a fight asks: the shields and the hull of your
-  target, then those of your ship. Then energy, heat, fuel with the jumps that are left, your secondary weapons with
+  target, and of a target that flies along with you also its energy, heat and fuel; then those of your ship. Then energy, heat, fuel with the jumps that are left, your secondary weapons with
   their ammunition, below which hull your ship is disabled, speed, heading, cargo and passengers; what else your
   scanners tell of the target; and last where your ship goes, the system, the date and your credits. After any other
   key but the brackets it begins with the first again, so in a pause the same keys always say the same values.
@@ -148,17 +149,15 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - Plus / minus: zoom.
 - Escort groups (each change is spoken):
   - Shift+N: target your next escort. This also selects it alone, so fleet orders then
-    go only to that ship. Control+Shift+A clears the selection again.
-  - Control+Shift+N (mod key): add the escort you targeted to the selection, or remove
-    it if it is already there. Repeat Shift+N and Control+Shift+N to select several.
+    go only to that ship.
+  - Enter and Shift+Enter in the list "Your ships" choose who gets the orders, and your target stays what it is.
+    The semicolon says who gets them, if not all of your ships do.
   - Control+digit: save the selected escorts as that group (with nothing selected, it
     empties the group).
   - Digit (0 to 9): select that group. Fleet orders then go to its ships.
   - Shift+digit: add a group to the selection, or remove it if all its ships are
     selected already.
-  - Control+Shift+A (mod key): select no escorts, so orders go to the whole fleet.
-  - To empty (disband) a group: Control+Shift+A, then Control and the group's digit.
-  - Control+F says which groups each ship is in and which ships are selected.
+  - To empty (disband) a group: give the orders to the whole fleet, then Control and the group's digit.
 - Fleet orders: F fight my target, G gather around me, H hold position,
   Y toggle hold fire, U toggle escort ammunition use, Z harvest flotsam.
 - Shift+G: formation. Each press puts your selected escorts (or all escorts if none are

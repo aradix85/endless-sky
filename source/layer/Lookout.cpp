@@ -48,7 +48,7 @@ namespace {
 
 	string Text(const Thing &thing, const Wording::Words &words)
 	{
-		const string direction = Lookout::Direction(thing.x, thing.y, words);
+		const string direction = thing.x != 0. || thing.y != 0. ? Lookout::Direction(thing.x, thing.y, words) : string();
 		const string place = !thing.hasDistance ? direction : Distance(thing) <= thing.radius ? words("layer: here", {})
 			: words("layer: place", {{"<distance>", Rounded(Distance(thing))}, {"<direction>", direction}});
 		return Wording::Together({thing.text, place});
@@ -178,6 +178,7 @@ void Lookout::Renew(const vector<Thing> &now)
 	for(const Thing &thing : now)
 		if(thing.kind == kind && ranges::find(order, thing.id) == order.end())
 			fresh.push_back(&thing);
-	ranges::sort(fresh, {}, [](const Thing *thing) { return Distance(*thing); });
+	// What is only a direction is further than anything here.
+	ranges::sort(fresh, {}, [](const Thing *thing) { return pair(!thing->hasDistance, Distance(*thing)); });
 	ranges::transform(fresh, back_inserter(order), &Thing::id);
 }

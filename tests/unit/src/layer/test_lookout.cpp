@@ -97,6 +97,14 @@ TEST_CASE( "No thing changes its place as long as the player stays in its kind",
 	CHECK( lookout.Go(now, true, Words) == "Planets, 2. Mars, 20 east" );
 }
 
+TEST_CASE( "What is in another system comes after what is here", "[layer][lookout]" ) {
+	Lookout lookout;
+	const std::vector<Thing> now = {{PLACES.data(), Thing::Kind::OWN, "Wing", 9., 0., 0., false},
+		{&PLACES[1], Thing::Kind::OWN, "Scout", 0., 500.}};
+	CHECK( lookout.Go(now, true, Words) == "Your ships, 2. Scout, 500 south" );
+	CHECK( lookout.Go(now, true, Words) == "Wing, east" );
+}
+
 TEST_CASE( "An enemy that is disabled goes to another kind", "[layer][lookout]" ) {
 	Lookout lookout;
 	std::vector<Thing> now = {Enemy(0, "Scrapper", 0., 95.), Enemy(1, "Barb", 0., 300.)};

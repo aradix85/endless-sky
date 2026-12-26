@@ -1201,6 +1201,13 @@ AI &Engine::GetAI()
 
 
 
+const AI &Engine::GetAI() const
+{
+	return ai;
+}
+
+
+
 const list<shared_ptr<Ship>> &Engine::Ships() const
 {
 	return ships;

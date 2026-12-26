@@ -18,8 +18,6 @@ Flight
   not used.
 - Ship distances are rounded unless you have a range finder (the game shows exact ranges
   only with one).
-- Fleet orders are spoken through the game's own messages; the mod does not list which
-  order each escort is currently following.
 
 Screens
 - The description of a planet is read when you land; any key stops it, and the period reads it

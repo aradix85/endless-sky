@@ -89,7 +89,7 @@ public:
 	void MovePlayer(Ship &ship, Command &activeCommands, Command &command);
 	void DisengageAutopilot(bool sendMessage = true);
 	const Command &Autopilot() const;
-	const OrderSet *FlagshipOrders() const;
+	const OrderSet *OrdersOf(const Ship &ship) const;
 
 	// Set the mouse position for turning the player's flagship.
 	void SetMousePosition(Point position);

@@ -96,6 +96,7 @@ public:
 
 	// What is in the system, to be read while the calculations wait, and who gives the orders there.
 	AI &GetAI();
+	const AI &GetAI() const;
 	const std::list<std::shared_ptr<Ship>> &Ships() const;
 	const std::list<std::shared_ptr<Minable>> &Minables() const;
 	const std::list<std::shared_ptr<Flotsam>> &Boxes() const;

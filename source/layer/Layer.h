@@ -89,7 +89,7 @@ private:
 	// A key that is none of ours, or does nothing here: it stops what is being said, and the values in flight begin anew.
 	void Interrupt(SDL_Keycode key, bool isHeld, Place place);
 	// A key of ours in flight.
-	void Look(const Command &command, bool isHeld);
+	void Look(const Command &command, Uint16 mod, bool isHeld);
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);

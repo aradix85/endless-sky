@@ -41,8 +41,7 @@ namespace {
 Command Keys::Ours(SDL_Keycode key, Uint16 mod, bool isInFlight)
 {
 	const Command command(key);
-	// With Shift the commands that Enter gives would do something else.
-	const bool canLook = isInFlight && !IsAnother(mod) && !(command.Has(Command::GO_THERE) && (mod & KMOD_SHIFT));
+	const bool canLook = isInFlight && !IsAnother(mod);
 	for(const Command &ours : All())
 		if(command.Has(ours) && (!IsLook(ours) || canLook))
 			return ours;

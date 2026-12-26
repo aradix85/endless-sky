@@ -1,0 +1,87 @@
+/* test_order.cpp
+Copyright (c) 2026 by aradix85
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+Endless Sky is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "es-test.hpp"
+
+// Include only the tested class's header.
+#include "../../../../source/layer/Order.h"
+
+// ... and any system includes needed for the test file.
+#include "../../../../source/layer/Around.h"
+#include "../../../../source/Command.h"
+#include "../../../../source/Engine.h"
+#include "../../../../source/GameData.h"
+#include "pilot.h"
+#include "../../../../source/PlayerInfo.h"
+#include "saved.h"
+#include "screens.h"
+#include "../../../../source/Ship.h"
+
+#include <algorithm>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace { // test namespace
+
+// #region mock data
+// A ship of a mission that flies along, but is in another system: Enter on it.
+struct Elsewhere : Loaded {
+	Elsewhere()
+		: Loaded(Mission(Somebody("accompany", "There", "Merchant", "escort"))),
+		target(std::make_shared<Ship>(*GameData::Ships().Get("Raider")))
+	{
+		Place();
+		player.Flagship()->SetTargetShip(target);
+	}
+
+	void Disable()
+	{
+		for(const std::shared_ptr<Ship> &ship : engine.Ships())
+			if(ship.get() != player.Flagship())
+				ship->Disable();
+	}
+
+	// Whether anything came of it.
+	bool IsAnswered()
+	{
+		const std::vector<Thing> things = Around::Look(engine, player, Words);
+		const auto thing = std::ranges::find(things, Thing::Kind::OWN, &Thing::kind);
+		REQUIRE( thing != things.end() );
+		Command show;
+		const std::string text = Order::Give(*thing, false, engine, player, show, Words);
+		return !text.empty() || show || player.Flagship()->GetTargetShip() != target;
+	}
+
+
+	std::shared_ptr<Ship> target;
+};
+// #endregion mock data
+
+
+
+// #region unit tests
+TEST_CASE( "Of who flies along but is in another system nothing is asked", "[layer][order]" ) {
+	World();
+	Elsewhere elsewhere;
+	CHECK_FALSE( elsewhere.IsAnswered() );
+	elsewhere.Disable();
+	CHECK_FALSE( elsewhere.IsAnswered() );
+}
+// #endregion unit tests
+
+
+
+} // test namespace

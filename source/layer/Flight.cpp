@@ -204,13 +204,14 @@ string Flight::Armed(const Engine &engine, const PlayerInfo &player, const Wordi
 
 string Flight::Ordered(const PlayerInfo &player, const Wording::Words &words)
 {
-	vector<string> names;
-	for(const weak_ptr<Ship> &escort : player.SelectedEscorts())
-		if(const shared_ptr<const Ship> ship = escort.lock())
-			names.push_back(Around::NameOf(*ship));
-	if(names == exchange(ordered, names))
+	// Two of them can have the same name.
+	vector<const void *> now;
+	for(const weak_ptr<Ship> &ship : player.SelectedEscorts())
+		now.push_back(ship.lock().get());
+	if(now == exchange(ordered, now))
 		return {};
-	return words(names.empty() ? "layer: orders to all" : "layer: orders to", {{"<names>", Wording::Together(names)}});
+	const string names = Around::Commanded(player);
+	return words(names.empty() ? "layer: orders to all" : "layer: orders to", {{"<names>", names}});
 }
 
 
@@ -219,7 +220,7 @@ vector<string> Flight::Chosen(Engine &engine, const PlayerInfo &player, const Wo
 {
 	const vector<const void *> old = exchange(chosen, Around::Chosen(player));
 	// That of its order can be out of scanner range, and then it is no target.
-	const OrderSet *orders = engine.GetAI().FlagshipOrders();
+	const OrderSet *orders = engine.GetAI().OrdersOf(*player.Flagship());
 	const shared_ptr<const Minable> ordered = orders ? orders->GetTargetAsteroid() : nullptr;
 	const weak_ptr<const Minable> mined = exchange(asteroid, ordered ? ordered : player.Flagship()->GetTargetAsteroid());
 	const bool isBroken = exchange(isMining, !asteroid.expired()) && mined.expired();
@@ -267,7 +268,7 @@ string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player
 	// Enter works on what was said last, so first there has to be something.
 	if(!command.Has(Command::GO_THERE) || !thing)
 		return lookout.Go(things, !command.Has(Command::PREVIOUS_THING), words);
-	const string text = Order::Give(*thing, engine, player, show, words);
+	const string text = Order::Give(*thing, command.Has(Command::SHIFT), engine, player, show, words);
 	// She knows what was chosen for it.
 	chosen = Around::Chosen(player);
 	return text;

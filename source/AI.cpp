@@ -5335,10 +5335,10 @@ const Command &AI::Autopilot() const
 
 
 
-// The orders that the flagship has, if any.
-const OrderSet *AI::FlagshipOrders() const
+// The orders that this ship of the player has, if any.
+const OrderSet *AI::OrdersOf(const Ship &ship) const
 {
-	const auto it = orders.find(player.Flagship());
+	const auto it = orders.find(&ship);
 	return it == orders.end() ? nullptr : &it->second;
 }
 

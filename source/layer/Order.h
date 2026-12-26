@@ -27,11 +27,12 @@ class PlayerInfo;
 
 
 // Enter in flight: the ship of the player goes to a thing and does there what fits, by the commands and the orders of
-// the game itself. No other ship gets the order. To be given only while the engine waits.
+// the game itself. No other ship gets the order. On a ship of the fleet it chooses who gets the orders from then on. To
+// be given only while the engine waits.
 class Order {
 public:
 	// What there is to say of it, or why it cannot be done; nothing if that shows from what comes of it. The game is to
-	// show next what is put in show.
-	static std::string Give(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show,
+	// show next what is put in show. With Shift a ship of the fleet is chosen beside the others, and nothing else is done.
+	static std::string Give(const Thing &thing, bool hasShift, Engine &engine, PlayerInfo &player, Command &show,
 		const Wording::Words &words);
 };

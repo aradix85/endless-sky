@@ -381,7 +381,7 @@ TEST_CASE( "The fleet is told to pick up no longer, also when the ship of the pl
 	Commander pilot;
 	pilot.Escort("Wing");
 	pilot.orders.Frame(Command::HARVEST);
-	CHECK( pilot.orders.ai.FlagshipOrders() == nullptr );
+	CHECK( pilot.orders.ai.OrdersOf(*pilot.player.Flagship()) == nullptr );
 	CHECK( pilot.orders.Frame(Command::HARVEST) == Texts{L"Your fleet is no longer preparing to harvest."} );
 	pilot.orders.Frame(Command::HARVEST);
 	CHECK( pilot.orders.Frame(Command::HARVEST) == Texts{L"Your fleet is no longer preparing to harvest."} );
@@ -395,7 +395,7 @@ TEST_CASE( "The ship of the player stops when its order is taken back, or has an
 		const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
 		enemy->SetGovernment(GameData::Governments().Get("Pirate"));
 		pilot.orders.Frame(Command::FIGHT);
-		REQUIRE( pilot.orders.ai.FlagshipOrders() );
+		REQUIRE( pilot.orders.ai.OrdersOf(*pilot.player.Flagship()) );
 		if(!isByKey)
 			pilot.orders.ai.ClearFlagshipTargetOrders();
 		pilot.orders.Frame(isByKey ? Command::FIGHT : Command());

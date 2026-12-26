@@ -90,11 +90,12 @@ namespace {
 			Wording::Together(Around::Effects(ship, words))});
 	}
 
-	// The ship that the display tells of, or nothing.
+	// The ship that the display tells of, or nothing. One of the fleet it draws wherever that is.
 	shared_ptr<const Ship> TargetOf(const PlayerInfo &player)
 	{
 		shared_ptr<const Ship> target = player.Flagship()->GetTargetShip();
-		return target && target->GetSystem() == player.GetSystem() && target->IsTargetable() ? target : nullptr;
+		const bool isHere = target && target->GetSystem() == player.GetSystem() && target->IsTargetable();
+		return isHere || (target && Around::IsListed(*target)) ? target : nullptr;
 	}
 
 	// How far a scan has come is a ring around the target, and it has another colour while that is too far away.
@@ -109,24 +110,6 @@ namespace {
 	}
 
 	// Of a ship that has none the shields would sound as if they were shot down.
-	void AddTarget(Values &values, const PlayerInfo &player, const Wording::Words &words)
-	{
-		const shared_ptr<const Minable> asteroid = player.Flagship()->GetTargetAsteroid();
-		if(const shared_ptr<const Ship> target = TargetOf(player))
-		{
-			if(target->MaxShields() > 0.)
-				Add(values, "display: target shields", {{"<value>", Percent(target->ShieldFraction())}}, words);
-			Add(values, "display: target hull", {{"<value>", Percent(target->HullFraction())}}, words, StateOf(*target, words));
-			Add(values, "layer: cargo scan", {{"<value>", Begun(player.CargoScanFraction(target))}}, words,
-				Reach(player.CanScan(target) & ScanType::CARGO, words));
-			Add(values, "layer: outfit scan", {{"<value>", Begun(player.OutfitScanFraction(target))}}, words,
-				Reach(player.CanScan(target) & ScanType::OUTFIT, words));
-		}
-		else if(asteroid && !player.Flagship()->GetTargetShip()
-				&& (player.CanScan(asteroid) & (ScanType::TACTICAL | ScanType::STRATEGIC)))
-			Add(values, "display: target hull", {{"<value>", Percent(asteroid->HullFraction())}}, words);
-	}
-
 	void AddShip(Values &values, const Ship &ship, const Wording::Words &words)
 	{
 		if(ship.MaxShields() > 0.)
@@ -137,6 +120,38 @@ namespace {
 			ship.IsOverheated() ? words("layer: overheated", {}) : string());
 		Add(values, "display: fuel", {{"<value>", Percent(ship.FuelFraction())}}, words,
 			words("layer: jumps", {{"<number>", to_string(ship.JumpsRemaining())}}));
+	}
+
+	void AddTarget(Values &values, const PlayerInfo &player, const Wording::Words &words)
+	{
+		const shared_ptr<const Minable> asteroid = player.Flagship()->GetTargetAsteroid();
+		const shared_ptr<const Ship> target = TargetOf(player);
+		if(target && Around::IsListed(*target))
+		{
+			// Of these the display draws the same bars as of the ship of the player.
+			AddShip(values, *target, words);
+			for(Read::Value &value : values)
+			{
+				value.name = words("layer: of target", {{"<gauge>", value.name}});
+				value.text = words("layer: of target", {{"<gauge>", value.text}});
+			}
+		}
+		else if(target)
+		{
+			if(target->MaxShields() > 0.)
+				Add(values, "display: target shields", {{"<value>", Percent(target->ShieldFraction())}}, words);
+			Add(values, "display: target hull", {{"<value>", Percent(target->HullFraction())}}, words, StateOf(*target, words));
+		}
+		if(target)
+		{
+			Add(values, "layer: cargo scan", {{"<value>", Begun(player.CargoScanFraction(target))}}, words,
+				Reach(player.CanScan(target) & ScanType::CARGO, words));
+			Add(values, "layer: outfit scan", {{"<value>", Begun(player.OutfitScanFraction(target))}}, words,
+				Reach(player.CanScan(target) & ScanType::OUTFIT, words));
+		}
+		if(asteroid && !player.Flagship()->GetTargetShip()
+				&& (player.CanScan(asteroid) & (ScanType::TACTICAL | ScanType::STRATEGIC)))
+			Add(values, "display: target hull", {{"<value>", Percent(asteroid->HullFraction())}}, words);
 	}
 
 	void AddWeapons(Values &values, const AmmoDisplay &weapons, const PlayerInfo &player, const Wording::Words &words)
@@ -192,10 +207,14 @@ vector<Read::Value> Gauges::Look(const Information &display, const AmmoDisplay &
 		if(const shared_ptr<const Ship> target = TargetOf(player))
 			Add(values, "display: target disabled hull", {{"<value>", Percent(target->DisabledHullFraction())}}, words);
 		// These are there as far as the scanners of the player reach.
-		for(const char *name : {"display: target range", "display: target crew", "display: target fuel",
-				"display: target energy", "display: target heat", "display: target gun", "display: target turret",
-				"display: target velocity", "display: target acceleration", "display: target turnrate"})
+		for(const char *name : {"display: target range", "display: target crew", "display: target gun",
+				"display: target turret", "display: target velocity", "display: target acceleration",
+				"display: target turnrate"})
 			Add(values, name, {{"<value>", Shown(display, name)}}, words);
+		const shared_ptr<const Ship> target = TargetOf(player);
+		if(!target || !Around::IsListed(*target))
+			for(const char *name : {"display: target fuel", "display: target energy", "display: target heat"})
+				Add(values, name, {{"<value>", Shown(display, name)}}, words);
 	}
 	// After a visit to a shop many of these have changed, on a planet where nobody needs them.
 	for(Read::Value &value : values)

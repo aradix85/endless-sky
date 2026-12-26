@@ -173,6 +173,8 @@ string Here::Tell(Engine &engine, const PlayerInfo &player, const Wording::Words
 	ranges::copy(Ships(engine, player, words), back_inserter(texts));
 	texts.push_back(Route(player, words));
 	texts.push_back(Fuel(player, words));
+	if(const string names = Around::Commanded(player); !names.empty())
+		texts.push_back(words("layer: orders to", {{"<names>", names}}));
 	ranges::copy(Ways(engine, player, words), back_inserter(texts));
 	return Wording::Sentences(texts);
 }

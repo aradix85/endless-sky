@@ -41,22 +41,6 @@ TEST_CASE( "Relative bearings follow the game's angle convention", "[accessibili
 	CHECK_THAT( AccessFormat::RelativeDegrees(facingRight, Point(50., 0.)), Catch::Matchers::WithinAbs(0., 0.001) );
 }
 
-TEST_CASE( "Clock positions and spoken bearings", "[accessibility][format]" ) {
-	CHECK( AccessFormat::ClockPosition(0.) == 12 );
-	CHECK( AccessFormat::ClockPosition(90.) == 3 );
-	CHECK( AccessFormat::ClockPosition(-90.) == 9 );
-	CHECK( AccessFormat::ClockPosition(180.) == 6 );
-	CHECK( AccessFormat::ClockPosition(44.) == 1 );
-	CHECK( AccessFormat::ClockPosition(46.) == 2 );
-
-	CHECK( AccessFormat::Bearing(1.) == "dead ahead" );
-	CHECK( AccessFormat::Bearing(-179.) == "directly behind" );
-	CHECK( AccessFormat::Bearing(12.) == "12 degrees right" );
-	CHECK( AccessFormat::Bearing(-20.4) == "20 degrees left" );
-	CHECK( AccessFormat::Bearing(90.) == "at 3 o'clock" );
-	CHECK( AccessFormat::Bearing(-60.) == "at 10 o'clock" );
-}
-
 TEST_CASE( "Compass directions use screen up as north", "[accessibility][format]" ) {
 	CHECK( AccessFormat::CompassDirection(Point(0., -1.)) == "north" );
 	CHECK( AccessFormat::CompassDirection(Point(1., 0.)) == "east" );
@@ -73,10 +57,6 @@ TEST_CASE( "Number formatting for speech", "[accessibility][format]" ) {
 	CHECK( AccessFormat::Integer(-2500.) == "minus 2,500" );
 	CHECK( AccessFormat::Credits(1) == "1 credit" );
 	CHECK( AccessFormat::Credits(480000) == "480,000 credits" );
-	CHECK( AccessFormat::Distance(1.) == "1 unit" );
-	CHECK( AccessFormat::Distance(1250.4) == "1,250 units" );
-	CHECK( AccessFormat::Percent(.756) == "76 percent" );
-	CHECK( AccessFormat::Percent(-1.) == "0 percent" );
 	CHECK( AccessFormat::Plural(1, "ton") == "1 ton" );
 	CHECK( AccessFormat::Plural(3, "ton") == "3 tons" );
 	CHECK( AccessFormat::Plural(2, "body", "bodies") == "2 bodies" );

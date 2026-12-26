@@ -94,7 +94,8 @@ When you land on the right planet, the job is finished and you are paid.
 These work at any time while flying:
 
   ; (semicolon)  the system you are in, what asks for you there, your route and
-             how far your fuel goes, and the keys that are of use now
+             how far your fuel goes, who gets your orders, and the keys that
+             are of use now
   . (period)  the state of your target and of your ship, one value at a time:
              shields, hull, energy, heat, fuel, speed; the comma goes back
   Down, Up   what is around you, nearest first: how far, and in which direction
@@ -123,8 +124,8 @@ which happens automatically when you land. If the map says
 "not enough fuel", land somewhere to refuel first.
 
 If you run out of fuel in an empty system: press Shift+Down to stop, press
-Control+F to hear friendly ships, select one with N, press T to hail it,
-then H to ask for help. It flies over and gives you fuel.
+Right until you hear "Other ships", choose one with Down, press Enter to hail
+it, then H to ask for help. It flies over and gives you fuel.
 
 
 8. More than one ship
@@ -140,16 +141,16 @@ you. You give them orders:
 Orders go to all escorts, or only to the selected ones. Escort groups, for
 example group 1 fighters and group 2 heavy ships:
 
-  1. Shift+N targets your next escort (and selects it alone).
-  2. Control+Shift+N adds it to the selection. Repeat Shift+N and
-     Control+Shift+N for each ship you want.
-  3. Control+1 saves the selection as group 1.
+  1. Right or Left until you hear "Your ships", and Down to the ship you want.
+  2. Enter gives your orders to that ship alone. Shift+Enter adds another one,
+     or takes it away again.
+  3. Control+1 saves the ships that get your orders as group 1.
 
 Later, press 1 to select group 1, then give an order (G, H, F...). Shift+2
-adds group 2 to the selection. Control+Shift+A clears the selection, so
-orders go to the whole fleet again. To empty a group: Control+Shift+A, then
-Control and the group's number. Control+F lists your
-ships with their condition and formation. J with escorts: hold J until they
+adds group 2 to the selection. Enter once more on the only ship that gets
+your orders gives them to the whole fleet again. To empty a group: do that, then
+Control and the group's number. The list "Your ships" tells of each what is
+wrong with it, what it does on your orders and where it is. J with escorts: hold J until they
 are ready, then let go so the whole fleet jumps together.
 
 To fly another ship as your flagship: land, press I (player info), select

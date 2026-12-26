@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Order.h"
 
 #include "../AI.h"
+#include "Around.h"
 #include "../CargoHold.h"
 #include "../Command.h"
 #include "../Engine.h"
@@ -72,6 +73,15 @@ namespace {
 		return *ranges::find_if(all, [&thing](const shared_ptr<Type> &it) {
 			const Body *body = it.get();
 			return body == thing.id; });
+	}
+
+	// One of the player that this is, also if it is carried; or nothing.
+	shared_ptr<Ship> FindOwn(const PlayerInfo &player, const Thing &thing)
+	{
+		const auto it = ranges::find_if(player.Ships(), [&thing](const shared_ptr<Ship> &ship) {
+			const Body *body = ship.get();
+			return body == thing.id; });
+		return it == player.Ships().end() ? nullptr : *it;
 	}
 
 	const StellarObject &FindStellar(const System &system, const Thing &thing)
@@ -187,8 +197,21 @@ namespace {
 		return {};
 	}
 
-	// A ship that is disabled is boarded, and a friend is hailed. One of the player's own is chosen, and from then on
-	// gets the orders to the fleet.
+	// From now on only this ship gets the orders to the fleet, and if it was the only one the whole fleet does. With Shift
+	// it comes to those that get them, or goes. The target stays what it is, for that is whom they are to fight.
+	void Choose(const Ship &ship, bool hasShift, PlayerInfo &player)
+	{
+		if(Around::IsCommanded(ship, player) && (hasShift || player.SelectedEscorts().size() == 1))
+		{
+			player.DeselectEscort(&ship);
+			return;
+		}
+		if(!hasShift)
+			player.ClearSelectedEscorts();
+		player.SelectEscort(&ship, true);
+	}
+
+	// A ship that is disabled is boarded, and a friend is hailed.
 	void Meet(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show)
 	{
 		const shared_ptr<Ship> ship = Find(engine.Ships(), thing);
@@ -200,17 +223,26 @@ namespace {
 		}
 		// An order to attack would put its own target back.
 		engine.GetAI().ClearFlagshipTargetOrders();
-		if(ship->IsYours())
-			player.SelectEscort(ship.get(), false);
-		else
-			show = Command::HAIL;
+		show = Command::HAIL;
 	}
 }
 
 
 
-string Order::Give(const Thing &thing, Engine &engine, PlayerInfo &player, Command &show, const Wording::Words &words)
+string Order::Give(const Thing &thing, bool hasShift, Engine &engine, PlayerInfo &player, Command &show,
+	const Wording::Words &words)
 {
+	const shared_ptr<const Ship> own = FindOwn(player, thing);
+	// One that lies here disabled is boarded, as any other.
+	const bool isToBoard = own && own->IsDisabled() && own->GetSystem() == player.GetSystem();
+	// Of somebody else who flies along and is in another system nothing can be asked.
+	const bool isAway = thing.kind == Thing::Kind::OWN && !thing.hasDistance;
+	if(hasShift || isAway || (own && !isToBoard))
+	{
+		if(own)
+			Choose(*own, hasShift, player);
+		return {};
+	}
 	switch(thing.kind)
 	{
 	case Thing::Kind::OTHER:

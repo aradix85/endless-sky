@@ -30,18 +30,10 @@ namespace AccessFormat {
 	// Relative bearing in degrees in the range (-180, 180]; positive is to the
 	// right (clockwise) of the given facing. "delta" is target minus observer.
 	double RelativeDegrees(const Angle &facing, const Point &delta);
-	// Spoken bearing: "dead ahead", "12 degrees right", "at 4 o'clock", ...
-	std::string Bearing(double relativeDegrees);
-	// Clock position (1 to 12) for a relative bearing.
-	int ClockPosition(double relativeDegrees);
 	// Compass-style direction on the map (screen up is north).
 	std::string CompassDirection(const Point &delta);
-	// "1,250 units".
-	std::string Distance(double distance);
 	// "1,234 credits".
 	std::string Credits(int64_t credits);
-	// "75 percent".
-	std::string Percent(double fraction);
 	// Rounded integer with thousands separators.
 	std::string Integer(double value);
 	// Join with commas and "and".

@@ -22,6 +22,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <string>
 #include <vector>
 
+class Body;
 class Engine;
 class PlayerInfo;
 class Ship;
@@ -30,7 +31,8 @@ class System;
 
 
 // What is in space around the ship of the player, as far as the player may know it: what the game draws, on the picture
-// or on the radar, and what it tells of a thing that is chosen. To be read only while the engine waits.
+// or on the radar, and what it tells of a thing that is chosen. The ships that fly along are there wherever they are,
+// as in the list of them that the game draws. To be read only while the engine waits.
 class Around {
 public:
 	static std::vector<Thing> Look(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
@@ -40,8 +42,14 @@ public:
 	static const std::string &NameOf(const Ship &ship);
 	// As far as the player knows it.
 	static std::string NameOf(const System &system, const PlayerInfo &player, const Wording::Words &words);
+	// The names of the ships that get the orders to the fleet, or nothing if all of them do.
+	static std::string Commanded(const PlayerInfo &player);
 	// By the colours of the radar. What flies with the player counts as its own.
 	static Thing::Kind KindOf(const Ship &ship);
+	// Whether the game draws it in its list of the fleet, with the bars that a ship has, wherever it is.
+	static bool IsListed(const Ship &ship);
+	// Whether it is one of the ships that the player has chosen to get the orders to the fleet.
+	static bool IsCommanded(const Body &body, const PlayerInfo &player);
 
 	// The ships that attack the fleet, nearest first.
 	static std::vector<Thing> Attackers(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);

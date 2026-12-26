@@ -44,6 +44,6 @@ struct Thing {
 	double x = 0.;
 	double y = 0.;
 	double radius = 0.;
-	// Another system is only a direction on the map.
+	// Another system, and what is there, is only a direction on the map; and not even that where x and y are nothing.
 	bool hasDistance = true;
 };

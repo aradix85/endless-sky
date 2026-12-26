@@ -133,7 +133,7 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	const bool isOfScreen = command && !command.Has(Command::READ_BACK | Command::READ_FORWARD);
 	if(isOfScreen && place == Place::FLIGHT)
 	{
-		Look(command, isHeld);
+		Look(command, mod, isHeld);
 		return true;
 	}
 	if(!command || (isOfScreen && !now))
@@ -172,7 +172,7 @@ void Layer::Interrupt(SDL_Keycode key, bool isHeld, Place place)
 
 
 
-void Layer::Look(const Command &command, bool isHeld)
+void Layer::Look(const Command &command, Uint16 mod, bool isHeld)
 {
 	// These work once, however long they are held.
 	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN | Command::WHERE))
@@ -181,7 +181,7 @@ void Layer::Look(const Command &command, bool isHeld)
 		voice.Key(command.Description());
 	voice.Stop();
 	isAnswered = false;
-	flight.Press(command);
+	flight.Press(mod & KMOD_SHIFT ? command | Command::SHIFT : command);
 }
 
 

@@ -41,32 +41,6 @@ double AccessFormat::RelativeDegrees(const Angle &facing, const Point &delta)
 
 
 
-int AccessFormat::ClockPosition(double relativeDegrees)
-{
-	double normalized = relativeDegrees;
-	while(normalized < 0.)
-		normalized += 360.;
-	int hour = static_cast<int>(lround(normalized / 30.)) % 12;
-	return hour ? hour : 12;
-}
-
-
-
-string AccessFormat::Bearing(double relativeDegrees)
-{
-	double magnitude = fabs(relativeDegrees);
-	if(magnitude < 4.)
-		return "dead ahead";
-	if(magnitude > 176.)
-		return "directly behind";
-	if(magnitude < 30.)
-		return to_string(static_cast<int>(lround(magnitude))) + " degrees "
-			+ (relativeDegrees > 0. ? "right" : "left");
-	return "at " + to_string(ClockPosition(relativeDegrees)) + " o'clock";
-}
-
-
-
 string AccessFormat::CompassDirection(const Point &delta)
 {
 	if(!delta.X() && !delta.Y())
@@ -101,25 +75,9 @@ string AccessFormat::Integer(double value)
 
 
 
-string AccessFormat::Distance(double distance)
-{
-	return Integer(distance) + (llround(distance) == 1 ? " unit" : " units");
-}
-
-
-
 string AccessFormat::Credits(int64_t credits)
 {
 	return Integer(static_cast<double>(credits)) + (credits == 1 ? " credit" : " credits");
-}
-
-
-
-string AccessFormat::Percent(double fraction)
-{
-	if(fraction < 0.)
-		fraction = 0.;
-	return to_string(static_cast<int>(lround(fraction * 100.))) + " percent";
 }
 
 

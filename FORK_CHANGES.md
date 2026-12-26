@@ -8,6 +8,9 @@ the help of an AI assistant.
 
 ## 26 December 2026
 
+- **mod**: The arrows in flight go through all ships that fly along, also those in another system or in the bay of another ship, and say of each what is wrong with it, what it does on your orders and its formation: "Wing, Shuttle, shields 40%, holding position, chosen, 300 north". In place of Control+F. Among the exits a wormhole comes first.
+- **mod**: Enter on one of your ships gives it your orders alone, and once more gives them to the whole fleet again; with Shift it comes to those that get them, or goes. Your target stays what it is, and the semicolon says who gets them. In place of Control+Shift+N and Control+Shift+A.
+- **mod**: Of a target that flies along with you the period tells the energy, the heat and the fuel as well, without a scanner.
 - **game**: A digit that chooses a group of ships leaves your target, unless that is one of your own ships; so you can choose the enemy first and then who is to fight it. Ships that are parked or lost are not chosen, nor is one any longer that was lost in the bay of another.
 - **game**: After a wormhole that you sent it to your ship comes to a stop, and no longer flies on to land where a mission is. "Disengaging autopilot." is not said when you send on a ship that is coming to a stop.
 - **mod**: On arrival the game pauses only where something asks for you, and says what: a mission here, enemies, or a ship that a mission is about; and where your ship does not go on by itself. A route of many jumps is one key now. A bounty that is not won yet no longer sends you back to
