@@ -33,9 +33,45 @@ using namespace std;
 
 
 
+void Course::Close(const MapPanel &map)
+{
+	if(this->map == &map)
+		this->map = nullptr;
+}
+
+
+
+bool Course::IsOn(const Panel *panel) const
+{
+	return panel && panel == map;
+}
+
+
+
+bool Course::IsDrawn() const
+{
+	return false;
+}
+
+
+
 void Course::Open(MapPanel &map)
 {
 	this->map = &map;
+}
+
+
+
+Trail &Course::Way()
+{
+	return trail;
+}
+
+
+
+const Trail &Course::Way() const
+{
+	return trail;
 }
 
 
@@ -124,7 +160,7 @@ string Course::Go(bool isAdded, const string &refusal, const Wording::Words &wor
 
 
 
-Read Course::Tell(const Picture &picture, const Wording::Words &words) const
+Read Course::TellPlace(const Picture &picture, const Wording::Words &words) const
 {
 	Picture buttons;
 	buttons.buttons = picture.buttons;

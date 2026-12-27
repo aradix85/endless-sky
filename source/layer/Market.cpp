@@ -35,37 +35,22 @@ namespace {
 
 
 
-void Market::Open(MapSalesPanel &map, const MapOutfitterPanel *outfits, const MapShipyardPanel *ships,
+void Market::Open(MapSalesPanel &panel, const MapOutfitterPanel *outfits, const MapShipyardPanel *ships,
 	const Wording::Words &words)
 {
-	this->map = &map;
+	this->panel = &panel;
 	this->outfits = outfits;
 	this->ships = ships;
-	course.Open(map);
+	Course::Open(panel);
 	before = nullptr;
 	Renew(words);
 }
 
 
 
-void Market::Close(const MapSalesPanel &map)
+bool Market::IsDrawn() const
 {
-	if(this->map == &map)
-		this->map = nullptr;
-}
-
-
-
-bool Market::IsOn(const Panel *panel) const
-{
-	return panel && panel == map;
-}
-
-
-
-bool Market::IsAmongPlaces(const Panel *panel) const
-{
-	return IsOn(panel) && before;
+	return !before;
 }
 
 
@@ -87,9 +72,9 @@ optional<string> Market::Press(SDL_Keycode key, Uint16 mod, const string &refusa
 	if(before)
 	{
 		if(way == Keys::Way::ENTER)
-			return course.Go(mod & KMOD_SHIFT, refusal, words);
-		if(way != Keys::Way::LEFT || course.trail.Inside())
-			return course.Walk(key, mod, words) ? optional<string>(string()) : nullopt;
+			return Go(mod & KMOD_SHIFT, refusal, words);
+		if(way != Keys::Way::LEFT || Way().Inside())
+			return Walk(key, mod, words) ? optional<string>(string()) : nullopt;
 		Leave();
 		return string();
 	}
@@ -107,10 +92,10 @@ string Market::Do(Use use, const Wording::Words &words)
 	{
 	case Use::FILTER:
 		return Filter() ? string() : words("layer: nothing there",
-			{{"<system>", Around::NameOf(*map->selectedSystem, map->player, words)}});
+			{{"<system>", Around::NameOf(*panel->selectedSystem, panel->player, words)}});
 	case Use::COMPARE:
-		return map->compare < 0 ? words("layer: not compared", {})
-			: words("layer: compared", {{"<name>", Wares(map->player, article).Name()}});
+		return panel->compare < 0 ? words("layer: not compared", {})
+			: words("layer: compared", {{"<name>", Wares(panel->player, article).Name()}});
 	case Use::FIND:
 		// The game looks in its list, and that is about the system of the place now.
 		if(before)
@@ -125,14 +110,13 @@ string Market::Do(Use use, const Wording::Words &words)
 
 Read Market::Tell(const Picture &picture, const Wording::Words &words) const
 {
-	const PlayerInfo &player = map->player;
+	const PlayerInfo &player = panel->player;
 	const Wares wares(player, article);
 	if(before)
 	{
-		Read now = course.Tell(picture, words);
-		const Trail &trail = course.trail;
+		Read now = TellPlace(picture, words);
 		// All of it is new at each place, also where a value of the article stays.
-		now.row = now.thing = Wording::Together({now.row, wares.About(trail.Here(), trail.At(), words)});
+		now.row = now.thing = Wording::Together({now.row, wares.About(Way().Here(), Way().At(), words)});
 		now.page = Page(words);
 		return now;
 	}
@@ -143,7 +127,7 @@ Read Market::Tell(const Picture &picture, const Wording::Words &words) const
 	now.page = Page(words);
 	const Wares::Article other = outfits ? Wares::Article{false, outfits->compare}
 		: Wares::Article{true, nullptr, ships->compare};
-	if(map->compare >= 0 && !(other == article))
+	if(panel->compare >= 0 && !(other == article))
 	{
 		const string list = words("layer: compared list", {});
 		Picture compared;
@@ -151,12 +135,12 @@ Read Market::Tell(const Picture &picture, const Wording::Words &words) const
 			return text.list == list; });
 		now.Compare(Wares(player, other).Name(), compared, words);
 	}
-	AddPlaces(now, Course::Legend(picture, words), words);
+	AddPlaces(now, Legend(picture, words), words);
 	// What a key changes there it says itself.
 	for(Read::Value &value : now.values)
 		value.isQuiet = value.isOfRow;
-	const System &system = *map->selectedSystem;
-	if(!wares.Name().empty() && !map->onlyShowSoldHere && wares.IsSold(system))
+	const System &system = *panel->selectedSystem;
+	if(!wares.Name().empty() && !panel->onlyShowSoldHere && wares.IsSold(system))
 		now.AddToRow(words("layer: sold in", {{"<system>", Around::NameOf(system, player, words)}}));
 	return now;
 }
@@ -173,9 +157,9 @@ Wares::Article Market::Chosen() const
 void Market::Renew(const Wording::Words &words)
 {
 	article = Chosen();
-	groups = Wares(map->player, article).Places();
+	groups = Wares(panel->player, article).Places();
 	for(Trail::Group &group : groups)
-		course.Asked(words).Sort(group.places);
+		Asked(words).Sort(group.places);
 }
 
 
@@ -189,16 +173,16 @@ bool Market::HasPlaces() const
 
 void Market::Enter()
 {
-	before = map->selectedSystem;
-	course.trail.Open(groups);
-	course.Look(course.trail.At().system);
+	before = panel->selectedSystem;
+	Way().Open(groups);
+	Look(Way().At().system);
 }
 
 
 
 void Market::Leave()
 {
-	course.Look(before);
+	Look(before);
 	before = nullptr;
 }
 
@@ -206,20 +190,20 @@ void Market::Leave()
 
 bool Market::Filter()
 {
-	const Wares all(map->player, {article.isShip});
-	const System &system = *map->selectedSystem;
+	const Wares all(panel->player, {article.isShip});
+	const System &system = *panel->selectedSystem;
 	// Among the places it is about the one where the player is, and first about what that is there for.
 	const bool isAnew = before;
-	const Trail::Kind kind = isAnew ? course.trail.Here().kind : Trail::Kind::FOR_SALE;
+	const Trail::Kind kind = isAnew ? Way().Here().kind : Trail::Kind::FOR_SALE;
 	const bool isKept = kind == Trail::Kind::STORED || kind == Trail::Kind::PARKED;
-	const bool wasSold = !isAnew && map->onlyShowSoldHere;
-	const bool wasKept = !isAnew && map->onlyShowStorageHere;
+	const bool wasSold = !isAnew && panel->onlyShowSoldHere;
+	const bool wasKept = !isAnew && panel->onlyShowStorageHere;
 	const bool toKept = !wasKept && all.IsKept(system) && (wasSold || isKept || !all.IsSold(system));
 	const bool toSold = !toKept && !wasSold && !wasKept && all.IsSold(system);
 	if(!toSold && !toKept && !wasSold && !wasKept)
 		return false;
 	before = nullptr;
-	map->Show(toSold, toKept);
+	panel->Show(toSold, toKept);
 	return true;
 }
 
@@ -227,24 +211,24 @@ bool Market::Filter()
 
 string Market::GoToNearest(bool isAdded, const Wording::Words &words)
 {
-	const System &nearest = *course.trail.At().system;
-	const string where = Where(course.trail.Here(), words);
-	const string text = course.Go(isAdded,
-		words("layer: no way to", {{"<names>", Around::NameOf(nearest, map->player, words)}}), words);
+	const System &nearest = *Way().At().system;
+	const string where = Where(Way().Here(), words);
+	const string text = Go(isAdded,
+		words("layer: no way to", {{"<names>", Around::NameOf(nearest, panel->player, words)}}), words);
 	Leave();
 	// Where the player is no route leads to.
-	return text.empty() && &nearest == &map->playerSystem ? where : text;
+	return text.empty() && &nearest == &panel->playerSystem ? where : text;
 }
 
 
 
 string Market::Page(const Wording::Words &words) const
 {
-	const System &system = before ? *before : *map->selectedSystem;
-	const string name = Around::NameOf(system, map->player, words);
-	if(map->onlyShowSoldHere)
+	const System &system = before ? *before : *panel->selectedSystem;
+	const string name = Around::NameOf(system, panel->player, words);
+	if(panel->onlyShowSoldHere)
 		return words(outfits ? "layer: outfits sold" : "layer: ships sold", {{"<system>", name}});
-	if(map->onlyShowStorageHere)
+	if(panel->onlyShowStorageHere)
 		return words(outfits ? "layer: outfits stored" : "layer: ships parked", {{"<system>", name}});
 	return words(outfits ? "layer: map of outfits" : "layer: map of ships", {});
 }
@@ -258,7 +242,7 @@ string Market::Where(const Trail::Group &group, const Wording::Words &words) con
 	{
 		Trail nearest;
 		nearest.Open({group});
-		place = course.Asked(words).Name(nearest);
+		place = Asked(words).Name(nearest);
 	}
 	if(group.places.size() > 1)
 		place = words("layer: several places", {{"<number>", to_string(group.places.size())}, {"<place>", place}});
@@ -269,7 +253,7 @@ string Market::Where(const Trail::Group &group, const Wording::Words &words) con
 
 void Market::AddPlaces(Read &now, const string &legend, const Wording::Words &words) const
 {
-	course.AddRoute(now, words);
+	AddRoute(now, words);
 	vector<Read::Value> values;
 	for(size_t i = 0; i < groups.size(); ++i)
 	{

@@ -6,6 +6,10 @@ the help of an AI assistant.
 
 **mod**: the accessibility layer. **game**: a fault of the game itself. **tool**: nothing changes for a player.
 
+## 27 December 2026
+
+- **tool**: What all maps of the game have in common has a base class now, for the job board to use. Nothing changes for a player.
+
 ## 26 December 2026
 
 - **mod**: The maps of ships and outfits go as the star map does: Up and Down go through the articles and Page Down to the next kind, Right goes to the places where the article is for sale, where you mined it and where you keep it, and Enter sends your ship there, or from the article to the nearest. The period says where it is and then all its values. In place of the list of sellers on Left and Right, R, and Control+Shift+S.

@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Course.h"
+
 #include "Picture.h"
 #include "Read.h"
 #include "Trail.h"
@@ -31,14 +32,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class MapOutfitterPanel;
 class MapSalesPanel;
 class MapShipyardPanel;
-class Panel;
 class System;
 
 
 
 // The keys on the maps of the shops. Up and down go through the articles, and that is a list of the game; from one of
 // them the way goes to the places where it is, as on the map itself, and back.
-class Market {
+class Market : public Course {
 public:
 	// What a button of the map asks of us, or what the map has to tell.
 	enum class Use {
@@ -50,24 +50,20 @@ public:
 
 
 public:
-	// One of these two is the map that opens. And it closes.
-	void Open(MapSalesPanel &map, const MapOutfitterPanel *outfits, const MapShipyardPanel *ships,
+	// One of these two is the map that opens.
+	void Open(MapSalesPanel &panel, const MapOutfitterPanel *outfits, const MapShipyardPanel *ships,
 		const Wording::Words &words);
-	void Close(const MapSalesPanel &map);
-	bool IsOn(const Panel *panel) const;
-	// Whether the player is among the places, and not in the list of the game.
-	bool IsAmongPlaces(const Panel *panel) const;
 	// The game may have chosen another article: then its places are other ones.
-	void Follow(const Wording::Words &words);
+	void Follow(const Wording::Words &words) override;
 
-	// The game gives this key to the map. What there is to say besides what then is chosen; or nothing at all if the key
-	// is not for us. The refusal is what the game writes on the map.
 	std::optional<std::string> Press(SDL_Keycode key, Uint16 mod, const std::string &refusal,
-		const Wording::Words &words);
+		const Wording::Words &words) override;
 	// What there is to say of a button that was pressed.
 	std::string Do(Use use, const Wording::Words &words);
 	// What there is to say of the article or the place where the player is.
-	Read Tell(const Picture &picture, const Wording::Words &words) const;
+	Read Tell(const Picture &picture, const Wording::Words &words) const override;
+	// Of the list of the game, and not of the places.
+	bool IsDrawn() const override;
 
 
 private:
@@ -90,10 +86,9 @@ private:
 
 
 private:
-	MapSalesPanel *map = nullptr;
+	MapSalesPanel *panel = nullptr;
 	const MapOutfitterPanel *outfits = nullptr;
 	const MapShipyardPanel *ships = nullptr;
-	Course course;
 	// The article that these places are of, each kind with the nearest first.
 	Wares::Article article;
 	std::vector<Trail::Group> groups;

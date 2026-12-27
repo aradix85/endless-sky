@@ -15,8 +15,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "Coloring.h"
 #include "Course.h"
+
+#include "Coloring.h"
 #include "Picture.h"
 #include "Read.h"
 #include "Trail.h"
@@ -30,13 +31,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <vector>
 
 class MapDetailPanel;
-class Panel;
 class System;
 
 
 
 // The keys on the map of the game: they go through its places, and have the game do there what a click would.
-class Chart {
+class Chart : public Course {
 public:
 	// What a button of the map asks of us, or what the map has to tell.
 	enum class Use {
@@ -49,21 +49,15 @@ public:
 
 
 public:
-	// The map opens, at this system if there is one: it was opened for that, or comes from another map. And it closes.
-	void Open(MapDetailPanel &map, const System *at, const Wording::Words &words);
-	void Close(const MapDetailPanel &map);
-	bool IsOn(const Panel *panel) const;
-	// The game has chosen another system by a key of its own, or changed the route: go on from there.
-	void Follow(const Wording::Words &words);
+	// The map opens, at this system if there is one: it was opened for that, or comes from another map.
+	void Open(MapDetailPanel &panel, const System *at, const Wording::Words &words);
+	void Follow(const Wording::Words &words) override;
 
-	// The game gives this key to the map. What there is to say besides the place where the player then is; or nothing at
-	// all if the key is not for us. The refusal is what the game writes on the map.
 	std::optional<std::string> Press(SDL_Keycode key, Uint16 mod, const std::string &refusal,
-		const Wording::Words &words);
+		const Wording::Words &words) override;
 	// A button was pressed; this is the name of the value that the player heard last. What there is to say besides.
 	std::string Do(Use use, const std::string &value, const Wording::Words &words);
-	// What there is to say of the place where the player is.
-	Read Tell(const Picture &picture, const Wording::Words &words) const;
+	Read Tell(const Picture &picture, const Wording::Words &words) const override;
 	// The map is coloured by the value with this name, if it can be: that is the one that the player hears.
 	void Color(const std::string &value);
 
@@ -79,8 +73,7 @@ private:
 
 
 private:
-	MapDetailPanel *map = nullptr;
-	Course course;
+	MapDetailPanel *panel = nullptr;
 	std::unique_ptr<const Coloring> coloring;
 	// By which value the systems stand, if not by their distance, and whether the highest comes first.
 	std::string order;

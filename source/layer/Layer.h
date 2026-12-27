@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Capture.h"
 #include "Chart.h"
 #include "../Command.h"
+#include "Course.h"
 #include "Events.h"
 #include "Flight.h"
 #include "Market.h"
@@ -99,8 +100,10 @@ private:
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
+	// The keys of the map that this screen is, or nothing.
+	Course *MapOf(const Panel *panel);
 	// What stands on this screen, or nothing if it was not drawn.
-	std::optional<Read> Now(const Panel *panel) const;
+	std::optional<Read> Now(const Panel *panel);
 	// Say what this command of ours asks of the screen.
 	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
 

@@ -45,51 +45,36 @@ namespace {
 
 
 
-void Chart::Open(MapDetailPanel &map, const System *at, const Wording::Words &words)
+void Chart::Open(MapDetailPanel &panel, const System *at, const Wording::Words &words)
 {
-	this->map = &map;
-	course.Open(map);
-	plan = map.player.TravelPlan();
-	coloring = make_unique<Coloring>(map);
+	this->panel = &panel;
+	Course::Open(panel);
+	plan = panel.player.TravelPlan();
+	coloring = make_unique<Coloring>(panel);
 	order.clear();
-	course.trail.Open(Places(words));
+	Way().Open(Places(words));
 	if(at)
-		course.trail.To(at, Trail::Kind::MISSIONS);
-	map.selectedSystem = course.trail.At().system;
-}
-
-
-
-void Chart::Close(const MapDetailPanel &map)
-{
-	if(this->map == &map)
-		this->map = nullptr;
-}
-
-
-
-bool Chart::IsOn(const Panel *panel) const
-{
-	return panel && panel == map;
+		Way().To(at, Trail::Kind::MISSIONS);
+	panel.selectedSystem = Way().At().system;
 }
 
 
 
 void Chart::Follow(const Wording::Words &words)
 {
-	if(plan != map->player.TravelPlan())
+	if(plan != panel->player.TravelPlan())
 	{
-		plan = map->player.TravelPlan();
-		course.trail.Renew(Places(words));
+		plan = panel->player.TravelPlan();
+		Way().Renew(Places(words));
 	}
-	const Planet *planet = map->selectedPlanet;
-	if(map->selectedSystem == course.trail.At().system && (!planet || planet == course.trail.At().planet))
+	const Planet *planet = panel->selectedPlanet;
+	if(panel->selectedSystem == Way().At().system && (!planet || planet == Way().At().planet))
 		return;
-	course.trail.To(map->selectedSystem, Trail::Kind::ROUTE);
+	Way().To(panel->selectedSystem, Trail::Kind::ROUTE);
 	if(planet)
 	{
-		course.trail.Into(course.Asked(words).Inside(course.trail));
-		course.trail.To(planet);
+		Way().Into(Asked(words).Inside(Way()));
+		Way().To(planet);
 	}
 }
 
@@ -98,12 +83,12 @@ void Chart::Follow(const Wording::Words &words)
 optional<string> Chart::Press(SDL_Keycode key, Uint16 mod, const string &refusal, const Wording::Words &words)
 {
 	if(Keys::WayOf(key, mod) == Keys::Way::ENTER)
-		return course.Go(mod & KMOD_SHIFT, refusal, words);
-	if(course.Walk(key, mod, words))
+		return Go(mod & KMOD_SHIFT, refusal, words);
+	if(Walk(key, mod, words))
 		return string();
 	// The game goes on from the end of the route only if that is what it has chosen.
 	if(Keys::IsLink(key))
-		course.Look(plan.empty() ? &map->playerSystem : plan.front());
+		Look(plan.empty() ? &panel->playerSystem : plan.front());
 	return nullopt;
 }
 
@@ -121,7 +106,7 @@ string Chart::Do(Use use, const string &value, const Wording::Words &words)
 	case Use::SEND:
 		return Send(words);
 	case Use::CALL_BACK:
-		return words(map->player.HasEscortDestination() ? "layer: called back" : "layer: not sent", {});
+		return words(panel->player.HasEscortDestination() ? "layer: called back" : "layer: not sent", {});
 	default:
 		return words("layer: not found", {});
 	}
@@ -131,27 +116,26 @@ string Chart::Do(Use use, const string &value, const Wording::Words &words)
 
 Read Chart::Tell(const Picture &picture, const Wording::Words &words) const
 {
-	Read now = course.Tell(picture, words);
-	const Trail &trail = course.trail;
-	const Trail::Kind kind = trail.Here().kind;
-	if(kind == Trail::Kind::SYSTEMS && !trail.Inside() && !order.empty())
+	Read now = TellPlace(picture, words);
+	const Trail::Kind kind = Way().Here().kind;
+	if(kind == Trail::Kind::SYSTEMS && !Way().Inside() && !order.empty())
 		now.title = words(isHighest ? "layer: highest first" : "layer: lowest first",
 			{{"<group>", now.title}, {"<value>", NameOf(order, words)}});
-	if(const Government *government = trail.At().government)
+	if(const Government *government = Way().At().government)
 		now.row = now.thing = Wording::Together({now.thing, coloring->Standing(*government, words)});
 
 	now.first = coloring->Now();
 	if(kind >= Trail::Kind::GOVERNMENTS && kind != Trail::Kind::EXITS)
 		return now;
 	vector<Read::Value> values;
-	for(const Coloring::Shade &shade : coloring->Of(*trail.At().system, words))
+	for(const Coloring::Shade &shade : coloring->Of(*Way().At().system, words))
 	{
 		values.push_back({shade.name, 0, false, shade.text});
 		values.back().isOfRow = true;
 		// What a key changes there it says itself.
 		values.back().isQuiet = true;
 		if(shade.name == now.first)
-			values.back().explanation = Course::Legend(picture, words);
+			values.back().explanation = Legend(picture, words);
 	}
 	now.values.insert(now.values.begin(), values.begin(), values.end());
 	return now;
@@ -168,7 +152,7 @@ void Chart::Color(const string &value)
 
 vector<Trail::Group> Chart::Places(const Wording::Words &words) const
 {
-	vector<Trail::Group> groups = course.Asked(words).Places();
+	vector<Trail::Group> groups = Asked(words).Places();
 	if(order.empty())
 		return groups;
 	// What is equal stays as it is, nearest first. Where no way is known comes after what the player can reach, and what
@@ -178,7 +162,7 @@ vector<Trail::Group> Chart::Places(const Wording::Words &words) const
 	for(const Trail::Place &place : systems)
 	{
 		const optional<double> height = coloring->Height(*place.system, order);
-		heights[place.system] = {!height, !map->distance.HasRoute(*place.system),
+		heights[place.system] = {!height, !panel->distance.HasRoute(*place.system),
 			isHighest ? -height.value_or(0.) : height.value_or(0.)};
 	}
 	ranges::stable_sort(systems, {}, [&heights](const Trail::Place &place) { return heights.at(place.system); });
@@ -204,20 +188,20 @@ void Chart::Reorder(const string &value, const Wording::Words &words)
 		tie(order, isHighest) = before;
 		return;
 	}
-	course.trail.Renew(groups);
-	course.trail.To(first, Trail::Kind::SYSTEMS);
-	course.Look(first);
+	Way().Renew(groups);
+	Way().To(first, Trail::Kind::SYSTEMS);
+	Look(first);
 }
 
 
 
 string Chart::PassAll(const Wording::Words &words)
 {
-	const PlayerInfo &player = map->player;
+	const PlayerInfo &player = panel->player;
 	set<const System *> left;
 	for(const Trail::Place &place : Map::Asking(player))
 		left.insert(place.system);
-	const System *from = &map->playerSystem;
+	const System *from = &panel->playerSystem;
 	left.erase(from);
 	for(bool isAdded = false; !left.empty(); isAdded = true)
 	{
@@ -227,7 +211,7 @@ string Chart::PassAll(const Wording::Words &words)
 		if(!distance.HasRoute(**nearest))
 			break;
 		from = *nearest;
-		map->Select(from, isAdded ? KMOD_SHIFT : KMOD_NONE);
+		panel->Select(from, isAdded ? KMOD_SHIFT : KMOD_NONE);
 		left.erase(nearest);
 	}
 	vector<string> names(left.size());
@@ -240,12 +224,12 @@ string Chart::PassAll(const Wording::Words &words)
 
 string Chart::Send(const Wording::Words &words)
 {
-	const Trail::Place &place = course.trail.At();
+	const Trail::Place &place = Way().At();
 	const System &system = *place.system;
 	const StellarObject *planet = place.planet ? system.FindStellar(place.planet) : nullptr;
-	if(place.government || !map->SendFleet(planet ? planet->Position() : Point()))
+	if(place.government || !panel->SendFleet(planet ? planet->Position() : Point()))
 		return {};
-	const string names = Around::Commanded(map->player);
+	const string names = Around::Commanded(panel->player);
 	const string goal = Wording::Together({planet ? place.planet->DisplayName() : string(), system.DisplayName()});
 	return Wording::Sentences({words(names.empty() ? "layer: orders to all" : "layer: orders to", {{"<names>", names}}),
 		words("layer: flies to", {{"<place>", goal}})});
