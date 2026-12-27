@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Command.h"
 #include "../Engine.h"
 #include "../Government.h"
+#include "Job.h"
 #include "Lookout.h"
 #include "../Mission.h"
 #include "../orders/OrderSet.h"
@@ -50,7 +51,7 @@ namespace {
 		vector<string> names;
 		for(const Mission &mission : player.Missions())
 		{
-			if(!mission.IsVisible() || mission.IsFailed())
+			if(!Job::IsOpen(mission))
 				continue;
 			set<const Planet *> planets = mission.Stopovers();
 			if(mission.IsSatisfied(player, true))

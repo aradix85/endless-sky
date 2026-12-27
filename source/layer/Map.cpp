@@ -19,12 +19,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../DistanceMap.h"
 #include "../GameData.h"
 #include "../Government.h"
+#include "Job.h"
 #include "Lookout.h"
 #include "../Mission.h"
 #include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../Point.h"
-#include "../Preferences.h"
 #include "../Ship.h"
 #include "../ShipJumpNavigation.h"
 #include "../StellarObject.h"
@@ -61,11 +61,6 @@ namespace {
 			places.push_back(place);
 	}
 
-	bool IsOpen(const Mission &mission)
-	{
-		return mission.IsVisible() && !mission.IsFailed();
-	}
-
 	string Direction(const System &from, const System &to, const Wording::Words &words)
 	{
 		const Point way = to.Position() - from.Position();
@@ -93,14 +88,11 @@ Map::Map(const PlayerInfo &player, const DistanceMap &distance, const System *sp
 vector<Place> Map::Asking(const PlayerInfo &player)
 {
 	vector<Place> places;
-	for(const Mission &mission : player.Missions() | views::filter(IsOpen))
+	for(const Mission &mission : player.Missions() | views::filter(Job::IsOpen))
 	{
 		Add(places, {mission.Destination()->GetSystem(), mission.Destination()});
-		for(const Planet *stopover : mission.Stopovers())
-			Add(places, {stopover->GetSystem(), stopover});
-		for(const auto *systems : {&mission.Waypoints(), &mission.MarkedSystems(), &mission.TrackedSystems()})
-			for(const System *system : *systems)
-				Add(places, {system});
+		for(const Place &stop : Job::Stops(mission))
+			Add(places, {stop.system, stop.planet});
 	}
 	return places;
 }
@@ -168,7 +160,7 @@ const Planet *Map::Landing(const Trail &trail) const
 	if(trail.Here().kind == Kind::EXITS && place.system != trail.Inside()->system)
 		return nullptr;
 	const auto IsLeft = [this, &place](const Mission &mission) {
-		return IsOpen(mission) && (!place.mission || &mission == place.mission)
+		return Job::IsOpen(mission) && (!place.mission || &mission == place.mission)
 			&& (mission.Stopovers().contains(place.planet)
 				|| (mission.Destination() == place.planet && mission.IsSatisfied(player, true))); };
 	const bool isMission = trail.Here().kind == Kind::MISSIONS || trail.Here().kind == Kind::ASKED;
@@ -204,7 +196,7 @@ string Map::Name(const Trail &trail) const
 	case Kind::GOVERNMENTS:
 		return place.government->DisplayName();
 	case Kind::ASKED:
-		return Task(*place.mission, {&system, place.planet});
+		return Job(*place.mission, player, distance, words).Task({&system, place.planet});
 	case Kind::PLANETS:
 		return Card(*place.planet, system);
 	case Kind::EXITS:
@@ -330,50 +322,11 @@ string Map::Jumps(const System &system) const
 
 
 
-string Map::Task(const Mission &mission, const Place &place) const
-{
-	const auto IsHere = [&place](const Planet *planet) {
-		return place.planet ? planet == place.planet : planet->IsInSystem(place.system); };
-	const string &name = mission.DisplayName();
-	const string &destination = mission.Destination()->DisplayName();
-	// Most of them name it: "Delivery to New Tibet".
-	if(IsHere(mission.Destination()))
-		return Wording::Together({name, name.find(destination) == string::npos ? destination : string(),
-			mission.IsSatisfied(player) ? string() : words("layer: unfinished", {}), Deadline(mission)});
-	if(const auto stop = ranges::find_if(mission.Stopovers(), IsHere); stop != mission.Stopovers().end())
-		return Wording::Together({name, words("layer: stop", {{"<planet>", (*stop)->DisplayName()}})});
-	if(place.planet)
-		return {};
-	if(mission.Waypoints().contains(place.system))
-		return Wording::Together({name, words("layer: fly through", {})});
-	if(mission.MarkedSystems().contains(place.system) || mission.TrackedSystems().contains(place.system))
-		return Wording::Together({name, words("layer: marked", {})});
-	return {};
-}
-
-
-
-string Map::Deadline(const Mission &mission) const
-{
-	if(!mission.Deadline())
-		return {};
-	string days = words("layer: days left", {{"<number>", to_string(mission.Deadline() - player.GetDate())}});
-	if(!Preferences::Has(Preferences::MAP_DEADLINE_BLINK_BY_DISTANCE)
-			|| !distance.HasRoute(*mission.Destination()->GetSystem()))
-		return days;
-	// The game counts today as well, and not that a take-off takes a day.
-	const int spare = player.RemainingDeadline(mission) - (player.GetPlanet() ? 2 : 1);
-	return Wording::Together({days, spare < 0 ? words("layer: too late", {})
-		: words("layer: to spare", {{"<number>", to_string(spare)}})});
-}
-
-
-
 vector<const Mission *> Map::Missions(const Place &place) const
 {
 	vector<const Mission *> missions;
-	for(const Mission &mission : player.Missions() | views::filter(IsOpen))
-		if(!Task(mission, place).empty())
+	for(const Mission &mission : player.Missions() | views::filter(Job::IsOpen))
+		if(!Job(mission, player, distance, words).Task(place).empty())
 			missions.push_back(&mission);
 	return missions;
 }
@@ -384,7 +337,7 @@ string Map::Tasks(const Place &place) const
 {
 	const vector<const Mission *> missions = Missions(place);
 	if(missions.size() == 1)
-		return Task(*missions.front(), place);
+		return Job(*missions.front(), player, distance, words).Task(place);
 	return missions.empty() ? string()
 		: words("layer: missions there", {{"<number>", to_string(missions.size())}});
 }

@@ -59,6 +59,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Gauges.h
 	layer/Here.cpp
 	layer/Here.h
+	layer/Job.cpp
+	layer/Job.h
 	layer/Keys.cpp
 	layer/Keys.h
 	layer/Layer.cpp

@@ -74,10 +74,6 @@ private:
 	// How many jumps away it is.
 	std::string Jumps(const System &system) const;
 
-	// What this mission asks of the player there, or nothing; and how much time there is for it, with what the trip leaves
-	// of that where the game knows how long it takes.
-	std::string Task(const Mission &mission, const Trail::Place &place) const;
-	std::string Deadline(const Mission &mission) const;
 	// The missions that ask something of the player there, and what that is, or how many there are.
 	std::vector<const Mission *> Missions(const Trail::Place &place) const;
 	std::string Tasks(const Trail::Place &place) const;
