@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **game**: An order to your whole fleet goes to all of it, also if some of the ships have it already. Your own ship, as the first of them, lost it: it stopped fighting when you sent the others after the same enemy.
+- **game**: Your own ship attacks what the whole fleet is sent to attack, also if that was not your target; it flew off by itself, even to another system. It did so too when you selected a friend while it attacked; now it keeps at the enemy, but holds its fire until that is your target again.
 - **game**: Left and Right change a setting with a number one step down or up, such as the zoom; Enter only goes up and then round, and the way down needed the wheel of a mouse.
 - **mod**: In the player information R sorts your ships by the value that you heard last, such as shields or crew, and once more the other way round. Only the mouse could, with a click on the name of a column.
 - **game**: Sorting your ships keeps all of the chosen ones chosen; with your flagship among them it lost some.

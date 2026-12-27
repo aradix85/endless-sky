@@ -2060,6 +2060,10 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 		else
 			CircleAround(ship, command, *target);
 	}
+	// While the player looks at somebody else who is no enemy it goes on with the order, and does not fly off by itself.
+	else if(isFlagship && ship.GetTargetShip() != target
+			&& !(ship.GetTargetShip() && ship.GetTargetShip()->GetGovernment()->IsEnemy()))
+		Attack(ship, command, *target, firingCommands);
 	else
 		MoveIndependent(ship, command);
 
@@ -5633,6 +5637,10 @@ void AI::IssueOrder(const OrderSingle &newOrder, const string &description)
 	bool alreadyHarvesting = false;
 	if(isValidTarget)
 	{
+		// As soon as it is new to one of them all of them get it, also those that come before that one.
+		hasMismatch |= ranges::any_of(ships, [this, &newOrder, newTargetShip](const Ship *ship) {
+			const auto it = orders.find(ship);
+			return ship != newTargetShip && (it == orders.end() || it->second.IsNew(newOrder)); });
 		for(const Ship *ship : ships)
 		{
 			// Never issue orders to a ship to target itself.
@@ -5640,7 +5648,6 @@ void AI::IssueOrder(const OrderSingle &newOrder, const string &description)
 				continue;
 
 			gaveOrder = true;
-			hasMismatch |= !orders.contains(ship);
 			if(ship == flagship)
 				gaveFlagshipOrder = true;
 
@@ -5683,6 +5690,9 @@ void AI::IssueOrder(const OrderSingle &newOrder, const string &description)
 		{
 			flagshipFollowingOrders = true;
 			autoPilot.Clear();
+			// The others choose whom to attack by the order, but this one only by its target.
+			if(newOrder.type == Orders::Types::ATTACK || newOrder.type == Orders::Types::FINISH_OFF)
+				player.Flagship()->SetTargetShip(newOrder.GetTargetShip());
 		}
 	}
 	else

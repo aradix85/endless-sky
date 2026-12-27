@@ -23,7 +23,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Command.h"
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
+#include "../../../../source/Government.h"
 #include "../../../../source/Minable.h"
+#include "../../../../source/orders/OrderSet.h"
 #include "../../../../source/Outfit.h"
 #include "pilot.h"
 #include "../../../../source/Planet.h"
@@ -391,6 +393,31 @@ TEST_CASE( "With Shift Enter is only for the ships of the player", "[layer][flig
 	CHECK( fleet.Pressed(Command::GO_THERE | Command::SHIFT).empty() );
 	CHECK( fleet.Frame() == "Nothing changes here." );
 	CHECK( !fleet.player.HasTravelPlan() );
+}
+
+TEST_CASE( "An order to all leaves nobody out who has it already, and once all have it takes it back", "[fleet]" ) {
+	World();
+	Fleet fleet;
+	const auto enemy = std::make_shared<Ship>(*GameData::Ships().Get("Raider"));
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	enemy->SetSystem(fleet.player.GetSystem());
+	AI &ai = fleet.engine.GetAI();
+	const auto Has = [&ai, &enemy](const std::shared_ptr<Ship> &ship) {
+		const OrderSet *orders = ai.OrdersOf(*ship);
+		return orders && orders->GetTargetShip() == enemy;
+	};
+	fleet.player.SelectEscort(fleet.player.Flagship(), false);
+	ai.IssueShipTarget(enemy);
+	CHECK( Has(fleet.player.FlagshipPtr()) );
+	fleet.player.ClearSelectedEscorts();
+	ai.IssueShipTarget(enemy);
+	CHECK( Has(fleet.player.FlagshipPtr()) );
+	CHECK( Has(fleet.hive) );
+	// By that the ship of the player knows whom to attack.
+	CHECK( fleet.player.Flagship()->GetTargetShip() == enemy );
+	ai.IssueShipTarget(enemy);
+	CHECK_FALSE( Has(fleet.player.FlagshipPtr()) );
+	CHECK_FALSE( Has(fleet.hive) );
 }
 
 TEST_CASE( "A ship of the fleet that lies here disabled is boarded", "[layer][flight][fleet]" ) {

@@ -34,6 +34,9 @@ public:
 	// Whether the bitset has any order except the given order.
 	bool AnyExcept(Types type) const noexcept;
 
+	// Whether this set does not have that order yet, or has it for another target.
+	bool IsNew(const OrderSingle &newOrder) const;
+
 	// Add a single new order to this set.
 	void Add(const OrderSingle &newOrder, bool *hasMismatch = nullptr, bool *alreadyHarvesting = nullptr);
 	// Remove orders that need a ship/asteroid target if the current target is invalid.
