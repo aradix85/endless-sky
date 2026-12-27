@@ -33,7 +33,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // is a map with limited functionality.
 class LogbookPanel : public MapPanel {
 public:
-	explicit LogbookPanel(PlayerInfo &player);
+	// It shows only the entries that have this in their heading or their text.
+	explicit LogbookPanel(PlayerInfo &player, const std::string &text = "");
 
 	virtual void Step() override;
 	virtual void Draw() override;
@@ -78,7 +79,8 @@ private:
 
 
 private:
-	void CreateSections();
+	OrderedMap<std::string, Section> SectionsWith(const std::string &text) const;
+	void ShowOnly(const std::string &text);
 	void ScrollToSelection();
 	void SelectEntry(const BookEntry &entry);
 
@@ -96,6 +98,8 @@ private:
 	// If a section has no subcategories to expand, then the section should only have one subcategory with
 	// the same name as the section.
 	OrderedMap<std::string, Section> sections;
+	// What was searched for, and how many entries have it, if not all of them are shown.
+	std::string found;
 	// The current page selection.
 	Selection selection;
 	// The currently selected book entry to display the related systems of.

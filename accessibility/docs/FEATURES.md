@@ -135,4 +135,4 @@ Directions are those of the compass, and a distance has two digits that count: "
   weapons with their place on the ship, and cargo, one by one. Weapons can be moved and
   cargo jettisoned.
 - Message log: read message by message with the arrow keys.
-- Logbook: selected month or category, and its entries.
+- Logbook: selected month or category, and its entries, or only those with a word in them.

@@ -273,7 +273,8 @@ The maps of ships (S) and outfits (O):
 
 - Message log: Up older, Down newer, Home oldest, End newest, Page Up and Page Down from day
   to day. I hides the less important ones, C clear.
-- Logbook: Up / Down choose a month or category; the period reads the entries.
+- Logbook: Up / Down choose a month or category; the period reads the entries. F: show only the entries with a word in
+  them, such as the name of a people, to follow one story; F and Enter shows all of them again.
 
 ### Main menu, load panel, new pilot, preferences
 

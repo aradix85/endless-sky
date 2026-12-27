@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 27 December 2026
 
+- **game**: F in the logbook shows only the entries with a word in them, such as the name of a people, to follow one story through the months; without a word it shows all of them again. It searched for a system on the map beside it.
 - **mod**: W on the star map minds the deadlines of your missions, comes to the stops of each before its end, and names those that there is no time for on that route, and the planets that ask for you right here. It went each time to the nearest.
 - **mod**: The job board goes as the star map does: Up and Down go through the jobs and then your own missions, Page Down goes from the one to the other, Right goes to where a job has to stop and into the system that it leads to, and Enter sends your ship there. A job is its name, the payment, how far it is and how much time there is, some ten
   words in place of fifty; the period says the rest, also with which of your missions it lies together. In place of the review list there, F2, Shift+F2 and Control+M.

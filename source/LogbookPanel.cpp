@@ -18,10 +18,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Alignment.h"
 #include "Color.h"
 #include "Date.h"
+#include "DialogPanel.h"
 #include "text/DisplayText.h"
 #include "shader/FillShader.h"
 #include "text/Font.h"
 #include "text/FontSet.h"
+#include "text/Format.h"
 #include "GameData.h"
 #include "layer/Layer.h"
 #include "text/Layout.h"
@@ -58,14 +60,25 @@ namespace {
 
 
 
-LogbookPanel::LogbookPanel(PlayerInfo &player)
-	: MapPanel(player, SHOW_GOVERNMENT)
+LogbookPanel::LogbookPanel(PlayerInfo &player, const string &text)
+	: MapPanel(player, SHOW_GOVERNMENT), sections(SectionsWith(text))
 {
 	isSimplified = true;
 	SetInterruptible(false);
-	CreateSections();
-	if(!sections.empty())
-		selection = AvailableSelections(false).back();
+	vector<Selection> pages = AvailableSelections(false);
+	erase(pages, Selection());
+	// What was searched for is followed from its beginning.
+	if(!pages.empty())
+		selection = text.empty() ? pages.back() : pages.front();
+	if(!text.empty())
+	{
+		size_t count = 0;
+		for(const Section &section : sections | views::values)
+			for(const Page &page : section | views::values)
+				count += page.entries.size();
+		found = "Entries with \"" + text + "\": " + to_string(count);
+		Layer::Get().Say(found);
+	}
 	ScrollToSelection();
 }
 
@@ -166,6 +179,13 @@ bool LogbookPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, 
 			ScrollToSelection();
 		}
 	}
+	else if(key == 'f')
+	{
+		GetUI().Push(DialogPanel::RequestStringWithValidation(this, &LogbookPanel::ShowOnly,
+			[this](const string &text) { return !SectionsWith(text).empty(); },
+			"Show only entries with (empty for all):"));
+		sound = UI::UISound::NONE;
+	}
 	else
 		return MapPanel::KeyDown(key, mod, command, isNewPress);
 
@@ -244,27 +264,36 @@ LogbookPanel::Entry::Entry(const string &heading, const BookEntry &body)
 
 
 
-void LogbookPanel::CreateSections()
+OrderedMap<string, LogbookPanel::Section> LogbookPanel::SectionsWith(const string &text) const
 {
-	sections.clear();
+	OrderedMap<string, Section> result;
+	const auto Add = [&text, &result](const string &category, const string &subcategory, PageType type,
+			const string &heading, const BookEntry &entry) {
+		if(Format::Search(heading + '\n' + entry.Text(), text) >= 0)
+			result[category].insert({subcategory, Page(type)}).first->second.entries.emplace_back(heading, entry);
+	};
 	// Special logs aren't expandable, and so they have the same category and subcategory name.
 	for(const auto &[category, entries] : player.SpecialLogs())
-	{
-		Section &section = sections[category];
-		Page &page = section.insert({category, Page(PageType::SPECIAL)}).first->second;
 		for(const auto &[heading, entry] : entries)
-			page.entries.emplace_back(heading, entry);
-	}
+			Add(category, category, PageType::SPECIAL, heading, entry);
 	// For the rest of the logbook, the category is the year, the subcategory is the month.
 	for(const auto &[date, entry] : player.Logbook())
 	{
-		Section &section = sections[to_string(date.Year())];
-		Page &page = section.insert({MONTH[date.Month() - 1], Page(PageType::DATE)}).first->second;
 		// Behind the date stands where the player was.
 		const System *source = entry.SourceSystem();
 		const bool isKnown = source && source->IsValid() && player.CanView(*source);
-		page.entries.emplace_back(date.ToString() + (isKnown ? ", " + source->DisplayName() : ""), entry);
+		Add(to_string(date.Year()), MONTH[date.Month() - 1], PageType::DATE,
+			date.ToString() + (isKnown ? ", " + source->DisplayName() : ""), entry);
 	}
+	return result;
+}
+
+
+
+void LogbookPanel::ShowOnly(const string &text)
+{
+	GetUI().Pop(this);
+	GetUI().Push(new LogbookPanel(player, text));
 }
 
 
@@ -460,6 +489,14 @@ void LogbookPanel::DrawLogbook()
 
 	// Draw the main text.
 	pos = Screen::TopLeft() + Point(SIDEBAR_WIDTH + PAD, PAD + .5 * (LINE_HEIGHT - mainFont.Height()) - scroll);
+
+	if(!found.empty())
+	{
+		capture.About({});
+		wrap.Wrap(found);
+		wrap.Draw(pos, bright);
+		pos.Y() += wrap.Height() + GAP;
+	}
 
 	const auto layout = Layout(static_cast<int>(TEXT_WIDTH - 2. * PAD), Alignment::RIGHT);
 	capture.About("pages");
