@@ -231,6 +231,9 @@ bool PreferencesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comma
 		// Make sure the render buffers are initialized and are aware of the current UI scale.
 		Resize();
 	}
+	// As the wheel of the mouse does, over a setting that has steps.
+	else if((key == SDLK_LEFT || key == SDLK_RIGHT) && page == 's')
+		Preferences::Scroll(selectedItem, key == SDLK_RIGHT ? 1. : -1.);
 	else if(key == 'o' && page == 'p')
 		Files::OpenUserPluginFolder();
 	else if((key == 'n' || key == SDLK_PAGEUP)

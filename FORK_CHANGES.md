@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **game**: Left and Right change a setting with a number one step down or up, such as the zoom; Enter only goes up and then round, and the way down needed the wheel of a mouse.
 - **mod**: In the player information R sorts your ships by the value that you heard last, such as shields or crew, and once more the other way round. Only the mouse could, with a click on the name of a column.
 - **game**: Sorting your ships keeps all of the chosen ones chosen; with your flagship among them it lost some.
 - **mod**: In the shops Q asks how many to buy, sell or install at once, and A chooses all ships that are the same as this one. The quote on a button says for which of the chosen ships it works, if there are more. Only the mouse could.

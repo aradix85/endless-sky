@@ -292,7 +292,7 @@ The maps of ships (S) and outfits (O):
   N new pilot, A add snapshot, D delete pilot, Shift+R delete snapshot, B back.
   Deleting a pilot starts on Cancel; Right goes to OK. No name has to be typed.
 - New pilot: Up / Down choose a scenario, Enter start, G gamerules, B back.
-- Preferences: C controls, S settings, P plugins, A audio. Up / Down choose,
+- Preferences: C controls, S settings, P plugins, A audio. Up / Down choose, Left / Right change a setting with a number,
   Enter changes (on Controls, then press the new key), X or Delete clears a key
   or puts a setting back to its default,
   N / R change page, B back.

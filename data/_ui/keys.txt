@@ -162,6 +162,9 @@ help "keys: GamerulesPanel Gamerules, PreferencesPanel Settings"
 	`Change it, Enter`
 	`Set it back to its default, X or Delete`
 
+help "keys: PreferencesPanel Settings"
+	`One step down or up for a setting with a number, Left or Right`
+
 help "keys: PreferencesPanel Plugins"
 	`Switch the plugin on or off, Enter`
 
