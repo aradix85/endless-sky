@@ -47,6 +47,8 @@ public:
 	void Passed(const Command &command);
 	// Another screen has the keys now, or space has them again.
 	void Open(bool isInSpace);
+	// The player has died in space.
+	bool IsDead() const;
 	// Nobody is there to go on after a pause: in the tests of the game.
 	void NeverPause();
 	// To be called every frame while the engine waits, also when another screen lies over space. What there is to say;

@@ -318,7 +318,8 @@ void Preferences::Init()
 			// Don't count certain special help messages that are always
 			// active for new players.
 			bool special = false;
-			const string SPECIAL_HELP[] = {"basics", "lost"};
+			// Accessibility: nor what the layer has there, for that comes when it is asked for.
+			const string SPECIAL_HELP[] = {"basics", "lost", "keys"};
 			for(const string &str : SPECIAL_HELP)
 				if(helpName.find(str) == 0)
 					special = true;

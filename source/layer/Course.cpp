@@ -183,6 +183,10 @@ Read Course::TellPlace(const Picture &picture, const Wording::Words &words) cons
 		{{"<number>", to_string(trail.Number() + 1)}, {"<count>", now.count}});
 	if(!trail.At().government && (trail.At().system != &map->playerSystem || trail.At().planet))
 		now.uses = {words("layer: enter", {{"<use>", words("layer: plan", {})}})};
+	if(ranges::any_of(places.Inside(trail), [](const Trail::Group &group) { return !group.places.empty(); }))
+		now.uses.push_back(words("layer: into", {}));
+	if(trail.Inside())
+		now.uses.push_back(words("layer: out", {}));
 	AddRoute(now, words);
 	if(const string description = Wording::Plain(Map::Description(trail, map->player)); !description.empty())
 		now.values.insert(now.values.begin(), {{}, 0, false, description});

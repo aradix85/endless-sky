@@ -66,6 +66,8 @@ public:
 	static Leap LeapOf(SDL_Keycode key, Uint16 mod);
 	// Whether the map of the game chooses another exit with it as the end of the route.
 	static bool IsLink(SDL_Keycode key);
+	// Whether it asks which keys do something now: that for the help of the game, with Control.
+	static bool IsHelp(SDL_Keycode key, Uint16 mod);
 	// As a button of the game has it: with Shift a letter is a capital.
 	static SDL_Keycode Typed(SDL_Keycode key, Uint16 mod);
 };

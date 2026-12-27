@@ -24,7 +24,7 @@ idle, so it can safely read ship positions.
 
 - Opening a screen announces its name, what is selected and its options with their keys
   (taken from the game's interface definitions, so they match exactly what is drawn).
-- The semicolon says the screen, what is chosen and what you can do there, the period and the comma go through the values one at a time, and the apostrophe says what the game
+- Control+F1 says every key that does something at this moment. The semicolon says the screen and what is chosen, the period and the comma go through the values one at a time, and the apostrophe says what the game
   explains of what was said last.
 - The review cursor lists the screen's items; the default for any screen is the text the
   game draws (from the game's text renderer, not OCR) plus its buttons, so even screens

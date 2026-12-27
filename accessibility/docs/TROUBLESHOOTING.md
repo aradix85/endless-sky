@@ -52,8 +52,8 @@ the source folder can be applied to a newer version by a developer).
 
 ## A key does nothing
 
-- The game's own keys are those in Preferences, Controls. The semicolon tells you the keys for the
-  current screen.
+- The game's own keys are those in Preferences, Controls. Control+F1 tells you every key that
+  does something on the current screen.
 - If you bind an unmodified accessibility key to a game command, the game command
   wins. You are told at start-up. Change the key in accessibility keys.txt.
 - On AZERTY keyboards the slash key for the message log needs Shift; rebind

@@ -116,10 +116,6 @@ Read Board::Tell(const Picture &picture, const Wording::Words &words) const
 		if(group.kind != Way().Here().kind && !group.places.empty())
 			now.others.push_back(words("layer: other list", {{"<list>", list}}));
 	}
-	Trail behind = Way();
-	behind.Into(Asked(words).Inside(behind));
-	if(behind.Inside())
-		now.uses.push_back(words("layer: into", {}));
 	return now;
 }
 

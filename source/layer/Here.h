@@ -35,7 +35,7 @@ public:
 	// The planets here where the player has to land for a mission, if nothing else is left of it. Who flies along or
 	// brings the cargo can still be on the way.
 	static std::string Missions(const PlayerInfo &player, const Wording::Words &words);
-	// All of it, and which keys are of use now.
+	// All of it, and what the ship does by itself.
 	static std::string Tell(Engine &engine, const PlayerInfo &player, const Wording::Words &words);
 	// If the ship has just come into this system, or into space, and it is up to the player what happens now: why, as far
 	// as the ship not going on by itself does not tell that already.

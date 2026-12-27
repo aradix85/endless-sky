@@ -91,15 +91,15 @@ When you land on the right planet, the job is finished and you are paid.
 These work at any time while flying:
 
   ; (semicolon)  the system you are in, what asks for you there, your route and
-             how far your fuel goes, who gets your orders, and the keys that
-             are of use now
+             how far your fuel goes, and who gets your orders
+  Control+F1  every key that does something at this moment
   . (period)  the state of your target and of your ship, one value at a time:
              shields, hull, energy, heat, fuel, speed; the comma goes back
   Down, Up   what is around you, nearest first: how far, and in which direction
   Right, Left  another kind: planets, exits, enemies, other ships and so on
   [ (left bracket)  repeat the last announcement; again for the one before it
 
-The semicolon describes every screen too, with its keys.
+They work on every screen too.
 
 
 Only press J when there is a route. Without one, the game jumps to whatever

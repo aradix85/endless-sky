@@ -19,7 +19,7 @@ Screens
   again. That of a spaceport waits behind the period when
   there is news, which is read first.
 - The game's first-time help dialogs mention the mouse; keyboard equivalents exist and
-  are said by the semicolon.
+  are said by Control+F1.
 - In the shipyard, outfitter, trading and hiring screens, some Control combinations belong
   to the game (quantity x20), so the matching accessibility commands are unavailable there.
 - Plugin screens that add new panel types are read with the generic screen-text reader.

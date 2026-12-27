@@ -593,7 +593,7 @@ TEST_CASE( "So many times a number is a number as well", "[layer][read]" ) {
 TEST_CASE( "What a click does with a row is no part of it, and tells which rows there are", "[layer][read]" ) {
 	using Texts = std::vector<std::string>;
 	const Read trading(Kept("trading", "down"), Words);
-	CHECK( trading.uses == Texts{"buy x 1, Enter", "sell x 1"} );
+	CHECK( trading.uses == Texts{"buy x 1, Enter"} );
 	CHECK( trading.title.empty() );
 	CHECK( trading.columns == Texts{"Commodity", "Price", "Profit", "In Hold"} );
 	const Texts metal = {"Price 471", "(high)", "Profit 4", "In Hold 1", "38 tons of mission cargo.", "free: 45"};
@@ -960,7 +960,8 @@ TEST_CASE( "A conversation is about its story, and the arrows go through the ans
 	CHECK( Said(read.values) == About(read) );
 	CHECK( read.values.front().name.empty() );
 	// All that can be answered.
-	CHECK( read.uses == Texts{"2: Leave.", "3: Leave him and never come back."} );
+	CHECK( read.answers == Texts{"2: Leave.", "3: Leave him and never come back."} );
+	CHECK( read.uses.empty() );
 	// One that cannot be given is only darker.
 	picture.areas.front().color = "unavailable";
 	CHECK( Read(picture, Words).row == "1: \"Hello.\", unavailable" );

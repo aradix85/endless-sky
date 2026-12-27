@@ -78,32 +78,19 @@ namespace {
 		return orders && orders->GetTargetSystem() && orders->GetTargetSystem() != player.GetSystem();
 	}
 
-	// What the ship does by itself, and the keys that would have it do something else.
-	vector<string> Ways(Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+	// What the ship does by itself.
+	string Way(Engine &engine, const PlayerInfo &player, const Wording::Words &words)
 	{
 		const Command &autopilot = engine.GetAI().Autopilot();
 		const Ship &flagship = *player.Flagship();
-		vector<string> texts;
-		if(const StellarObject *object = flagship.GetTargetStellar(); object && object->GetPlanet()->CanLand(flagship))
-			texts.push_back(words(autopilot.Has(Command::LAND) ? "layer: lands" : "layer: land",
-				{{"<name>", object->DisplayName()}}));
-		const bool isJumping = autopilot.Has(Command::JUMP | Command::FLEET_JUMP);
+		const StellarObject *object = flagship.GetTargetStellar();
+		if(autopilot.Has(Command::LAND) && object && object->GetPlanet()->CanLand(flagship))
+			return words("layer: lands", {{"<name>", object->DisplayName()}});
 		const System *next = player.HasTravelPlan() ? player.TravelPlan().back() : flagship.GetTargetSystem();
 		// In the frame of the arrival the autopilot does not know yet that it is there.
-		if(isJumping && next)
-			texts.push_back(words("layer: jumps to", {{"<system>", Around::NameOf(*next, player, words)}}));
-		if(!player.HasTravelPlan())
-			texts.push_back(words("layer: map", {}));
-		else if(!isJumping)
-		{
-			texts.push_back(words("layer: jump", {}));
-			if(ranges::any_of(player.Ships(), [&flagship](const shared_ptr<Ship> &ship) {
-					return ship.get() != &flagship && !ship->IsParked() && !ship->IsDestroyed(); }))
-				texts.push_back(words("layer: fleet jump", {}));
-		}
-		if(engine.IsPaused())
-			texts.push_back(words("layer: go on", {}));
-		return texts;
+		if(autopilot.Has(Command::JUMP | Command::FLEET_JUMP) && next)
+			return words("layer: jumps to", {{"<system>", Around::NameOf(*next, player, words)}});
+		return {};
 	}
 }
 
@@ -145,7 +132,7 @@ string Here::Tell(Engine &engine, const PlayerInfo &player, const Wording::Words
 	texts.push_back(Fuel(player, words));
 	if(const string names = Around::Commanded(player); !names.empty())
 		texts.push_back(words("layer: orders to", {{"<names>", names}}));
-	ranges::copy(Ways(engine, player, words), back_inserter(texts));
+	texts.push_back(Way(engine, player, words));
 	return Wording::Sentences(texts);
 }
 

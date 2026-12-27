@@ -6,6 +6,10 @@ the help of an AI assistant.
 
 **mod**: the accessibility layer. **game**: a fault of the game itself. **tool**: nothing changes for a player.
 
+## 28 December 2026
+
+- **mod**: Control with F1 says every key and combination that does something at this moment, on every screen and in flight, one below the other in a window of the game. The semicolon says only where you are and what is chosen, and ends with how to ask for the keys: "Help, F1. Keyboard help, Control F1".
+
 ## 27 December 2026
 
 - **game**: The loading screen says "Loading" and how far it is; there was only a circle that fills, and with many plugins that takes a minute.

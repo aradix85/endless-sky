@@ -39,7 +39,7 @@ public:
 	// To be called with every picture of it. What there is to say now, as one text.
 	// Something else may have been said since the key, such as a message of the game: then that is what came of it.
 	std::string Step(const Read &now, bool isAnswered = false);
-	// Where the player is, what is chosen, and what can be done here.
+	// Where the player is, what is chosen, and what else can be answered here.
 	std::string Where(const Read &now);
 
 	// Go to the next thing or to the one before it. Its text, or nothing at the end.

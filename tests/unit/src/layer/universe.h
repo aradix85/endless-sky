@@ -28,16 +28,24 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 
 
+// One whose conditions are all nothing, for as long as they can be asked.
+inline const PlayerInfo &Nobody()
+{
+	static const PlayerInfo player;
+	return player;
+}
+
 // The data files of the layer and of the messages, loaded as the game does it, and this; nothing else of what it loads.
-inline void Load(UniverseObjects &universe, const std::string &more = {})
+// The conditions in them are asked of this player.
+inline void Load(UniverseObjects &universe, const std::string &more = {},
+	const PlayerInfo &player = Nobody())
 {
 	const std::filesystem::path folder = std::filesystem::temp_directory_path()
 		/ ("endless sky test_layer " + std::to_string(std::random_device()()));
 	std::filesystem::create_directories(folder / "data");
-	for(const char *name : {"layer.txt", "messages.txt"})
+	for(const char *name : {"keys.txt", "layer.txt", "messages.txt"})
 		std::filesystem::copy_file(std::filesystem::path("../data/_ui") / name, folder / "data" / name);
 	std::ofstream(folder / "data" / "more.txt") << more;
-	const PlayerInfo player;
 	const std::vector<std::filesystem::path> sources = {folder};
 	TaskQueue queue;
 	SpriteLoadManager::Init(queue, {});

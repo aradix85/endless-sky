@@ -14,7 +14,7 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 - Travel help: the map goes from where your missions lead to every system, plans the route with Enter, and gives trade prices per system. The game pauses on arrival only where something asks for you: a mission, an enemy, the end of your route or too little fuel.
 - Shops: every value of a ship or outfit one at a time with the period, and the same value of your own ship with Tab.
 - In flight the state of your target and of your ship one value at a time with the period. The semicolon says where you are, what asks for you there and which way your route goes. The arrows tell of each of your ships what is wrong with it, what it does on your orders and where it is.
-- The semicolon describes the current screen, with its keys.
+- Control+F1 says every key that does something at this moment, on every screen and in flight. The semicolon says where you are and what is chosen.
 - The game's own keys and mechanics are unchanged. Nothing hidden is revealed: unexplored systems stay unexplored.
 
 ## Download and install (Windows 10 or 11)

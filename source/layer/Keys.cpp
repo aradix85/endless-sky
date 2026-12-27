@@ -145,6 +145,13 @@ bool Keys::IsLink(SDL_Keycode key)
 
 
 
+bool Keys::IsHelp(SDL_Keycode key, Uint16 mod)
+{
+	return Command(key).Has(Command::HELP) && (mod & KMOD_CTRL);
+}
+
+
+
 SDL_Keycode Keys::Typed(SDL_Keycode key, Uint16 mod)
 {
 	const auto letter = static_cast<unsigned char>(key);

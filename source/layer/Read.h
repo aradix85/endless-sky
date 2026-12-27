@@ -110,11 +110,12 @@ public:
 	// Which row that is, where the game tells.
 	std::string position;
 	Picture::Place place = {};
-	// Whether the arrows go through a list of the game, what a click there does with the chosen row, and which lists stand
-	// beside it.
+	// Whether the arrows go through a list of the game, and which lists stand beside it; what a key without a button does
+	// with the chosen row; and what else can be answered in a conversation.
 	bool isList = false;
-	std::vector<std::string> uses;
 	std::vector<std::string> others;
+	std::vector<std::string> uses;
+	std::vector<std::string> answers;
 	// The rows that are chosen in those, each by its name, where the game tells what stands in them: for they are seen as
 	// well.
 	std::vector<Value> aside;

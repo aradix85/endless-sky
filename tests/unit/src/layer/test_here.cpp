@@ -138,12 +138,10 @@ TEST_CASE( "A ship on its route is kept only where something asks for the player
 	}
 }
 
-TEST_CASE( "The semicolon says the system, the mission there, and the keys that are of use", "[layer][here]" ) {
+TEST_CASE( "The semicolon says the system and the mission there", "[layer][here]" ) {
 	World();
 	Saved saved(Mission());
-	CHECK( saved.Told() == "Here, Republic. Mission on Home. Star map, <View star map>" );
-	saved.player.Flagship()->SetTargetStellar(saved.player.GetSystem()->FindStellar(GameData::Planets().Get("Home")));
-	CHECK( saved.Told().find("Land on Home, <Land on planet / station>. Star map") != std::string::npos );
+	CHECK( saved.Told() == "Here, Republic. Mission on Home" );
 }
 
 TEST_CASE( "The semicolon says how far the fuel goes along the route, and where there is more", "[layer][here]" ) {
@@ -153,18 +151,13 @@ TEST_CASE( "The semicolon says how far the fuel goes along the route, and where 
 	const System &there = *GameData::Systems().Get("There");
 	saved.player.Visit(there);
 	saved.player.TravelPlan() = {&here, &there};
-	const std::string keys = "Jump, <Initiate hyperspace jump>";
-	CHECK( saved.Told() == "Here, Republic. Route to Here, jumps: 2, fuel for 2, next: There. " + keys );
+	CHECK( saved.Told() == "Here, Republic. Route to Here, jumps: 2, fuel for 2, next: There" );
 	saved.player.Flagship()->TransferFuel(150., nullptr);
-	CHECK( saved.Told() == "Here, Republic. Route to Here, jumps: 2, fuel for 1, next: There. Fuel on Home. " + keys );
+	CHECK( saved.Told() == "Here, Republic. Route to Here, jumps: 2, fuel for 1, next: There. Fuel on Home" );
 	saved.player.Flagship()->Recharge();
 	saved.player.SetTravelDestination(GameData::Planets().Get("Home"));
-	saved.player.BuyShip(GameData::Ships().Get("Test"), "Wing");
 	CHECK( saved.Told().find("Route to Home, Here, jumps: 2") != std::string::npos );
-	CHECK( saved.Told().ends_with(keys + ". Jump with the whole fleet, Shift <Initiate hyperspace jump>") );
-	// On its way it needs no key for that.
 	saved.Jump();
-	CHECK( saved.Told().find(keys) == std::string::npos );
 	CHECK( saved.Told().ends_with("Jumping to There") );
 }
 // #endregion unit tests

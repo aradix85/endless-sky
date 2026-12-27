@@ -118,6 +118,9 @@ Read Market::Tell(const Picture &picture, const Wording::Words &words) const
 		// All of it is new at each place, also where a value of the article stays.
 		now.row = now.thing = Wording::Together({now.row, wares.About(Way().Here(), Way().At(), words)});
 		now.page = Page(words);
+		// From the first places it goes back to the articles.
+		if(!Way().Inside())
+			now.uses.push_back(words("layer: out", {}));
 		return now;
 	}
 	// The rings in the legend tell nothing.

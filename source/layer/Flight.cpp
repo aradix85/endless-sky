@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Engine.h"
 #include "../GameData.h"
 #include "Gauges.h"
+#include "Help.h"
 #include "Here.h"
 #include "../Interface.h"
 #include "Keys.h"
@@ -85,6 +86,13 @@ void Flight::Open(bool isInSpace)
 	isLost = false;
 	if(!isInSpace)
 		isBack = true;
+}
+
+
+
+bool Flight::IsDead() const
+{
+	return isDead;
 }
 
 
@@ -262,7 +270,7 @@ string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player
 	const Wording::Words &words)
 {
 	if(command.Has(Command::WHERE))
-		return Here::Tell(engine, player, words);
+		return Wording::Sentences({Here::Tell(engine, player, words), Help::Ways("MainPanel", words)});
 	if(Trigger::IsOne(command))
 		return Trigger::Refusal(command, engine, player, words);
 	const vector<Thing> things = Around::Look(engine, player, words);

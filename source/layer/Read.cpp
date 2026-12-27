@@ -262,17 +262,15 @@ void Read::AddList(const Listing &listing, const Wording::Words &words)
 	const Picture::List *list = listing.picture.ChosenList();
 	title = list ? words("list: " + list->name, {}) : listing.heading.title;
 	isList = list || listing.chosen || (listing.line && !listing.uses.empty());
-	for(const Picture::Text &use : listing.uses)
-		if(listing.chosen ? listing.chosen->SpansY(use.y) : !listing.line)
-			uses.push_back(listing.UseOf(use));
 	// The game does the first of them with Enter.
-	if(!uses.empty())
-		uses.front() = words("layer: enter", {{"<use>", uses.front()}});
-	// Every answer is something to do.
+	const auto use = ranges::find_if(listing.uses, [&listing](const Picture::Text &text) {
+		return listing.chosen ? listing.chosen->SpansY(text.y) : !listing.line; });
+	if(use != listing.uses.end())
+		uses = {words("layer: enter", {{"<use>", listing.UseOf(*use)}})};
 	if(listing.chosen && !listing.line)
 		for(const vector<Picture::Text> &answer : listing.Numbered())
 			if(!listing.chosen->SpansY(answer.front().y))
-				uses.push_back(Wording::Named(
+				answers.push_back(Wording::Named(
 					Wording::Together({Wording::Plain(answer.front().text), Wording::Plain(answer.back().text)}), words));
 	for(const Picture::Text &column : listing.heading.columns)
 		if(ranges::find(listing.uses, column.x, &Picture::Text::x) == listing.uses.end())

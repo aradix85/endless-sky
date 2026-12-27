@@ -15,9 +15,11 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
+#include "../DialogPanel.h"
 #include "../Engine.h"
 #include "../GameData.h"
 #include "Gauges.h"
+#include "Help.h"
 #include "../Interface.h"
 #include "Keys.h"
 #include "../Message.h"
@@ -190,6 +192,8 @@ void Layer::Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command 
 		: vector<Read::Value>();
 	for(const string &text : flight.Step(engine, player, show, isOnTop, isAnswered, Words))
 		Say(text);
+	if(UI *ui = exchange(asked, nullptr))
+		ShowKeys(&space, nullopt, *ui);
 	isPaused = engine.IsPaused();
 }
 
@@ -205,6 +209,8 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	if(Course *map = MapOf(panel))
 		map->Follow(Words);
 	const optional<Read> now = place != Place::FLIGHT ? Now(panel) : nullopt;
+	if(Keys::IsHelp(key, mod) && AskKeys(place, panel, now, ui))
+		return true;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
 	const bool isOfScreen = command && !command.Has(Command::READ_BACK | Command::READ_FORWARD);
 	if(isOfScreen && place == Place::FLIGHT)
@@ -337,7 +343,11 @@ void Layer::Follow(const shared_ptr<const Panel> &panel, const PlayerInfo &playe
 	{
 		if(isWaiting)
 			now->AddToRow(Words("layer: waiting", {}));
-		Say(readers[screen].Step(*now, isAnswered));
+		const string news = readers[screen].Step(*now, isAnswered);
+		Say(news);
+		// Who plays for the first time cannot know where the keys are told.
+		if(!news.empty() && !player.IsLoaded() && NameOf(*panel) == "MenuPanel" && !exchange(hasToldHelp, true))
+			Say(Help::Ways("MenuPanel", Words));
 	}
 }
 
@@ -397,6 +407,39 @@ void Layer::Say(const string &text)
 
 
 
+bool Layer::AskKeys(Place place, const Panel *panel, const optional<Read> &now, UI &ui)
+{
+	// Where a command waits for a new key this can be that one; and to the dead one key is left, which every other says.
+	if(!GameData::IsLoaded() || ui.CaptureAllKeyboardInput() || (place == Place::FLIGHT && flight.IsDead()))
+		return false;
+	voice.Stop();
+	if(place == Place::FLIGHT)
+		asked = &ui;
+	else
+		ShowKeys(panel, now, ui);
+	return true;
+}
+
+
+
+void Layer::ShowKeys(const Panel *panel, const optional<Read> &now, UI &ui) const
+{
+	vector<string> screens;
+	const auto IsAbove = [panel](const shared_ptr<Panel> &it) { return it.get() != panel; };
+	for(const shared_ptr<Panel> &it : ui.Stack() | views::reverse | views::drop_while(IsAbove))
+	{
+		screens.push_back(NameOf(*it));
+		if(it->TrapAllEvents())
+			break;
+	}
+	// From the menu itself no key leads to it.
+	if(ui.Root().get() == space && ui.Top()->IsInterruptible())
+		screens.emplace_back("menu");
+	ui.Push(DialogPanel::Info(Help::Keys(screens, now ? &*now : nullptr, Words)));
+}
+
+
+
 Course *Layer::MapOf(const Panel *panel)
 {
 	const vector<Course *> maps = {&chart, &market, &board};
@@ -429,7 +472,7 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 	Reader &reader = readers[screen];
 	const Course *map = MapOf(&panel);
 	if(command.Has(Command::WHERE))
-		Say(reader.Where(now));
+		Say(Wording::Sentences({reader.Where(now), Help::Ways(NameOf(panel), Words)}));
 	else if(command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE))
 	{
 		Say(reader.Value(now, command.Has(Command::NEXT_VALUE)));

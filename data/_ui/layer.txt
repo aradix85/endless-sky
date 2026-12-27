@@ -11,8 +11,8 @@
 # You should have received a copy of the GNU General Public License along with
 # this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Everything that the layer for the screen reader says in words of its own. A plugin can translate it: it gives the
-# message with the same name another text, and an empty one is not said.
+# Everything that the layer for the screen reader says in words of its own, but for the list of the keys, which stands in
+# keys.txt. A plugin can translate it: it gives the message with the same name another text, and an empty one is not said.
 #
 # What stands between < and > is filled in. The name of a command, as the screen for the controls has it, becomes its key.
 #
@@ -70,8 +70,8 @@ color "parked" .75 .75 .75 0.
 
 
 tip "Say where you are"
-	`Say the name of the screen, what is chosen on it, and what you can do there.`
-	`In flight: say the system, what asks for you there, your route with the jumps that your fuel is enough for, which ships get your orders if not all of them do, and what you can do now.`
+	`Say the name of the screen and what is chosen on it.`
+	`In flight: say the system, what asks for you there, your route with the jumps that your fuel is enough for, and which ships get your orders if not all of them do.`
 
 tip "Say the previous value"
 	`Go back through the values, until the whole of what is chosen is said again. In flight that is your target, with where it is now, and there you can also ask for it at once.`
@@ -518,6 +518,9 @@ message "layer: plan nearest"
 message "layer: into"
 	text "its places, Right"
 
+message "layer: out"
+	text "back out, Left"
+
 # Which articles these maps list.
 message "layer: map of outfits"
 	text "Map of outfits"
@@ -902,20 +905,8 @@ message "layer: fuel here"
 message "layer: land"
 	text "Land on <name>, <Land on planet / station>"
 
-message "layer: map"
-	text "Star map, <View star map>"
-
 message "layer: jumps to"
 	text "Jumping to <system>"
-
-message "layer: jump"
-	text "Jump, <Initiate hyperspace jump>"
-
-message "layer: fleet jump"
-	text "Jump with the whole fleet, Shift <Initiate hyperspace jump>"
-
-message "layer: go on"
-	text "Go on, <Pause>"
 
 message "layer: place"
 	text "<distance> <direction>"

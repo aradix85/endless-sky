@@ -400,7 +400,7 @@ TEST_CASE( "A row that a key moved says where it stands now", "[layer][reader]" 
 	Reader reader;
 	reader.Open({});
 	Shown(reader, picture);
-	CHECK( reader.Where(Read(picture, Words)).find("crew 1. 1 of 4. ") != std::string::npos );
+	CHECK( reader.Where(Read(picture, Words)).ends_with("crew 1. 1 of 4") );
 	// It goes down past the ship under it.
 	const double height = 20.;
 	for(Picture::Text &text : picture.texts)
@@ -593,9 +593,10 @@ TEST_CASE( "Of a screen with only texts the first is said, and the arrows take w
 	CHECK( reader.Place(now) == &now.values.front().place );
 	CHECK( reader.Value(now, true) == "News: It rains." );
 	CHECK( reader.Value(now, true) == "A large tent." );
-	CHECK( reader.Where(now) == "Spaceport. Trading, T. Bank, B" );
+	// The keys of its buttons are elsewhere.
+	CHECK( reader.Where(now) == "Spaceport" );
 	CHECK( reader.Go(now, true) == "Trading, T" );
-	CHECK( reader.Where(now) == "Spaceport. Trading, T. Bank, B" );
+	CHECK( reader.Where(now) == "Spaceport. Trading, T" );
 	port.texts[1].text = "It is dry.";
 	CHECK( Answered(reader, now, Read(port, Words, {&planet})) == "News: It is dry." );
 }
@@ -974,12 +975,11 @@ TEST_CASE( "Another chosen button is said", "[layer][reader]" ) {
 	CHECK( reader.Where(Read(picture, Words)) == where );
 }
 
-TEST_CASE( "Where the player is, with everything that can be done there", "[layer][reader]" ) {
+TEST_CASE( "Where the player is, and what is chosen there", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("Preferences");
 	Shown(reader, Kept("controls", "opened"));
-	const std::string where = "Preferences. Controls. Keyboard Navigation. Key. Forward thrust, W. "
-		"Settings, S. Plugins, P. Audio, A. Next, N. Previous, R, unavailable. Select Profile, E. Back to Menu..., B";
+	const std::string where = "Preferences. Controls. Keyboard Navigation. Key. Forward thrust, W";
 	CHECK( reader.Where(Read(Kept("controls", "opened"), Words)) == where );
 }
 
@@ -988,8 +988,7 @@ TEST_CASE( "Another list of the screen is said by its name, also if the row look
 	reader.Open("Manage pilots");
 	Picture picture = Kept("load and save", "opened");
 	CHECK( Shown(reader, picture) == "Manage pilots. Saved games. Rich Test" );
-	const std::string where = "Manage pilots. Saved games. Rich Test. another list: Pilots. New Pilot, N. Delete, D. "
-		"Open Saves, O. Add Snapshot, A. Remove, Shift R, unavailable. Back to Menu, B. Load Game, L";
+	const std::string where = "Manage pilots. Saved games. Rich Test. another list: Pilots";
 	CHECK( reader.Where(Read(picture, Words)) == where );
 	reader.Move(true);
 	CHECK( Shown(reader, Kept("load and save", "down")) == "before the loan" );

@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "controls.h"
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
+#include "../../../../source/MenuPanel.h"
 #include "../../../../source/Panel.h"
 #include "panels.h"
 #include "pilot.h"
@@ -385,7 +386,7 @@ TEST_CASE( "On a screen of buttons the arrows go through them, and Enter types t
 	CHECK( Frames(layer, screen) == L"Kept. Quit, Q. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. Load, L. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. " );
-	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Kept. Load, L. Quit, Q. " );
+	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Kept. Load, L. Keyboard help, Control F1. " );
 	CHECK( Pressed(layer, SDLK_RETURN, screen, ui) == L"ours: stop. Nothing changes here.. " );
 	CHECK( screen->Typed() == "l" );
 }
@@ -536,6 +537,70 @@ TEST_CASE( "A key that opened a screen does nothing there as long as it is held"
 	CHECK_FALSE( layer.Press(SDLK_SPACE, KMOD_NONE, true, Layer::Place::FIELD, &trading, ui) );
 }
 
+TEST_CASE( "Control with the key for help shows the keys, but not where a command waits for its key", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe, NAMES);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>();
+	ui.Push(screen);
+	ui.StepAll();
+	using enum Layer::Place;
+	CHECK_FALSE( layer.Press(SDLK_F1, KMOD_NONE, false, SCREEN, screen.get(), ui) );
+	ui.SetCaptureAllKeyboardInput(true);
+	CHECK_FALSE( layer.Press(SDLK_F1, KMOD_LCTRL, false, FIELD, screen.get(), ui) );
+	ui.SetCaptureAllKeyboardInput(false);
+	ui.StepAll();
+	CHECK( ui.Top() == screen );
+	// Also where something is typed, for it is no sign.
+	CHECK( layer.Press(SDLK_F1, KMOD_LCTRL, false, FIELD, screen.get(), ui) );
+	ui.StepAll();
+	CHECK( Layer::NameOf(*ui.Top()) == "DialogPanel" );
+	// As long as it is held no second one comes.
+	CHECK( layer.Press(SDLK_F1, KMOD_LCTRL, true, SCREEN, ui.Top().get(), ui) );
+	CHECK( ui.Stack().size() == 2 );
+}
+
+TEST_CASE( "In flight the keys are shown once the engine waits", "[layer]" ) {
+	World();
+	Layer layer;
+	Listen(layer);
+	Pilot pilot;
+	Engine engine(pilot.player);
+	UI ui;
+	const auto space = std::make_shared<Kept>();
+	ui.Push(space);
+	ui.StepAll();
+	CHECK( layer.Press(SDLK_F1, KMOD_LCTRL, false, Layer::Place::FLIGHT, space.get(), ui) );
+	ui.StepAll();
+	CHECK( ui.Top() == space );
+	Command show;
+	engine.Step(true);
+	layer.Fly(*space, engine, pilot.player, show, true);
+	ui.StepAll();
+	CHECK( Layer::NameOf(*ui.Top()) == "DialogPanel" );
+}
+
+TEST_CASE( "Who has no pilot is told once at the main menu how to ask for the keys", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe, NAMES);
+	Layer layer;
+	Listen(layer);
+	PlayerInfo player;
+	UI space;
+	const auto Open = [&layer, &player, &space] {
+		const auto menu = std::make_shared<MenuPanel>(player, space);
+		layer.capture.On(menu.get());
+		layer.capture.Button("_New Pilot", 'n', true, Rectangle());
+		return Frames(layer, menu);
+	};
+	CHECK( Open() == L"Main menu. New Pilot, N. Keyboard help, Control F1. " );
+	CHECK( Open() == L"Main menu. New Pilot, N. " );
+}
+
 TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
@@ -627,7 +692,7 @@ TEST_CASE( "A list belongs to the game, and says when it waits for a key", "[lay
 	CHECK( Frames(layer, screen) == L"Kept. Jump. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"game: stop. " );
 	// Held down it is said once.
-	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Kept. Jump. Next, N. " );
+	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Kept. Jump. Keyboard help, Control F1. " );
 	CHECK( layer.Press(';', KMOD_NONE, true, Layer::Place::SCREEN, screen.get(), ui) );
 	CHECK( Frames(layer, screen).empty() );
 	CHECK( Frames(layer, screen, true) == L"Jump, waiting for the new one. " );

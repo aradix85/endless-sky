@@ -17,10 +17,11 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 
 ### Speech and help
 
-- ; (semicolon): the screen, what is chosen, and what you can do there. A dialog says its text again.
+- Control+F1: every key that does something at this moment, on every screen and in flight. Down and Up go through them
+  one at a time, Escape closes.
+- ; (semicolon): the screen and what is chosen. A dialog says its text again.
   In flight: the system and whose it is, a mission or an enemy there, your route with the jumps that your fuel
-  is enough for, where there is fuel if you have too little, which ships get your orders if not all of them do, and the
-  keys that are of use now.
+  is enough for, where there is fuel if you have too little, and which ships get your orders if not all of them do.
 - . (period): the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
   value of that is said.
@@ -138,7 +139,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - T trading, J job board, B bank, P spaceport, S shipyard, O outfitter,
   H hire crew, I player info, M map, D depart, and L back to the planet from trading, the
   bank, hiring or the spaceport. (Only services that exist on
-  the planet are offered; the semicolon tells you which.)
+  the planet are offered; Control+F1 tells you which.)
 
 ### Trading
 

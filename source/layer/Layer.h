@@ -102,6 +102,10 @@ private:
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
+	// The player asks which keys do something now. Whether that can be: then they are shown, in flight a little later.
+	bool AskKeys(Place place, const Panel *panel, const std::optional<Read> &now, UI &ui);
+	// Show which keys do something now, on this screen and on those that a key goes on to; this stands on it.
+	void ShowKeys(const Panel *panel, const std::optional<Read> &now, UI &ui) const;
 	// The keys of the map that this screen is, or nothing.
 	Course *MapOf(const Panel *panel);
 	// What stands on this screen, or nothing if it was not drawn.
@@ -130,6 +134,10 @@ public:
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.
 	const Panel *pressedOn = nullptr;
+	// Who is to show which keys do something in flight, once the engine waits.
+	UI *asked = nullptr;
+	// Whether who has no pilot yet was told how to ask for the keys.
+	bool hasToldHelp = false;
 	// Whether something was said since the game got a key.
 	std::atomic<bool> isAnswered = false;
 };

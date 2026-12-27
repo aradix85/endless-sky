@@ -211,10 +211,11 @@ string Reader::Where(const Read &now)
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(chosen);
 	parts.push_back(now.position);
-	parts.insert(parts.end(), now.uses.begin(), now.uses.end());
+	parts.insert(parts.end(), now.answers.begin(), now.answers.end());
 	parts.insert(parts.end(), now.others.begin(), now.others.end());
+	// Those of a dialog have no key. The others Help tells.
 	for(const Read::Thing &button : now.buttons)
-		if(button.text != chosen)
+		if(!button.key && button.text != chosen)
 			parts.push_back(button.text);
 	return Wording::Sentences(parts);
 }
