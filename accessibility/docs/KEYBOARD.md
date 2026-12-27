@@ -184,6 +184,8 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - Shipyard: B buy, S sell, U sell but keep the outfits in storage, R rewire a locked ship.
 - Outfitter: B buy and install, S sell, I install from cargo or storage,
   U uninstall, C buy into cargo, R move to storage.
+- Q: how many at once. That stays, also after Shift, Control or Alt.
+- A: choose all ships that are the same as this one. The apostrophe on a button says for which of the chosen ships it works.
 - F: search by name. K: park or unpark escorts. Digits: escort groups.
 - L, D or Escape: leave.
 

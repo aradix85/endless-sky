@@ -175,13 +175,15 @@ void ShopPanel::Draw()
 	int modifier = Modifier();
 	if(modifier > 1)
 	{
+		if(!quantityIsModifier)
+			chosenQuantity = selectedQuantity->Text();
 		selectedQuantity->SetText(to_string(modifier));
 		quantityIsModifier = true;
 	}
 	else if(quantityIsModifier)
 	{
-		// User has released modifier keys. Reset quantity dropdown to 1x
-		selectedQuantity->SetText("1");
+		// User has released modifier keys. Go back to the quantity that was chosen.
+		selectedQuantity->SetText(chosenQuantity);
 		quantityIsModifier = false;
 	}
 
@@ -597,6 +599,11 @@ bool ShopPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 		GetUI().Push(DialogPanel::RequestString(this, &ShopPanel::DoFind, "Search for:"));
 	else if(key == 'v')
 		SelectFilters();
+	else if(key == 'q')
+		GetUI().Push(DialogPanel::RequestPositiveInteger(this, &ShopPanel::SetQuantity, "How many at once?"));
+	// As a double click does, all ships that are the same.
+	else if(key == 'a' && playerShip)
+		SideSelect(playerShip, 2);
 	else
 	{
 		TransactionResult result = HandleShortcuts(key);
@@ -942,7 +949,11 @@ void ShopPanel::DrawShipsSidebar()
 		// If this is one of the selected ships, check if the currently hovered
 		// button (if any) applies to it. If so, brighten the background.
 		if(isSelected && ShouldHighlight(ship.get()))
+		{
 			SpriteShader::Draw(background, point);
+			if(playerShips.size() > 1)
+				Layer::Get().capture.Lit(ship->GivenName());
+		}
 
 		const Swizzle *swizzle = ship->CustomSwizzle() ? ship->CustomSwizzle()
 			: GameData::PlayerGovernment()->GetSwizzle();
@@ -1628,6 +1639,13 @@ void ShopPanel::SelectFilters()
 	};
 	GetUI().Push(ListDialogPanel::ShowList("Show:", names, names.front(),
 		DialogPanel::FunctionButton("Toggle", SDLK_SPACE, Toggle, nullptr), {}, IsShown));
+}
+
+
+
+void ShopPanel::SetQuantity(int quantity)
+{
+	selectedQuantity->SetText(to_string(quantity));
 }
 
 

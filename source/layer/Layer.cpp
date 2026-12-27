@@ -481,7 +481,12 @@ void Layer::Answer(const Command &command, const Read &now, const Panel &panel, 
 	}
 	// What is said of a place on a map is drawn nowhere.
 	else if(const Picture::Place *spot = !map || map->IsDrawn() ? reader.Place(now) : nullptr)
-		Say(Wording::Plain(pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui)));
+	{
+		const Picture shown = pointer.Explain(*spot, reader.IsBehind(), panel, capture, ui);
+		Say(Wording::Plain(shown.explanation));
+		if(!shown.lit.empty())
+			Say(Words("layer: works on", {{"<names>", Wording::Together(shown.lit)}}));
+	}
 	else
 		Say(Wording::Plain(reader.Explanation(now)));
 }

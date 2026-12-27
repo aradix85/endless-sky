@@ -227,6 +227,10 @@ help "keys: OutfitterPanel ships, ShipyardPanel ships"
 
 help "keys: OutfitterPanel, ShipyardPanel"
 	`To your ships or to the articles, Tab`
+	`Choose how many at once, Q`
+	`Choose all ships that are the same as this one, A`
+		to display
+			"total ships (all)" > 1
 	`Map of where it is for sale, <View star map>`
 	`Park the ships that you chose or no longer, K or Shift P`
 		to display

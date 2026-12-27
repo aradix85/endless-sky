@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: In the shops Q asks how many to buy, sell or install at once, and A chooses all ships that are the same as this one. The quote on a button says for which of the chosen ships it works, if there are more. Only the mouse could.
+- **game**: In the shops the quantity that you chose stays after Shift, Control or Alt; each time that one of them was released it became 1 again.
 - **mod**: Control with F1 says every key and combination that does something at this moment, on every screen and in flight, one below the other in a window of the game. The semicolon says only where you are and what is chosen, and ends with how to ask for the keys: "Help, F1. Keyboard help, Control F1".
 
 ## 27 December 2026

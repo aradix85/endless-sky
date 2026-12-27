@@ -229,6 +229,8 @@ protected:
 
 	std::shared_ptr<Dropdown> selectedQuantity;
 	bool quantityIsModifier = false;
+	// What stands there again once the modifier keys are released.
+	std::string chosenQuantity;
 
 
 private:
@@ -252,6 +254,7 @@ private:
 	void CategoryAdvance(const std::string &category);
 	void DrawFilters();
 	void SelectFilters();
+	void SetQuantity(int quantity);
 	std::vector<Zone>::const_iterator Selected() const;
 	// Check if the given point is within the button zone, and if so return the
 	// letter of the button (or ' ' if it's not on a button).

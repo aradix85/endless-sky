@@ -140,7 +140,7 @@ void Begin(Layer &layer)
 // A list with one row that the game explains, or not.
 class Explained : public Kept {
 public:
-	explicit Explained(std::string text) : text(std::move(text)) {}
+	explicit Explained(std::string text, std::vector<std::string> lit = {}) : text(std::move(text)), lit(std::move(lit)) {}
 	void Draw() override
 	{
 		Capture &capture = Layer::Get().capture;
@@ -149,13 +149,17 @@ public:
 		{
 			const auto whole = capture.Text("Jump", Point(5., 2.), Color(1.f));
 		}
-		if(row.Contains(UI::GetMouse()) && !Hovered().empty() && row.Contains(Hovered().back()))
-			const auto whole = capture.Explanation(text);
+		if(!row.Contains(UI::GetMouse()) || Hovered().empty() || !row.Contains(Hovered().back()))
+			return;
+		for(const std::string &ship : lit)
+			capture.Lit(ship);
+		const auto whole = capture.Explanation(text);
 	}
 
 
 private:
 	std::string text;
+	std::vector<std::string> lit;
 };
 
 // What the game draws while it loads: one text under the other, each in the middle.
@@ -729,13 +733,16 @@ TEST_CASE( "Quote says what the game explains of what was said, and leaves nothi
 	Screen::SetRaw(1000, 800, true);
 	Screen::SetZoom(GENERATE( 100, 130 ), true);
 	UI ui;
-	const auto screen = std::make_shared<Explained>("To _another system\n\nWith a drive.");
+	const auto screen = std::make_shared<Explained>("To _another system\n\nWith a drive.",
+		std::vector<std::string>{"Wing", "Wasp One"});
 	Layer &layer = Opened(screen, ui);
-	CHECK( Pressed(layer, '\'', screen, ui) == L"ours: stop. To another system. With a drive.. " );
+	// With it comes for which ships it is, as those light up.
+	CHECK( Pressed(layer, '\'', screen, ui) == L"ours: stop. To another system. With a drive.. For Wing, Wasp One.. " );
 	CHECK( screen->Hovered().front() == Point(6., 3.) );
 	CHECK( screen->Hovered().back().X() < Screen::Left() );
 	CHECK_FALSE( layer.pointer.At() );
 	CHECK( layer.capture.Of(screen.get())->explanation.empty() );
+	CHECK( layer.capture.Of(screen.get())->lit.empty() );
 	Screen::SetZoom(100, true);
 	Screen::SetRaw(0, 0, true);
 }

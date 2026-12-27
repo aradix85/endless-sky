@@ -361,7 +361,7 @@ TEST_CASE( "Enter gives the orders to one ship of the fleet, and once more to al
 	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Hive One." );
 	CHECK( fleet.Choose("Wing", Command::SHIFT) == "Orders to Hive One, Wing." );
 	// Which of them there are the semicolon tells as well.
-	CHECK( fleet.Pressed(Command::WHERE).find(". Orders to Hive One, Wing. ") != std::string::npos );
+	CHECK( fleet.Pressed(Command::WHERE).find(". Orders to Hive One, Wing.") != std::string::npos );
 	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Wing." );
 	CHECK( fleet.Choose("Hive One", Command::SHIFT) == "Orders to Wing, Hive One." );
 	CHECK( fleet.Choose("Hive One") == "Orders to Hive One." );

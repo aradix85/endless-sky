@@ -128,6 +128,7 @@ struct Picture {
 	// Ships of which only the outline is drawn.
 	std::vector<Sprite> outlines;
 	std::vector<Bar> bars;
-	// What the game explains of the thing under the pointer, or nothing.
+	// What the game explains of the thing under the pointer, or nothing, and which ships light up for it.
 	std::string explanation;
+	std::vector<std::string> lit;
 };

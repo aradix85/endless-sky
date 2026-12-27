@@ -34,9 +34,9 @@ public:
 	const std::optional<Point> &At() const;
 	// Whether it is meant for something that other things may lie over.
 	bool IsBehind() const;
-	// What the game explains of the thing in this place, or nothing. For this the screen is drawn with the pointer
-	// there, and then again without it, so that nothing stays lit up.
-	std::string Explain(const Picture::Place &place, bool isBehind, const Panel &panel, const Capture &capture, UI &ui);
+	// What the screen shows with the pointer in this place, for what the game explains then and what lights up. After it
+	// the screen is drawn again without it, so that nothing stays so.
+	Picture Explain(const Picture::Place &place, bool isBehind, const Panel &panel, const Capture &capture, UI &ui);
 	static void Click(const Point &point, UI &ui);
 
 

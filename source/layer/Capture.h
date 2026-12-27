@@ -66,6 +66,8 @@ public:
 	[[nodiscard]] Whole Text(const std::string &text, const Point &corner, const Color &color, bool isPlaced = false);
 	// An explanation is no part of what stands on the screen.
 	[[nodiscard]] Whole Explanation(const std::string &text);
+	// This ship lights up, for the button under the pointer works on it.
+	void Lit(const std::string &ship);
 	void Area(const Rectangle &area, const Color &color);
 	void Button(const std::string &label, char key, bool isActive, const Rectangle &area, bool isChosen = false);
 	void List(const std::string &name, const Rectangle &area, bool isChosen, const Picture::Count &count = {});

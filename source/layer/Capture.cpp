@@ -141,6 +141,13 @@ Capture::Whole Capture::Explanation(const string &text)
 
 
 
+void Capture::Lit(const string &ship)
+{
+	Current().lit.push_back(ship);
+}
+
+
+
 void Capture::Area(const Rectangle &area, const Color &color)
 {
 	// What a dialog lays over all of the screen darkens the rest, and is no part of a list; nor is the side of a screen,

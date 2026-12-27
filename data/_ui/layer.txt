@@ -1297,6 +1297,10 @@ message "tile: ui/icon selected"
 message "layer: several"
 	text "<number> <state>"
 
+# Of a button in a shop: which of the chosen ships light up for it.
+message "layer: works on"
+	text "For <names>."
+
 # At a ship of the player in a shop. The game explains why.
 message "picture: ui/error"
 	text "cannot fly"
