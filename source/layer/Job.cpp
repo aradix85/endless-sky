@@ -67,6 +67,17 @@ vector<Place> Job::Stops(const Mission &mission)
 
 
 
+bool Job::IsOnRoute(const Mission &mission, const PlayerInfo &player)
+{
+	// The plan begins with where it ends.
+	const vector<const System *> &plan = player.TravelPlan();
+	const auto end = ranges::find(plan, mission.Destination()->GetSystem());
+	return end != plan.end() && ranges::all_of(Stops(mission), [&player, &plan, &end](const Place &stop) {
+		return stop.system == player.GetSystem() || ranges::find(end, plan.end(), stop.system) != plan.end(); });
+}
+
+
+
 string Job::Name(bool isOffered) const
 {
 	string state;
@@ -122,7 +133,7 @@ string Job::Along() const
 		else if(ranges::any_of(places, Passes))
 			onTheWay.push_back(other.DisplayName());
 	}
-	return Wording::Together({
+	return Wording::Together({IsOnRoute(mission, player) ? words("layer: on your route", {}) : string(),
 		same.empty() ? string() : words("layer: same system", {{"<missions>", Wording::Together(same)}}),
 		onTheWay.empty() ? string() : words("layer: on the way", {{"<missions>", Wording::Together(onTheWay)}})});
 }

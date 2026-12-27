@@ -155,14 +155,14 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   only once, and then the jobs you took. A job is its name, why you cannot take it, the payment, how far it is and how much
   time there is.
 - Page Down / Page Up: to your stories and your jobs, and back to those on offer. Home: the first job.
-- . and , (period and comma): the description, the payment, the distance, what it takes along, the time, with which of
-  your missions it lies together, and where you have to stop on the way. The value
+- . and , (period and comma): the description, the payment, the distance, what it takes along, the time, whether it
+  lies on your route and with which of your missions it lies together, and where you have to stop on the way. The value
   stays while you go on.
 - A: accept. Shift+A: abort the chosen mission of yours.
 - Enter: plan the route there, or to the nearest stop on the way.
 - Right: behind the job, to its stops and to the planets and exits of the system that it leads to. Left: back out.
-- R: the jobs in the order of the value that was said last: payment, distance, or with which missions they lie together;
-  the best first, the worst first, and by name again.
+- R: the jobs in the order of the value that was said last: payment, distance, or lying together
+  with your missions and your route; the best first, the worst first, and by name again.
 - V: which jobs come last: those that you cannot take, and those with a deadline.
 - F: find a job or mission by its name.
 - ' (apostrophe): on a job, the legend of the map.

@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 27 December 2026
 
+- **mod**: The job board says of a job whether it lies on the route that you planned, and puts those first together with the ones that go along with a mission; the order goes along with the route.
 - **mod**: On the job board your stories, the missions that the game offers only once, stand apart from the jobs you took.
 - **game**: F in the logbook shows only the entries with a word in them, such as the name of a people, to follow one story through the months; without a word it shows all of them again. It searched for a system on the map beside it.
 - **mod**: W on the star map minds the deadlines of your missions, comes to the stops of each before its end, and names those that there is no time for on that route, and the planets that ask for you right here. It went each time to the nearest.

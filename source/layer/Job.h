@@ -37,6 +37,8 @@ public:
 	static bool IsOpen(const Mission &mission);
 	// Where the player has to come before its end.
 	static std::vector<Trail::Place> Stops(const Mission &mission);
+	// Whether the route of the player comes past all of these and then to its end.
+	static bool IsOnRoute(const Mission &mission, const PlayerInfo &player);
 
 	// Its name, of what kind it is if that is only a colour, and why it cannot be taken, or not be ended yet.
 	std::string Name(bool isOffered) const;
@@ -45,7 +47,8 @@ public:
 	std::string Load() const;
 	// How much time there is for it, with what the trip leaves of that where the game knows how long it takes.
 	std::string Deadline() const;
-	// Which other missions of the player lead to the same system, and to which of them it lies on the way.
+	// Whether it lies along the route of the player, which other missions lead to the same system, and to which of them
+	// it lies on the way.
 	std::string Along() const;
 
 	// What it asks of the player at this place, with its name; or only what, if that is not its end. Or nothing.

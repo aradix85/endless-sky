@@ -37,6 +37,7 @@ source/endless-sky-accessibility-1.0.16.patch.
 - source/MenuPanel.cpp: the scrolling credits are captured as one text.
 - source/BookEntry.cpp, source/LogbookPanel.cpp: an entry is captured as one text; it says where it was written.
   F shows only the entries with a word in them.
+- source/PlayerInfo.cpp: jobs along your route count as convenient.
 - source/PreferencesPanel.cpp: Up, Down and Enter on the plugins page no longer crash
   or create an empty entry when no plugins are installed (a bug in the base game); X
   resets the setting chosen with the arrow keys.

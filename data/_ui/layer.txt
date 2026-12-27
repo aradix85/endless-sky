@@ -471,12 +471,16 @@ message "layer: farthest first"
 	text "farthest first"
 
 message "layer: along first"
-	text "those along with your missions first"
+	text "those along with your missions or on your route first"
 
 message "layer: along last"
-	text "those along with your missions last"
+	text "those along with your missions or on your route last"
 
-# Of a job: which missions of the player lead to the same system, and to which it lies on the way; and what it takes along.
+# Of a job: whether it lies along the route of the player, which missions of the player lead to the same system, and to
+# which it lies on the way; and what it takes along.
+message "layer: on your route"
+	text "on your route"
+
 message "layer: same system"
 	text "same system as <missions>"
 

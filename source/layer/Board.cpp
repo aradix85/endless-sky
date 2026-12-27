@@ -67,15 +67,18 @@ optional<string> Board::Press(SDL_Keycode key, Uint16 mod, const string &refusal
 {
 	if(Way().IsEmpty())
 		return nullopt;
-	const bool isInList = !Way().Inside();
+	string text;
 	if(Keys::WayOf(key, mod) == Keys::Way::ENTER)
-		return isInList ? GoFromList(mod & KMOD_SHIFT, refusal, words) : Go(mod & KMOD_SHIFT, refusal, words);
-	if(Keys::LeapOf(key, mod) == Keys::Leap::HOME)
+		text = Way().Inside() ? Go(mod & KMOD_SHIFT, refusal, words) : GoFromList(mod & KMOD_SHIFT, refusal, words);
+	else if(Keys::LeapOf(key, mod) == Keys::Leap::HOME)
 		Way().Open(groups);
 	else if(!Walk(key, mod, words))
 		return nullopt;
 	Select();
-	return string();
+	// The route may lead past other jobs than before.
+	if(!Way().Inside())
+		panel->player.SortAvailable();
+	return text;
 }
 
 
@@ -204,7 +207,6 @@ string Board::GoFromList(bool isAdded, const string &refusal, const Wording::Wor
 		text = Go(isAdded, words("layer: no way to",
 			{{"<names>", Around::NameOf(*stop.system, panel->player, words)}}), words);
 	Way() = list;
-	Select();
 	return text;
 }
 

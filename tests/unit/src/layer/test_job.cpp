@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/System.h"
 
 #include <string>
+#include <vector>
 
 namespace { // test namespace
 
@@ -63,6 +64,17 @@ struct OnPlanet : Loaded {
 	const Wording::Words words = Words;
 	DistanceMap distance;
 };
+
+// With what a job to the system "Corner" lies together, on a route past these systems.
+std::string AlongRoute(const std::string &stop, const std::vector<const char *> &route)
+{
+	OnPlanet saved(Offered(stop, "Kiosk"));
+	// The plan of the game begins with the end.
+	std::vector<const System *> &plan = saved.player.TravelPlan();
+	for(const char *system : route)
+		plan.insert(plan.begin(), GameData::Systems().Get(system));
+	return saved.OfOffered().Along();
+}
 // #endregion mock data
 
 
@@ -132,6 +144,42 @@ TEST_CASE( "A job on the way to where a mission leads is said to be so", "[layer
 	saved.player.Flagship()->SetSystem(saved.player.GetSystem());
 	saved.distance = DistanceMap(saved.player);
 	CHECK( saved.OfOffered().Along() == "on the way to Parcel" );
+}
+
+TEST_CASE( "A job along the route of the player is said to be so", "[layer][job]" ) {
+	World();
+	CHECK( AlongRoute("", {"There", "Corner"}) == "on your route" );
+	CHECK( AlongRoute("", {"Corner", "There"}) == "on your route" );
+	CHECK( AlongRoute("", {"There"}).empty() );
+	CHECK( AlongRoute("", {}).empty() );
+}
+
+TEST_CASE( "The route has to come past the stops of a job before its end", "[layer][job]" ) {
+	World();
+	CHECK( AlongRoute("\twaypoint There\n", {"There", "Corner"}) == "on your route" );
+	// There the player is already.
+	CHECK( AlongRoute("\twaypoint Here\n", {"There", "Corner"}) == "on your route" );
+	CHECK( AlongRoute("\twaypoint Busy\n", {"There", "Corner"}).empty() );
+	CHECK( AlongRoute("\twaypoint There\n", {"Corner", "There"}).empty() );
+}
+
+TEST_CASE( "Jobs along the route stand with those along with a mission", "[layer][job]" ) {
+	World();
+	std::string other = Offered("\t\"apparent payment\" 9000\n", "Stall");
+	other.replace(other.find("name Errand"), 11, "name Better");
+	const auto First = [&other](const char *end, const std::string &stop = {}) {
+		OnPlanet saved(Offered(stop, "Kiosk") + other);
+		saved.player.TravelPlan().push_back(GameData::Systems().Get(end));
+		while(saved.player.GetAvailableSortType() != PlayerInfo::CONVENIENT)
+			saved.player.NextAvailableSortType();
+		if(saved.player.ShouldSortAscending())
+			saved.player.ToggleSortAscending();
+		return saved.OfOffered().Name(true);
+	};
+	CHECK( First("There") == "Better" );
+	CHECK( First("Corner") == "Errand" );
+	// As it is said of them: not where the route does not come past its stops.
+	CHECK( First("Corner", "\twaypoint Busy\n") == "Better" );
 }
 
 TEST_CASE( "The stops of a mission are those before its end", "[layer][job]" ) {

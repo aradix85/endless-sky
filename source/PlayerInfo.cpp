@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "Gamerules.h"
 #include "Government.h"
+#include "layer/Job.h"
 #include "Logger.h"
 #include "Messages.h"
 #include "Outfit.h"
@@ -2470,8 +2471,11 @@ void PlayerInfo::SortAvailable()
 				// Sorting by "convenience" means you already have a mission to a
 				// planet. Missions at the same planet are sorted higher.
 				// 0 : No convenient mission; 1: same system; 2: same planet (because both system+planet means 1+1 = 2)
-				const int lConvenient = destinations.count(lhs.Destination()) + destinations.count(lhs.Destination()->GetSystem());
-				const int rConvenient = destinations.count(rhs.Destination()) + destinations.count(rhs.Destination()->GetSystem());
+				// Lying along the travel plan counts as much as the same system.
+				const int lConvenient = destinations.count(lhs.Destination()) + destinations.count(lhs.Destination()->GetSystem())
+					+ Job::IsOnRoute(lhs, *this);
+				const int rConvenient = destinations.count(rhs.Destination()) + destinations.count(rhs.Destination()->GetSystem())
+					+ Job::IsOnRoute(rhs, *this);
 				if(lConvenient < rConvenient)
 					return true;
 				if(lConvenient > rConvenient)
