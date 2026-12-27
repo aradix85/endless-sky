@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 27 December 2026
 
+- **game**: The loading screen says "Loading" and how far it is; there was only a circle that fills, and with many plugins that takes a minute.
 - **mod**: The review list is gone, for the arrows, the comma and the period reach everything on every screen. So Control with the arrows chooses several of your ships again, as in the game, and F4 to F9 are free. Gone with it is what was left of the layer that this fork began with: its version, said at the start, its file with keys, and the report that it wrote when the game crashed.
 - **mod**: The job board says of a job whether it lies on the route that you planned, and puts those first together with the ones that go along with a mission; the order goes along with the route.
 - **mod**: On the job board your stories, the missions that the game offers only once, stand apart from the jobs you took.
