@@ -36,6 +36,7 @@ inline void World()
 	static std::once_flag isLoaded;
 	GameData::SetUniverse(universe);
 	std::call_once(isLoaded, [] { Load(universe, R"(
+color "illegal job: unselected" .75 .25 .25 0.
 tip "ship: shields:"
 	`Total shield strength.`
 tip "cargo:"

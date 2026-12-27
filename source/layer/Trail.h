@@ -43,6 +43,11 @@ public:
 		MINED,
 		STORED,
 		PARKED,
+		// Those of the job board: where each job on offer leads, and each mission of the player.
+		OFFERED,
+		TAKEN,
+		// Where such a one has to stop on the way.
+		STOPS,
 		ASKED,
 		PLANETS,
 		EXITS
@@ -69,6 +74,8 @@ public:
 	struct Group {
 		Kind kind = Kind::SYSTEMS;
 		std::vector<Place> places;
+
+		bool operator==(const Group &) const = default;
 	};
 
 
@@ -81,6 +88,8 @@ public:
 	void To(const System *system, Kind from);
 	// To this planet in the system where the player has just gone into, or back out if it is not there.
 	void To(const Planet *planet);
+	// Back out of every system, to this mission if it is there.
+	void To(const Mission *mission);
 
 	// Go to the next place or to the one before it, also when that is in another group. Nothing at the end.
 	void Go(bool isForward);
@@ -91,6 +100,7 @@ public:
 	// Go back out to where she came from.
 	void Out();
 
+	bool IsEmpty() const;
 	const Group &Here() const;
 	const Place &At() const;
 	// Which one of its group that is, from 0.

@@ -166,6 +166,11 @@ Read Course::TellPlace(const Picture &picture, const Wording::Words &words) cons
 	buttons.buttons = picture.buttons;
 	buttons.lists.push_back({{}, {}, true});
 	Read now(buttons, words);
+	if(trail.IsEmpty())
+	{
+		AddRoute(now, words);
+		return now;
+	}
 	const Map places = Asked(words);
 	const Trail::Group &here = trail.Here();
 	now.list = words("layer: systems", {});
@@ -182,6 +187,22 @@ Read Course::TellPlace(const Picture &picture, const Wording::Words &words) cons
 	if(const string description = Wording::Plain(Map::Description(trail, map->player)); !description.empty())
 		now.values.insert(now.values.begin(), {{}, 0, false, description});
 	return now;
+}
+
+
+
+string Course::Nearest(const Trail::Group &group, const Wording::Words &words) const
+{
+	string place = words("layer: nowhere", {});
+	if(!group.places.empty())
+	{
+		Trail nearest;
+		nearest.Open({group});
+		place = Asked(words).Name(nearest);
+	}
+	if(group.places.size() > 1)
+		place = words("layer: several places", {{"<number>", to_string(group.places.size())}, {"<place>", place}});
+	return words("layer: value", {{"<name>", Map::Called(group.kind, words)}, {"<value>", place}});
 }
 
 

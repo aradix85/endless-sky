@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Trail.h"
 
 // ... and any system includes needed for the test file.
+#include "../../../../source/Mission.h"
 #include "../../../../source/Planet.h"
 #include "../../../../source/System.h"
 
@@ -178,6 +179,24 @@ TEST_CASE( "The game leads to a system from a group on, and to a planet inside i
 	trail.To(&SYSTEMS[4], Kind::ROUTE);
 	CheckAt(trail, Kind::SYSTEMS, 4);
 	CHECK( !trail.Inside() );
+}
+
+TEST_CASE( "The trail goes to a mission wherever it stands, and knows that it has nothing", "[layer][trail]" ) {
+	const std::array<Mission, 3> missions{};
+	const auto Of = [&missions](std::size_t number) -> Trail::Place {
+		return {&SYSTEMS.at(0), nullptr, &missions.at(number)}; };
+	Trail trail;
+	trail.Open({{Kind::OFFERED, {Of(0), Of(1)}}, {Kind::TAKEN, {Of(2)}}});
+	CHECK_FALSE( trail.IsEmpty() );
+	trail.To(&missions.at(2));
+	CHECK( trail.Here().kind == Kind::TAKEN );
+	trail.Into({{Kind::EXITS, Places(1, 2)}});
+	trail.To(&missions.at(1));
+	CHECK_FALSE( trail.Inside() );
+	CHECK( trail.Here().kind == Kind::OFFERED );
+	CHECK( trail.Number() == 1 );
+	trail.Open({{Kind::OFFERED, {}}, {Kind::TAKEN, {}}});
+	CHECK( trail.IsEmpty() );
 }
 // #endregion unit tests
 

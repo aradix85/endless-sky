@@ -309,8 +309,10 @@ const Picture::Place *Reader::Place(const Read &now) const
 
 string Reader::Explanation(const Read &now) const
 {
+	if(asideAt)
+		return {};
 	const auto it = Kept(now.values);
-	return !asideAt && isKeptLast && it != now.values.end() ? it->explanation.value_or(string()) : string();
+	return isKeptLast && it != now.values.end() ? it->explanation.value_or(string()) : now.explanation;
 }
 
 

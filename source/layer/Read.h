@@ -105,6 +105,8 @@ public:
 	// The row that is chosen, or that none is; and what it begins with, which is its name, and where that stands.
 	std::string row;
 	std::string thing;
+	// What the game explains of it, where that does not come up under the pointer.
+	std::string explanation;
 	// Which row that is, where the game tells.
 	std::string position;
 	Picture::Place place = {};

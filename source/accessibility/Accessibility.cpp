@@ -19,11 +19,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessCrash.h"
 #include "AccessFormat.h"
 #include "AccessKeys.h"
-#include "AccessMissions.h"
 #include "AccessReader.h"
 #include "AccessReaders.h"
 
-#include "../Command.h"
 #include "../Engine.h"
 #include "../Files.h"
 #include "../GameData.h"
@@ -85,8 +83,6 @@ namespace {
 	// player has released the modifier keys.
 	deque<AccessAction> pendingActions;
 	bool pendingActivate = false;
-
-	int missionIndex = -1;
 
 	filesystem::path KeysPath()
 	{
@@ -174,67 +170,6 @@ namespace {
 		MainPanel *main = FindMain();
 		if(main)
 			main->GetEngine().Wait();
-	}
-
-	// Context help is a short list: the first press describes the screen,
-	// every further press reads the next key, and the previous-key command
-	// goes back. It starts over when the screen changes.
-	const Panel *helpPanel = nullptr;
-	int helpIndex = -1;
-	vector<string> helpKeys;
-
-	string HelpSummary(AccessReader *reader)
-	{
-		vector<string> parts;
-		if(reader)
-		{
-			parts.push_back(reader->Title());
-			parts.push_back(reader->Summary());
-		}
-		parts.push_back(AccessFormat::Plural(static_cast<int64_t>(helpKeys.size()), "key")
-			+ ". Press " + AccessKeys::KeyName(AccessAction::CONTEXT_HELP) + " to hear them one at a time, and "
-			+ AccessKeys::KeyName(AccessAction::CONTEXT_HELP_PREVIOUS) + " to go back");
-		string result;
-		for(const string &part : parts)
-			if(!part.empty())
-				result += AccessFormat::TrimPeriod(part) + ". ";
-		return result;
-	}
-
-	string ContextHelp(int step)
-	{
-		Panel *top = AccessContext::TopPanel();
-		AccessReader *reader = ReaderFor(top);
-		if(top != helpPanel || (step > 0 && helpIndex < -1))
-		{
-			bool restart = (top == helpPanel);
-			helpPanel = top;
-			helpKeys = reader ? reader->Keys() : vector<string>();
-			if(top && Keys::AreAllSet())
-				helpKeys.push_back(AccessFormat::FriendlyKey(Command::READ_BACK.KeyName()) + " repeats what was said, and "
-					+ "then what came before it; " + AccessFormat::FriendlyKey(Command::READ_FORWARD.KeyName())
-					+ " goes forward again");
-			helpIndex = -1;
-			if(step > 0 || !restart)
-				return HelpSummary(reader);
-		}
-		int count = static_cast<int>(helpKeys.size());
-		if(step < 0 && helpIndex == -2)
-			helpIndex = count;
-		helpIndex += step;
-		if(helpIndex >= count)
-		{
-			helpIndex = -2;
-			return "End of the list. Press " + AccessKeys::KeyName(AccessAction::CONTEXT_HELP)
-				+ " to start again.";
-		}
-		if(helpIndex < 0)
-		{
-			helpIndex = -1;
-			return HelpSummary(reader);
-		}
-		return AccessFormat::TrimPeriod(helpKeys[helpIndex]) + ". " + to_string(helpIndex + 1) + " of "
-			+ to_string(count) + ".";
 	}
 
 	void SpeakReviewItem(bool withGroupName)
@@ -386,32 +321,11 @@ namespace {
 		item.activate();
 	}
 
-	string MissionsReport()
-	{
-		if(!player || !player->IsLoaded())
-			return "No pilot is loaded.";
-		vector<const Mission *> visible;
-		for(const Mission &mission : player->Missions())
-			if(mission.IsVisible())
-				visible.push_back(&mission);
-		if(visible.empty())
-			return "You have no active missions.";
-		missionIndex = (missionIndex + 1) % static_cast<int>(visible.size());
-		const Mission &mission = *visible[static_cast<size_t>(missionIndex)];
-		string text = mission.DisplayName() + ", mission " + to_string(missionIndex + 1) + " of "
-			+ to_string(visible.size()) + ". ";
-		text += AccessMissions::MissionSummary(mission);
-		return text;
-	}
-
-	// Run an information or review command. The engine must be idle.
+	// Run a review command. The engine must be idle.
 	void Execute(AccessAction action)
 	{
 		switch(action)
 		{
-			case AccessAction::MISSIONS:
-				AccessContext::Say(MissionsReport());
-				break;
 			case AccessAction::REVIEW_PREVIOUS:
 			case AccessAction::REVIEW_NEXT:
 			case AccessAction::REVIEW_FIRST:
@@ -423,12 +337,6 @@ namespace {
 				break;
 			case AccessAction::REVIEW_ACTIVATE:
 				ActivateReviewItem();
-				break;
-			case AccessAction::CONTEXT_HELP:
-				AccessContext::Say(ContextHelp(1));
-				break;
-			case AccessAction::CONTEXT_HELP_PREVIOUS:
-				AccessContext::Say(ContextHelp(-1));
 				break;
 			default:
 				break;
@@ -699,9 +607,8 @@ bool Accessibility::HandleEvent(const SDL_Event &event)
 	};
 
 	AccessAction action = AccessKeys::Match(key, mod);
-	// A key that a command is set to, and the help of a screen that the new layer reads.
-	const bool isHelp = action == AccessAction::CONTEXT_HELP || action == AccessAction::CONTEXT_HELP_PREVIOUS;
-	if((ui.CaptureAllKeyboardInput() && !(mod & (KMOD_CTRL | KMOD_ALT))) || (isHelp && top && Layer::Reads(*top)))
+	// A key that a command is set to.
+	if(ui.CaptureAllKeyboardInput() && !(mod & (KMOD_CTRL | KMOD_ALT)))
 		action = AccessAction::NONE;
 	// Holding a key repeats only the review cursor movements; every other
 	// command runs once per press.
@@ -803,10 +710,7 @@ void Accessibility::Step(bool isFastForward)
 	{
 		AccessReader *reader = ReaderFor(top);
 		if(reader)
-		{
-			reader->RunDeferred();
 			reader->Step();
-		}
 	}
 
 	RunPending();
@@ -863,14 +767,6 @@ string AccessReader::Title()
 
 
 
-void AccessReader::OnOpen()
-{
-	string summary = Summary();
-	Say(Title() + (summary.empty() ? "" : ". " + summary));
-}
-
-
-
 void AccessReader::OnReturn()
 {
 	Say(Title());
@@ -897,20 +793,6 @@ void AccessReader::PostKey(int32_t key, uint16_t mod)
 
 
 
-string AccessReader::Summary()
-{
-	return string();
-}
-
-
-
-vector<string> AccessReader::Keys()
-{
-	return ButtonKeys();
-}
-
-
-
 void AccessReader::BuildReview(vector<ReviewGroup> &groups)
 {
 	AddScreenText(groups);
@@ -921,34 +803,6 @@ void AccessReader::BuildReview(vector<ReviewGroup> &groups)
 Panel &AccessReader::GetPanel() const
 {
 	return panel;
-}
-
-
-
-void AccessReader::RunDeferred()
-{
-	if(deferred.empty())
-		return;
-	vector<function<void()>> ready;
-	for(auto it = deferred.begin(); it != deferred.end(); )
-	{
-		if(--it->first <= 0)
-		{
-			ready.push_back(std::move(it->second));
-			it = deferred.erase(it);
-		}
-		else
-			++it;
-	}
-	for(auto &callback : ready)
-		callback();
-}
-
-
-
-void AccessReader::Later(int frames, function<void()> callback)
-{
-	deferred.emplace_back(frames, std::move(callback));
 }
 
 
@@ -1002,22 +856,3 @@ void AccessReader::AddScreenText(vector<ReviewGroup> &groups) const
 		groups.push_back(std::move(buttons));
 }
 
-
-
-vector<string> AccessReader::ButtonKeys() const
-{
-	vector<string> result;
-	vector<string> seen;
-	for(const Picture::Button &item : AccessText::Drawn(panel).buttons)
-	{
-		if(find(seen.begin(), seen.end(), item.label) != seen.end())
-			continue;
-		seen.push_back(item.label);
-		string line = string(1, static_cast<char>(toupper(static_cast<unsigned char>(item.key)))) + " "
-			+ item.label;
-		if(!item.isActive)
-			line += " (unavailable)";
-		result.push_back(line);
-	}
-	return result;
-}

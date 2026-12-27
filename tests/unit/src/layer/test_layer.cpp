@@ -678,7 +678,7 @@ TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drag
 	GameData::SetUniverse(universe);
 	Load(universe);
 	const Kept ours("PreferencesPanel");
-	const Kept other("MissionPanel");
+	const Kept other("GameLoadingPanel");
 	const Kept space("MainPanel");
 	Layer layer;
 	layer.space = &space;
@@ -759,7 +759,7 @@ TEST_CASE( "What the layer does not read keeps its keys", "[layer]" ) {
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("MissionPanel");
+	const auto screen = std::make_shared<Kept>("GameLoadingPanel");
 	layer.capture.On(screen.get());
 	layer.capture.Button("_Next", 'n', true, Rectangle());
 	CHECK( Frames(layer, screen).empty() );

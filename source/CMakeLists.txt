@@ -19,18 +19,14 @@ target_sources(EndlessSkyLib PRIVATE
 	accessibility/AccessCrash.h
 	accessibility/AccessFormat.cpp
 	accessibility/AccessFormat.h
-	accessibility/AccessInspector.h
 	accessibility/AccessKeys.cpp
 	accessibility/AccessKeys.h
-	accessibility/AccessMissions.cpp
-	accessibility/AccessMissions.h
 	accessibility/AccessPanelId.h
 	accessibility/AccessReader.h
 	accessibility/AccessReaders.cpp
 	accessibility/AccessReaders.h
 	accessibility/Accessibility.cpp
 	accessibility/Accessibility.h
-	accessibility/ReadersMap.cpp
 	bridge/Bridge.cpp
 	bridge/Bridge.h
 	bridge/BridgeWorld.cpp
@@ -43,6 +39,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Alarm.h
 	layer/Around.cpp
 	layer/Around.h
+	layer/Board.cpp
+	layer/Board.h
 	layer/Capture.cpp
 	layer/Capture.h
 	layer/Chart.cpp

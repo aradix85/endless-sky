@@ -437,6 +437,61 @@ message "layer: in storage"
 message "layer: parked ships"
 	text "Parked"
 
+# On the job board: what is on offer, what the player has taken, and where such a one has to stop on the way.
+message "layer: jobs on offer"
+	text "Jobs"
+
+message "layer: your missions"
+	text "Your missions"
+
+message "layer: stops"
+	text "Stops"
+
+# In which order the jobs stand; that by their names is not worth a word.
+message "layer: by name"
+	text ""
+
+message "layer: from the end"
+	text "by name from the end"
+
+message "layer: best paid"
+	text "highest payment first"
+
+message "layer: worst paid"
+	text "lowest payment first"
+
+message "layer: nearest first"
+	text "nearest first"
+
+message "layer: farthest first"
+	text "farthest first"
+
+message "layer: along first"
+	text "those along with your missions first"
+
+message "layer: along last"
+	text "those along with your missions last"
+
+# Of a job: which missions of the player lead to the same system, and to which it lies on the way; and what it takes along.
+message "layer: same system"
+	text "same system as <missions>"
+
+message "layer: on the way"
+	text "on the way to <missions>"
+
+message "layer: takes passengers"
+	text "passengers: <number>"
+
+message "layer: failed"
+	text "failed"
+
+message "layer: accepted"
+	text "Accepted: <name>."
+
+# The name of the texts that tell on that map how much room there is for more; not to be translated.
+message "layer: beside jobs"
+	text "room"
+
 message "layer: several places"
 	text "<number> places, the nearest <place>"
 
@@ -1177,6 +1232,9 @@ message "screen: ConversationPanel"
 message "screen: HailPanel"
 	text "Hail"
 
+message "screen: MissionPanel"
+	text "Missions"
+
 message "screen: MapDetailPanel"
 	text "Star map"
 
@@ -1350,6 +1408,12 @@ message "use: [ok]"
 message "button: Order"
 	text "order the systems by this value"
 
+message "button: Order Jobs"
+	text "order the jobs by this value"
+
+message "button: Last (V)"
+	text "choose which jobs come last"
+
 message "button: All Missions (W)"
 	text "route past all missions"
 
@@ -1401,6 +1465,10 @@ message "picture: ui/unchecked"
 
 message "picture: ui/radio selected"
 	text "in use"
+
+# Of a job: the game only draws it in red.
+message "color: illegal job: unselected"
+	text "illegal"
 
 message "color: warning conflict"
 	text "used more than once"

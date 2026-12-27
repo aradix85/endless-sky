@@ -58,6 +58,8 @@ public:
 	// How the place where the player is is known, and what else is said of it.
 	std::string Name(const Trail &trail) const;
 	std::string About(const Trail &trail) const;
+	// How many jumps away it is, and in which direction.
+	std::string Far(const System &system) const;
 	// What the game writes of the planet or the mission where the player is, or nothing.
 	static std::string Description(const Trail &trail, const PlayerInfo &player);
 
@@ -77,7 +79,7 @@ private:
 	// The missions that ask something of the player there, and what that is, or how many there are.
 	std::vector<const Mission *> Missions(const Trail::Place &place) const;
 	std::string Tasks(const Trail::Place &place) const;
-	// The jobs on offer that lead there, and whether there is too little space for all of them.
+	// The jobs on offer that lead there, and whether none of them can be taken.
 	std::string Jobs(const System &system) const;
 
 	// The planets there, or the wormholes, that the game draws a card or a place to click on for.

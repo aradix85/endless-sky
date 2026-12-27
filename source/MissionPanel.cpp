@@ -30,7 +30,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "Information.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "shader/LineShader.h"
+#include "ListDialogPanel.h"
 #include "Mission.h"
 #include "Planet.h"
 #include "PlayerInfo.h"
@@ -148,6 +150,7 @@ MissionPanel::MissionPanel(PlayerInfo &player)
 				break;
 
 	SetSelectedScrollAndCenter(true);
+	Layer::Get().board.Open(*this, true);
 }
 
 
@@ -189,6 +192,14 @@ MissionPanel::MissionPanel(const MapPanel &panel)
 	}
 
 	SetSelectedScrollAndCenter();
+	Layer::Get().board.Open(*this, false);
+}
+
+
+
+MissionPanel::~MissionPanel()
+{
+	Layer::Get().board.Close(*this);
 }
 
 
@@ -196,6 +207,9 @@ MissionPanel::MissionPanel(const MapPanel &panel)
 void MissionPanel::Step()
 {
 	MapPanel::Step();
+	// The map that a conversation opens over this one leads to another one of these, and the layer has gone along.
+	if(GetUI().IsTop(this) && !Layer::Get().board.IsOn(this))
+		Layer::Get().board.Open(*this, false);
 
 	// If a job or mission that launches the player triggers,
 	// immediately close the map.
@@ -235,7 +249,10 @@ void MissionPanel::Step()
 
 void MissionPanel::Draw()
 {
+	Capture &capture = Layer::Get().capture;
+	capture.About("map");
 	MapPanel::Draw();
+	capture.About({});
 
 	// Update the tooltip timer.
 	if(hoverSort >= 0)
@@ -300,8 +317,13 @@ void MissionPanel::Draw()
 	DrawList(accepted, pos, acceptedIt, hoverAcceptedIt);
 
 	// Now that the mission lists and map elements are drawn, draw the top-most UI elements.
+	capture.About("legend");
 	DrawMissionKey();
+	capture.About("room");
 	DrawMissionInfo();
+	capture.About({});
+	if(player.GetPlanet() && !available.empty())
+		GameData::Interfaces().Get("map: mission buttons")->Draw(Information(), this);
 	DrawTooltips();
 	FinishDrawing("is missions");
 }
@@ -319,6 +341,8 @@ void MissionPanel::UpdateTooltipActivation()
 // Only override the ones you need; the default action is to return false.
 bool MissionPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, bool isNewPress)
 {
+	if(Layer::Get().OnMap(key, mod, *this))
+		return true;
 	UI::UISound sound = UI::UISound::NORMAL;
 	if(command.Has(Command::HELP))
 	{
@@ -338,6 +362,12 @@ bool MissionPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, 
 				"Abort mission \"" + acceptedIt->DisplayName() + "\"?"));
 		return true;
 	}
+	else if(key == 'r' && !available.empty())
+		Layer::Get().OnMap(Board::Use::ORDER);
+	else if(key == 'v' && !available.empty())
+		SelectLast();
+	else if(key == 'f')
+		GetUI().Push(DialogPanel::RequestString(this, &MissionPanel::DoFind, "Search for:"));
 	else if(key == SDLK_LEFT && availableIt == available.end())
 	{
 		// Switch to the first mission in the "available missions" list.
@@ -1070,6 +1100,7 @@ void MissionPanel::Accept(bool force)
 		return;
 	}
 
+	Layer::Get().OnMap(Board::Use::ACCEPT);
 	++availableIt;
 	player.AcceptJob(toAccept, GetUI());
 
@@ -1211,6 +1242,59 @@ bool MissionPanel::SelectAnyMission()
 		return availableIt != available.end() || acceptedIt != accepted.end();
 	}
 	return false;
+}
+
+
+
+const Mission *MissionPanel::Selected() const
+{
+	if(availableIt != available.end())
+		return &*availableIt;
+	return acceptedIt != accepted.end() ? &*acceptedIt : nullptr;
+}
+
+
+
+void MissionPanel::Choose(const Mission &mission)
+{
+	const auto IsIt = [&mission](const Mission &it) { return &it == &mission; };
+	availableIt = ranges::find_if(available, IsIt);
+	acceptedIt = ranges::find_if(accepted, IsIt);
+	SetSelectedScrollAndCenter();
+}
+
+
+
+void MissionPanel::DoFind(const string &text)
+{
+	for(const list<Mission> *missions : {&available, &accepted})
+		for(const Mission &mission : *missions)
+			if(mission.IsVisible() && Format::Search(mission.DisplayName(), text) >= 0)
+			{
+				Choose(mission);
+				return;
+			}
+	Layer::Get().OnMap(Board::Use::FOUND_NOTHING);
+}
+
+
+
+void MissionPanel::SelectLast()
+{
+	const string unavailable = "jobs you cannot take";
+	const string rush = "jobs with a deadline";
+	const auto IsLast = [this, rush](const string &name) {
+		return name == rush ? player.ShouldSortSeparateDeadline() : player.ShouldSortSeparatePossible();
+	};
+	const auto Toggle = [this, rush](const string &name) {
+		if(name == rush)
+			player.ToggleSortSeparateDeadline();
+		else
+			player.ToggleSortSeparatePossible();
+		return false;
+	};
+	GetUI().Push(ListDialogPanel::ShowList("Show last:", {unavailable, rush}, unavailable,
+		DialogPanel::FunctionButton("Toggle", SDLK_SPACE, Toggle, nullptr), {}, IsLast));
 }
 
 

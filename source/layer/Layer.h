@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include "Board.h"
 #include "Capture.h"
 #include "Chart.h"
 #include "../Command.h"
@@ -85,6 +86,7 @@ public:
 	bool OnMap(SDL_Keycode key, Uint16 mod, const Panel &map);
 	void OnMap(Chart::Use use);
 	void OnMap(Market::Use use);
+	void OnMap(Board::Use use);
 	// The player was in another program: say the screen as if it opened.
 	void Return();
 
@@ -109,6 +111,7 @@ private:
 
 
 public:
+	Board board;
 	Capture capture;
 	Chart chart;
 	Events events;

@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // ... and any system includes needed for the test file.
 #include "../../../../source/DistanceMap.h"
 #include "../../../../source/GameData.h"
+#include "../../../../source/Mission.h"
 #include "pilot.h"
 #include "../../../../source/Planet.h"
 #include "../../../../source/PlayerInfo.h"
@@ -41,6 +42,12 @@ const System *Named(const std::string &name)
 	return GameData::Systems().Get(name);
 }
 
+// Where a job or a mission stands on the job board.
+Trail::Place Of(const class Mission &mission)
+{
+	return {mission.Destination()->GetSystem(), mission.Destination(), &mission};
+}
+
 // The map of a saved game, that says each place as the player comes there.
 struct Opened : Loaded {
 	explicit Opened(const std::string &more = {}, const System *special = nullptr)
@@ -55,6 +62,8 @@ struct Opened : Loaded {
 	void Again()
 	{
 		distance = DistanceMap(player);
+		// So does every map when it opens.
+		player.CacheMissionInformation(true);
 		trail.Open(map.Places());
 	}
 
@@ -146,6 +155,39 @@ TEST_CASE( "Nothing is said that the map does not draw", "[layer][map]" ) {
 	Opened offered({}, far);
 	offered.trail.To(far, Kind::MISSIONS);
 	CHECK( offered.Here() == "Systems. unexplored system, no known route, south, a mission on offer" );
+}
+
+TEST_CASE( "On the job board a job is its name, its payment, the jumps and the time", "[layer][map]" ) {
+	World();
+	Opened opened(Mission("\t\"apparent payment\" 42400\n\twaypoint There\n\tdeadline 20 11 3013\n")
+		+ Offered("\t\"apparent payment\" 9000\n", "Kiosk"));
+	opened.trail.Open({{Kind::OFFERED, {Of(opened.player.AvailableJobs().front())}},
+		{Kind::TAKEN, {Of(opened.player.Missions().front())}}});
+	// Where no way is known the direction tells where it is.
+	CHECK( opened.Here() == "Jobs. Errand, 9,000 credits, no known route, east" );
+	const std::string mission = "Your missions. Parcel, unfinished requirements, ";
+	CHECK( opened.Next() == mission + "42,400 credits, you are here, days left: 4, to spare: 2" );
+	CHECK( opened.map.Far(*Named("There")) == "1 jump, north" );
+	// Behind it stands first where the player has to stop, and then the system that it leads to.
+	CHECK( opened.Into() == "Stops. unexplored system, 1 jump, north, fly through" );
+	CHECK( opened.Next() == "Exits in Here. unexplored system, north, Parcel, fly through" );
+}
+
+TEST_CASE( "The ship lands at the end of a job on offer too if nothing else is asked", "[layer][map]" ) {
+	World();
+	for(const bool isAll : {true, false})
+	{
+		Opened opened(Offered(isAll ? "" : "\twaypoint There\n", "Kiosk"));
+		opened.trail.Open({{Kind::OFFERED, {Of(opened.player.AvailableJobs().front())}}});
+		CHECK( opened.map.Landing(opened.trail) == (isAll ? GameData::Planets().Get("Kiosk") : nullptr) );
+	}
+}
+
+TEST_CASE( "A job that lacks something else than room is unavailable on the map as well", "[layer][map]" ) {
+	World();
+	Opened opened(Offered("\tto accept\n\t\tnever\n"));
+	opened.trail.To(Named("Here"), Kind::JOBS);
+	CHECK( opened.Here() == "Where jobs lead. Here, you are here, Errand, unavailable" );
 }
 
 TEST_CASE( "The ship lands where nothing but that is left of a mission", "[layer][map]" ) {

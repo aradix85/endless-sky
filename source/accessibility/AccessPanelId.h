@@ -16,10 +16,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 // Place at the very end of a Panel subclass body. It lets the accessibility
-// layer recognise the panel type (the game is compiled without RTTI) and read
-// its state through AccessInspector. It adds no data members.
+// layer recognise the panel type (the game is compiled without RTTI). It adds
+// no data members.
 #define ES_ACCESSIBLE_PANEL(Name) \
 public: \
-	const char *AccessibilityId() const noexcept override { return #Name; } \
-private: \
-	friend class AccessInspector;
+	const char *AccessibilityId() const noexcept override { return #Name; }

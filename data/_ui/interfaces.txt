@@ -2660,6 +2660,20 @@ interface "hail panel"
 
 
 
+interface "map: mission buttons" bottom
+	sprite "ui/wide button"
+		center -55 -255
+	button r "Orde_r Jobs"
+		center -55 -255
+		dimensions 90 30
+	sprite "ui/wide button"
+		center 55 -255
+	button v "Last (_V)"
+		center 55 -255
+		dimensions 90 30
+
+
+
 interface "map: sales buttons" bottom left
 	sprite "ui/wide button"
 		center 555 -25

@@ -17,36 +17,23 @@ the period and the apostrophe are commands of the game: change them in Preferenc
 
 ### Speech and help
 
-- F2: describe the current screen and the selected item, and say how many keys it has.
-  Press F2 again to hear the keys one at a time ("3 of 12: B buys the selected ship").
-  After the last key, F2 starts again from the description.
-- Shift+F2: go back to the previous key.
-- ; (semicolon): in the menus, the preferences, the gamerules, on a planet, in the shops, the player and ship info, the logbook, the message log, at boarding, in dialogs, hails and conversations, in
-  place of F2: the screen, what is chosen, and what you can do there. A dialog says its text again.
+- ; (semicolon): the screen, what is chosen, and what you can do there. A dialog says its text again.
   In flight: the system and whose it is, a mission or an enemy there, your route with the jumps that your fuel
   is enough for, where there is fuel if you have too little, which ships get your orders if not all of them do, and the
   keys that are of use now.
-- . (period): on the same screens, the values of what is chosen, one at a time, and then what
+- . (period): the values of what is chosen, one at a time, and then what
   else the screen shows, such as a description. When you choose something else, the same
   value of that is said.
 - , (comma): back through them, to the whole of what is chosen; then nothing stays.
-- ' (apostrophe): on the same screens, what the game explains of the thing or the value that
+- ' (apostrophe): what the game explains of the thing or the value that
   was said last. It is silent where the game explains nothing.
 - [ (left bracket): repeat what was said last; press it again for what was said before that.
 - ] (right bracket): forward again.
 
-F2 is an unmodified key. If you bind F2 to a game command in Preferences, the game
-command wins and the accessibility help is disabled (you are told about this when the
-game starts). Change the help key in "accessibility keys.txt" in that case.
-
-### Information
-
-- Control+M: your active missions. Press again for the next mission.
-
 ### Review cursor
 
 The review cursor reads lists that are built from the game's data for the current
-screen: systems on the map, missions and so on. Moving the review cursor never
+screen. The screens of the game no longer need it. Moving the review cursor never
 changes the game by itself.
 
 Every review key has two bindings. Use whichever set you prefer.
@@ -62,8 +49,8 @@ Every review key has two bindings. Use whichever set you prefer.
   item you have just read: after any other key, or once it has been activated, read
   the item again first (Control+Space).
 
-In flight, while Control is held, the keys used by these chords (for example Up or M)
-do not act as flight controls, so Control+M never opens the map.
+In flight, while Control is held, the keys used by these chords (for example Up)
+do not act as flight controls.
 
 ### Where the game itself uses Control
 
@@ -164,10 +151,19 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Job board and missions map
 
-- Left arrow: available jobs. Right arrow: your accepted missions.
-- Up / Down: choose a mission (announced with destination, deadline, cargo,
-  passengers, payment and description).
-- A: accept. Shift+A: abort the selected accepted mission.
+- Up / Down: the next or previous job; after the last one come your own missions. A job is its name, why you cannot take
+  it, the payment, how far it is and how much time there is.
+- Page Down / Page Up: to your missions, and back to the jobs. Home: the first job.
+- . and , (period and comma): the description, the payment, the distance, what it takes along, the time, with which of
+  your missions it lies together, and where you have to stop on the way. The value stays while you go on.
+- A: accept. Shift+A: abort the chosen mission of yours.
+- Enter: plan the route there, or to the nearest stop on the way.
+- Right: behind the job, to its stops and to the planets and exits of the system that it leads to. Left: back out.
+- R: the jobs in the order of the value that was said last: payment, distance, or with which missions they lie together;
+  the best first, the worst first, and by name again.
+- V: which jobs come last: those that you cannot take, and those with a deadline.
+- F: find a job or mission by its name.
+- ' (apostrophe): on a job, the legend of the map.
 
 ### Shipyard and outfitter
 

@@ -73,6 +73,8 @@ protected:
 
 	// What there is to say of the place where the player is; of what the map draws only the buttons.
 	Read TellPlace(const Picture &picture, const Wording::Words &words) const;
+	// The nearest of these places, and how many there are.
+	std::string Nearest(const Trail::Group &group, const Wording::Words &words) const;
 	// The same for every place: where the player is, and the route.
 	void AddRoute(Read &now, const Wording::Words &words) const;
 	// The colours of the map in words, as the game draws them beside it.

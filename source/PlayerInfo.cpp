@@ -489,7 +489,7 @@ void PlayerInfo::Load(const filesystem::path &path, const shared_ptr<PilotProfil
 		else if(key == "separate deadline")
 			sortSeparateDeadline = true;
 		else if(key == "separate possible")
-			sortSeparatePossible = true;
+			sortSeparatePossible = child.Size() < 2 || child.Value(1);
 		else if(key == "available mission")
 			availableMissions.emplace_back(child, &conditions, &visitedSystems, &visitedPlanets);
 		else if(key == "conditions")
@@ -549,10 +549,8 @@ void PlayerInfo::Load(const filesystem::path &path, const shared_ptr<PilotProfil
 	// Cache the remaining number of days for all deadline missions and
 	// the location of tracked NPCs.
 	CacheMissionInformation();
-	// Locate the tracked NPCs for available jobs and missions.
-	// Active missions will have already done this with the above function call.
-	for(Mission &mission : availableJobs)
-		mission.RecalculateTrackedSystems();
+	// Locate the tracked NPCs for available missions. Active missions and
+	// available jobs will have already done this with the above function call.
 	for(Mission &mission : availableMissions)
 		mission.RecalculateTrackedSystems();
 
@@ -2295,8 +2293,9 @@ void PlayerInfo::CacheMissionInformation(bool onlyDeadlines)
 {
 	remainingDeadlines.clear();
 	DistanceMap here(*this, system);
-	for(Mission &mission : missions)
-		CacheMissionInformation(mission, here, onlyDeadlines);
+	for(list<Mission> *those : {&missions, &availableJobs})
+		for(Mission &mission : *those)
+			CacheMissionInformation(mission, here, onlyDeadlines);
 }
 
 
@@ -5392,8 +5391,8 @@ void PlayerInfo::Save(DataWriter &out) const
 		out.Write("sort descending");
 	if(sortSeparateDeadline)
 		out.Write("separate deadline");
-	if(sortSeparatePossible)
-		out.Write("separate possible");
+	if(!sortSeparatePossible)
+		out.Write("separate possible", 0);
 
 	// Save any "primary condition" flags that are set.
 	conditions.Save(out);

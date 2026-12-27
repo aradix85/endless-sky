@@ -35,11 +35,13 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/screens.h
 	unit/src/layer/test_alarm.cpp
 	unit/src/layer/test_around.cpp
+	unit/src/layer/test_board.cpp
 	unit/src/layer/test_capture.cpp
 	unit/src/layer/test_events.cpp
 	unit/src/layer/test_flight.cpp
 	unit/src/layer/test_gauges.cpp
 	unit/src/layer/test_here.cpp
+	unit/src/layer/test_job.cpp
 	unit/src/layer/test_keys.cpp
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp

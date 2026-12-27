@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "AccessReaders.h"
 
 #include "AccessContext.h"
+#include "AccessReader.h"
 
 #include "../layer/Layer.h"
 #include "../layer/Picture.h"
@@ -70,15 +71,6 @@ namespace {
 				text += ". " + lines[i];
 			Say(text);
 		}
-
-		string Summary() override
-		{
-			const vector<string> lines = AccessText::Lines(panel);
-			string text;
-			for(size_t i = 0; i < lines.size() && i < 10; ++i)
-				text += lines[i] + ". ";
-			return text;
-		}
 	};
 
 
@@ -88,9 +80,6 @@ namespace {
 
 unique_ptr<AccessReader> CreateAccessReader(Panel &panel)
 {
-	string id = panel.AccessibilityId();
-	if(unique_ptr<AccessReader> reader = CreateMapReader(panel, id))
-		return reader;
 	return make_unique<GenericReader>(panel);
 }
 

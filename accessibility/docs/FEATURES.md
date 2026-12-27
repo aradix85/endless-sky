@@ -24,9 +24,7 @@ idle, so it can safely read ship positions.
 
 - Opening a screen announces its name, what is selected and its options with their keys
   (taken from the game's interface definitions, so they match exactly what is drawn).
-- F2 describes the screen; each further press reads one of its keys, Shift+F2 goes back.
-  In the menus, the preferences, the gamerules, on a planet, in dialogs, hails and conversations the semicolon says it
-  all at once, the period and the comma go through the values one at a time, and the apostrophe says what the game
+- The semicolon says the screen, what is chosen and what you can do there, the period and the comma go through the values one at a time, and the apostrophe says what the game
   explains of what was said last.
 - The review cursor lists the screen's items; the default for any screen is the text the
   game draws (from the game's text renderer, not OCR) plus its buttons, so even screens
@@ -66,8 +64,8 @@ idle, so it can safely read ship positions.
   per day, credit score, what you can borrow, and what a payment changed.
 - Hire crew: bunks, required and extra crew, passengers and salaries, of your own ship and of
   the whole fleet, and what hiring or firing changed.
-- Job board: available and accepted missions with destination, deadline, cargo,
-  passengers, payment, description, and whether you have the space to accept.
+- Job board: the jobs and your own missions, with why you cannot take one, the payment, how far it is, the time that is
+  left, what it takes along, and with which of your missions it lies together; in four orders.
 
 ## Shipyard and outfitter
 
@@ -109,7 +107,6 @@ Automatic announcements:
 The arrows go through what is around you: planets, exits, enemies, other ships, wrecks, asteroids, boxes and your own
 ships, each with distance and direction.
 The period goes through the state of your target and of your ship, one value at a time, the shields and the hull of both first.
-Commands: missions (see KEYBOARD.md).
 
 Directions are those of the compass, and a distance has two digits that count: "700 north-east".
 

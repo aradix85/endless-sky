@@ -815,6 +815,18 @@ TEST_CASE( "A value under a screen tells itself what the game explains of it", "
 	CHECK( reader.Explanation(now).empty() );
 }
 
+TEST_CASE( "A row that stands nowhere on the screen tells itself what the game explains of it", "[layer][reader]" ) {
+	Read now(Goods("Food", "307", "1"), Words);
+	now.explanation = "Available job; can accept";
+	Reader reader;
+	reader.Open("");
+	Shown(reader, now);
+	CHECK( reader.Explanation(now) == "Available job; can accept" );
+	// Not of a value that was said after it.
+	reader.Value(now, true);
+	CHECK( reader.Explanation(now).empty() );
+}
+
 TEST_CASE( "After a key that moves a row with the same name is another one", "[layer][reader]" ) {
 	Reader reader;
 	reader.Open("");

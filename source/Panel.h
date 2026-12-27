@@ -227,7 +227,6 @@ private:
 	bool focus = false;
 
 	friend class UI;
-	friend class AccessInspector;
 };
 
 

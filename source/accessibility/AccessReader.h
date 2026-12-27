@@ -66,7 +66,7 @@ public:
 	// Spoken name of the screen.
 	virtual std::string Title();
 	// Called when the panel first becomes the active one.
-	virtual void OnOpen();
+	virtual void OnOpen() = 0;
 	// Called when the panel becomes active again after something on top of it closed.
 	virtual void OnReturn();
 	// Called every frame while this panel is the active one.
@@ -75,19 +75,12 @@ public:
 	virtual bool PreKey(int32_t key, uint16_t mod);
 	// Called after the game handled a key.
 	virtual void PostKey(int32_t key, uint16_t mod);
-	// A short description of the current state, used on open and by the
-	// context help command.
-	virtual std::string Summary();
-	// The keys that work on this screen (the game's own keys first).
-	virtual std::vector<std::string> Keys();
 	// Fill the review cursor. The default lists the screen's text and buttons.
 	virtual void BuildReview(std::vector<ReviewGroup> &groups);
 
 	Panel &GetPanel() const;
 	// Set by the manager once OnOpen() has been called.
 	bool announced = false;
-	// Run callbacks scheduled with Later() (called by the manager every frame).
-	void RunDeferred();
 
 
 protected:
@@ -98,18 +91,10 @@ protected:
 	static bool PressKey(int32_t key, uint16_t mod = 0);
 	// Add the default screen text and button groups for the given panel.
 	void AddScreenText(std::vector<ReviewGroup> &groups) const;
-	// The interface buttons captured for this panel, as "Label, key X" strings.
-	std::vector<std::string> ButtonKeys() const;
-	// Run a callback after the given number of frames (for values that are
-	// only updated when the screen is redrawn).
-	void Later(int frames, std::function<void()> callback);
 
 
 protected:
 	Panel &panel;
-
-private:
-	std::vector<std::pair<int, std::function<void()>>> deferred;
 };
 
 

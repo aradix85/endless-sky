@@ -80,8 +80,6 @@ private:
 
 	// Which part of all articles the list has.
 	std::string Page(const Wording::Words &words) const;
-	// The nearest of these places, and how many there are.
-	std::string Where(const Trail::Group &group, const Wording::Words &words) const;
 	void AddPlaces(Read &now, const std::string &legend, const Wording::Words &words) const;
 
 

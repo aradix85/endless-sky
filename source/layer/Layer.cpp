@@ -32,7 +32,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Wording.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <iterator>
 #include <map>
@@ -300,7 +299,9 @@ bool Layer::OnMap(SDL_Keycode key, Uint16 mod, const Panel &map)
 	const vector<Picture::Text> texts = picture ? picture->texts : vector<Picture::Text>();
 	const auto refusal = ranges::find(texts, optional(Words("layer: route error", {})), &Picture::Text::color);
 	const string why = refusal == texts.end() ? string() : refusal->text;
-	const optional<string> text = MapOf(&map)->Press(key, mod, why, Words);
+	// Two keys can come in one frame, and with the first the player may have come back to a map that was under another.
+	Course *course = MapOf(&map);
+	const optional<string> text = course ? course->Press(key, mod, why, Words) : nullopt;
 	Say(text.value_or(string()));
 	return text.has_value();
 }
@@ -326,6 +327,15 @@ void Layer::OnMap(Market::Use use)
 
 
 
+void Layer::OnMap(Board::Use use)
+{
+	// Those of a job are the ones without a name.
+	const optional<Read::Value> &value = readers[screen].Staying();
+	Say(board.Do(use, value && value->name.empty() ? value->number : 0, Words));
+}
+
+
+
 void Layer::Return()
 {
 	screen.reset();
@@ -346,7 +356,7 @@ void Layer::Say(const string &text)
 
 Course *Layer::MapOf(const Panel *panel)
 {
-	const array<Course *, 2> maps = {&chart, &market};
+	const vector<Course *> maps = {&chart, &market, &board};
 	const auto it = ranges::find_if(maps, [panel](const Course *map) { return map->IsOn(panel); });
 	return it == maps.end() ? nullptr : *it;
 }

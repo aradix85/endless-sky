@@ -37,6 +37,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cstddef>
 #include <numbers>
 #include <ranges>
+#include <set>
 #include <tuple>
 
 using namespace std;
@@ -48,7 +49,8 @@ namespace {
 	// In the order of the kinds.
 	const array KINDS = {"layer: missions", "layer: route group", "layer: systems", "layer: jobs",
 		"layer: governments", "layer: for sale", "layer: shipyards", "layer: outfitters", "layer: mined", "layer: in storage",
-		"layer: parked ships", "layer: missions", "layer: planets", "layer: exits"};
+		"layer: parked ships", "layer: jobs on offer", "layer: your missions", "layer: stops", "layer: missions",
+		"layer: planets", "layer: exits"};
 	static_assert(KINDS.size() == static_cast<size_t>(Kind::EXITS) + 1);
 
 	// In the order of the friendliness of a planet.
@@ -136,6 +138,10 @@ vector<Trail::Group> Map::Inside(const Trail &trail) const
 	// Nothing is inside a mission or a planet, nor known of a wormhole that the player has not been through.
 	if(kind == Kind::ASKED || kind == Kind::PLANETS || (kind == Kind::EXITS && &system == trail.Inside()->system))
 		return {};
+	vector<Place> stops;
+	if(kind == Kind::OFFERED || kind == Kind::TAKEN)
+		stops = Job::Stops(*trail.At().mission);
+	Sort(stops);
 	vector<Place> asked;
 	if(const vector<const Mission *> missions = Missions({&system}); missions.size() > 1)
 		for(const Mission *mission : missions)
@@ -148,7 +154,7 @@ vector<Trail::Group> Map::Inside(const Trail &trail) const
 	vector<Place> planets;
 	for(const Planet *planet : Landings(system, false))
 		planets.push_back({&system, planet});
-	return {{Kind::ASKED, asked}, {Kind::PLANETS, planets}, {Kind::EXITS, Exits(system)}};
+	return {{Kind::STOPS, stops}, {Kind::ASKED, asked}, {Kind::PLANETS, planets}, {Kind::EXITS, Exits(system)}};
 }
 
 
@@ -160,11 +166,12 @@ const Planet *Map::Landing(const Trail &trail) const
 	if(trail.Here().kind == Kind::EXITS && place.system != trail.Inside()->system)
 		return nullptr;
 	const auto IsLeft = [this, &place](const Mission &mission) {
-		return Job::IsOpen(mission) && (!place.mission || &mission == place.mission)
+		return Job::IsOpen(mission)
 			&& (mission.Stopovers().contains(place.planet)
 				|| (mission.Destination() == place.planet && mission.IsSatisfied(player, true))); };
-	const bool isMission = trail.Here().kind == Kind::MISSIONS || trail.Here().kind == Kind::ASKED;
-	const bool isChosen = !isMission || ranges::any_of(player.Missions(), IsLeft);
+	const set<Kind> ofMissions = {Kind::MISSIONS, Kind::OFFERED, Kind::TAKEN, Kind::STOPS, Kind::ASKED};
+	const bool isChosen = !ofMissions.contains(trail.Here().kind)
+		|| (place.mission ? IsLeft(*place.mission) : ranges::any_of(player.Missions(), IsLeft));
 	return place.planet && isChosen ? place.planet : nullptr;
 }
 
@@ -180,7 +187,8 @@ string Map::Called(Kind kind, const Wording::Words &words)
 string Map::Title(const Trail &trail) const
 {
 	const string kind = Called(trail.Here().kind, words);
-	const Place *inside = trail.Inside();
+	// The stops of a mission are not in the system that it leads to.
+	const Place *inside = trail.Here().kind == Kind::STOPS ? nullptr : trail.Inside();
 	return inside ? words("layer: inside", {{"<group>", kind},
 		{"<system>", inside->government ? inside->government->DisplayName() : NameOf(*inside->system)}}) : kind;
 }
@@ -195,6 +203,9 @@ string Map::Name(const Trail &trail) const
 	{
 	case Kind::GOVERNMENTS:
 		return place.government->DisplayName();
+	case Kind::OFFERED:
+	case Kind::TAKEN:
+		return Job(*place.mission, player, distance, words).Name(trail.Here().kind == Kind::OFFERED);
 	case Kind::ASKED:
 		return Job(*place.mission, player, distance, words).Task({&system, place.planet});
 	case Kind::PLANETS:
@@ -216,13 +227,26 @@ string Map::About(const Trail &trail) const
 	const System &system = *place.system;
 	const Kind kind = trail.Here().kind;
 	const bool isExit = kind == Kind::EXITS;
+	if(kind == Kind::OFFERED || kind == Kind::TAKEN)
+	{
+		// Where no way is known the direction is all that tells where it is.
+		const Job job(*place.mission, player, distance, words);
+		return Wording::Together({job.Payment(), distance.HasRoute(system) ? Jumps(system) : Far(system), job.Deadline()});
+	}
 	if(kind == Kind::GOVERNMENTS || kind == Kind::ASKED || kind == Kind::PLANETS || (isExit && place.planet))
 		return {};
 	return Wording::Together({isExit ? string() : Direction(*player.GetSystem(), system, words),
 		player.KnowsName(system) && !player.CanView(system) ? words("layer: unexplored", {}) : string(),
 		&system == special ? words("layer: offered", {}) : string(),
-		Tasks(place),
+		kind == Kind::STOPS ? Job(*place.mission, player, distance, words).Stop(place) : Tasks(place),
 		kind == Kind::JOBS ? Jobs(system) : string()});
+}
+
+
+
+string Map::Far(const System &system) const
+{
+	return Wording::Together({Jumps(system), Direction(*player.GetSystem(), system, words)});
 }
 
 
@@ -351,9 +375,10 @@ string Map::Jobs(const System &system) const
 		if(job.Destination()->IsInSystem(&system))
 			jobs.push_back(&job);
 	const bool isFree = ranges::any_of(jobs, [this](const Mission *job) { return job->CanAccept(player); });
-	return Wording::Together({jobs.size() == 1 ? jobs.front()->DisplayName()
-		: words("layer: jobs there", {{"<number>", to_string(jobs.size())}}),
-		isFree ? string() : words("layer: no space", {})});
+	if(jobs.size() == 1)
+		return Job(*jobs.front(), player, distance, words).Name(true);
+	return Wording::Together({words("layer: jobs there", {{"<number>", to_string(jobs.size())}}),
+		isFree ? string() : words("layer: unavailable", {})});
 }
 
 

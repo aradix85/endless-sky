@@ -15,19 +15,14 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "AccessReader.h"
 #include "../layer/Picture.h"
 
-#include <memory>
 #include <string>
 #include <vector>
 
 class Panel;
 
 
-
-// Factory for the readers of the maps. It returns nullptr if the panel is none of them.
-std::unique_ptr<AccessReader> CreateMapReader(Panel &panel, const std::string &id);
 
 // Shared helpers for readers.
 namespace AccessText {

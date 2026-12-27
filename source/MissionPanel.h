@@ -36,6 +36,7 @@ class MissionPanel : public MapPanel {
 public:
 	explicit MissionPanel(PlayerInfo &player);
 	explicit MissionPanel(const MapPanel &panel);
+	virtual ~MissionPanel() override;
 
 	virtual void Step() override;
 	virtual void Draw() override;
@@ -85,6 +86,13 @@ private:
 	// Selects the first available or accepted mission if no mission is already
 	// selected. Returns true if the selection was changed.
 	bool SelectAnyMission();
+	// The available or accepted mission that is selected, or nothing; and select this one.
+	const Mission *Selected() const;
+	void Choose(const Mission &mission);
+	// Select the first one with this in its name.
+	void DoFind(const std::string &text);
+	// Which of the available jobs come last.
+	void SelectLast();
 	// Centers on the next involved system for the clicked mission from the mission list
 	void CycleInvolvedSystems(const Mission &mission);
 
@@ -113,5 +121,6 @@ private:
 	std::shared_ptr<TextArea> description;
 	bool descriptionVisible = false;
 
+	friend class Board;
 	ES_ACCESSIBLE_PANEL(MissionPanel)
 };

@@ -19,32 +19,15 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <string>
 #include <vector>
 
-class Point;
-
-
-
 // Text formatting helpers for spoken output. Everything here is pure (no game
 // state), so it is covered by unit tests.
 namespace AccessFormat {
-	// Compass-style direction on the map (screen up is north).
-	std::string CompassDirection(const Point &delta);
-	// "1,234 credits".
-	std::string Credits(int64_t credits);
 	// Rounded integer with thousands separators.
 	std::string Integer(double value);
-	// Join with commas and "and".
-	std::string List(const std::vector<std::string> &items);
 	// "1 ton" / "3 tons".
 	std::string Plural(int64_t count, const std::string &singular, const std::string &plural = "");
-	// "deadline Mon, 22 Nov 3013, in 3 days, the trip takes about 2 days". The
-	// deadline day itself still counts. Without a known way there: no trip.
-	std::string Deadline(const std::string &date, int days, int trip = -1);
 	// Remove a trailing period.
 	std::string TrimPeriod(const std::string &text);
-	// Capitalise the first letter only.
-	std::string Sentence(const std::string &text);
-	// Make a key name friendlier for speech ("Return" -> "Enter").
-	std::string FriendlyKey(const std::string &keyName);
 	// One line without the game's marks for underlining: a break between paragraphs becomes a full stop.
 	std::string Clean(const std::string &text);
 }

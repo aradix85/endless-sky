@@ -38,6 +38,13 @@ inline std::string Mission(const std::string &more = {})
 	return "mission Parcel\n\tname Parcel\n\tuuid 8fdba276-5761-4c5c-b2fb-27881ebb9bac\n\tdestination Home\n" + more;
 }
 
+// A job on offer, that leads to that planet.
+inline std::string Offered(const std::string &more = {}, const std::string &destination = "Home")
+{
+	return "\"available job\" Errand\n\tname Errand\n\tuuid 8fdba276-5761-4c5c-b2fb-27881ebb9bad\n\tjob\n"
+		"\tdestination " + destination + "\n" + more;
+}
+
 // Somebody whom that mission is about, in this system: by default an enemy to find.
 inline std::string Somebody(const std::string &what, const std::string &system,
 	const std::string &government = "Pirate", const std::string &personality = "target",

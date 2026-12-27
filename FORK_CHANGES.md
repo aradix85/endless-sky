@@ -8,6 +8,10 @@ the help of an AI assistant.
 
 ## 27 December 2026
 
+- **mod**: The job board goes as the star map does: Up and Down go through the jobs and then your own missions, Page Down goes from the one to the other, Right goes to where a job has to stop and into the system that it leads to, and Enter sends your ship there. A job is its name, the payment, how far it is and how much time there is, some ten
+  words in place of fifty; the period says the rest, also with which of your missions it lies together. In place of the review list there, F2, Shift+F2 and Control+M.
+- **mod**: On the job board R puts the jobs in the order of what you heard last, payment, distance or lying together with your missions, V chooses which come last, and F finds a job by its name, and no longer a system. The first two only the mouse could. Jobs that you cannot take come last from the start.
+- **mod**: Why you cannot take a job is said as it is: "too little space", or "unavailable" if you lack something else, such as a cell for a prisoner; on the star map too. An illegal job, which is only red, is said to be so. How much time a job leaves counts the trip before you take it.
 - **game**: The map of missions opened in flight tells how much room your ships have; it said "0 tons" and "0 bunks".
 - **tool**: What a mission asks has a file of its own, apart from the places of the map. Nothing changes for a player.
 - **tool**: What all maps of the game have in common has a base class now, for the job board to use. Nothing changes for a player.

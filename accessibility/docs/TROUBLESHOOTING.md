@@ -52,18 +52,17 @@ the source folder can be applied to a newer version by a developer).
 
 ## A key does nothing
 
-- The game's own keys are those in Preferences, Controls. F2 tells you the keys for the
-  current screen, in the menus, the preferences, the gamerules and on a planet the semicolon.
-- If you bind F2 (or any unmodified accessibility key) to a game command, the game command
-  wins. You are told at start-up. Change "context help" in accessibility keys.txt, for
-  example to: "context help" ctrl "F1"
+- The game's own keys are those in Preferences, Controls. The semicolon tells you the keys for the
+  current screen.
+- If you bind an unmodified accessibility key to a game command, the game command
+  wins. You are told at start-up. Change the key in accessibility keys.txt.
 - On AZERTY keyboards the slash key for the message log needs Shift; rebind
   "View message log" in Preferences, Controls if needed.
 
 ## Rebinding accessibility keys
 
 accessibility keys.txt has one line per command:
-  "status" ctrl "s"
+  "review next" ctrl "Down"
 Review commands also have a second line ending in "alternate", for example:
   "review next alternate" "F6"
 Modifiers are ctrl, shift and alt; the key name is an SDL key name such as "F2",

@@ -83,6 +83,20 @@ void Trail::To(const Planet *planet)
 
 
 
+void Trail::To(const Mission *mission)
+{
+	levels.resize(1);
+	Level &map = levels.front();
+	for(const Group &group : map.groups)
+	{
+		const auto place = ranges::find(group.places, mission, &Place::mission);
+		if(place != group.places.end() && Find(map, *place, group.kind))
+			return;
+	}
+}
+
+
+
 void Trail::Go(bool isForward)
 {
 	Level &level = levels.back();
@@ -125,6 +139,13 @@ void Trail::Out()
 {
 	if(levels.size() > 1)
 		levels.pop_back();
+}
+
+
+
+bool Trail::IsEmpty() const
+{
+	return levels.front().groups.empty();
 }
 
 

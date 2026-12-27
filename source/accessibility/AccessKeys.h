@@ -29,11 +29,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // "accessibility keys.txt" file in the configuration folder.
 enum class AccessAction : int {
 	NONE = 0,
-	// Speech and help.
-	CONTEXT_HELP,
-	CONTEXT_HELP_PREVIOUS,
-	// Information commands.
-	MISSIONS,
 	// Review cursor.
 	REVIEW_PREVIOUS,
 	REVIEW_NEXT,

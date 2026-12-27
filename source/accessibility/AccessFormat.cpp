@@ -15,27 +15,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "AccessFormat.h"
 
-#include "../Point.h"
-
 #include <cmath>
-#include <numbers>
 
 using namespace std;
-
-
-
-string AccessFormat::CompassDirection(const Point &delta)
-{
-	if(!delta.X() && !delta.Y())
-		return "here";
-	static const char *NAMES[8] = {"north", "north-east", "east", "south-east",
-		"south", "south-west", "west", "north-west"};
-	double angle = atan2(delta.X(), -delta.Y()) * 180. / numbers::pi;
-	if(angle < 0.)
-		angle += 360.;
-	int index = static_cast<int>(lround(angle / 45.)) % 8;
-	return NAMES[index];
-}
 
 
 
@@ -58,41 +40,10 @@ string AccessFormat::Integer(double value)
 
 
 
-string AccessFormat::Credits(int64_t credits)
-{
-	return Integer(static_cast<double>(credits)) + (credits == 1 ? " credit" : " credits");
-}
-
-
-
-string AccessFormat::List(const vector<string> &items)
-{
-	string result;
-	for(size_t i = 0; i < items.size(); ++i)
-	{
-		if(i)
-			result += (i + 1 == items.size()) ? (items.size() > 2 ? ", and " : " and ") : ", ";
-		result += items[i];
-	}
-	return result;
-}
-
-
-
 string AccessFormat::Plural(int64_t count, const string &singular, const string &plural)
 {
 	return Integer(static_cast<double>(count)) + " "
 		+ (count == 1 ? singular : (plural.empty() ? singular + "s" : plural));
-}
-
-
-
-string AccessFormat::Deadline(const string &date, int days, int trip)
-{
-	string text = "deadline " + date + (days < 0 ? ", passed" : !days ? ", today" : ", in " + Plural(days, "day"));
-	if(trip >= 0)
-		text += ", the trip takes about " + Plural(trip, "day") + (trip > days ? ", too late to make it" : "");
-	return text;
 }
 
 
@@ -102,32 +53,6 @@ string AccessFormat::TrimPeriod(const string &text)
 	if(!text.empty() && text.back() == '.')
 		return text.substr(0, text.size() - 1);
 	return text;
-}
-
-
-
-string AccessFormat::FriendlyKey(const string &keyName)
-{
-	if(keyName == "Return")
-		return "Enter";
-	// By itself NVDA leaves these signs out.
-	if(keyName == "[")
-		return "left bracket";
-	if(keyName == "]")
-		return "right bracket";
-	if(keyName.empty())
-		return "unassigned";
-	return keyName;
-}
-
-
-
-string AccessFormat::Sentence(const string &text)
-{
-	string result = text;
-	if(!result.empty() && result[0] >= 'a' && result[0] <= 'z')
-		result[0] = static_cast<char>(result[0] - 'a' + 'A');
-	return result;
 }
 
 

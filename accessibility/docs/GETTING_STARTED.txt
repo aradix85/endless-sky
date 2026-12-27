@@ -29,7 +29,8 @@ When you land you hear the name of the planet, its description and the first
 place; any key stops it. Up and Down arrows move through the places, Enter opens one. The letters work too:
 
   J  Job Board: jobs you can take. Up and Down choose a job, A accepts it.
-     A job says where to go and what it pays.
+     A job says where to go, what it pays and how far it is; R puts the best
+     paid first, and Enter plans the route.
   T  Trading: buy goods cheaply here and sell them where the price is high.
      Plus buys one ton, Minus sells one ton.
   P  Spaceport: news and special story missions.
@@ -96,12 +97,9 @@ These work at any time while flying:
              shields, hull, energy, heat, fuel, speed; the comma goes back
   Down, Up   what is around you, nearest first: how far, and in which direction
   Right, Left  another kind: planets, exits, enemies, other ships and so on
-  Control+M  your missions
   [ (left bracket)  repeat the last announcement; again for the one before it
 
-F2 describes the screen; press F2 again to hear its keys one at a time, and
-Shift+F2 to go back. In the menus, the preferences,
-the gamerules, on a planet and in flight the semicolon does it.
+The semicolon describes every screen too, with its keys.
 
 
 Only press J when there is a route. Without one, the game jumps to whatever

@@ -212,7 +212,7 @@ bool Market::Filter()
 string Market::GoToNearest(bool isAdded, const Wording::Words &words)
 {
 	const System &nearest = *Way().At().system;
-	const string where = Where(Way().Here(), words);
+	const string where = Nearest(Way().Here(), words);
 	const string text = Go(isAdded,
 		words("layer: no way to", {{"<names>", Around::NameOf(nearest, panel->player, words)}}), words);
 	Leave();
@@ -235,22 +235,6 @@ string Market::Page(const Wording::Words &words) const
 
 
 
-string Market::Where(const Trail::Group &group, const Wording::Words &words) const
-{
-	string place = words("layer: nowhere", {});
-	if(!group.places.empty())
-	{
-		Trail nearest;
-		nearest.Open({group});
-		place = Asked(words).Name(nearest);
-	}
-	if(group.places.size() > 1)
-		place = words("layer: several places", {{"<number>", to_string(group.places.size())}, {"<place>", place}});
-	return words("layer: value", {{"<name>", Map::Called(group.kind, words)}, {"<value>", place}});
-}
-
-
-
 void Market::AddPlaces(Read &now, const string &legend, const Wording::Words &words) const
 {
 	AddRoute(now, words);
@@ -260,7 +244,7 @@ void Market::AddPlaces(Read &now, const string &legend, const Wording::Words &wo
 		// That it is for sale nowhere has to be known.
 		if(i && groups[i].places.empty())
 			continue;
-		values.push_back({NAMES.at(i), 0, false, Where(groups[i], words)});
+		values.push_back({NAMES.at(i), 0, false, Nearest(groups[i], words)});
 		values.back().isOfRow = true;
 		values.back().explanation = legend;
 	}

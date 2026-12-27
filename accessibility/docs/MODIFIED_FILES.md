@@ -44,17 +44,15 @@ source/endless-sky-accessibility-1.0.16.patch.
 
 ## Panel identification (the game is built without RTTI)
 
-- source/Panel.h: virtual AccessibilityId() and friend AccessInspector.
+- source/Panel.h: virtual AccessibilityId().
 - One line ES_ACCESSIBLE_PANEL(...) at the end of each of these classes (identifies the
-  panel and lets the accessibility layer read its state): MenuPanel, MainPanel,
+  panel): MenuPanel, MainPanel,
   LoadPanel, PreferencesPanel, StartConditionsPanel, ConversationPanel, DialogPanel,
   ShipNameDialogPanel, OptionalInputDialogPanel, PlanetPanel, TradingPanel, BankPanel,
   HiringPanel, SpaceportPanel, ShopPanel, ShipyardPanel, OutfitterPanel, MissionPanel,
   MapPanel, MapDetailPanel, MapShipyardPanel, MapOutfitterPanel, MapSalesPanel,
   PlayerInfoPanel, ShipInfoPanel, LogbookPanel, MessageLogPanel, BoardingPanel,
   HailPanel, GamerulesPanel, GameLoadingPanel, ListDialogPanel.
-- friend AccessInspector in: Engine.h, AI.h, ItemInfoDisplay.h, ShipInfoDisplay.h,
-  OutfitInfoDisplay.h.
 
 ## Installation support
 
@@ -68,12 +66,8 @@ source/endless-sky-accessibility-1.0.16.patch.
 
 ## New files (source/accessibility)
 
-- Accessibility.h/.cpp: entry points, reader lifecycle, key dispatch, review cursor,
-  information commands.
+- Accessibility.h/.cpp: entry points, reader lifecycle, key dispatch, review cursor.
 - AccessKeys.h/.cpp: accessibility key bindings, conflict detection, chord reservation.
-- AccessMissions.h/.cpp: what a mission asks, for the job board and the list of missions.
-- AccessFormat.h/.cpp: directions, numbers and lists for speech.
-- AccessInspector.h: read access to private game state.
+- AccessFormat.h/.cpp: numbers and clean text for speech.
 - AccessReader.h, AccessReaders.h/.cpp, AccessContext.h, AccessPanelId.h: reader
-  framework and generic/flight readers.
-- ReadersMap.cpp, ReadersInfo.cpp: screen readers.
+  framework and the generic reader.

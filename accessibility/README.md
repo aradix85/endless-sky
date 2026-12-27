@@ -11,10 +11,10 @@ The mod was developed by Hassan with the help of an AI assistant (Claude, by Ant
 - Speaks every screen: menus, dialogs, conversations, planets, trading, job board, bank, hiring, shipyard, outfitter, map, player and ship information, logbook, message log, boarding and hailing.
 - Speech and braille through NVDA. Everything that was said can be gone through again ([ and ]).
 - Flight: targets with direction and distance, shields, hull, fuel, attacks, incoming missiles, hyperspace and landing. Your ship flies, fights and mines by itself where you send it.
-- Travel help: the map lists mission destinations and reachable systems with Left and Right, plans the route with Enter, and gives trade prices per system. The game pauses on arrival only where something asks for you: a mission, an enemy, the end of your route or too little fuel.
+- Travel help: the map goes from where your missions lead to every system, plans the route with Enter, and gives trade prices per system. The game pauses on arrival only where something asks for you: a mission, an enemy, the end of your route or too little fuel.
 - Shops: every value of a ship or outfit one at a time with the period, and the same value of your own ship with Tab.
-- In flight the state of your target and of your ship one value at a time with the period. The semicolon says where you are, what asks for you there and which way your route goes. The arrows tell of each of your ships what is wrong with it, what it does on your orders and where it is. Information commands at any time: missions (Control+M) and more.
-- F2 describes the current screen and then reads its keys one at a time. In the menus, the preferences, the gamerules and on a planet the semicolon does that at once.
+- In flight the state of your target and of your ship one value at a time with the period. The semicolon says where you are, what asks for you there and which way your route goes. The arrows tell of each of your ships what is wrong with it, what it does on your orders and where it is.
+- The semicolon describes the current screen, with its keys.
 - The game's own keys and mechanics are unchanged. Nothing hidden is revealed: unexplored systems stay unexplored.
 
 ## Download and install (Windows 10 or 11)

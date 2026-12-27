@@ -584,7 +584,7 @@ private:
 	bool availableSortAsc = true;
 	SortType availableSortType = SortType::ABC;
 	bool sortSeparateDeadline = false;
-	bool sortSeparatePossible = false;
+	bool sortSeparatePossible = true;
 
 	ConditionsStore conditions;
 	std::map<std::string, EsUuid> giftedShips;

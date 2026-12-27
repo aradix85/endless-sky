@@ -34,11 +34,6 @@ namespace {
 	constexpr uint16_t S = AccessKeys::SHIFT;
 
 	const vector<AccessKeys::Info> INFO = {
-		{AccessAction::CONTEXT_HELP, "context help",
-			"Describe this screen; press again to hear its keys one at a time", {SDLK_F2, 0}},
-		{AccessAction::CONTEXT_HELP_PREVIOUS, "context help previous",
-			"Go back to the previous key of this screen", {SDLK_F2, S}},
-		{AccessAction::MISSIONS, "missions", "Active missions (repeat to go to the next one)", {'m', C}},
 		{AccessAction::REVIEW_PREVIOUS, "review previous", "Review cursor: previous item", {SDLK_UP, C},
 			{SDLK_F5, 0}},
 		{AccessAction::REVIEW_NEXT, "review next", "Review cursor: next item", {SDLK_DOWN, C}, {SDLK_F6, 0}},
