@@ -207,7 +207,9 @@ Enter changes the route.
 - . and , (period and comma): the values of the chosen system: government, danger, reputation, the price of each good, and more.
   The value stays while you go on. ' (apostrophe): the legend of its colours.
 - R: the systems in the order of that value: highest first, lowest first, nearest first again.
-- W: one route past all your missions. E: send your ships to the chosen place; C takes that back.
+- W: one route past all your missions, in few days and so that they are done in time. What there is no time for on it is
+  left out, and named; a mission that the game offers only once goes before one that comes again.
+- E: send your ships to the chosen place; C takes that back.
 - Tab or J: another exit as the end of the route (Shift: one jump more). Backspace or Delete: one jump less.
 - F: find a system or planet by name.
 - P, T, S, O, I: ports, stars, shipyards, outfitters and missions. The chosen system goes along.

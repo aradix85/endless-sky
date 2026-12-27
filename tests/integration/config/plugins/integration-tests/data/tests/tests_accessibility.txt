@@ -449,6 +449,7 @@ test-data "Errands Save"
 			score 400
 			history
 		visited Sol
+		visited Denebola
 		"visited planet" Earth
 		"available job" "Errand to the Moon"
 			name "A small errand"
@@ -473,6 +474,14 @@ test-data "Errands Save"
 			job
 			waypoint "Alpha Centauri"
 			destination "New Boston"
+		"available job" "Errand to New China"
+			name "Urgent errand"
+			uuid 8fdba276-5761-4c5c-b2fb-27881ebb9b04
+			description "Bring a letter to New China by the 19th of November for 50 credits."
+			deadline 19 11 3013
+			"apparent payment" 50
+			job
+			destination "New China"
 
 
 test "Accessibility - The best paid job is taken and flown to"
@@ -553,3 +562,55 @@ test "Accessibility - A job is found by its name and taken from behind it and gi
 			key "return"
 		assert
 			"Errand to New Boston: active" == 0
+
+
+test "Accessibility - The route past all missions comes in time for the urgent one"
+	status active
+	description "W on the map goes to the mission that is two jumps away first, for by way of the one that is nearer it would come too late."
+	sequence
+		inject "Errands Save"
+		call "Load First Savegame"
+		input
+			key "j"
+		input
+			key "f"
+		input
+			key "g"
+		input
+			key "o"
+		input
+			key "o"
+		input
+			key "d"
+		input
+			key "return"
+		input
+			key "a"
+		input
+			key "f"
+		input
+			key "u"
+		input
+			key "r"
+		input
+			key "return"
+		input
+			key "a"
+		assert
+			"Errand to New Boston: active" == 1
+			"Errand to New China: active" == 1
+		input
+			key "p"
+		input
+			key "w"
+		input
+			key "escape"
+		call "Depart"
+		input
+			command jump
+		# The first system that it comes to.
+		label "jump"
+		branch "jump"
+			"flagship system: Sol"
+		assert
+			"flagship system: Denebola" == 1

@@ -17,18 +17,24 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Around.h"
 #include "../DistanceMap.h"
+#include "Here.h"
+#include "Job.h"
 #include "Keys.h"
 #include "../MapDetailPanel.h"
 #include "../Mission.h"
 #include "../Planet.h"
 #include "../PlayerInfo.h"
 #include "../Point.h"
+#include "../Ship.h"
 #include "../StellarObject.h"
 #include "../System.h"
+#include "Tour.h"
 
 #include <algorithm>
+#include <iterator>
+#include <limits>
 #include <map>
-#include <set>
+#include <ranges>
 #include <tuple>
 #include <utility>
 
@@ -197,27 +203,42 @@ void Chart::Reorder(const string &value, const Wording::Words &words)
 
 string Chart::PassAll(const Wording::Words &words)
 {
-	const PlayerInfo &player = panel->player;
-	set<const System *> left;
-	for(const Trail::Place &place : Map::Asking(player))
-		left.insert(place.system);
-	const System *from = &panel->playerSystem;
-	left.erase(from);
-	for(bool isAdded = false; !left.empty(); isAdded = true)
+	PlayerInfo &player = panel->player;
+	const Ship *flagship = player.Flagship();
+	if(!flagship)
+		return {};
+	// During a jump the way begins where that goes, a day from now.
+	const bool isJumping = flagship->IsEnteringHyperspace();
+	const Trail::Place start = {isJumping ? flagship->GetTargetSystem() : &panel->playerSystem, player.GetPlanet()};
+	const Date &today = player.GetDate();
+	vector<Tour::Errand> errands;
+	for(const Mission &mission : player.Missions() | views::filter(Job::IsOpen))
 	{
-		const DistanceMap distance(player, from);
-		const auto nearest = ranges::min_element(left, {}, [&distance](const System *system) {
-			return pair(!distance.HasRoute(*system), distance.Days(*system)); });
-		if(!distance.HasRoute(**nearest))
-			break;
-		from = *nearest;
-		panel->Select(from, isAdded ? KMOD_SHIFT : KMOD_NONE);
-		left.erase(nearest);
+		errands.push_back({&mission, Job::Stops(mission), mission.IsUnique()});
+		errands.back().places.push_back({mission.Destination()->GetSystem(), mission.Destination()});
+		if(mission.Deadline())
+			errands.back().deadline = mission.Deadline() - today - isJumping;
 	}
-	vector<string> names(left.size());
-	ranges::transform(left, names.begin(), [&player, &words](const System *system) {
+	std::map<const System *, const DistanceMap> distances;
+	const Tour tour(errands, start, [&player, &distances](const System *from, const System *to) {
+		const DistanceMap &distance = distances.try_emplace(from, player, from).first->second;
+		return distance.HasRoute(*to) ? distance.Days(*to) : numeric_limits<double>::infinity(); });
+
+	// Else the game leaves the route as it is where the first of them is the end of it.
+	if(ranges::any_of(tour.Places(), [&start](const Trail::Place &place) { return place.system != start.system; }))
+		player.TravelPlan().clear();
+	for(const Trail::Place &place : tour.Places())
+		panel->Select(place.system, KMOD_SHIFT);
+
+	vector<string> names;
+	ranges::transform(tour.Unknown(), back_inserter(names), [&player, &words](const System *system) {
 		return Around::NameOf(*system, player, words); });
-	return names.empty() ? string() : words("layer: no way to", {{"<names>", Wording::Together(names)}});
+	vector<string> dropped;
+	ranges::transform(tour.Dropped(), back_inserter(dropped), &Mission::DisplayName);
+	return Wording::Sentences({
+		names.empty() ? string() : words("layer: no way to", {{"<names>", Wording::Together(names)}}),
+		dropped.empty() ? string() : words("layer: no time for", {{"<missions>", Wording::Together(dropped)}}),
+		isJumping ? string() : Here::Missions(player, words)});
 }
 
 

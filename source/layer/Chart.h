@@ -67,7 +67,8 @@ private:
 	std::vector<Trail::Group> Places(const Wording::Words &words) const;
 	// Another order of the systems by this value: highest first, lowest first, and nearest first again.
 	void Reorder(const std::string &value, const Wording::Words &words);
-	// The route goes past all missions, each time to the nearest of what is left. Where it does not come.
+	// The route goes past all missions, but for those that there is no time for. Where it does not come, and what is
+	// asked right here.
 	std::string PassAll(const Wording::Words &words);
 	std::string Send(const Wording::Words &words);
 

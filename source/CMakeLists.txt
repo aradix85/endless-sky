@@ -92,6 +92,8 @@ target_sources(EndlessSkyLib PRIVATE
 	layer/Thing.h
 	layer/Tiles.cpp
 	layer/Tiles.h
+	layer/Tour.cpp
+	layer/Tour.h
 	layer/Trail.cpp
 	layer/Trail.h
 	layer/Trigger.cpp

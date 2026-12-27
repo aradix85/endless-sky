@@ -618,6 +618,9 @@ message "layer: not found"
 message "layer: no way to"
 	text "No known route to: <names>."
 
+message "layer: no time for"
+	text "No time on this route for: <missions>."
+
 message "layer: offered"
 	text "a mission on offer"
 

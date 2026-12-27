@@ -39,31 +39,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cmath>
 #include <iterator>
 #include <memory>
+#include <ranges>
 #include <set>
 
 using namespace std;
 
 namespace {
-	// The planets here where the player has to land for a mission, if nothing else is left of it. Who flies along or
-	// brings the cargo can still be on the way.
-	string Missions(const PlayerInfo &player, const Wording::Words &words)
-	{
-		vector<string> names;
-		for(const Mission &mission : player.Missions())
-		{
-			if(!Job::IsOpen(mission))
-				continue;
-			set<const Planet *> planets = mission.Stopovers();
-			if(mission.IsSatisfied(player, true))
-				planets.insert(mission.Destination());
-			for(const Planet *planet : planets)
-				if(planet->IsInSystem(player.GetSystem()) && planet->IsAccessible(player.Flagship())
-						&& ranges::find(names, planet->DisplayName()) == names.end())
-					names.push_back(planet->DisplayName());
-		}
-		return names.empty() ? string() : words("layer: mission", {{"<planets>", Wording::Together(names)}});
-	}
-
 	// The ships here that a mission is about, and how many enemies there are, with where the nearest is.
 	vector<string> Ships(const Engine &engine, const PlayerInfo &player, const Wording::Words &words)
 	{
@@ -134,6 +115,24 @@ string Here::Name(const Engine &engine, const PlayerInfo &player, const Wording:
 	return Wording::Sentences({words("layer: in space", {{"<system>", system.DisplayName()},
 		{"<government>", system.GetGovernment()->DisplayName()}}),
 		engine.IsPaused() ? words("layer: paused", {}) : string()});
+}
+
+
+
+string Here::Missions(const PlayerInfo &player, const Wording::Words &words)
+{
+	vector<string> names;
+	for(const Mission &mission : player.Missions() | views::filter(Job::IsOpen))
+	{
+		set<const Planet *> planets = mission.Stopovers();
+		if(mission.IsSatisfied(player, true))
+			planets.insert(mission.Destination());
+		for(const Planet *planet : planets)
+			if(planet->IsInSystem(player.GetSystem()) && planet->IsAccessible(player.Flagship())
+					&& ranges::find(names, planet->DisplayName()) == names.end())
+				names.push_back(planet->DisplayName());
+	}
+	return names.empty() ? string() : words("layer: mission", {{"<planets>", Wording::Together(names)}});
 }
 
 
