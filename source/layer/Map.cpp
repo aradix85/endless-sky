@@ -49,9 +49,11 @@ namespace {
 	// In the order of the kinds.
 	const array KINDS = {"layer: missions", "layer: route group", "layer: systems", "layer: jobs",
 		"layer: governments", "layer: for sale", "layer: shipyards", "layer: outfitters", "layer: mined", "layer: in storage",
-		"layer: parked ships", "layer: jobs on offer", "layer: your missions", "layer: stops", "layer: missions",
-		"layer: planets", "layer: exits"};
+		"layer: parked ships", "layer: jobs on offer", "layer: stories", "layer: your jobs", "layer: stops",
+		"layer: missions", "layer: planets", "layer: exits"};
 	static_assert(KINDS.size() == static_cast<size_t>(Kind::EXITS) + 1);
+
+	const set<Kind> OF_THE_BOARD = {Kind::OFFERED, Kind::STORIES, Kind::TAKEN};
 
 	// In the order of the friendliness of a planet.
 	const array STANDINGS = {"layer: friendly", "layer: restricted", "layer: hostile", "layer: dominated"};
@@ -139,7 +141,7 @@ vector<Trail::Group> Map::Inside(const Trail &trail) const
 	if(kind == Kind::ASKED || kind == Kind::PLANETS || (kind == Kind::EXITS && &system == trail.Inside()->system))
 		return {};
 	vector<Place> stops;
-	if(kind == Kind::OFFERED || kind == Kind::TAKEN)
+	if(OF_THE_BOARD.contains(kind))
 		stops = Job::Stops(*trail.At().mission);
 	Sort(stops);
 	vector<Place> asked;
@@ -169,9 +171,8 @@ const Planet *Map::Landing(const Trail &trail) const
 		return Job::IsOpen(mission)
 			&& (mission.Stopovers().contains(place.planet)
 				|| (mission.Destination() == place.planet && mission.IsSatisfied(player, true))); };
-	const set<Kind> ofMissions = {Kind::MISSIONS, Kind::OFFERED, Kind::TAKEN, Kind::STOPS, Kind::ASKED};
-	const bool isChosen = !ofMissions.contains(trail.Here().kind)
-		|| (place.mission ? IsLeft(*place.mission) : ranges::any_of(player.Missions(), IsLeft));
+	const bool isChosen = place.mission ? IsLeft(*place.mission)
+		: trail.Here().kind != Kind::MISSIONS || ranges::any_of(player.Missions(), IsLeft);
 	return place.planet && isChosen ? place.planet : nullptr;
 }
 
@@ -204,6 +205,7 @@ string Map::Name(const Trail &trail) const
 	case Kind::GOVERNMENTS:
 		return place.government->DisplayName();
 	case Kind::OFFERED:
+	case Kind::STORIES:
 	case Kind::TAKEN:
 		return Job(*place.mission, player, distance, words).Name(trail.Here().kind == Kind::OFFERED);
 	case Kind::ASKED:
@@ -227,7 +229,7 @@ string Map::About(const Trail &trail) const
 	const System &system = *place.system;
 	const Kind kind = trail.Here().kind;
 	const bool isExit = kind == Kind::EXITS;
-	if(kind == Kind::OFFERED || kind == Kind::TAKEN)
+	if(OF_THE_BOARD.contains(kind))
 	{
 		// Where no way is known the direction is all that tells where it is.
 		const Job job(*place.mission, player, distance, words);

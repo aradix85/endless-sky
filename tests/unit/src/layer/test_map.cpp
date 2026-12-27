@@ -165,7 +165,7 @@ TEST_CASE( "On the job board a job is its name, its payment, the jumps and the t
 		{Kind::TAKEN, {Of(opened.player.Missions().front())}}});
 	// Where no way is known the direction tells where it is.
 	CHECK( opened.Here() == "Jobs. Errand, 9,000 credits, no known route, east" );
-	const std::string mission = "Your missions. Parcel, unfinished requirements, ";
+	const std::string mission = "Your jobs. Parcel, unfinished requirements, ";
 	CHECK( opened.Next() == mission + "42,400 credits, you are here, days left: 4, to spare: 2" );
 	CHECK( opened.map.Far(*Named("There")) == "1 jump, north" );
 	// Behind it stands first where the player has to stop, and then the system that it leads to.

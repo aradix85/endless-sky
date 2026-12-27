@@ -43,8 +43,10 @@ public:
 		MINED,
 		STORED,
 		PARKED,
-		// Those of the job board: where each job on offer leads, and each mission of the player.
+		// Those of the job board: where each job on offer leads, and each mission of the player: those that come only once,
+		// and the others.
 		OFFERED,
+		STORIES,
 		TAKEN,
 		// Where such a one has to stop on the way.
 		STOPS,

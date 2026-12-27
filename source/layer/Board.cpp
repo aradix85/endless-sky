@@ -57,7 +57,7 @@ void Board::Open(MissionPanel &panel, bool isAtTop)
 
 void Board::Follow(const Wording::Words & /* words */)
 {
-	if(selected != panel->Selected() || groups != Lists())
+	if(selected != panel->Selected() || groups != Lists(panel->player))
 		Renew(false);
 }
 
@@ -138,23 +138,25 @@ vector<Read::Value> Board::Room(const Picture &picture, const Wording::Words &wo
 
 
 
-vector<Trail::Group> Board::Lists() const
+vector<Trail::Group> Board::Lists(const PlayerInfo &player)
 {
-	const PlayerInfo &player = panel->player;
 	const auto Place = [](const Mission &mission) -> Trail::Place {
 		return {mission.Destination()->GetSystem(), mission.Destination(), &mission}; };
 	Trail::Group offered = {Kind::OFFERED, {}};
 	ranges::transform(player.AvailableJobs(), back_inserter(offered.places), Place);
+	// The game puts those that come only once before the others as well, in one list.
+	Trail::Group stories = {Kind::STORIES, {}};
 	Trail::Group taken = {Kind::TAKEN, {}};
-	ranges::transform(player.Missions() | views::filter(&Mission::IsVisible), back_inserter(taken.places), Place);
-	return {offered, taken};
+	for(const Mission &mission : player.Missions() | views::filter(&Mission::IsVisible))
+		(mission.IsUnique() ? stories : taken).places.push_back(Place(mission));
+	return {offered, stories, taken};
 }
 
 
 
 void Board::Renew(bool isAtTop)
 {
-	groups = Lists();
+	groups = Lists(panel->player);
 	Way().Open(groups);
 	if(const Mission *mission = panel->Selected(); mission && !isAtTop)
 		Way().To(mission);
@@ -175,7 +177,7 @@ void Board::Reorder(Told value)
 		player.NextAvailableSortType();
 	if(player.ShouldSortAscending() != isSame)
 		player.ToggleSortAscending();
-	groups = Lists();
+	groups = Lists(panel->player);
 	Way().Open(groups);
 	Select();
 }

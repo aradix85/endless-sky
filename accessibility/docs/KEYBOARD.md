@@ -151,11 +151,13 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 
 ### Job board and missions map
 
-- Up / Down: the next or previous job; after the last one come your own missions. A job is its name, why you cannot take
-  it, the payment, how far it is and how much time there is.
-- Page Down / Page Up: to your missions, and back to the jobs. Home: the first job.
+- Up / Down: the next or previous job; after the last one come your own missions: first the stories, which the game offers
+  only once, and then the jobs you took. A job is its name, why you cannot take it, the payment, how far it is and how much
+  time there is.
+- Page Down / Page Up: to your stories and your jobs, and back to those on offer. Home: the first job.
 - . and , (period and comma): the description, the payment, the distance, what it takes along, the time, with which of
-  your missions it lies together, and where you have to stop on the way. The value stays while you go on.
+  your missions it lies together, and where you have to stop on the way. The value
+  stays while you go on.
 - A: accept. Shift+A: abort the chosen mission of yours.
 - Enter: plan the route there, or to the nearest stop on the way.
 - Right: behind the job, to its stops and to the planets and exits of the system that it leads to. Left: back out.

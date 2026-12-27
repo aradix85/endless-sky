@@ -437,12 +437,16 @@ message "layer: in storage"
 message "layer: parked ships"
 	text "Parked"
 
-# On the job board: what is on offer, what the player has taken, and where such a one has to stop on the way.
+# On the job board: what is on offer, what the player has taken, first what comes only once in the game and then what comes
+# again and again, and where such a one has to stop on the way.
 message "layer: jobs on offer"
 	text "Jobs"
 
-message "layer: your missions"
-	text "Your missions"
+message "layer: stories"
+	text "Stories"
+
+message "layer: your jobs"
+	text "Your jobs"
 
 message "layer: stops"
 	text "Stops"

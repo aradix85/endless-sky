@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 class Mission;
 class MissionPanel;
+class PlayerInfo;
 
 
 
@@ -57,6 +58,8 @@ public:
 	// This is the number of the value of a job that the player heard last. What there is to say besides.
 	std::string Do(Use use, std::size_t value, const Wording::Words &words);
 	Read Tell(const Picture &picture, const Wording::Words &words) const override;
+	// The jobs on offer, and the missions of the player.
+	static std::vector<Trail::Group> Lists(const PlayerInfo &player);
 	// How much room there is for more, and what else the map tells beside the lists.
 	static std::vector<Read::Value> Room(const Picture &picture, const Wording::Words &words);
 
@@ -75,7 +78,6 @@ private:
 
 
 private:
-	std::vector<Trail::Group> Lists() const;
 	void Renew(bool isAtTop);
 	// Another order of the jobs, by this value if the game has an order for it, or else by the payment: the best first,
 	// the worst first, and by their names again.

@@ -66,6 +66,7 @@ idle, so it can safely read ship positions.
   the whole fleet, and what hiring or firing changed.
 - Job board: the jobs and your own missions, with why you cannot take one, the payment, how far it is, the time that is
   left, what it takes along, and with which of your missions it lies together; in four orders.
+  Your stories stand apart from the jobs you took.
 
 ## Shipyard and outfitter
 
