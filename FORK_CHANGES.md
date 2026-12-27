@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 27 December 2026
 
+- **game**: The map of missions opened in flight tells how much room your ships have; it said "0 tons" and "0 bunks".
 - **tool**: What a mission asks has a file of its own, apart from the places of the map. Nothing changes for a player.
 - **tool**: What all maps of the game have in common has a base class now, for the job board to use. Nothing changes for a player.
 

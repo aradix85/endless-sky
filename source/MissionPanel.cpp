@@ -943,8 +943,18 @@ void MissionPanel::DrawMissionInfo()
 	if(availableIt != available.end() || acceptedIt != accepted.end())
 		info.SetCondition("has description");
 
-	info.SetString("cargo free", Format::SimplePluralization(player.Cargo().Free(), "ton"));
-	info.SetString("bunks free", Format::SimplePluralization(player.Cargo().BunksFree(), "bunk"));
+	int cargoFree = player.Cargo().Free();
+	int bunksFree = player.Cargo().BunksFree();
+	// In flight each ship has its own hold.
+	if(!player.GetPlanet())
+		for(const shared_ptr<Ship> &ship : player.Ships())
+			if(!ship->IsDestroyed() && !ship->IsParked() && ship->GetSystem() == player.GetSystem())
+			{
+				cargoFree += ship->Cargo().Free();
+				bunksFree += ship->Cargo().BunksFree();
+			}
+	info.SetString("cargo free", Format::SimplePluralization(cargoFree, "ton"));
+	info.SetString("bunks free", Format::SimplePluralization(bunksFree, "bunk"));
 
 	info.SetString("today", player.GetDate().ToString());
 
