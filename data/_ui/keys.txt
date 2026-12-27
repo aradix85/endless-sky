@@ -250,6 +250,9 @@ help "keys: PlayerInfoPanel"
 	`Choose the next or previous ship as well, Control Down or Control Up`
 		to display
 			"total ships (all)" > 1
+	`Sort by the value that was said last and then the other way round, R`
+		to display
+			"total ships (all)" > 1
 	`Close, Escape or Control W`
 	`Close, <View player info>`
 

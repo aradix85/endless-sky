@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: In the player information R sorts your ships by the value that you heard last, such as shields or crew, and once more the other way round. Only the mouse could, with a click on the name of a column.
+- **game**: Sorting your ships keeps all of the chosen ones chosen; with your flagship among them it lost some.
 - **mod**: In the shops Q asks how many to buy, sell or install at once, and A chooses all ships that are the same as this one. The quote on a button says for which of the chosen ships it works, if there are more. Only the mouse could.
 - **game**: In the shops the quantity that you chose stays after Shift, Control or Alt; each time that one of them was released it became 1 again.
 - **mod**: Control with F1 says every key and combination that does something at this moment, on every screen and in flight, one below the other in a window of the game. The semicolon says only where you are and what is chosen, and ends with how to ask for the keys: "Help, F1. Keyboard help, Control F1".

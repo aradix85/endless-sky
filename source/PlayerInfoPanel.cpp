@@ -448,6 +448,8 @@ bool PlayerInfoPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comman
 		player.SetShipOrder(panelState.Ships());
 		panelState.SetCurrentSort(nullptr);
 	}
+	else if(key == 'r' && panelState.Ships().size() > 1)
+		SortByLast();
 	else if(command.Has(Command::MAP) || key == 'm')
 		GetUI().Push(new MissionPanel(player));
 	else if(key == 'l' && player.HasLogs())
@@ -903,7 +905,7 @@ void PlayerInfoPanel::SortShips(InfoPanelState::ShipComparator *shipComparator)
 		shipComparator = GetReverseCompareFrom(*shipComparator);
 
 	// Save selected ships to preserve selection after sort.
-	multiset<shared_ptr<Ship>, InfoPanelState::ShipComparator *> selectedShips(shipComparator);
+	set<shared_ptr<Ship>> selectedShips;
 	shared_ptr<Ship> lastSelected = panelState.SelectedIndex() == -1
 		? nullptr
 		: panelState.Ships()[panelState.SelectedIndex()];
@@ -930,21 +932,26 @@ void PlayerInfoPanel::SortShips(InfoPanelState::ShipComparator *shipComparator)
 	panelState.SetCurrentSort(shipComparator);
 
 	// Load the same selected ships from before the sort.
-	if(selectedShips.empty())
-		return;
-	auto it = selectedShips.begin();
 	for(size_t i = 0; i < panelState.Ships().size(); ++i)
-		if(panelState.Ships()[i] == *it)
-		{
-			if(lastSelected == *it)
-				panelState.SetSelectedIndex(i);
-			else
-				panelState.Select(i);
+	{
+		const shared_ptr<Ship> &ship = panelState.Ships()[i];
+		if(ship == lastSelected)
+			panelState.SetSelectedIndex(i);
+		else if(selectedShips.contains(ship))
+			panelState.Select(i);
+	}
+}
 
-			++it;
-			if(it == selectedShips.end())
-				break;
-		}
+
+
+// Sort by the column of the value that the screen reader said last, or else by the first one.
+void PlayerInfoPanel::SortByLast()
+{
+	Layer &layer = Layer::Get();
+	const auto it = ranges::find(columns, layer.LastValue(), &SortableColumn::name);
+	const SortableColumn &column = it == end(columns) ? columns[0] : *it;
+	SortShips(column.shipSort);
+	layer.Sorted(column.name, panelState.CurrentSort() == column.shipSort);
 }
 
 

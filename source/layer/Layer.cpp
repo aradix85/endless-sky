@@ -397,6 +397,23 @@ void Layer::OnMap(Board::Use use)
 
 
 
+string Layer::LastValue() const
+{
+	const auto it = readers.find(screen);
+	return it == readers.end() || !it->second.Staying() ? string() : it->second.Staying()->name;
+}
+
+
+
+void Layer::Sorted(const string &value, bool isLeastFirst)
+{
+	Say(Words(isLeastFirst ? "layer: sorted" : "layer: sorted back", {{"<value>", value}}));
+	// The chosen row can stand elsewhere now.
+	readers[screen].Move(false);
+}
+
+
+
 void Layer::Say(const string &text)
 {
 	if(!text.empty())

@@ -605,6 +605,26 @@ TEST_CASE( "Who has no pilot is told once at the main menu how to ask for the ke
 	CHECK( Open() == L"Main menu. New Pilot, N. " );
 }
 
+TEST_CASE( "A key of the game knows which value was said last, and says how it sorts by it", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe, NAMES);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>();
+	layer.capture.On(screen.get());
+	for(const auto &[distance, text] : {std::pair(0., "shields:"), std::pair(60., "40%")})
+		const auto whole = layer.capture.Text(text, Point(distance, 0.), Color(1.f));
+	Frames(layer, screen);
+	CHECK( Pressed(layer, '.', screen, ui) == L"ours: stop. shields: 40%. " );
+	CHECK( layer.LastValue() == "shields" );
+	layer.Sorted("shields", true);
+	CHECK( Frames(layer, screen) == L"Sorted by shields, ascending.. " );
+	layer.Sorted("shields", false);
+	CHECK( Frames(layer, screen) == L"Sorted by shields, descending.. " );
+}
+
 TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);

@@ -75,6 +75,7 @@ private:
 	bool ScrollAbsolute(int scroll);
 
 	void SortShips(InfoPanelState::ShipComparator *shipComparator);
+	void SortByLast();
 
 	class SortableColumn {
 	public:

@@ -90,6 +90,11 @@ public:
 	void OnMap(Market::Use use);
 	void OnMap(Board::Use use);
 
+	// The name of the value that was said last on this screen, for a key of the game that works on it; or nothing.
+	std::string LastValue() const;
+	// Such a key has put the list of the game in the order of these values, the least first or the most.
+	void Sorted(const std::string &value, bool isLeastFirst);
+
 	// Say this once it is its turn. It may be called on any thread.
 	void Say(const std::string &text);
 

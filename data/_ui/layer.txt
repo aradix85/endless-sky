@@ -567,6 +567,13 @@ message "layer: highest first"
 message "layer: lowest first"
 	text "<group>, lowest <value> first"
 
+# The fleet in another order.
+message "layer: sorted"
+	text "Sorted by <value>, ascending."
+
+message "layer: sorted back"
+	text "Sorted by <value>, descending."
+
 # What is said of a place there.
 message "layer: you are here"
 	text "you are here"
