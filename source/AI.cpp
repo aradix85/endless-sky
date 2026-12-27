@@ -637,7 +637,8 @@ void AI::UpdateKeys(PlayerInfo &player, const Command &activeCommands)
 	}
 
 	// Toggle your secondary weapon.
-	if(activeCommands.Has(Command::SELECT))
+	// Accessibility: with Shift it is for one weapon by its name.
+	if(activeCommands.Has(Command::SELECT) && !activeCommands.Has(Command::SHIFT))
 		player.SelectNextSecondary();
 
 	// The commands below here only apply if you have escorts or fighters,

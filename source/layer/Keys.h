@@ -46,7 +46,7 @@ public:
 
 public:
 	// The one of ours that has this key here, or nothing. Those that look around are for flight, and not with Control or
-	// Alt: on a screen the arrows are the game's.
+	// Alt: on a screen the arrows are the game's. With Shift that which selects a weapon in flight is ours as well.
 	static Command Ours(SDL_Keycode key, Uint16 mod, bool isInFlight);
 	static bool IsLook(const Command &command);
 	// Whether the profile that is in use has a key for each of ours.

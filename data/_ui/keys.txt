@@ -29,6 +29,9 @@ help "keys: MainPanel"
 	`Next or previous thing around you, <Next thing around you> or <Previous thing around you>`
 	`Next or previous kind of things, <Next kind of things> or <Previous kind of things>`
 	`Go there and do what fits, <Go there>`
+	`Send the ships that get your orders there to do what fits, Shift <Go there>`
+		to display
+			"total ships (all)" > 1
 	`Add a ship of yours to those that get your orders or take it out, Shift <Go there>`
 		to display
 			"total ships (all)" > 1
@@ -65,6 +68,7 @@ help "keys: MainPanel"
 	`Fire, <Fire primary weapon>`
 	`Fire the secondary weapon, <Fire secondary weapon>`
 	`Next secondary weapon, <Select secondary weapon>`
+	`Choose the secondary weapon that was said last beside the others or no longer, Shift <Select secondary weapon>`
 	`Turrets at your target only or at any enemy, <Toggle turret tracking>`
 	`Fighters out or back in, <Deploy / recall fighters>`
 		to display

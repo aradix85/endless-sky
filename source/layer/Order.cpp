@@ -197,6 +197,30 @@ namespace {
 		return {};
 	}
 
+	// The ships that get the orders go there and do what fits, by the orders that the right button of the mouse gives.
+	string SendFleet(const Thing &thing, Engine &engine, const PlayerInfo &player, const Wording::Words &words)
+	{
+		if(thing.kind == Thing::Kind::ASTEROID && !player.HasScanner(ScanType::ASTEROID))
+			return words("layer: no scanner", {});
+		AI &ai = engine.GetAI();
+		if(thing.kind == Thing::Kind::BOX)
+			ai.IssueHarvest();
+		else if(thing.kind == Thing::Kind::ASTEROID)
+			ai.IssueAsteroidTarget(Find(engine.Minables(), thing));
+		else if(thing.kind == Thing::Kind::EXIT && !thing.hasDistance)
+		{
+			// As on the map, not to where she has never been.
+			const System &system = *static_cast<const System *>(thing.id);
+			if(player.CanView(system))
+				ai.IssueMoveTarget(Point(), &system);
+		}
+		else if(thing.kind == Thing::Kind::EXIT || thing.kind == Thing::Kind::PLANET || thing.kind == Thing::Kind::BODY)
+			ai.IssueMoveTarget(FindStellar(*player.GetSystem(), thing).Position(), player.GetSystem());
+		else
+			ai.IssueShipTarget(Find(engine.Ships(), thing));
+		return {};
+	}
+
 	// From now on only this ship gets the orders to the fleet, and if it was the only one the whole fleet does. With Shift
 	// it comes to those that get them, or goes. The target stays what it is, for that is whom they are to fight.
 	void Choose(const Ship &ship, bool hasShift, PlayerInfo &player)
@@ -241,7 +265,7 @@ string Order::Give(const Thing &thing, bool hasShift, Engine &engine, PlayerInfo
 	{
 		if(own)
 			Choose(*own, hasShift, player);
-		return {};
+		return own || isAway ? string() : SendFleet(thing, engine, player, words);
 	}
 	switch(thing.kind)
 	{

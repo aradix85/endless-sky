@@ -8,6 +8,8 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: Shift with Enter in flight sends the ships that get your orders to what you went to: they attack it, mine it, pick it up, follow it or fly there. Your target stays what it is, unless your own ship goes along to attack. Only the right button of the mouse could.
+- **mod**: Shift with the key for the next secondary weapon chooses the one that the period said last beside the others, or no longer, so that you can fire some of them at once. Only the mouse could.
 - **game**: An order to your whole fleet goes to all of it, also if some of the ships have it already. Your own ship, as the first of them, lost it: it stopped fighting when you sent the others after the same enemy.
 - **game**: Your own ship attacks what the whole fleet is sent to attack, also if that was not your target; it flew off by itself, even to another system. It did so too when you selected a friend while it attacked; now it keeps at the enemy, but holds its fire until that is your target again.
 - **game**: Left and Right change a setting with a number one step down or up, such as the zoom; Enter only goes up and then round, and the way down needed the wheel of a mouse.

@@ -103,6 +103,15 @@ struct Fleet : Space {
 		return said;
 	}
 
+	// Go back to the first of this kind.
+	void Turn(const std::string &kind)
+	{
+		flight.Open(true);
+		std::string said = Pressed(Command::NEXT_THING);
+		while(!said.empty() && !said.starts_with(kind))
+			said = Pressed(Command::PREVIOUS_KIND);
+	}
+
 	// Enter on this one, with Shift or without.
 	std::string Choose(const std::string &name, const Command &shift = Command())
 	{
@@ -384,15 +393,24 @@ TEST_CASE( "Who gets the orders is chosen without another target", "[layer][flig
 	CHECK( fleet.At("Hive One") == "Hive One, Hive, target, chosen, 300 north" );
 }
 
-TEST_CASE( "With Shift Enter is only for the ships of the player", "[layer][flight][fleet]" ) {
+TEST_CASE( "Shift with Enter sends those that get the orders, but not to the unknown", "[layer][flight][fleet]" ) {
 	World();
 	Fleet fleet;
-	fleet.flight.Open(true);
-	const std::string said = fleet.Pressed(Command::NEXT_THING);
-	REQUIRE( said.starts_with("Exits") );
-	CHECK( fleet.Pressed(Command::GO_THERE | Command::SHIFT).empty() );
+	fleet.Choose("Hive One");
+	const auto Send = [&fleet] {
+		fleet.Turn("Exits");
+		fleet.Pressed(Command::GO_THERE | Command::SHIFT);
+		return fleet.engine.GetAI().OrdersOf(*fleet.hive);
+	};
+	CHECK( !Send() );
 	CHECK( fleet.Frame() == "Nothing changes here." );
+	const System *there = GameData::Systems().Get("There");
+	fleet.player.Visit(*there);
+	const OrderSet *orders = Send();
+	REQUIRE( orders );
+	CHECK( orders->GetTargetSystem() == there );
 	CHECK( !fleet.player.HasTravelPlan() );
+	CHECK( !fleet.engine.GetAI().OrdersOf(*fleet.player.Flagship()) );
 }
 
 TEST_CASE( "An order to all leaves nobody out who has it already, and once all have it takes it back", "[fleet]" ) {
@@ -446,6 +464,28 @@ TEST_CASE( "A secondary weapon is said when a key chooses it, and when its ammun
 	CHECK( space.Frame() == "Launcher, 0" );
 	CHECK( space.Frame().empty() );
 	CHECK( Choose() == "No secondary weapon chosen." );
+}
+
+TEST_CASE( "The secondary weapon that was said last is chosen beside the others", "[layer][flight]" ) {
+	World();
+	Space space;
+	const auto Toggle = [&space] {
+		space.Pressed(Command::SELECT | Command::SHIFT);
+		return space.Frame();
+	};
+	// Nothing was said yet.
+	CHECK( Toggle() == "Nothing changes here." );
+	while(!space.Pressed(Command::NEXT_VALUE).starts_with("Launcher"))
+		continue;
+	CHECK( Toggle() == "Launcher, 3" );
+	// The place in the values stays.
+	CHECK( Toggle() == "No secondary weapon chosen." );
+	CHECK( space.player.SelectedSecondaryWeapons().empty() );
+	// The same key reaches the game as well, when it asks the keyboard, and then it is not to choose the next one.
+	space.engine.GetAI().UpdateKeys(space.player, Command::SELECT | Command::SHIFT);
+	CHECK( space.player.SelectedSecondaryWeapons().empty() );
+	space.engine.GetAI().UpdateKeys(space.player, Command::SELECT);
+	CHECK( space.player.SelectedSecondaryWeapons().size() == 1 );
 }
 // #endregion unit tests
 

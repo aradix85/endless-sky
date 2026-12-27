@@ -45,7 +45,7 @@ Command Keys::Ours(SDL_Keycode key, Uint16 mod, bool isInFlight)
 	for(const Command &ours : All())
 		if(command.Has(ours) && (!IsLook(ours) || canLook))
 			return ours;
-	return {};
+	return canLook && (mod & KMOD_SHIFT) ? command.And(Command::SELECT) : Command();
 }
 
 

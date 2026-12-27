@@ -53,9 +53,9 @@ using namespace std;
 void Flight::Press(const Command &command)
 {
 	pressed = command;
-	if(!command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE | Command::EXPLAIN))
+	if(!command.Has(Command::PREVIOUS_VALUE | Command::NEXT_VALUE | Command::EXPLAIN | Command::SELECT))
 		Begin();
-	if(command.Has(Command::GO_THERE))
+	if(command.Has(Command::GO_THERE | Command::SELECT))
 		outcome.Press();
 }
 
@@ -214,6 +214,19 @@ string Flight::Armed(const Engine &engine, const PlayerInfo &player, const Wordi
 
 
 
+void Flight::Arm(const Engine &engine, PlayerInfo &player) const
+{
+	if(!reader.Staying())
+		return;
+	// Several can have the same name.
+	size_t before = reader.Staying()->number;
+	for(const Outfit *weapon : engine.Weapons().Ammo() | views::keys)
+		if(weapon->DisplayName() == reader.Staying()->name && !before--)
+			player.ToggleAnySecondary(weapon);
+}
+
+
+
 string Flight::Ordered(const PlayerInfo &player, const Wording::Words &words)
 {
 	// Two of them can have the same name.
@@ -271,6 +284,11 @@ string Flight::Follow(const Command &command, Engine &engine, PlayerInfo &player
 {
 	if(command.Has(Command::WHERE))
 		return Wording::Sentences({Here::Tell(engine, player, words), Help::Ways("MainPanel", words)});
+	if(command.Has(Command::SELECT))
+	{
+		Arm(engine, player);
+		return {};
+	}
 	if(Trigger::IsOne(command))
 		return Trigger::Refusal(command, engine, player, words);
 	const vector<Thing> things = Around::Look(engine, player, words);

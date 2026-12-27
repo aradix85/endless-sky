@@ -252,7 +252,7 @@ void Layer::Interrupt(SDL_Keycode key, bool isHeld, Place place)
 void Layer::Look(const Command &command, Uint16 mod, bool isHeld)
 {
 	// These work once, however long they are held.
-	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN | Command::WHERE))
+	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN | Command::WHERE | Command::SELECT))
 		return;
 	voice.Stop();
 	isAnswered = false;

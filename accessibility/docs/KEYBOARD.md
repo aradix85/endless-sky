@@ -75,7 +75,8 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
   attacks an enemy, boards a wreck, mines an asteroid and picks up what comes out, flies to a star, picks up a box.
   A friend is hailed. One of your own ships gets your orders to the fleet from then on, alone; Enter once more and the
   whole fleet does. With Shift it is added to those that get them, or taken away. One that lies there disabled is boarded
-  instead, to get it going again. For attacking,
+  instead, to get it going again. On anything else Shift+Enter sends the ships that get your orders there, to do what
+  fits. For attacking,
   mining, picking up and flying somewhere "Control ship with orders" has to be on, in the preferences, and to shoot
   "Automatic firing" as well. Both are on in a new installation. For mining your ship needs a weapon that takes no
   ammunition, and one of your ships an asteroid scanner. What is missing Enter says.
@@ -102,7 +103,7 @@ fast forward: Preferences, Controls lists its keys, and E there chooses another.
 - E (hold): auto steer toward your target.
 - A: afterburner.
 - Tab: fire primary weapons. Q: fire secondary weapon. W: select the next secondary
-  weapon. If nothing comes of firing or scanning you hear why, such as that your target
+  weapon; with Shift the one that the period said last beside the others, or no longer. If nothing comes of firing or scanning you hear why, such as that your target
   is out of range.
 - L: land. Press again within a second to switch to the next landable planet.
 - J: hyperspace jump (hold to let escorts prepare). Shift+J: fleet jump.

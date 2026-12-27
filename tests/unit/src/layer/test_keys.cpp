@@ -100,6 +100,10 @@ TEST_CASE( "The arrows are ours in flight only, and not with Control or Alt", "[
 	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_NONE, false) );
 	CHECK( !Keys::Ours(SDLK_DOWN, KMOD_LCTRL, true) );
 	CHECK( !Keys::IsLook(Keys::Ours(',', KMOD_NONE, true)) );
+	// With Shift this one is for a weapon by its name.
+	CHECK( Keys::Ours('q', KMOD_LSHIFT, true).Description() == "Select secondary weapon" );
+	CHECK( !Keys::Ours('q', KMOD_NONE, true) );
+	CHECK( !Keys::Ours('q', KMOD_LSHIFT, false) );
 }
 
 TEST_CASE( "Every command of ours has a key of its own, and an explanation", "[layer][keys]" ) {

@@ -70,6 +70,8 @@ private:
 	// One of the values of the target, the ship of the player and where they are, or what the game explains of it.
 	std::string Value(const Command &command, const std::vector<Thing> &things, const Engine &engine,
 		const PlayerInfo &player, const Wording::Words &words);
+	// Choose the secondary weapon whose value was said last beside the others, or no longer.
+	void Arm(const Engine &engine, PlayerInfo &player) const;
 	// The secondary weapons that a key has chosen, and one of which the ammunition is gone.
 	std::string Armed(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
 	// Who gets the orders to the fleet, if that is another than before.

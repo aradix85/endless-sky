@@ -104,6 +104,7 @@ tip "Previous kind of things"
 tip "Go there"
 	`In flight: your ship goes to the thing that you went to last and does what fits there: it lands, jumps, attacks, boards, mines or picks up. A friend is hailed.`
 	`Of your own ships the one that you went to gets your orders from then on, alone; do it again, and the whole fleet does. With Shift, it comes to those that get them, or no longer belongs to them. One that lies there disabled is boarded instead, to get it going again.`
+	`With Shift on anything else, the ships that get your orders go there: they attack, mine, pick up, follow a friend or fly to a planet. Without a choice that is the whole fleet, your own ship as well.`
 
 tip "Chatter of other ships"
 	`Show what other ships say to nobody in particular. Without this it only goes to the message log. Whoever asks for your help, answers you or is attacked by you is always shown.`
