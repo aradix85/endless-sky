@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include <cstdint>
@@ -67,6 +66,4 @@ private:
 	int64_t profit = 0;
 
 	int hoverRow = -1;
-
-	ES_ACCESSIBLE_PANEL(TradingPanel)
 };

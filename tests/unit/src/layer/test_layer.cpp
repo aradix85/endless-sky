@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/Panel.h"
+#include "panels.h"
 #include "pilot.h"
 #include "../../../../source/PlayerInfo.h"
 #include "../../../../source/Point.h"
@@ -41,6 +42,39 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 namespace { // test namespace
 
 // #region mock data
+// The events of the game: a key goes down, the mouse moves with this button held, and the player comes back from
+// another program.
+SDL_Event Down(SDL_Keycode key)
+{
+	SDL_Event event{};
+	event.type = SDL_KEYDOWN;
+#ifdef ES_USE_SDL3
+	event.key.key = key;
+#else
+	event.key.keysym.sym = key;
+#endif
+	return event;
+}
+
+SDL_Event Moved(Uint32 button)
+{
+	SDL_Event event{};
+	event.type = SDL_MOUSEMOTION;
+	event.motion.state = button;
+	return event;
+}
+
+const SDL_Event RETURNED = [] {
+	SDL_Event event{};
+#ifdef ES_USE_SDL3
+	event.type = SDL_EVENT_WINDOW_FOCUS_GAINED;
+#else
+	event.type = SDL_WINDOWEVENT;
+	event.window.event = SDL_WINDOWEVENT_FOCUS_GAINED;
+#endif
+	return event;
+}();
+
 // What reached NVDA. Its functions are given nothing that could hold this.
 std::wstring &Reached()
 {
@@ -70,20 +104,19 @@ unsigned long Braille(const wchar_t * /* text */)
 	return 0;
 }
 
-// What comes of a key, and that it is one of ours or one for the game.
-std::wstring Pressed(Layer &layer, SDL_Keycode key, Layer::Place place = Layer::Place::SCREEN)
+// What comes of a key on a screen that is not drawn yet, and that it is one of ours or one for the game.
+std::wstring Pressed(Layer &layer, SDL_Keycode key, Layer::Place place = Layer::Place::SCREEN, bool isHeld = false)
 {
+	static const Kept SCREEN;
 	UI ui;
-	const bool isOurs = layer.Press(key, KMOD_NONE, false, place, nullptr, ui);
+	const bool isOurs = layer.Press(key, KMOD_NONE, isHeld, place, &SCREEN, ui);
 	return (isOurs ? L"ours: " : L"game: ") + Taken();
 }
 
 // The same of a key that goes on being held.
 std::wstring Held(Layer &layer, SDL_Keycode key, Layer::Place place = Layer::Place::SCREEN)
 {
-	UI ui;
-	const bool isOurs = layer.Press(key, KMOD_NONE, true, place, nullptr, ui);
-	return (isOurs ? L"ours: " : L"game: ") + Taken();
+	return Pressed(layer, key, place, true);
 }
 
 void Listen(Layer &layer)
@@ -103,52 +136,10 @@ void Begin(Layer &layer)
 	Taken();
 }
 
-// A screen that keeps what was done to it. The layer reads it if it has the name of one that it reads.
-class Kept : public Panel {
-public:
-	explicit Kept(const char *name) : name(name) {}
-	const char *AccessibilityId() const noexcept override { return name; }
-	void Draw() override {}
-
-	// Everything that was typed, and where the last click was.
-	const std::string &Typed() const { return typed; }
-	const Point &Clicked() const { return clicked; }
-	// Where the mouse went that nobody held a button of.
-	const std::vector<Point> &Hovered() const { return hovered; }
-
-
-protected:
-	bool KeyDown(SDL_Keycode key, [[maybe_unused]] Uint16 mod, [[maybe_unused]] const Command &command,
-		[[maybe_unused]] bool isNewPress) override
-	{
-		typed += static_cast<char>(key);
-		return true;
-	}
-	bool Click(int x, int y, [[maybe_unused]] MouseButton button, [[maybe_unused]] int clicks) override
-	{
-		clicked = Point(x, y);
-		return true;
-	}
-	bool Hover(int x, int y) override
-	{
-		// The game asks for the place in both ways.
-		if(hoverPoint.Distance(Point(x, y)) < 1.)
-			hovered.emplace_back(x, y);
-		return true;
-	}
-
-
-private:
-	const char *name;
-	std::string typed;
-	Point clicked;
-	std::vector<Point> hovered;
-};
-
 // A list with one row that the game explains, or not.
 class Explained : public Kept {
 public:
-	explicit Explained(std::string text) : Kept("PreferencesPanel"), text(std::move(text)) {}
+	explicit Explained(std::string text) : text(std::move(text)) {}
 	void Draw() override
 	{
 		Capture &capture = Layer::Get().capture;
@@ -166,12 +157,35 @@ private:
 	std::string text;
 };
 
+// What the game draws while it loads: one text under the other, each in the middle.
+void Loading(Layer &layer, const Panel &screen, const std::string &percent)
+{
+	layer.capture.Begin();
+	layer.capture.On(&screen);
+	{
+		const auto whole = layer.capture.Text("Loading", Point(-25., 160.), Color(1.f));
+	}
+	const auto whole = layer.capture.Text(percent, Point(-12., 185.), Color(1.f));
+}
+
 // Some frames of the game with this screen on top: then what stands there is said.
 std::wstring Frames(Layer &layer, const std::shared_ptr<Panel> &screen, bool isWaiting = false)
 {
 	const PlayerInfo player;
 	for(int i = 0; i < 4; ++i)
-		layer.Step(screen, player, isWaiting, false, false);
+	{
+		layer.Follow(screen, player, isWaiting);
+		layer.voice.Step();
+	}
+	return Taken();
+}
+
+// The same, as the game asks for it.
+std::wstring Frames(Layer &layer, const UI &ui)
+{
+	const PlayerInfo player;
+	for(int i = 0; i < 4; ++i)
+		layer.Step(ui, player, false);
 	return Taken();
 }
 
@@ -250,11 +264,11 @@ TEST_CASE( "The values in flight begin anew after a key that steers or fires, bu
 	Listen(layer);
 	Pilot pilot;
 	Engine engine(pilot.player);
-	const Kept space("MainPanel");
+	const Kept space;
 	const auto Fly = [&layer, &pilot, &engine, &space](SDL_Keycode key) {
 		UI ui;
 		Command show;
-		layer.Press(key, KMOD_NONE, false, Layer::Place::FLIGHT, nullptr, ui);
+		layer.Press(key, KMOD_NONE, false, Layer::Place::FLIGHT, &space, ui);
 		engine.Step(true);
 		layer.Fly(space, engine, pilot.player, show, true);
 		layer.voice.Step();
@@ -279,7 +293,7 @@ TEST_CASE( "Nothing is said of a key that steers, but of one that fires or scans
 	Listen(layer);
 	Pilot pilot;
 	Engine engine(pilot.player);
-	const Kept space("MainPanel");
+	const Kept space;
 	const auto Passed = [&layer, &pilot, &engine, &space](SDL_Keycode key) {
 		Command show;
 		layer.Passed(key, KMOD_NONE, Layer::Place::FLIGHT, &space);
@@ -304,7 +318,7 @@ TEST_CASE( "Who comes back from another program hears in flight where the ship i
 	Listen(layer);
 	Pilot pilot;
 	Engine engine(pilot.player);
-	const auto space = std::make_shared<Kept>("MainPanel");
+	const auto space = std::make_shared<Kept>();
 	const auto Fly = [&layer, &pilot, &engine, &space] {
 		Command show;
 		engine.Step(true);
@@ -313,19 +327,20 @@ TEST_CASE( "Who comes back from another program hears in flight where the ship i
 	};
 	Fly();
 	CHECK( Fly().empty() );
-	layer.Return();
+	UI ui;
+	CHECK_FALSE( layer.Handle(RETURNED, ui) );
 	CHECK( Fly() == L"Here, Republic. " );
 }
 
 TEST_CASE( "On a planet what the display tells comes last, in place of what is drawn there", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("PlanetPanel");
-	const Kept space("MainPanel");
+	const auto screen = std::make_shared<Kept>();
+	const Kept space;
 	layer.space = &space;
 	layer.gauges = {{"display: fuel", 0, false, "fuel 100%"}};
 	for(const Panel *panel : {static_cast<const Panel *>(&space), static_cast<const Panel *>(screen.get())})
@@ -354,11 +369,11 @@ TEST_CASE( "Shift, the volume and a key that is held to steer let speech go on",
 TEST_CASE( "On a screen of buttons the arrows go through them, and Enter types the key of the last one", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("GamerulesPanel");
+	const auto screen = std::make_shared<Kept>();
 	ui.Push(screen);
 	ui.StepAll();
 	layer.capture.On(screen.get());
@@ -367,10 +382,10 @@ TEST_CASE( "On a screen of buttons the arrows go through them, and Enter types t
 	};
 	Draw("_Quit", 'q');
 	Draw("_Load", 'l');
-	CHECK( Frames(layer, screen) == L"Game rules. Quit, Q. " );
+	CHECK( Frames(layer, screen) == L"Kept. Quit, Q. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. Load, L. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. " );
-	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Game rules. Load, L. Quit, Q. " );
+	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Kept. Load, L. Quit, Q. " );
 	CHECK( Pressed(layer, SDLK_RETURN, screen, ui) == L"ours: stop. Nothing changes here.. " );
 	CHECK( screen->Typed() == "l" );
 }
@@ -378,11 +393,11 @@ TEST_CASE( "On a screen of buttons the arrows go through them, and Enter types t
 TEST_CASE( "In a dialog the arrows up and down go through its text, also where something is typed", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("DialogPanel");
+	const auto screen = std::make_shared<Dialog>();
 	ui.Push(screen);
 	ui.StepAll();
 	layer.capture.On(screen.get());
@@ -408,10 +423,10 @@ TEST_CASE( "In a dialog the arrows up and down go through its text, also where s
 TEST_CASE( "Enter on the chosen button of a dialog that does nothing now says that button", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
-	const auto screen = std::make_shared<Kept>("DialogPanel");
+	const auto screen = std::make_shared<Dialog>();
 	layer.capture.On(screen.get());
 	layer.capture.Button("OK", '\0', false, Rectangle(), true);
 	Frames(layer, screen);
@@ -422,10 +437,10 @@ TEST_CASE( "Enter on the chosen button of a dialog that does nothing now says th
 TEST_CASE( "A key that does nothing says so, but for one that moves or that is for the whole game", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
-	const auto screen = std::make_shared<Kept>("HiringPanel");
+	const auto screen = std::make_shared<Kept>();
 	layer.capture.On(screen.get());
 	layer.capture.Button("_Hire", 'h', true, Rectangle());
 	layer.capture.Button("_Fire", 'f', false, Rectangle());
@@ -442,10 +457,10 @@ TEST_CASE( "A key that does nothing says so, but for one that moves or that is f
 TEST_CASE( "Shift finds the button that wants a capital, and any other as well", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
-	const auto screen = std::make_shared<Kept>("LoadPanel");
+	const auto screen = std::make_shared<Kept>();
 	layer.capture.On(screen.get());
 	layer.capture.Button("__Remove", 'R', false, Rectangle());
 	layer.capture.Button("_Delete", 'd', false, Rectangle());
@@ -458,11 +473,11 @@ TEST_CASE( "Shift finds the button that wants a capital, and any other as well",
 TEST_CASE( "With Control or Alt a key goes to the game, and presses no button", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("MenuPanel");
+	const auto screen = std::make_shared<Kept>();
 	ui.Push(screen);
 	ui.StepAll();
 	layer.capture.On(screen.get());
@@ -480,11 +495,11 @@ TEST_CASE( "With Control or Alt a key goes to the game, and presses no button", 
 TEST_CASE( "Enter on a button that does nothing now says so, as its key does", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("HiringPanel");
+	const auto screen = std::make_shared<Kept>();
 	ui.Push(screen);
 	ui.StepAll();
 	layer.capture.On(screen.get());
@@ -498,12 +513,12 @@ TEST_CASE( "Enter on a button that does nothing now says so, as its key does", "
 TEST_CASE( "A key that opened a screen does nothing there as long as it is held", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const Kept planet("PlanetPanel");
-	const Kept trading("TradingPanel");
+	const Kept planet;
+	const Kept trading;
 	CHECK_FALSE( layer.Press('b', KMOD_NONE, false, Layer::Place::SCREEN, &planet, ui) );
 	CHECK_FALSE( layer.Press('b', KMOD_NONE, true, Layer::Place::SCREEN, &planet, ui) );
 	CHECK( layer.Press('b', KMOD_NONE, true, Layer::Place::SCREEN, &trading, ui) );
@@ -524,11 +539,11 @@ TEST_CASE( "A key that opened a screen does nothing there as long as it is held"
 TEST_CASE( "The arrows are for the game where it has a list, also when nothing is chosen in it", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("TradingPanel");
+	const auto screen = std::make_shared<Kept>();
 	layer.capture.On(screen.get());
 	layer.capture.Area(Rectangle(Point(50., 10.), Point(100., 1.)), Color(1.f));
 	layer.capture.Button("_Sell All", 'e', true, Rectangle());
@@ -542,11 +557,11 @@ TEST_CASE( "The arrows are for the game where it has a list, also when nothing i
 TEST_CASE( "To go aside does nothing to a button, nor does Enter once it is gone", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("GamerulesPanel");
+	const auto screen = std::make_shared<Kept>();
 	ui.Push(screen);
 	ui.StepAll();
 	layer.capture.On(screen.get());
@@ -565,11 +580,11 @@ TEST_CASE( "To go aside does nothing to a button, nor does Enter once it is gone
 TEST_CASE( "To go aside on a bar is a click a step further along it", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("PreferencesPanel");
+	const auto screen = std::make_shared<Kept>();
 	ui.Push(screen);
 	ui.StepAll();
 	// The larger all is drawn, the more points of the mouse go into one of the game.
@@ -577,7 +592,7 @@ TEST_CASE( "To go aside on a bar is a click a step further along it", "[layer]" 
 	layer.capture.On(screen.get());
 	SECTION( "Standing, from below" ) {
 		layer.capture.Bar("volume", .52, Rectangle(Point(50., 100.), Point(0., 200.)));
-		CHECK( Frames(layer, screen) == L"Preferences. Master volume, 52 percent. " );
+		CHECK( Frames(layer, screen) == L"Kept. Master volume, 52 percent. " );
 		CHECK( Pressed(layer, SDLK_RIGHT, screen, ui) == L"ours: stop. " );
 		CHECK( screen->Clicked() == Point(50., 80.) );
 		CHECK( Pressed(layer, SDLK_LEFT, screen, ui) == L"ours: stop. " );
@@ -598,21 +613,21 @@ TEST_CASE( "To go aside on a bar is a click a step further along it", "[layer]" 
 TEST_CASE( "A list belongs to the game, and says when it waits for a key", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("PreferencesPanel");
+	const auto screen = std::make_shared<Kept>();
 	layer.capture.On(screen.get());
 	layer.capture.Area(Rectangle(Point(50., 10.), Point(100., 20.)), Color(1.f));
 	{
 		const auto whole = layer.capture.Text("Jump", Point(5., 2.), Color(1.f));
 	}
 	layer.capture.Button("_Next", 'n', true, Rectangle());
-	CHECK( Frames(layer, screen) == L"Preferences. Jump. " );
+	CHECK( Frames(layer, screen) == L"Kept. Jump. " );
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"game: stop. " );
 	// Held down it is said once.
-	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Preferences. Jump. Next, N. " );
+	CHECK( Pressed(layer, ';', screen, ui) == L"ours: stop. Kept. Jump. Next, N. " );
 	CHECK( layer.Press(';', KMOD_NONE, true, Layer::Place::SCREEN, screen.get(), ui) );
 	CHECK( Frames(layer, screen).empty() );
 	CHECK( Frames(layer, screen, true) == L"Jump, waiting for the new one. " );
@@ -622,11 +637,11 @@ TEST_CASE( "A list belongs to the game, and says when it waits for a key", "[lay
 TEST_CASE( "The comma and the period go through the values, as long as they are held", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("PreferencesPanel");
+	const auto screen = std::make_shared<Kept>();
 	layer.capture.On(screen.get());
 	layer.capture.Area(Rectangle(Point(50., 10.), Point(100., 20.)), Color(1.f));
 	double x = 5.;
@@ -645,7 +660,7 @@ TEST_CASE( "The comma and the period go through the values, as long as they are 
 TEST_CASE( "Quote says what the game explains of what was said, and leaves nothing lit up", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Screen::SetRaw(1000, 800, true);
 	Screen::SetZoom(GENERATE( 100, 130 ), true);
 	UI ui;
@@ -663,7 +678,7 @@ TEST_CASE( "Quote says what the game explains of what was said, and leaves nothi
 TEST_CASE( "What the game does not explain is silent, and held down quote asks once", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	UI ui;
 	const auto screen = std::make_shared<Explained>("");
 	Layer &layer = Opened(screen, ui);
@@ -676,33 +691,68 @@ TEST_CASE( "What the game does not explain is silent, and held down quote asks o
 TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drags", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
-	const Kept ours("PreferencesPanel");
-	const Kept other("GameLoadingPanel");
-	const Kept space("MainPanel");
+	Load(universe, NAMES);
+	UI ui;
+	const auto screen = std::make_shared<Kept>();
+	ui.Push(screen);
 	Layer layer;
-	layer.space = &space;
-	SDL_Event event{};
-	event.type = SDL_MOUSEMOTION;
-	CHECK( layer.IsMouse(event, &ours) );
-	CHECK_FALSE( layer.IsMouse(event, &other) );
-	CHECK_FALSE( layer.IsMouse(event, &space) );
-	CHECK_FALSE( layer.IsMouse(event, nullptr) );
-	event.motion.state = SDL_BUTTON(3);
-	CHECK( layer.IsMouse(event, &ours) );
-	event.motion.state = SDL_BUTTON(1);
-	CHECK_FALSE( layer.IsMouse(event, &ours) );
-	event.type = SDL_MOUSEBUTTONDOWN;
-	CHECK_FALSE( layer.IsMouse(event, &ours) );
+	CHECK( layer.Handle(Moved(0), ui) );
+	CHECK( layer.Handle(Moved(SDL_BUTTON(3)), ui) );
+	CHECK_FALSE( layer.Handle(Moved(SDL_BUTTON(1)), ui) );
+	SDL_Event click{};
+	click.type = SDL_MOUSEBUTTONDOWN;
+	CHECK_FALSE( layer.Handle(click, ui) );
+	// In flight it aims and steers.
+	layer.space = screen.get();
+	CHECK_FALSE( layer.Handle(Moved(0), ui) );
+}
+
+TEST_CASE( "What lies over a screen for the looks is not said and has no keys", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe, NAMES);
+	Layer layer;
+	Listen(layer);
+	UI ui;
+	const auto screen = std::make_shared<Kept>();
+	ui.Push(screen);
+	ui.Push(std::make_shared<Veil>());
+	ui.StepAll();
+	layer.capture.On(screen.get());
+	layer.capture.Button("_Quit", 'q', true, Rectangle());
+	layer.capture.Button("_Load", 'l', true, Rectangle());
+	CHECK( Frames(layer, ui) == L"Kept. Quit, Q. " );
+	CHECK( layer.Handle(Down(SDLK_DOWN), ui) );
+	CHECK( Frames(layer, ui) == L"stop. Load, L. " );
+	// One for the game, of which nothing comes.
+	CHECK_FALSE( layer.Handle(Down('x'), ui) );
+	CHECK( Frames(layer, ui) == L"stop. Nothing changes here.. " );
+}
+
+TEST_CASE( "A key is typed in a field, and where the game waits for the new key of a command", "[layer]" ) {
+	static UniverseObjects universe;
+	GameData::SetUniverse(universe);
+	Load(universe, NAMES);
+	Layer layer;
+	Begin(layer);
+	UI ui;
+	const auto screen = std::make_shared<Dialog>();
+	ui.Push(screen);
+	CHECK( layer.Handle(Down('['), ui) );
+	screen->acceptsInput = true;
+	CHECK_FALSE( layer.Handle(Down('['), ui) );
+	screen->acceptsInput = false;
+	ui.SetCaptureAllKeyboardInput(true);
+	CHECK_FALSE( layer.Handle(Down('['), ui) );
 }
 
 TEST_CASE( "A key that only scrolls says nothing of the row that moves with it", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
-	const auto screen = std::make_shared<Kept>("PreferencesPanel");
+	const auto screen = std::make_shared<Kept>();
 	const auto Draw = [&layer, &screen](double y) {
 		layer.capture.Begin();
 		layer.capture.On(screen.get());
@@ -720,12 +770,12 @@ TEST_CASE( "A key that only scrolls says nothing of the row that moves with it",
 TEST_CASE( "The place in the buttons is kept while another screen lies over them", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("GamerulesPanel");
-	auto over = std::make_shared<Kept>("PreferencesPanel");
+	const auto screen = std::make_shared<Kept>();
+	auto over = std::make_shared<Kept>();
 	for(const auto &it : {screen, over})
 	{
 		layer.capture.On(it.get());
@@ -734,38 +784,44 @@ TEST_CASE( "The place in the buttons is kept while another screen lies over them
 	}
 	Frames(layer, screen);
 	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"ours: stop. Load, L. " );
-	CHECK( Frames(layer, over) == L"Preferences. Quit, Q. " );
+	CHECK( Frames(layer, over) == L"Kept. Quit, Q. " );
 	over.reset();
-	CHECK( Frames(layer, screen) == L"Game rules. Load, L. " );
+	CHECK( Frames(layer, screen) == L"Kept. Load, L. " );
 	// Who comes back from another program hears it as well.
-	layer.Return();
-	CHECK( Frames(layer, screen) == L"Game rules. Load, L. " );
+	layer.Handle(RETURNED, ui);
+	CHECK( Frames(layer, screen) == L"Kept. Load, L. " );
 }
 
 TEST_CASE( "A sign that the game fills in as a key gets its name in every text", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
+	Load(universe, NAMES);
 	Layer layer;
 	Listen(layer);
 	layer.Say("Press \"[\" to go back.");
 	CHECK( Frames(layer, nullptr) == L"Press \"left bracket\" to go back.. " );
 }
 
-TEST_CASE( "What the layer does not read keeps its keys", "[layer]" ) {
+TEST_CASE( "While the game loads, how far it is runs on in silence, and the semicolon says it", "[layer]" ) {
+	// There are no words of ours yet.
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
-	Load(universe);
 	Layer layer;
 	Listen(layer);
 	UI ui;
-	const auto screen = std::make_shared<Kept>("GameLoadingPanel");
-	layer.capture.On(screen.get());
-	layer.capture.Button("_Next", 'n', true, Rectangle());
-	CHECK( Frames(layer, screen).empty() );
-	CHECK( Pressed(layer, SDLK_DOWN, screen, ui) == L"game: stop. " );
-	CHECK( Pressed(layer, ';', screen, ui) == L"game: stop. " );
-	CHECK( Pressed(layer, '.', screen, ui) == L"game: stop. " );
+	const auto screen = std::make_shared<Kept>();
+	Loading(layer, *screen, "0%");
+	CHECK( Frames(layer, screen) == L"Loading. " );
+	for(const char *percent : {"1%", "2%", "3%", "4%"})
+	{
+		Loading(layer, *screen, percent);
+		CHECK( Frames(layer, screen).empty() );
+	}
+	// Again and again, also when it stands still.
+	const std::vector<std::pair<char, std::wstring>> keys = {{';', L"Loading. 4%. "}, {';', L"Loading. 4%. "},
+		{'.', L"Loading. "}, {'.', L"4%. "}};
+	for(const auto &[key, said] : keys)
+		CHECK( Pressed(layer, key, screen, ui) == L"ours: stop. " + said );
 }
 // #endregion unit tests
 

@@ -15,6 +15,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include "../SDL.h"
+
 #include <chrono>
 #include <cstddef>
 #include <filesystem>
@@ -60,8 +62,8 @@ public:
 	void Back();
 	void Forward();
 
-	// A line for the log only.
-	void Key(const std::string &text);
+	// This key was pressed on this screen: a line for the log only.
+	void Key(SDL_Keycode key, Uint16 mod, const std::string &screen);
 
 
 private:

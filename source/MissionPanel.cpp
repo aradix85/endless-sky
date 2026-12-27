@@ -1046,7 +1046,8 @@ void MissionPanel::DrawTooltips() const
 					break;
 				case 3:
 					text = "Sort by convenience: "
-							"Prioritize missions going to a planet or system that is already a destination of one of your missions, and those along your travel plan";
+							"Prioritize missions going to a planet or system that is already a destination "
+							"of one of your missions, and those along your travel plan";
 					break;
 			}
 		}

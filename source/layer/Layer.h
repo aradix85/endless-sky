@@ -60,35 +60,35 @@ public:
 
 public:
 	static Layer &Get();
-	// Whether the layer reads this screen. The old layer reads the others.
-	static bool Reads(const Panel &panel);
+	// The class of a panel, such as MenuPanel.
+	static std::string NameOf(const Panel &panel);
+	// The screen that the player is on. What the data file has no name for lies over it for the looks, such as the circle
+	// that shrinks over the main menu; but until the data is loaded nothing has a name.
+	static std::shared_ptr<const Panel> ScreenOf(const UI &ui);
 	// From data/_ui/layer.txt, with these places filled in; nothing if it has no such words.
 	static std::string Words(const std::string &name, std::map<std::string, std::string> places);
 
-	// Whether this is the real mouse moving over a screen that the layer reads, and not dragging. The game does not get
-	// that, for there it would light up another row, or have a key work on it. In flight it does nothing of the kind.
-	bool IsMouse(const SDL_Event &event, const Panel *panel) const;
+	// To be called for every event, before the panels get it. Whether it was for the layer: then they do not.
+	bool Handle(const SDL_Event &event, UI &ui);
+	// To be called every frame, once the panels have been stepped.
+	void Step(const UI &ui, const PlayerInfo &player, bool isFastForward);
+	// To be called every frame while the engine waits, also when another screen lies over space. The game is to show next
+	// what is put in show.
+	void Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
 
 	// A key was pressed on this screen, or goes on being held; what it does in a list of ours is done to all panels.
-	// Whether it was for the layer: then the game does not get it.
+	// Whether it was for the layer.
 	bool Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui);
 	// The game got this key on this screen: say what comes of it, or that nothing does. But one that only moves is silent
 	// where it can go no further, and one that steers.
 	void Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel);
-	// To be called every frame, once the panels have been stepped. The screen is the one that gets the keys, and it may be
-	// waiting for a key that it takes over.
-	void Step(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
-		bool isFastForward);
-	// To be called every frame while the engine waits, also when another screen lies over space. The game is to show next
-	// what is put in show.
-	void Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
+	// Say what is new on this screen. It may be waiting for a key that it takes over.
+	void Follow(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting);
 	// A key that the game gives to this map. Whether it was for the layer: then the map does nothing with it.
 	bool OnMap(SDL_Keycode key, Uint16 mod, const Panel &map);
 	void OnMap(Chart::Use use);
 	void OnMap(Market::Use use);
 	void OnMap(Board::Use use);
-	// The player was in another program: say the screen as if it opened.
-	void Return();
 
 	// Say this once it is its turn. It may be called on any thread.
 	void Say(const std::string &text);
@@ -122,9 +122,10 @@ public:
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
 	std::weak_ptr<const Panel> screen;
-	// The one with space on it, and on a planet what its display tells.
+	// The one with space on it, what its display tells on a planet, and whether time stands still there.
 	const Panel *space = nullptr;
 	std::vector<Read::Value> gauges;
+	bool isPaused = false;
 	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use. So
 	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
 	// where it is typed or fires.

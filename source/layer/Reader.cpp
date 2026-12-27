@@ -34,6 +34,11 @@ namespace {
 		return value.isInRow;
 	}
 
+	bool IsOutsideRow(const Read::Value &value)
+	{
+		return !value.isInRow;
+	}
+
 	bool IsAbout(const Read::Value &value)
 	{
 		return value.isAbout;
@@ -200,9 +205,9 @@ string Reader::Where(const Read &now)
 	isKeptLast = false;
 	asideAt.reset();
 	const string chosen = Now(now).chosen;
-	// Without a name it is known by what it asks.
-	vector<string> parts = {name.empty() ? Wording::Sentences(Texts(now.values, IsAbout)) : name, now.page,
-		Wording::Together({now.title, now.count})};
+	// Without a name it is known by what it asks, or if there is nothing to do by all that it tells.
+	const string whole = Wording::Sentences(Texts(now.values, now.isText ? IsOutsideRow : IsAbout));
+	vector<string> parts = {name.empty() ? whole : name, now.page, Wording::Together({now.title, now.count})};
 	parts.insert(parts.end(), now.columns.begin(), now.columns.end());
 	parts.push_back(chosen);
 	parts.push_back(now.position);

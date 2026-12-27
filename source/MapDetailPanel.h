@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "MapPanel.h"
 
 #include "ClickZone.h"
@@ -102,5 +101,4 @@ private:
 
 	friend class Chart;
 	friend class Coloring;
-	ES_ACCESSIBLE_PANEL(MapDetailPanel)
 };

@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include "text/WrappedText.h"
@@ -163,7 +162,6 @@ private:
 
 	// Whether the mouse moved in the current frame.
 	bool isHovering = false;
-	ES_ACCESSIBLE_PANEL(ConversationPanel)
 };
 
 

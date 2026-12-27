@@ -14,34 +14,6 @@
 # What the keys of the accessibility layer must never do by accident.
 
 
-test "Accessibility - Choosing in the list does not trade"
-	status active
-	description "The key that chooses in the review list must not buy the good that is selected on the screen."
-	sequence
-		inject "Fighters and Carriers and Escorts Save"
-		call "Load First Savegame"
-		apply
-			"test: credits" = credits
-		input
-			key "t"
-		input
-			key "down"
-		input
-			key "home"
-				control
-		input
-			key "down"
-				control
-		input
-			key "return"
-				control
-		input
-			key "space"
-				control
-		assert
-			credits == "test: credits"
-
-
 test "Accessibility - One Enter does not delete a pilot"
 	status active
 	description "No name has to be typed, so the dialog has to start on Cancel."

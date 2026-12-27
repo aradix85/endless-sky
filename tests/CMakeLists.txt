@@ -4,8 +4,7 @@ if(UNIX AND NOT APPLE)
 endif()
 
 if(NOT MSVC)
-	target_compile_options(EndlessSkyTests PUBLIC
-		"-Wall" "-pedantic-errors" "-Wold-style-cast" "-fno-rtti")
+	target_compile_options(EndlessSkyTests PUBLIC "-Wall" "-pedantic-errors" "-Wold-style-cast")
 endif()
 
 find_package(Catch2 CONFIG REQUIRED)
@@ -17,7 +16,6 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/include/es-test.hpp
 	unit/include/logger-output.h
 	unit/include/output-capture.hpp
-	unit/src/accessibility/test_accessibility.cpp
 	unit/src/comparators/test_byGivenOrder.cpp
 	unit/src/comparators/test_byName.cpp
 	unit/src/data_structures/test_bitset.cpp
@@ -30,6 +28,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/helpers/datanode-factory.cpp
 	unit/src/helpers/logger-output.cpp
 	unit/src/layer/controls.h
+	unit/src/layer/panels.h
 	unit/src/layer/pilot.h
 	unit/src/layer/saved.h
 	unit/src/layer/screens.h

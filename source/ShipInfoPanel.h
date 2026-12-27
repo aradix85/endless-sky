@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include "ClickZone.h"
@@ -129,6 +128,4 @@ private:
 	int selectedOther = -1;
 	// The weapon that is being moved to another hardpoint with the keys.
 	int movingWeapon = -1;
-
-	ES_ACCESSIBLE_PANEL(ShipInfoPanel)
 };

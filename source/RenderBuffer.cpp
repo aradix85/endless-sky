@@ -18,8 +18,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "GameWindow.h"
 #include "layer/Layer.h"
-#include "Rectangle.h"
 #include "Logger.h"
+#include "Rectangle.h"
 #include "Screen.h"
 #include "shader/Shader.h"
 

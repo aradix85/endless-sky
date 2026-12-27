@@ -18,7 +18,7 @@
 #
 # "screen: ", "list: ", "tile: ", "picture: ", "color: ", "bar: ", "button: ", "use: " and "formation: " stand before a name of the game: the class
 # of a screen, a list that it gives no title, a picture, a colour, a bar or a button in an interface, what a click does, how a fleet flies; "sign"
-# stands before the signs themselves. The layer reads the screens that have a name here, and the old one reads the others.
+# stands before the signs themselves. What has no name here is no screen, and only lies over one for the looks.
 
 
 

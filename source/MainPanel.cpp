@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "MainPanel.h"
 
-#include "accessibility/Accessibility.h"
 #include "BoardingPanel.h"
 #include "comparators/ByGivenOrder.h"
 #include "CategoryList.h"
@@ -26,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Government.h"
 #include "HailPanel.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "shader/LineShader.h"
 #include "MapDetailPanel.h"
 #include "MessageLogPanel.h"
@@ -140,8 +140,8 @@ void MainPanel::Step()
 	if(isActive && !engine.IsPaused())
 		player.StepMissionTimers(GetUI());
 
-	// Accessibility: monitor flight while the calculation thread is idle.
-	Accessibility::FlightStep(*this, engine, show, isActive);
+	// Accessibility: tell what happens in flight while the calculation thread is idle.
+	Layer::Get().Fly(*this, engine, player, show, isActive);
 
 	// Splice new events onto the eventQueue for (eventual) handling. No
 	// other classes use Engine::Events() after Engine::Step() completes.

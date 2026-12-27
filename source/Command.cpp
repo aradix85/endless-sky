@@ -15,8 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Command.h"
 
-#include "accessibility/AccessKeys.h"
-
 #include "DataFile.h"
 #include "DataNode.h"
 #include "DataWriter.h"
@@ -380,9 +378,7 @@ void Command::ReadKeyboard()
 	// Each command can only have one scancode, but one scancode can map to
 	// multiple commands. Also, more than one key can be held down at once.
 	for(const auto &[command, scancode] : scancodeForCommand[ProfileType::ACTIVE])
-		// Accessibility: a key held as part of a Ctrl accessibility chord
-		// must not also act as a flight control.
-		if(keyDown[scancode] && !AccessKeys::IsReservedNow(KeyFromScancode(static_cast<SDL_Scancode>(scancode))))
+		if(keyDown[scancode])
 			*this |= command;
 
 	// Check whether the `Shift` modifier key was pressed for this step.

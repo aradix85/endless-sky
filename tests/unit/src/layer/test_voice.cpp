@@ -210,7 +210,8 @@ TEST_CASE( "The log has every key and text, also when nobody hears it", "[layer]
 		voice.Open(folder);
 		voice.Through(NVDA);
 		voice.Through({});
-		voice.Key("Down on MenuPanel");
+		voice.Key(SDLK_DOWN, KMOD_NONE, "MenuPanel");
+		voice.Key(SDLK_RETURN, KMOD_LCTRL | KMOD_LSHIFT | KMOD_RALT, "MainPanel");
 		voice.Stop();
 		Said(voice, {"Enter Ship"});
 		voice.Back();
@@ -223,7 +224,9 @@ TEST_CASE( "The log has every key and text, also when nobody hears it", "[layer]
 			lines.push_back(std::regex_replace(line, std::regex(R"(^\d+\.\d\d )"), ""));
 	}
 	std::filesystem::remove_all(folder);
-	CHECK( lines == std::vector<std::string>{"[key] Down on MenuPanel", "[said] Enter Ship", "[said] Enter Ship"} );
+	const std::vector<std::string> expected = {"[key] Down on MenuPanel", "[key] Control+Shift+Alt+Return on MainPanel",
+		"[said] Enter Ship", "[said] Enter Ship"};
+	CHECK( lines == expected );
 }
 
 TEST_CASE( "The client of NVDA lies among the resources, and may be missing", "[layer][voice]" ) {

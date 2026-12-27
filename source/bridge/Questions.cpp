@@ -98,19 +98,21 @@ string Questions::Screen(const UI &ui)
 {
 	DataWriter out;
 	const Capture &capture = Layer::Get().capture;
-	const vector<const Picture *> under = ui.Stack().empty() ? vector<const Picture *>()
-		: capture.Under(ui.Stack().back().get());
+	const shared_ptr<const Panel> screen = Layer::ScreenOf(ui);
+	const vector<const Picture *> under = capture.Under(screen.get());
 	for(const shared_ptr<Panel> &panel : ui.Stack())
 	{
 		const Picture *picture = capture.Of(panel.get());
 		if(ranges::count(under, picture))
-			out.Write("panel", panel->AccessibilityId(), "under");
+			out.Write("panel", Layer::NameOf(*panel), "under");
 		else
-			out.Write("panel", panel->AccessibilityId());
+			out.Write("panel", Layer::NameOf(*panel));
 		out.BeginChild();
 		if(picture)
 			Drawn(out, *picture);
 		out.EndChild();
+		if(panel == screen)
+			break;
 	}
 	return out.SaveToString();
 }

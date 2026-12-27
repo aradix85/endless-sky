@@ -15,8 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Voice.h"
 
-#include "../SDL.h"
-
 #include <iomanip>
 
 using namespace std;
@@ -130,9 +128,12 @@ void Voice::Forward()
 
 
 
-void Voice::Key(const string &text)
+void Voice::Key(SDL_Keycode key, Uint16 mod, const string &screen)
 {
-	Write("key", text);
+	const string control = mod & KMOD_CTRL ? "Control+" : "";
+	const string shift = mod & KMOD_SHIFT ? "Shift+" : "";
+	const string alt = mod & KMOD_ALT ? "Alt+" : "";
+	Write("key", control + shift + alt + SDL_GetKeyName(key) + " on " + screen);
 }
 
 

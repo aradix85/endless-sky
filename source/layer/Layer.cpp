@@ -32,10 +32,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Wording.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <iterator>
 #include <map>
 #include <optional>
+#include <ranges>
+#include <typeinfo>
 #include <utility>
 
 using namespace std;
@@ -56,9 +59,14 @@ namespace {
 		return {};
 	}
 
-	string NameOf(const Panel &panel)
+	// Whether the player comes back from another program.
+	bool IsReturn(const SDL_Event &event)
 	{
-		return string("screen: ") + panel.AccessibilityId();
+#ifdef ES_USE_SDL3
+		return event.type == SDL_EVENT_WINDOW_FOCUS_GAINED;
+#else
+		return event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED;
+#endif
 	}
 
 	void Type(UI &ui, SDL_Keycode key)
@@ -93,9 +101,22 @@ Layer &Layer::Get()
 
 
 
-bool Layer::Reads(const Panel &panel)
+string Layer::NameOf(const Panel &panel)
 {
-	return Find(NameOf(panel));
+	// One compiler writes "class MenuPanel", another "9MenuPanel".
+	const string name = typeid(panel).name();
+	const auto isLetter = [](unsigned char c) { return isalpha(c); };
+	return {ranges::find_if_not(name | views::reverse, isLetter).base(), name.end()};
+}
+
+
+
+shared_ptr<const Panel> Layer::ScreenOf(const UI &ui)
+{
+	const auto fromTop = ui.Stack() | views::reverse;
+	const auto it = ranges::find_if(fromTop, [](const shared_ptr<Panel> &panel) {
+		return Find("screen: " + NameOf(*panel)); });
+	return it == fromTop.end() ? ui.Top() : *it;
 }
 
 
@@ -114,10 +135,62 @@ string Layer::Words(const string &name, map<string, string> places)
 
 
 
-bool Layer::IsMouse(const SDL_Event &event, const Panel *panel) const
+bool Layer::Handle(const SDL_Event &event, UI &ui)
 {
-	return event.type == SDL_MOUSEMOTION && !(event.motion.state & SDL_BUTTON(1)) && panel && panel != space
-		&& Reads(*panel);
+	// Then the screen is said as if it opened.
+	if(IsReturn(event))
+	{
+		screen.reset();
+		flight.Open(false);
+	}
+	const shared_ptr<const Panel> panel = ScreenOf(ui);
+	const bool isInSpace = panel.get() == space;
+	// The real mouse does nothing on a screen unless it drags, for there it would light up another row, or have a key
+	// work on it. In flight it does nothing of the kind.
+	if(event.type == SDL_MOUSEMOTION)
+		return !isInSpace && !(event.motion.state & SDL_BUTTON(1));
+	if(event.type != SDL_KEYDOWN)
+		return false;
+
+#ifdef ES_USE_SDL3
+	const SDL_Keycode key = event.key.key;
+	const Uint16 mod = event.key.mod;
+#else
+	const SDL_Keycode key = event.key.keysym.sym;
+	const Uint16 mod = event.key.keysym.mod;
+#endif
+	const bool isHeld = event.key.repeat;
+	if(!isHeld)
+		voice.Key(key, mod, NameOf(*panel));
+	const bool isTyped = ui.CaptureAllKeyboardInput() || panel->AcceptsInput();
+	const Place place = isTyped ? Place::FIELD : isInSpace ? Place::FLIGHT : Place::SCREEN;
+	if(Press(key, mod, isHeld, place, panel.get(), ui))
+		return true;
+	if(place != Place::FLIGHT || !isHeld)
+		Passed(key, mod, place, panel.get());
+	return false;
+}
+
+
+
+void Layer::Step(const UI &ui, const PlayerInfo &player, bool isFastForward)
+{
+	for(const string &text : events.Step(isPaused, isFastForward))
+		Say(text);
+	Follow(ScreenOf(ui), player, ui.CaptureAllKeyboardInput());
+	voice.Step();
+}
+
+
+
+void Layer::Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop)
+{
+	this->space = &space;
+	gauges = player.GetPlanet() ? Gauges::Look(engine.Display(), engine.Weapons(), player, Words)
+		: vector<Read::Value>();
+	for(const string &text : flight.Step(engine, player, show, isOnTop, isAnswered, Words))
+		Say(text);
+	isPaused = engine.IsPaused();
 }
 
 
@@ -131,7 +204,7 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	// The key before this one can have changed the route in the same frame.
 	if(Course *map = MapOf(panel))
 		map->Follow(Words);
-	const optional<Read> now = place != Place::FLIGHT && panel && Reads(*panel) ? Now(panel) : nullopt;
+	const optional<Read> now = place != Place::FLIGHT ? Now(panel) : nullopt;
 	const Command command = place == Place::FIELD ? Command() : Keys::Ours(key, mod, place == Place::FLIGHT);
 	const bool isOfScreen = command && !command.Has(Command::READ_BACK | Command::READ_FORWARD);
 	if(isOfScreen && place == Place::FLIGHT)
@@ -142,14 +215,9 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const P
 	if(!command || (isOfScreen && !now))
 	{
 		Interrupt(key, isHeld, place);
-		const bool isOurs = now && Walk(key, mod, panel, ui);
-		if(isOurs && !isHeld)
-			voice.Key(SDL_GetKeyName(key));
-		return isOurs;
+		return now && Walk(key, mod, panel, ui);
 	}
 
-	if(!isHeld)
-		voice.Key(command.Description());
 	if(command.Has(Command::READ_BACK))
 		voice.Back();
 	else if(command.Has(Command::READ_FORWARD))
@@ -180,8 +248,6 @@ void Layer::Look(const Command &command, Uint16 mod, bool isHeld)
 	// These work once, however long they are held.
 	if(isHeld && command.Has(Command::GO_THERE | Command::EXPLAIN | Command::WHERE))
 		return;
-	if(!isHeld)
-		voice.Key(command.Description());
 	voice.Stop();
 	isAnswered = false;
 	flight.Press(mod & KMOD_SHIFT ? command | Command::SHIFT : command);
@@ -225,7 +291,7 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel)
 		flight.Passed(Command(key));
 		return;
 	}
-	const optional<Read> now = Reads(*panel) ? Now(panel) : nullopt;
+	const optional<Read> now = Now(panel);
 	if(!now || Keys::IsAside(key))
 		return;
 	isAnswered = false;
@@ -250,25 +316,22 @@ void Layer::Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel)
 
 
 
-void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting, bool isPaused,
-	bool isFastForward)
+void Layer::Follow(const shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting)
 {
-	for(const string &text : events.Step(isPaused, isFastForward))
-		Say(text);
-
-	const bool isRead = panel && panel.get() != space && Reads(*panel);
+	// What is in space Flight tells.
+	const bool isRead = panel.get() != space;
 	if(Course *map = MapOf(panel.get()))
 		map->Follow(Words);
 	if(panel != screen.lock())
 	{
 		screen = panel;
-		flight.Open(panel.get() == space);
+		flight.Open(!isRead);
 		erase_if(readers, [](const auto &it) { return it.first.expired(); });
 		// A planet is called by its name.
 		map<string, string> places;
 		if(player.GetPlanet())
 			player.AddPlayerSubstitutions(places);
-		readers[screen].Open(isRead ? Words(NameOf(*panel), places) : string());
+		readers[screen].Open(isRead ? Words("screen: " + NameOf(*panel), places) : string());
 	}
 	if(optional<Read> now = isRead ? Now(panel.get()) : nullopt)
 	{
@@ -276,18 +339,6 @@ void Layer::Step(const shared_ptr<const Panel> &panel, const PlayerInfo &player,
 			now->AddToRow(Words("layer: waiting", {}));
 		Say(readers[screen].Step(*now, isAnswered));
 	}
-	voice.Step();
-}
-
-
-
-void Layer::Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop)
-{
-	this->space = &space;
-	gauges = player.GetPlanet() ? Gauges::Look(engine.Display(), engine.Weapons(), player, Words)
-		: vector<Read::Value>();
-	for(const string &text : flight.Step(engine, player, show, isOnTop, isAnswered, Words))
-		Say(text);
 }
 
 
@@ -332,14 +383,6 @@ void Layer::OnMap(Board::Use use)
 	// Those of a job are the ones without a name.
 	const optional<Read::Value> &value = readers[screen].Staying();
 	Say(board.Do(use, value && value->name.empty() ? value->number : 0, Words));
-}
-
-
-
-void Layer::Return()
-{
-	screen.reset();
-	flight.Open(false);
 }
 
 

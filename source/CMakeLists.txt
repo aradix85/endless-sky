@@ -3,30 +3,16 @@ add_library(EndlessSkyLib OBJECT)
 # Set the appropriate compiler flags.
 target_include_directories(EndlessSkyLib PUBLIC "${LIBMAD_INCLUDE_DIR}")
 if(MSVC)
-	target_compile_options(EndlessSkyLib PUBLIC "/W3" "/permissive-" "/sdl" "/GR-" "/analyze-"
+	target_compile_options(EndlessSkyLib PUBLIC "/W3" "/permissive-" "/sdl" "/analyze-"
 		"-Wno-nonportable-include-path" "$<$<CONFIG:Release>:/Gy;/Oi>")
 	target_compile_definitions(EndlessSkyLib PUBLIC "_UNICODE" "UNICODE")
 else()
-	target_compile_options(EndlessSkyLib PUBLIC
-		"-Wall" "-pedantic-errors" "-Wold-style-cast" "$<$<CONFIG:Release>:-fno-rtti>")
+	target_compile_options(EndlessSkyLib PUBLIC "-Wall" "-pedantic-errors" "-Wold-style-cast")
 endif()
 
 # Every source file (and header file) should be listed here, except main.cpp.
 # If you add a new file, add it to this list.
 target_sources(EndlessSkyLib PRIVATE
-	accessibility/AccessContext.h
-	accessibility/AccessCrash.cpp
-	accessibility/AccessCrash.h
-	accessibility/AccessFormat.cpp
-	accessibility/AccessFormat.h
-	accessibility/AccessKeys.cpp
-	accessibility/AccessKeys.h
-	accessibility/AccessPanelId.h
-	accessibility/AccessReader.h
-	accessibility/AccessReaders.cpp
-	accessibility/AccessReaders.h
-	accessibility/Accessibility.cpp
-	accessibility/Accessibility.h
 	bridge/Bridge.cpp
 	bridge/Bridge.h
 	bridge/BridgeWorld.cpp

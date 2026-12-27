@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include "Animate.h"
@@ -243,5 +242,4 @@ private:
 
 	friend class Coloring;
 	friend class Course;
-	ES_ACCESSIBLE_PANEL(MapPanel)
 };

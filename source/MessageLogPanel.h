@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include "Messages.h"
@@ -65,6 +64,4 @@ private:
 	// Current scroll:
 	double scroll = 0.;
 	double maxScroll = 0.;
-
-	ES_ACCESSIBLE_PANEL(MessageLogPanel)
 };

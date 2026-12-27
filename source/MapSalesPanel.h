@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "MapPanel.h"
 
 #include "ClickZone.h"
@@ -143,5 +142,4 @@ private:
 	LoadingCircle loadingCircle;
 
 	friend class Market;
-	ES_ACCESSIBLE_PANEL(MapSalesPanel)
 };

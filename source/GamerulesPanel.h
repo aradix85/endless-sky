@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include "ClickZone.h"
@@ -112,8 +111,6 @@ private:
 	std::unique_ptr<RenderBuffer> presetDescriptionBuffer;
 	ScrollVar<double> presetListScroll;
 	ScrollVar<double> presetDescriptionScroll;
-
-	ES_ACCESSIBLE_PANEL(GamerulesPanel)
 };
 
 

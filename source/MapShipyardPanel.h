@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "MapSalesPanel.h"
 
 #include "ShipInfoDisplay.h"
@@ -76,5 +75,4 @@ private:
 	ShipInfoDisplay compareInfo;
 
 	friend class Market;
-	ES_ACCESSIBLE_PANEL(MapShipyardPanel)
 };

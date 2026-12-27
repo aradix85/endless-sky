@@ -15,7 +15,6 @@ You should have received a copy of the GNU General Public License along with
 this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "accessibility/Accessibility.h"
 #include "audio/Audio.h"
 #include "bridge/Bridge.h"
 #include "Command.h"
@@ -33,6 +32,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameVersion.h"
 #include "GameWindow.h"
 #include "Interface.h"
+#include "layer/Layer.h"
 #include "Logger.h"
 #include "MainPanel.h"
 #include "MenuPanel.h"
@@ -313,10 +313,13 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	// game loading and game saving.
 	UI menuPanels;
 
-	// Accessibility: speech, screen readers and keyboard review commands.
-	Accessibility::Init(player, menuPanels, gamePanels);
-	if(!testToRunName.empty())
-		Accessibility::SetTestMode();
+	// Accessibility: what the game shows is said, but in a test nobody hears it, or goes on after a pause.
+	Layer &layer = Layer::Get();
+	layer.voice.Open(Files::Config());
+	if(testToRunName.empty())
+		layer.voice.Through(Voice::Load(Files::Resources()));
+	else
+		layer.flight.NeverPause();
 	Bridge bridge(player, menuPanels, gamePanels);
 
 	// Record statistics about the player's play session.
@@ -345,7 +348,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	const bool isHeadless = (testContext.CurrentTest() && !debugMode);
 
 	auto ProcessEvents = [&menuPanels, &gamePanels, &player, &cursorTime, &toggleTimeout, &debugMode, &isDebugPaused,
-			&isFastForward]
+			&isFastForward, &layer]
 	{
 		const Preferences::FastForwardCapsLockSync fastforwardCapsLockSync = Preferences::GetFastForwardCapsLockSync();
 		const bool fastForwardSyncToCapsLock = fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::ALWAYS
@@ -356,9 +359,8 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		{
 			UI &activeUI = (menuPanels.IsEmpty() ? gamePanels : menuPanels);
 
-			// Accessibility commands are handled first; the game does not get
-			// the keys that are for them.
-			if(Accessibility::HandleEvent(event))
+			// Accessibility: the game does not get the keys that ask what it shows.
+			if(layer.Handle(event, activeUI))
 				continue;
 
 			// If the mouse moves, reset the cursor movement timeout.
@@ -444,10 +446,6 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			}
 			else
 				activeUI.Handle(event);
-
-			// Accessibility: announce the result of the key press.
-			if(event.type == SDL_KEYDOWN)
-				Accessibility::AfterKey(eventKeyCode, eventKeyMod);
 		}
 
 		// Special case: If fastforward is on capslock, update on mod state and not
@@ -510,7 +508,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 
 			// Tell all the panels to step forward, then draw them.
 			((!isDebugPaused && menuPanels.IsEmpty()) ? gamePanels : menuPanels).StepAll();
-			Accessibility::Step(isFastForward);
+			layer.Step(menuPanels.IsEmpty() ? gamePanels : menuPanels, player, isFastForward);
 			bridge.Step();
 
 			// Caps lock slows the frame rate in debug mode.
@@ -662,7 +660,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 
 			// Tell all the panels to step forward, then draw them.
 			(menuPanels.IsEmpty() ? gamePanels : menuPanels).StepAll();
-			Accessibility::Step(isFastForward);
+			layer.Step(menuPanels.IsEmpty() ? gamePanels : menuPanels, player, isFastForward);
 
 			if(!isHeadless)
 			{
@@ -686,8 +684,6 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		player.Save();
 	// Always save statistics on the way out, regardless of the player state.
 	stats.Save();
-
-	Accessibility::Quit();
 }
 
 

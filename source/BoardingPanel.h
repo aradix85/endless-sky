@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "Panel.h"
 
 #include "CaptureOdds.h"
@@ -162,6 +161,4 @@ private:
 	// occurred on previous boardings.
 	int pastCasualties = 0;
 	int remainingCrew = 0;
-
-	ES_ACCESSIBLE_PANEL(BoardingPanel)
 };

@@ -15,7 +15,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include "accessibility/AccessPanelId.h"
 #include "MapPanel.h"
 
 #include <list>
@@ -122,5 +121,4 @@ private:
 	bool descriptionVisible = false;
 
 	friend class Board;
-	ES_ACCESSIBLE_PANEL(MissionPanel)
 };
