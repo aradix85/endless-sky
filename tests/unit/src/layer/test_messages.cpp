@@ -326,11 +326,13 @@ TEST_CASE( "A route that leads nowhere any more is said to be gone", "[layer][me
 	const System &away = *GameData::Systems().Get("Busy");
 	const auto Plan = [&pilot, &engine](const System &end) {
 		pilot.player.TravelPlan() = {&end};
+		pilot.player.SetTravelDestination(GameData::Planets().Get("Home"));
 		engine.Step(true);
 		return Said();
 	};
 	CHECK( Plan(away) == Texts{L"Your route is gone: unexplored system."} );
 	CHECK_FALSE( pilot.player.HasTravelPlan() );
+	CHECK_FALSE( pilot.player.TravelDestination() );
 	Messages::Reset();
 	pilot.player.Visit(away);
 	CHECK( Plan(away) == Texts{L"Your route is gone: Busy."} );

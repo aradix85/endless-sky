@@ -3360,6 +3360,7 @@ void PlayerInfo::DropTravelPlan()
 	Messages::Add({message.Text({{"<system>", KnowsName(end) ? end.DisplayName() : "unexplored system"}}),
 		message.GetCategory()});
 	travelPlan.clear();
+	SetTravelDestination(nullptr);
 }
 
 
