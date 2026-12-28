@@ -117,6 +117,9 @@ list(APPEND INTEGRATION_TESTS
 target_include_directories(EndlessSkyTests PRIVATE unit/include)
 target_link_libraries(EndlessSkyTests PRIVATE Catch2::Catch2WithMain)
 target_link_libraries(EndlessSkyTests PRIVATE ExternalLibraries $<TARGET_OBJECTS:EndlessSkyLib>)
+if(ES_USE_SDL3)
+	target_compile_definitions(EndlessSkyTests PRIVATE ES_USE_SDL3)
+endif()
 
 target_compile_options(EndlessSkyTests PUBLIC ${SANITIZER_OPTS})
 target_link_options(EndlessSkyTests PUBLIC ${SANITIZER_OPTS})

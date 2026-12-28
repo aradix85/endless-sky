@@ -197,8 +197,11 @@ TEST_CASE( "Every letter arrives, and a sign for what is none", "[layer][voice]"
 	Voice voice;
 	voice.Through(NVDA);
 	CHECK( Said(voice, {"Gr\xC3\xB6\xC3\x9F" "e \xF0\x9F\x9A\x80"}).front() == L"speech: Gr\u00F6\u00DFe \U0001F680" );
+#ifdef _WIN32
+	// Elsewhere what is no letter is left out; NVDA is only here.
 	CHECK( Said(voice, {"Espa\xF1" "a"}).front() == L"speech: Espa\uFFFD" "a" );
 	CHECK( Said(voice, {"caf\xE9"}).front() == L"speech: caf\uFFFD" );
+#endif
 }
 
 TEST_CASE( "The log has every key and text, also when nobody hears it", "[layer][voice]" ) {

@@ -129,7 +129,7 @@ TEST_CASE( "Of a target of the fleet as much is told as of the ship of the playe
 		// The scanners tell that in another way.
 		CHECK( board.Value("display: target fuel").empty() );
 	}
-	wing->Destroy();
+	Destroy(*wing);
 	CHECK( board.Said().front() == "shields 100%" );
 }
 

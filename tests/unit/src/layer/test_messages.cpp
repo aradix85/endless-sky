@@ -710,7 +710,7 @@ TEST_CASE( "Who is parked or destroyed is not chosen with its group", "[layer][m
 	wing->SetIsParked(false);
 	player.SelectEscortGroup(1, false);
 	CHECK( player.SelectedEscorts().size() == 1 );
-	wing->Destroy();
+	Destroy(*wing);
 	player.SelectEscortGroup(1, false);
 	CHECK( player.SelectedEscorts().empty() );
 }

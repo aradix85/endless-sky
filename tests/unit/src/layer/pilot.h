@@ -371,6 +371,13 @@ government "Merchant"
 	Preferences::Init();
 }
 
+// This ship is destroyed. The engine takes the news of it from the ship; without that it would hold on to itself.
+inline void Destroy(Ship &ship)
+{
+	ship.Destroy();
+	ship.HandleEvents().clear();
+}
+
 // A player with a ship of that world, called "Pebble", and with more credits than the display writes out.
 struct Pilot {
 	explicit Pilot(const std::string &model = "Test")

@@ -208,7 +208,7 @@ TEST_CASE( "Of a target that nothing reaches is said what became of it", "[layer
 		for(const Command &command : {Command::PRIMARY, Command::SECONDARY, Command::SCAN})
 			CHECK( gunner.Uses(command) == text );
 	};
-	target->Destroy();
+	Destroy(*target);
 	Says("Quicksilver is destroyed.");
 	target->SetSystem(GameData::Systems().Get("There"));
 	Says("Quicksilver, out of sight");

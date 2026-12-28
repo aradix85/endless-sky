@@ -203,7 +203,7 @@ TEST_CASE( "Who has died hears that once, and again at every key", "[layer][flig
 	World();
 	Space space;
 	const auto Dies = [&space] { return space.Frame().starts_with("You have died. "); };
-	space.player.Flagship()->Destroy();
+	Destroy(*space.player.Flagship());
 	CHECK( Dies() );
 	CHECK( space.Frame().empty() );
 	for(const Command &command : {Command::FIGHT, Command::PRIMARY})
