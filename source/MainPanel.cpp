@@ -141,7 +141,7 @@ void MainPanel::Step()
 		player.StepMissionTimers(GetUI());
 
 	// Accessibility: tell what happens in flight while the calculation thread is idle.
-	Layer::Get().Fly(*this, engine, player, show, isActive);
+	Layer::Get().Fly(GetUI().Root(), engine, player, show, isActive);
 
 	// Splice new events onto the eventQueue for (eventual) handling. No
 	// other classes use Engine::Events() after Engine::Step() completes.

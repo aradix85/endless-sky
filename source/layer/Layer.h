@@ -74,14 +74,14 @@ public:
 	void Step(const UI &ui, const PlayerInfo &player, bool isFastForward);
 	// To be called every frame while the engine waits, also when another screen lies over space. The game is to show next
 	// what is put in show.
-	void Fly(const Panel &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
+	void Fly(const std::shared_ptr<const Panel> &space, Engine &engine, PlayerInfo &player, Command &show, bool isOnTop);
 
 	// A key was pressed on this screen, or goes on being held; what it does in a list of ours is done to all panels.
 	// Whether it was for the layer.
-	bool Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const Panel *panel, UI &ui);
+	bool Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const std::shared_ptr<const Panel> &panel, UI &ui);
 	// The game got this key on this screen: say what comes of it, or that nothing does. But one that only moves is silent
 	// where it can go no further, and one that steers.
-	void Passed(SDL_Keycode key, Uint16 mod, Place place, const Panel *panel);
+	void Passed(SDL_Keycode key, Uint16 mod, Place place, const std::shared_ptr<const Panel> &panel);
 	// Say what is new on this screen. It may be waiting for a key that it takes over.
 	void Follow(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting);
 	// A key that the game gives to this map. Whether it was for the layer: then the map does nothing with it.
@@ -106,7 +106,7 @@ private:
 	void Look(const Command &command, Uint16 mod, bool isHeld);
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
-	bool Walk(SDL_Keycode key, Uint16 mod, const Panel *panel, UI &ui);
+	bool Walk(SDL_Keycode key, Uint16 mod, const std::shared_ptr<const Panel> &panel, UI &ui);
 	// The player asks which keys do something now. Whether that can be: then they are shown, in flight a little later.
 	bool AskKeys(Place place, const Panel *panel, const std::optional<Read> &now, UI &ui);
 	// Show which keys do something now, on this screen and on those that a key goes on to; this stands on it.
@@ -116,7 +116,7 @@ private:
 	// What stands on this screen, or nothing if it was not drawn.
 	std::optional<Read> Now(const Panel *panel);
 	// Say what this command of ours asks of the screen.
-	void Answer(const Command &command, const Read &now, const Panel &panel, UI &ui);
+	void Answer(const Command &command, const Read &now, const std::shared_ptr<const Panel> &panel, UI &ui);
 
 
 public:
@@ -130,15 +130,16 @@ public:
 	Voice voice;
 	// Each keeps the place of the player on its screen, for the time that another one lies over it.
 	std::map<std::weak_ptr<const Panel>, Reader, std::owner_less<>> readers;
+	// The one that was told last.
 	std::weak_ptr<const Panel> screen;
 	// The one with space on it, what its display tells on a planet, and whether time stands still there.
-	const Panel *space = nullptr;
+	std::weak_ptr<const Panel> space;
 	std::vector<Read::Value> gauges;
 	bool isPaused = false;
-	// Where the key went down that is held now. On another screen it does nothing: what it opened, it would also use. So
-	// it is with Enter everywhere, for a conversation goes on to the next question on the same screen; and with Space, but
-	// where it is typed or fires.
-	const Panel *pressedOn = nullptr;
+	// Where the last key or button of the mouse went down. A key held on another screen does nothing: what it opened, it
+	// would also use. So it is with Enter everywhere, for a conversation goes on to the next question on the same screen;
+	// and with Space, but where it is typed or fires.
+	std::weak_ptr<const Panel> pressedOn;
 	// Who is to show which keys do something in flight, once the engine waits.
 	UI *asked = nullptr;
 	// Whether who has no pilot yet was told how to ask for the keys.

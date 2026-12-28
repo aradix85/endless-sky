@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: A key right after the one that closed a screen, within the same frame, is for the screen under it. Enter could press a button there that you had chosen on the closed one.
 - **mod**: Beside a ship or an outfit that you compare with, the period goes past all that only the other one has. With two values of the same name there, such as two licenses, it stayed on the first for good.
 - **mod**: When the last enemy, box or whatever you were going through in flight is gone, the arrows go on to what else is there. They stayed silent until you asked for another kind.
 - **game**: Your own ship fires at whom you ordered it to attack, also if that is no enemy, and goes on firing at an enemy if you target a friend meanwhile. Enter on a friend no longer ends the attack, nor the mining of an asteroid.
