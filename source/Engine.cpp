@@ -1754,9 +1754,9 @@ void Engine::EnterSystem()
 	if(entry == SystemEntry::WORMHOLE || entry == SystemEntry::JUMP)
 		GameData::SetBackgroundPosition(camera.Center());
 
-	// Help message for new players. Show this message for the first four days,
-	// since the new player ships can make at most four jumps before landing.
-	if(today <= player.StartData().GetDate() + 4)
+	// Help message for new players. Show this message at the first take-off only:
+	// a screen reader says all of it, and the help that opens there tells the same.
+	if(today <= player.StartData().GetDate() + 1)
 	{
 		Messages::Add(*GameData::Messages().Get("basics 1"));
 		Messages::Add(*GameData::Messages().Get("basics 2"));

@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: What the game tells new players about the map, the main menu and the help is said at the first take-off, and no longer at every arrival in the first four days, 70 words each time. The help window that opens there tells the same.
 - **game**: The button to park ships in the shipyard says "Park" as long as one of the chosen ships can be parked, for that is what it then does; it said "Unpark" as soon as one of them was parked.
 - **game**: The game's master of 27 December 2026 (deda87c9) merged in, five commits. The shipyard has a button now to park your ships, and says why parking or selling does nothing. That an installed game had no controls the game has mended itself.
 - **mod**: Two documents for players take the place of the older ones: how to play with a screen reader, and the keys of every screen. The second is made from the data of the game itself, and a commit that leaves it behind is refused.
