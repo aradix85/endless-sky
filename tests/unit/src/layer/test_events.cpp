@@ -21,6 +21,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // ... and any system includes needed for the test file.
 #include "controls.h"
 #include "../../../../source/GameData.h"
+#include "../../../../source/layer/Layer.h"
 #include "universe.h"
 
 #include <string>
@@ -41,13 +42,13 @@ TEST_CASE( "A pause and fast forward are said when they begin and when they end,
 	LoadControls(SCREEN_READER);
 	Events events;
 	// Fast forward can be on from the start, but there are no sentences yet.
-	CHECK( events.Step(false, true).empty() );
+	CHECK( events.Step(false, true, Layer::Words).empty() );
 	Load(universe);
-	CHECK( events.Step(false, true) == Texts{"Fast forward on."} );
-	CHECK( events.Step(false, true).empty() );
-	CHECK( events.Step(true, true) == Texts{"Paused."} );
-	CHECK( events.Step(true, false) == Texts{"Fast forward off."} );
-	CHECK( events.Step(false, false) == Texts{"Resumed."} );
+	CHECK( events.Step(false, true, Layer::Words) == Texts{"Fast forward on."} );
+	CHECK( events.Step(false, true, Layer::Words).empty() );
+	CHECK( events.Step(true, true, Layer::Words) == Texts{"Paused."} );
+	CHECK( events.Step(true, false, Layer::Words) == Texts{"Fast forward off."} );
+	CHECK( events.Step(false, false, Layer::Words) == Texts{"Resumed."} );
 }
 
 TEST_CASE( "A controls profile that leaves out a command of ours is named, once", "[layer][events]" ) {
@@ -56,13 +57,13 @@ TEST_CASE( "A controls profile that leaves out a command of ours is named, once"
 	Load(universe);
 	Events events;
 	LoadControls(SCREEN_READER);
-	CHECK( events.Step(false, false).empty() );
+	CHECK( events.Step(false, false, Layer::Words).empty() );
 	LoadControls("Modern (WASD)");
-	const Texts texts = events.Step(false, false);
+	const Texts texts = events.Step(false, false, Layer::Words);
 	REQUIRE( texts.size() == 1 );
 	CHECK( texts[0].find("\"Modern (WASD)\"") != std::string::npos );
 	CHECK( texts[0].find("\"Default: " + SCREEN_READER + "\"") != std::string::npos );
-	CHECK( events.Step(false, false).empty() );
+	CHECK( events.Step(false, false, Layer::Words).empty() );
 }
 // #endregion unit tests
 

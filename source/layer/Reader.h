@@ -121,17 +121,9 @@ private:
 	bool isMoved = false;
 	bool isArrow = false;
 
+	// The picture that was said last, and what there was to say of it.
+	Read told;
 	State said;
-	// Where the row stood, which one it was, and in which list.
-	Picture::Place place;
-	std::string position;
-	std::string list;
-	// What was typed on the picture that was said, the name of its last sign, and the values and buttons there.
-	std::string input;
-	std::string sign;
-	std::vector<Read::Value> values;
-	std::vector<Read::Thing> buttons;
-	std::vector<Read::Value> aside;
 	// How often a value changed by itself. One that did so more than once is no news.
 	std::map<std::string, int> changes;
 	// Where that one of these stands that was said last, if nothing was said after it.

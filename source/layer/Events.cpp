@@ -18,23 +18,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Command.h"
 #include "../GameData.h"
 #include "Keys.h"
-#include "../Message.h"
-
-#include <map>
 
 using namespace std;
 
-namespace {
-	// One of our own, by its name in data/_ui/layer.txt.
-	string Sentence(const string &name, const map<string, string> &places = {})
-	{
-		return GameData::Messages().Get(name)->Text(places);
-	}
-}
 
 
-
-vector<string> Events::Step(bool isPausedNow, bool isFastForwardNow)
+vector<string> Events::Step(bool isPausedNow, bool isFastForwardNow, const Wording::Words &words)
 {
 	// Until then the sentences are still being read, on another thread.
 	if(!GameData::IsLoaded())
@@ -42,11 +31,11 @@ vector<string> Events::Step(bool isPausedNow, bool isFastForwardNow)
 
 	vector<string> texts;
 	if(isPausedNow != isPaused)
-		texts.push_back(Sentence(isPausedNow ? "layer: paused" : "layer: resumed"));
+		texts.push_back(words(isPausedNow ? "layer: paused" : "layer: resumed", {}));
 	if(isFastForwardNow != isFastForward)
-		texts.push_back(Sentence(isFastForwardNow ? "layer: fast forward on" : "layer: fast forward off"));
+		texts.push_back(words(isFastForwardNow ? "layer: fast forward on" : "layer: fast forward off", {}));
 	if(Command::Name() != controls && !Keys::AreAllSet())
-		texts.push_back(Sentence("layer: controls", {{"<controls>", Command::Name()}}));
+		texts.push_back(words("layer: controls", {{"<controls>", Command::Name()}}));
 	isPaused = isPausedNow;
 	isFastForward = isFastForwardNow;
 	controls = Command::Name();

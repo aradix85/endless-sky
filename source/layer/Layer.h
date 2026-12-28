@@ -107,7 +107,7 @@ private:
 	void Look(const Command &command, Uint16 mod, bool isHeld);
 	// A key on a screen where the game has no list: it goes through the bars or the buttons, and uses them. In a dialog
 	// and where something is typed the arrows up and down go through the values.
-	bool Walk(SDL_Keycode key, Uint16 mod, const std::shared_ptr<const Panel> &panel, UI &ui);
+	bool Walk(SDL_Keycode key, Uint16 mod, const Read &now, const std::shared_ptr<const Panel> &panel, UI &ui);
 	// The player asks which keys do something now. Whether that can be: then they are shown, in flight a little later.
 	bool AskKeys(Place place, const Panel *panel, const std::optional<Read> &now, UI &ui);
 	// Show which keys do something now, on this screen and on those that a key goes on to; this stands on it.

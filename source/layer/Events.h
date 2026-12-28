@@ -15,6 +15,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include "Wording.h"
+
 #include <string>
 #include <vector>
 
@@ -24,7 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 class Events {
 public:
 	// To be called every frame, with how it is now.
-	std::vector<std::string> Step(bool isPausedNow, bool isFastForwardNow);
+	std::vector<std::string> Step(bool isPausedNow, bool isFastForwardNow, const Wording::Words &words);
 
 
 private:

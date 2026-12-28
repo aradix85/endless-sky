@@ -181,18 +181,11 @@ string Reader::Step(const Read &now, bool isAnswered)
 	}
 	// If nothing else came of the key it may have changed a button: "Park All" to "Unpark All".
 	if(text.empty() && asked)
-		text = ChangedButtons(buttons, now.buttons);
+		text = ChangedButtons(told.buttons, now.buttons);
 	if(text.empty() && asked && !isAnswered)
 		text = *asked;
+	told = now;
 	said = state;
-	place = now.place;
-	position = now.position;
-	list = now.list;
-	input = now.input.value_or(string());
-	sign = now.sign;
-	values = now.values;
-	buttons = now.buttons;
-	aside = now.aside;
 	isNew = false;
 	asked.reset();
 	return text;
@@ -356,13 +349,13 @@ string Reader::Paragraph(const Read &now)
 
 string Reader::News(const Read &now, const State &state)
 {
-	const bool isSameList = state.title == said.title || (!now.list.empty() && now.list == list);
+	const bool isSameList = state.title == said.title || (!now.list.empty() && now.list == told.list);
 	const bool isSamePage = state.page == said.page && isSameList;
 	const bool isHere = isSamePage && !isNew;
 	const string about = About(now);
 	const bool isOther = state.thing != said.thing
-		|| (isMoved && (state.chosen != said.chosen || now.position != position
-			|| (isArrow && (now.place.x != place.x || now.place.y != place.y))));
+		|| (isMoved && (state.chosen != said.chosen || now.position != told.position
+			|| (isArrow && (now.place.x != told.place.x || now.place.y != told.place.y))));
 	if(isOther)
 		isMoved = false;
 	vector<string> parts;
@@ -401,7 +394,7 @@ string Reader::About(const Read &now)
 {
 	// Without a name the screen is known by this text, so that is said each time when it comes on top.
 	const bool isAll = isNew && name.empty();
-	vector<Read::Value> fresh = New(isAll ? vector<Read::Value>() : values, now.values, IsAbout);
+	vector<Read::Value> fresh = New(isAll ? vector<Read::Value>() : told.values, now.values, IsAbout);
 	// First in the story comes what the player has just answered.
 	if(!isAll && !fresh.empty() && said.chosen.ends_with(fresh.front().text))
 		fresh.erase(fresh.begin());
@@ -443,9 +436,9 @@ string Reader::Other(const Read &now)
 	}
 	// What stands outside the row and is still the same tells nothing about it, nor does the story so far. And what a key
 	// has changed there is said after the row.
-	const auto before = Kept(values);
+	const auto before = Kept(told.values);
 	if(it->isAbout || (IsElsewhere(*it) && isAnswer)
-			|| (isOutside && before != values.end() && it->text == before->text))
+			|| (isOutside && before != told.values.end() && it->text == before->text))
 		return now.row;
 	isKeptLast = true;
 	paragraph = 0;
@@ -456,14 +449,15 @@ string Reader::Other(const Read &now)
 
 string Reader::Changed(const Read &now) const
 {
+	const string input = told.input.value_or(string());
 	// Of what is typed or taken away one sign is said by itself, and any other change whole.
 	if(now.input && now.input->starts_with(input) && now.input->size() == input.size() + 1)
 		return now.sign;
 	if(now.input && input.starts_with(*now.input) && input.size() == now.input->size() + 1)
-		return sign;
-	const vector<Read::Value> fresh = New(values, now.values, IsInRow);
+		return told.sign;
+	const vector<Read::Value> fresh = New(told.values, now.values, IsInRow);
 	// What went away can only be heard from the whole.
-	const bool isLess = ranges::any_of(values, [&now](const Read::Value &value) {
+	const bool isLess = ranges::any_of(told.values, [&now](const Read::Value &value) {
 		return value.isInRow && ranges::none_of(now.values, [&value](const Read::Value &it) {
 			return IsSame(it, value); }); });
 	if(fresh.empty() || isLess)
@@ -481,8 +475,8 @@ void Reader::Watch(const Read &now)
 		return;
 	for(const Read::Value &value : now.values)
 	{
-		const auto before = ranges::find_if(values, [&value](const Read::Value &it) { return IsSame(it, value); });
-		if(IsElsewhere(value) && !value.name.empty() && before != values.end() && before->text != value.text)
+		const auto before = ranges::find_if(told.values, [&value](const Read::Value &it) { return IsSame(it, value); });
+		if(IsElsewhere(value) && !value.name.empty() && before != told.values.end() && before->text != value.text)
 			++changes[value.name];
 	}
 }
@@ -497,28 +491,28 @@ string Reader::Beside(const Read &now, bool isOther, bool isSamePage)
 	// What comes with another row, page or title belongs to that. What a key has changed is said, and so is what has
 	// changed while another screen lay over this one.
 	const auto is = isOther ? IsElsewhere : IsBeside;
-	if(!isSamePage || (isNew && values.empty()))
+	if(!isSamePage || (isNew && told.values.empty()))
 		return {};
 	const bool isAnswer = asked || isNew;
 	vector<string> parts;
 	if(isAnswer)
 	{
-		vector<Read::Value> fresh = New(values, now.values, is);
+		vector<Read::Value> fresh = New(told.values, now.values, is);
 		erase_if(fresh, [this](const Read::Value &value) {
 			return changes.contains(value.name) && changes.at(value.name) > 1; });
 		parts = Texts(fresh, is);
 		// Then that is the answer, and of the rest only the value is said that was said last.
-		if(const string told = Told(values, fresh); !told.empty())
+		if(const string answer = Told(told.values, fresh); !answer.empty())
 		{
 			const auto it = Kept(fresh);
-			parts = {told, it == fresh.end() || it->name.empty() ? string() : it->text};
+			parts = {answer, it == fresh.end() || it->name.empty() ? string() : it->text};
 		}
 	}
 	else if(!isOther)
-		parts.push_back(Appeared(values, now.values));
+		parts.push_back(Appeared(told.values, now.values));
 	// A key that only moves can choose another article: one that no other ship has goes from the list with this one.
 	const auto IsKnown = [this, isAnswer](const Read::Value &row) {
-		return ranges::any_of(aside, [&row, isAnswer](const Read::Value &it) {
+		return ranges::any_of(told.aside, [&row, isAnswer](const Read::Value &it) {
 			return it.name == row.name && (!isAnswer || it.text == row.text); });
 	};
 	for(const Read::Value &row : now.aside)

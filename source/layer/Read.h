@@ -69,6 +69,8 @@ public:
 
 
 public:
+	// Of a screen that nobody saw yet.
+	Read() = default;
 	// Under it lie the others: the player sees them as well, and presses their buttons.
 	Read(const Picture &picture, const Wording::Words &words, const std::vector<const Picture *> &under = {});
 	// All values come in by this, in front of that one. What has no text is no value.

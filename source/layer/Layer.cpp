@@ -179,7 +179,7 @@ bool Layer::Handle(const SDL_Event &event, UI &ui)
 
 void Layer::Step(const UI &ui, const PlayerInfo &player, bool isFastForward)
 {
-	for(const string &text : events.Step(isPaused, isFastForward))
+	for(const string &text : events.Step(isPaused, isFastForward, Words))
 		Say(text);
 	Follow(ScreenOf(ui), player, ui.CaptureAllKeyboardInput());
 	voice.Step();
@@ -223,7 +223,7 @@ bool Layer::Press(SDL_Keycode key, Uint16 mod, bool isHeld, Place place, const s
 	if(!command || (isOfScreen && !now))
 	{
 		Interrupt(key, isHeld, place);
-		return now && Walk(key, mod, panel, ui);
+		return now && Walk(key, mod, *now, panel, ui);
 	}
 
 	if(command.Has(Command::READ_BACK))
@@ -263,24 +263,23 @@ void Layer::Look(const Command &command, Uint16 mod, bool isHeld)
 
 
 
-bool Layer::Walk(SDL_Keycode key, Uint16 mod, const shared_ptr<const Panel> &panel, UI &ui)
+bool Layer::Walk(SDL_Keycode key, Uint16 mod, const Read &now, const shared_ptr<const Panel> &panel, UI &ui)
 {
 	const Keys::Way way = Keys::WayOf(key, mod);
-	const optional<Read> now = way == Keys::Way::NONE ? nullopt : Now(panel.get());
-	if(!now || now->isList)
+	if(way == Keys::Way::NONE || now.isList)
 		return false;
 
 	Reader &reader = readers[panel];
-	const Read::Thing *thing = reader.At(*now);
+	const Read::Thing *thing = reader.At(now);
 	const bool isForward = way == Keys::Way::DOWN;
 	if(isForward || way == Keys::Way::UP)
-		Say(now->Things().empty() ? reader.Value(*now, isForward) : reader.Go(*now, isForward));
+		Say(now.Things().empty() ? reader.Value(now, isForward) : reader.Go(now, isForward));
 	else if(thing && way == Keys::Way::ENTER && thing->key)
 	{
 		Passed(thing->key, KMOD_NONE, Place::SCREEN, panel);
 		Type(ui, thing->key);
 	}
-	else if(thing && way != Keys::Way::ENTER && !now->bars.empty())
+	else if(thing && way != Keys::Way::ENTER && !now.bars.empty())
 		Fill(ui, *thing, way == Keys::Way::RIGHT);
 	else
 		return false;
