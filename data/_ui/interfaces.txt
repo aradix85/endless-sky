@@ -1233,7 +1233,7 @@ interface "gamerules presets"
 	fill
 		from -400 48 to -270 49
 		color medium
-	"wrapped label" "Click the checkbox next to a preset to activate it."
+	"wrapped label" "Press Enter on a preset to activate it."
 		from -400 50 to -275 120
 		alignment right
 		color medium

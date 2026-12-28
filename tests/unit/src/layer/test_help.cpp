@@ -80,8 +80,8 @@ TEST_CASE( "The keys of a screen are its buttons, then those that stand on none,
 	CHECK( keys.front() == "buy x 1, Enter" );
 	const auto At = [&keys](const std::string &line) { return std::ranges::find(keys, line) - keys.begin(); };
 	CHECK( At("Buy All, U") < At("Next or previous row, Down or Up") );
-	for(const char *line : {"Buy All, U", "Next or previous row, Down or Up", "Buy, Plus or Space", "Buy all, Shift B",
-			"Star map, M", "Message log, /"})
+	for(const char *line : {"Buy All, U", "Next or previous row, Down or Up", "Buy, Space or Plus without Shift",
+			"Buy all, Shift B", "Star map, M", "Message log, /"})
 		CHECK( Has(keys, line) );
 	CHECK( At("Show how fast the game runs, F3") < At("Help, F1") );
 	CHECK( keys.back() == "Help, F1" );

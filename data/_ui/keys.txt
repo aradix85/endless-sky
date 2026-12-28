@@ -193,7 +193,7 @@ help "keys: BankPanel, TradingPanel"
 	`Next or previous row, Down or Up`
 
 help "keys: TradingPanel"
-	`Buy, Plus or Space`
+	`Buy, Space or Plus without Shift`
 	`Sell, Minus, Backspace or Delete`
 
 help "keys: TradingPanel e"
@@ -212,7 +212,7 @@ help "keys: HiringPanel f"
 	`Fire, Minus, Backspace or Delete`
 
 help "keys: HiringPanel h"
-	`Hire, Plus or Space`
+	`Hire, Space or Plus without Shift`
 
 help "keys: TradingPanel, HiringPanel, OutfitterPanel, ShipyardPanel"
 	`5 at once with Shift, 20 with Control, 500 with Alt, together more`

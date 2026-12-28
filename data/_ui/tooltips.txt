@@ -1572,7 +1572,6 @@ tip "Toggle turret tracking"
 
 tip "Select secondary weapon"
 	`Cycle to your flagship's next secondary weapon. After cycling through all secondary weapons individually, selects every secondary weapon at once, then selects no weapons.`
-	`Secondary weapons can also be selected by clicking on their icons in the HUD. Use Ctrl+Click to select multiple weapons.`
 	`With Shift, the weapon whose value was said last by the screen reader is selected beside the others, or no longer.`
 
 tip "Fire secondary weapon"
@@ -1615,17 +1614,17 @@ tip "Deploy / recall fighters"
 	`When used while holding Shift or with the aforementioned setting disabled, fighters will remain deployed until manually recalled.`
 
 tip "Fleet: Fight my target"
-	`Command your entire fleet to focus fire on the selected target. If only some escorts are selected, only sends the command to those escorts. This command can also be sent by right clicking on a hostile ship.`
+	`Command your entire fleet to focus fire on the selected target. If only some escorts are selected, only sends the command to those escorts. This command can also be sent with Shift and the "Go there" control at a hostile ship.`
 
 tip "Fleet: Toggle hold fire"
 	`Command your fleet to stop firing except if they are given a specific target to shoot at afterwards. If only some escorts are selected, only sends the command to those escorts.`
 
 tip "Fleet: Gather around me"
-	`Command your fleet to gather around your flagship. If only some escorts are selected, only sends the command to those escorts. You can also command escorts to gather around another ship by right clicking on a friendly ship.`
+	`Command your fleet to gather around your flagship. If only some escorts are selected, only sends the command to those escorts. You can also command escorts to gather around another ship with Shift and the "Go there" control at a friendly ship.`
 	`With Shift, change the formation pattern in your fleet.`
 
 tip "Fleet: Hold position"
-	`Command your fleet to hold its current position. If only some escorts are selected, only sends the command to those escorts. This command can also be sent by right clicking on empty space.`
+	`Command your fleet to hold its current position. If only some escorts are selected, only sends the command to those escorts. With Shift and the "Go there" control at a planet or a star they fly there and hold their position.`
 
 tip "Fleet: Toggle ammo usage"
 	`Toggle the "Escorts expend ammo" setting.`
@@ -1643,7 +1642,7 @@ tip "Main zoom factor"
 	`Increase the main zoom factor (the size of the UI and gameplay). Wraps back to 100 if the zoom exceeds your screen's limits.`
 
 tip "View zoom factor"
-	`Increase the zoom factor of the gameplay view when in flight. Can also be changed by the + and - keys and the scroll wheel.`
+	`Increase the zoom factor of the gameplay view when in flight. Can also be changed by the keys Plus and Minus.`
 
 tip "Text alignment"
 	`Sets the horizontal text alignment of paragraphs across the UI.`
@@ -1850,7 +1849,7 @@ tip "Rehire extra crew when lost"
 	`Rehires extra crew whenever you land if you lost additional (non-required) crew while in flight.`
 
 tip "Automatically unpark flagship"
-	`Automatically unpark a ship dragged to the first position in the ship list, and make it your flagship.`
+	`Automatically unpark a ship moved to the first position in the ship list, and make it your flagship.`
 
 tip "Prioritize flagship use"
 	`When distributing cargo and passengers among your ships on takeoff, prioritize the flagship over your escorts. (When your flagship does not have enough space, some mission cargo or passengers may still be moved to your other ships.)`

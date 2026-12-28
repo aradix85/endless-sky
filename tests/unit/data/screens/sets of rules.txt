@@ -5,7 +5,7 @@ opened
 		text _Presets -330 -198 0.75 1 bright 0
 		text "Gamerule Presets:" -225 -236 0.75 1 bright 0
 		text "Additional info" -370 34 0.75 1 bright 0
-		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 medium 0
+		text "Press Enter on a preset to activate it." -400 54 0.5 1 medium 0
 		text Default -230 -214 0.75 1 bright 0
 		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 medium 0
 		area -230 -222 220 1 medium
@@ -30,7 +30,7 @@ down
 		text _Presets -330 -198 0.75 1 bright 0
 		text "Gamerule Presets:" -225 -236 0.75 1 bright 0
 		text "Additional info" -370 34 0.75 1 bright 0
-		text "Click the checkbox next to a preset to activate it." -400 54 0.5 1 medium 0
+		text "Press Enter on a preset to activate it." -400 54 0.5 1 medium 0
 		text Default -230 -214 0.75 1 bright 0
 		text "The default set of gamerules around which the game is developed." 10 -234 0.5 1 medium 0
 		area -230 -222 220 1 medium

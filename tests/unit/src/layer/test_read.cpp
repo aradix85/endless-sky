@@ -485,7 +485,7 @@ TEST_CASE( "The values are those of the row, and then what no other key says", "
 	CHECK( Values("game rules") == Texts{"true", rule} );
 	CHECK( Values("game rules 2") == Texts{"true", rule} );
 	const Texts set = {"in use", "The default set of gamerules around which the game is developed.",
-		"Additional info. Click the checkbox next to a preset to activate it."};
+		"Additional info. Press Enter on a preset to activate it."};
 	CHECK( Values("sets of rules") == set );
 	// The list goes on out of sight.
 	const std::string about = "A plugin that does nothing, to have one on the screen.";
