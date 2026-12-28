@@ -61,9 +61,15 @@ namespace {
 #endif
 	}
 
+	// As it stands on the key, and as all texts of the game have it.
+	string NameOf(SDL_Keycode key)
+	{
+		return key == SDLK_RETURN ? "Enter" : SDL_GetKeyName(key);
+	}
+
 	string KeyNameFromScancode(SDL_Scancode scancode)
 	{
-		return SDL_GetKeyName(KeyFromScancode(scancode));
+		return NameOf(KeyFromScancode(scancode));
 	}
 
 	SDL_Scancode ScancodeFromKeycode(SDL_Keycode keyCode)
@@ -218,7 +224,7 @@ void Command::SetKey(Command command, int keycode)
 	// Always reset *all* the mappings when one is set. That way, if two commands
 	// are mapped to the same key and you change one of them, the other stays mapped.
 	scancodeForCommand[inUse][command] = ScancodeFromKeycode(keycode);
-	keyName[inUse][command] = SDL_GetKeyName(keycode);
+	keyName[inUse][command] = NameOf(keycode);
 
 	commandForScancode[inUse].clear();
 	scancodeCount[inUse].clear();

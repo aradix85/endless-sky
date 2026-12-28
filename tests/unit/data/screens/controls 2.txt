@@ -53,7 +53,7 @@ opened
 		text "Previous kind of things" 15 -31 0.5 1 medium 0
 		text Left 216 -31 0.5 1 medium 0
 		text "Go there" 15 -11 0.5 1 medium 0
-		text Return 200 -11 0.5 1 medium 0
+		text Enter 200 -11 0.5 1 medium 0
 		area -400 48 130 1 medium
 		area 275.25 -214.5 10.5 235 "volume bar background"
 		area -250 -221.5 240 1 medium
@@ -136,7 +136,7 @@ down
 		text "Previous kind of things" 15 -31 0.5 1 medium 0
 		text Left 216 -31 0.5 1 medium 0
 		text "Go there" 15 -11 0.5 1 medium 0
-		text Return 200 -11 0.5 1 medium 0
+		text Enter 200 -11 0.5 1 medium 0
 		area -400 48 130 1 medium
 		area 275.25 -214.5 10.5 235 "volume bar background"
 		area -250 -221.5 240 1 medium

@@ -130,6 +130,7 @@ TEST_CASE( "In flight a key is told when it does something for these ships, and 
 	const Texts alone = Keys({"MainPanel"});
 	CHECK( alone.front() == "Next or previous thing around you, Down or Up" );
 	CHECK( Has(alone, "Next or previous value, period or comma") );
+	CHECK( Has(alone, "Go there and do what fits, Enter") );
 	CHECK_FALSE( Has(alone, "Jump with the whole fleet, Shift J") );
 	// No profile of the game has a key for this one.
 	CHECK( std::ranges::none_of(alone, [](const std::string &key) { return key.starts_with("Turrets at your"); }) );

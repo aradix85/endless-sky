@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **game**: The Enter key is called "Enter" everywhere, as in the texts of the game itself; where the game fills in the key of a command it was "Return".
 - **mod**: The period and the comma go through a help window of the game one paragraph at a time; under its title all of it was one text.
 - **mod**: The help windows that open at your first visit to a screen, and the explanations of the controls, say what to do with the keys; they told you to click, to drag and to use the scroll wheel. The longest are up to a third shorter, for the buttons say their keys themselves; the help of the shops named some that do something else by now. The shipyard tells how to compare ships, and the list of the keys that Plus with Shift buys or hires five at once.
 - **mod**: Shift with Enter in flight sends the ships that get your orders to what you went to: they attack it, mine it, pick it up, follow it or fly there. Your target stays what it is, unless your own ship goes along to attack. Only the right button of the mouse could.
