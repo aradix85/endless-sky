@@ -47,6 +47,7 @@ target_sources(EndlessSkyTests PRIVATE
 	unit/src/layer/test_layer.cpp
 	unit/src/layer/test_lookout.cpp
 	unit/src/layer/test_map.cpp
+	unit/src/layer/test_market.cpp
 	unit/src/layer/test_messages.cpp
 	unit/src/layer/test_order.cpp
 	unit/src/layer/test_outcome.cpp

@@ -34,6 +34,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Ship.h"
 #include "../../../../source/System.h"
 #include "../../../../source/Visual.h"
+#include "../../../../source/layer/Wording.h"
 
 #include <algorithm>
 #include <list>
@@ -123,6 +124,33 @@ TEST_CASE( "What a wormhole leads to is not told, nor a price as if that were kn
 	CHECK_FALSE( map.Value("layer: reputation").empty() );
 	CHECK( map.Pressed(SDLK_RIGHT) == "???, wormhole" );
 	CHECK( map.Value("layer: reputation").empty() );
+}
+
+TEST_CASE( "The systems stand by a value, the highest first, the lowest first, or not any more", "[layer][chart]" ) {
+	World();
+	Loaded pilot;
+	pilot.player.Visit(*GameData::Systems().Get("Here"));
+	const Opened map(pilot.player);
+	const auto Order = [&map](const std::string &value) {
+		map.chart.Do(Chart::Use::ORDER, value, Words);
+		const Read now = map.chart.Tell({}, Words);
+		return Wording::Sentences({now.title, now.row});
+	};
+	CHECK( Order("layer: visited") == "Systems, highest visited first. Here, you are here" );
+	CHECK( Order("layer: visited") == "Systems, lowest visited first. Here, you are here" );
+	CHECK( Order("layer: visited") == "Systems. Here, you are here" );
+	// By what no system has a height for nothing changes.
+	CHECK( Order("layer: government") == "Systems. Here, you are here" );
+	CHECK( Order("") == "Systems. Here, you are here" );
+}
+
+TEST_CASE( "One route goes past all missions, and names those to which it finds no way", "[layer][chart]" ) {
+	World();
+	Loaded pilot(Mission("\tstopover Stall\n") + Mission());
+	pilot.player.Visit(*GameData::Systems().Get("Here"));
+	const Opened map(pilot.player);
+	CHECK( map.chart.Do(Chart::Use::MISSIONS, {}, Words) == "No known route to: unexplored system. Mission on Home" );
+	CHECK( map.chart.Do(Chart::Use::CALL_BACK, {}, Words) == "Your ships were not sent anywhere from this map." );
 }
 
 TEST_CASE( "During a jump a route leads back to a planet in the system that the ship leaves", "[layer][chart]" ) {

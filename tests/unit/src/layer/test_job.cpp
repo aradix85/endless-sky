@@ -124,6 +124,12 @@ TEST_CASE( "How much time there is counts for a job on offer as well", "[layer][
 	CHECK( OnPlanet(Offered()).OfOffered().Deadline().empty() );
 }
 
+TEST_CASE( "Without the setting for it the days to spare are not told", "[layer][job]" ) {
+	World();
+	Preferences::Set(Preferences::MAP_DEADLINE_BLINK_BY_DISTANCE, false);
+	CHECK( OnPlanet(Offered("\tdeadline 20 11 3013\n")).OfOffered().Deadline() == "days left: 4" );
+}
+
 TEST_CASE( "With which missions a job lies together is said", "[layer][job]" ) {
 	World();
 	CHECK( OnPlanet(Offered() + Mission()).OfOffered().Along() == "same system as Parcel" );

@@ -144,6 +144,54 @@ TEST_CASE( "Inside a system are its missions, its planets and its exits", "[laye
 	CHECK( opened.Into() == "Exits in unexplored system. Here, south, missions: 2" );
 }
 
+TEST_CASE( "With a jump drive the exits are also those within its range, clockwise from the north", "[layer][map]" ) {
+	World();
+	Opened opened;
+	opened.player.Flagship()->AddOutfit(GameData::Outfits().Get("Jump Drive"), 1);
+	opened.player.Visit(*Named("Busy"));
+	opened.Again();
+	opened.Into();
+	std::vector<std::string> exits;
+	for(std::string here = opened.Next(), before; here != before; here = opened.Next())
+		exits.push_back(before = here);
+	const std::vector<std::string> expected = {"Exits in Here. unexplored system, north",
+		"Exits in Here. Busy, south, jump drive"};
+	CHECK( exits == expected );
+}
+
+TEST_CASE( "Where a wormhole leads is told once the player has been through it", "[layer][map]" ) {
+	World();
+	Opened opened;
+	const System &rim = *Named("Rim");
+	opened.player.SetSystem(rim);
+	opened.player.Flagship()->SetSystem(&rim);
+	opened.player.Visit(rim);
+	opened.Again();
+	CHECK( opened.Into() == "Exits in Rim. ???, wormhole" );
+	CHECK( opened.trail.IsAtUnknown() );
+	opened.player.Visit(*GameData::Planets().Get("Gate"));
+	opened.player.Visit(*Named("Core"));
+	opened.Again();
+	CHECK( opened.Into() == "Exits in Rim. ???, wormhole, to Core" );
+	CHECK_FALSE( opened.trail.IsAtUnknown() );
+	CHECK( opened.Into() == "Exits in Core. ???, wormhole, to Rim" );
+}
+
+TEST_CASE( "Of a government the map tells its systems", "[layer][map]" ) {
+	World();
+	Opened opened;
+	for(const char *name : {"Bazaar", "Corner"})
+		opened.player.Visit(*Named(name));
+	opened.Again();
+	while(opened.trail.Here().kind != Kind::GOVERNMENTS)
+		opened.trail.Turn(true);
+	CHECK( opened.Here() == "Governments. Republic" );
+	CHECK( opened.Into() == "Systems in Republic. Here, you are here" );
+	CHECK( opened.Next() == "Systems in Republic. Bazaar, no known route, east" );
+	opened.trail.Out();
+	CHECK( opened.Next() == "Governments. Merchant" );
+}
+
 TEST_CASE( "Nothing is said that the map does not draw", "[layer][map]" ) {
 	World();
 	// It lies too far away to be seen.

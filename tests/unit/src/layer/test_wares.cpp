@@ -21,7 +21,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 // ... and any system includes needed for the test file.
 #include "../../../../source/GameData.h"
 #include "../../../../source/Government.h"
-#include "../../../../source/image/ImageBuffer.h"
 #include "../../../../source/Outfit.h"
 #include "pilot.h"
 #include "../../../../source/Planet.h"
@@ -29,8 +28,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "saved.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
-#include "../../../../source/image/Sprite.h"
-#include "../../../../source/image/SpriteSet.h"
 #include "../../../../source/System.h"
 
 #include <string>
@@ -52,10 +49,6 @@ const Outfit *Gun(const std::string &name)
 struct Buyer : Loaded {
 	explicit Buyer(const std::string &more = {}) : Loaded(more)
 	{
-		// Without a picture a planet is not there.
-		ImageBuffer picture;
-		picture.Allocate(1, 1);
-		SpriteSet::Modify("planet/market")->LoadDimensions(picture);
 		for(const char *name : {"Bazaar", "Corner"})
 			player.Visit(*GameData::Systems().Get(name));
 	}

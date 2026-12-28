@@ -83,6 +83,48 @@ TEST_CASE( "Of who flies along but is in another system nothing is asked", "[lay
 	CHECK_FALSE( elsewhere.IsAnswered() );
 }
 
+TEST_CASE( "What the ship cannot do for want of something is said", "[layer][order]" ) {
+	World();
+	Loaded pilot(Mission(Somebody("kill", "Here")));
+	pilot.Place();
+	const auto Enter = [&pilot](Thing::Kind kind) {
+		const std::vector<Thing> things = Around::Look(pilot.engine, pilot.player, Words);
+		const auto thing = std::ranges::find(things, kind, &Thing::kind);
+		REQUIRE( thing != things.end() );
+		Command show;
+		return Order::Give(*thing, false, pilot.engine, pilot.player, show, Words);
+	};
+	CHECK( Enter(Thing::Kind::ENEMY).empty() );
+	Preferences::Set(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS, false);
+	CHECK( Enter(Thing::Kind::ENEMY).starts_with("For this \"Control ship with orders\" has to be on, ") );
+	// To land and to jump needs no order.
+	CHECK( Enter(Thing::Kind::PLANET).empty() );
+}
+
+TEST_CASE( "Enter on an exit is a route of one jump, in place of another route", "[layer][order]" ) {
+	World();
+	Loaded pilot;
+	pilot.Place();
+	PlayerInfo &player = pilot.player;
+	const System &there = *GameData::Systems().Get("There");
+	const System &busy = *GameData::Systems().Get("Busy");
+	const auto Enter = [&pilot](const System &system) {
+		Command show;
+		const Thing exit{&system, Thing::Kind::EXIT, system.DisplayName(), 0., 100., 0., false};
+		return Order::Give(exit, false, pilot.engine, pilot.player, show, Words);
+	};
+	CHECK( Enter(there).empty() );
+	CHECK( player.TravelPlan() == std::vector<const System *>{&there} );
+	// The way that she had planned stays as it is.
+	player.TravelPlan() = {&busy, &there};
+	CHECK( Enter(there).empty() );
+	CHECK( player.TravelPlan().size() == 2 );
+	Ship &flagship = *player.Flagship();
+	flagship.TransferFuel(flagship.Attributes().Get("fuel capacity"), nullptr);
+	CHECK( Enter(busy) == "Your ship has not the fuel or the drive for that jump." );
+	CHECK( player.TravelPlan().size() == 2 );
+}
+
 TEST_CASE( "Enter on a friend hails it, and leaves the order to attack as it is", "[layer][order]" ) {
 	World();
 	Loaded pilot(Mission(Somebody("accompany", "Here", "Merchant", "escort")));

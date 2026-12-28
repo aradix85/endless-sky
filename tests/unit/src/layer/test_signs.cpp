@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/Command.h"
 #include "../../../../source/DamageDealt.h"
 #include "../../../../source/Engine.h"
+#include "../../../../source/Flotsam.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/Outfit.h"
 #include "pilot.h"
@@ -32,8 +33,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "screens.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/ShipEvent.h"
+#include "../../../../source/Visual.h"
 
 #include <algorithm>
+#include <list>
 #include <memory>
 #include <string>
 #include <vector>
@@ -119,6 +122,26 @@ TEST_CASE( "A ship that only holds its position does not say after each push tha
 	sky.engine.GetAI().UpdateKeys(sky.player, Command::HOLD_POSITION);
 	sky.player.Flagship()->SetCommands(Command::STOP);
 	CHECK( sky.Seen().empty() );
+}
+
+TEST_CASE( "That the jump begins is told", "[layer][signs]" ) {
+	World();
+	Sky sky;
+	Ship &flagship = *sky.player.Flagship();
+	flagship.SetTargetSystem(GameData::Systems().Get("There"));
+	std::vector<Visual> visuals;
+	std::list<std::shared_ptr<Flotsam>> flotsam;
+	constexpr int MINUTE = 3600;
+	for(int frame = 0; frame < MINUTE && !flagship.IsEnteringHyperspace(); ++frame)
+	{
+		Command jump = frame ? Command() : Command::JUMP;
+		sky.engine.GetAI().UpdateKeys(sky.player, jump);
+		Command command;
+		sky.engine.GetAI().MovePlayer(flagship, jump, command);
+		flagship.SetCommands(command);
+		flagship.Move(visuals, flotsam);
+	}
+	CHECK( sky.Seen() == Texts{"Entering hyperspace."} );
 }
 
 TEST_CASE( "Too little fuel for a jump is told", "[layer][signs]" ) {

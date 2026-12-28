@@ -83,6 +83,11 @@ outfit "Turret"
 	weapon
 		"turret turn" 1
 		"ion damage" 5
+outfit "Jump Drive"
+	category "Systems"
+	"jump drive" 1
+	"jump fuel" 200
+	"jump range" 100
 outfit "Old Launcher"
 	"display name" "Launcher"
 	category "Secondary Weapons"
@@ -349,6 +354,7 @@ government "Merchant"
 		ImageBuffer picture;
 		picture.Allocate(1, 1);
 		SpriteSet::Modify("planet/home")->LoadDimensions(picture);
+		SpriteSet::Modify("planet/market")->LoadDimensions(picture);
 		SpriteSet::Modify("ship/raider")->LoadDimensions(picture);
 		// What has no outline cannot be hit.
 		constexpr int SIDE = 40;
