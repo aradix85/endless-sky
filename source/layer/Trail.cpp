@@ -181,6 +181,13 @@ const Trail::Place *Trail::Inside() const
 
 
 
+bool Trail::IsAtUnknown() const
+{
+	return Here().kind == Kind::EXITS && At().system == Inside()->system;
+}
+
+
+
 bool Trail::Find(Level &level, const Place &place, Kind kind)
 {
 	const auto group = ranges::find(level.groups, kind, &Group::kind);

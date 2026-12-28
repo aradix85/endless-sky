@@ -373,10 +373,11 @@ bool Layer::OnMap(SDL_Keycode key, Uint16 mod, const Panel &map)
 
 void Layer::OnMap(Chart::Use use)
 {
-	// Without a value that was said the order is by the one that the map is coloured by, and that stays from then on.
+	// Without a value that was said the order is by the one that the map is coloured by, and that stays from then on. A
+	// planet has no such value.
 	Reader &reader = readers[pressedOn];
 	const optional<Read> now = Now(pressedOn.lock().get());
-	if(use == Chart::Use::ORDER && !reader.Staying() && now)
+	if(use == Chart::Use::ORDER && !reader.Staying() && now && !now->first.empty())
 		reader.Value(*now, true);
 	Say(chart.Do(use, LastValue(), Words));
 }

@@ -130,9 +130,9 @@ Read Chart::Tell(const Picture &picture, const Wording::Words &words) const
 	if(const Government *government = Way().At().government)
 		now.row = now.thing = Wording::Together({now.thing, coloring->Standing(*government, words)});
 
-	now.first = coloring->Now();
-	if(kind >= Trail::Kind::GOVERNMENTS && kind != Trail::Kind::EXITS)
+	if((kind >= Trail::Kind::GOVERNMENTS && kind != Trail::Kind::EXITS) || Way().IsAtUnknown())
 		return now;
+	now.first = coloring->Now();
 	vector<Read::Value> values;
 	for(const Coloring::Shade &shade : coloring->Of(*Way().At().system, words))
 	{

@@ -138,7 +138,7 @@ vector<Trail::Group> Map::Inside(const Trail &trail) const
 	if(const Government *government = trail.At().government)
 		return {{Kind::SYSTEMS, Of(*government)}};
 	// Nothing is inside a mission or a planet, nor known of a wormhole that the player has not been through.
-	if(kind == Kind::ASKED || kind == Kind::PLANETS || (kind == Kind::EXITS && &system == trail.Inside()->system))
+	if(kind == Kind::ASKED || kind == Kind::PLANETS || trail.IsAtUnknown())
 		return {};
 	vector<Place> stops;
 	if(OF_THE_BOARD.contains(kind))
@@ -165,7 +165,7 @@ const Planet *Map::Landing(const Trail &trail) const
 {
 	const Place &place = trail.At();
 	// Whoever goes to where a wormhole leads does not land on it there as well.
-	if(trail.Here().kind == Kind::EXITS && place.system != trail.Inside()->system)
+	if(trail.Here().kind == Kind::EXITS && !trail.IsAtUnknown())
 		return nullptr;
 	const auto IsLeft = [this, &place](const Mission &mission) {
 		return Job::IsOpen(mission)
@@ -299,7 +299,7 @@ vector<Place> Map::Drawn() const
 {
 	vector<Place> places;
 	for(const System &system : GameData::Systems() | views::values)
-		if(system.IsValid() && !system.Inaccessible() && (player.HasSeen(system) || &system == special))
+		if(Around::IsOnMap(system) && (player.HasSeen(system) || &system == special))
 			places.push_back({&system});
 	return places;
 }
@@ -427,7 +427,7 @@ bool Map::IsLinked(const System &from, const System &to) const
 vector<Place> Map::Exits(const System &from) const
 {
 	vector<Place> exits;
-	const auto IsDrawn = [this](const System &to) { return to.IsValid() && !to.Inaccessible() && player.HasSeen(to); };
+	const auto IsDrawn = [this](const System &to) { return Around::IsOnMap(to) && player.HasSeen(to); };
 	for(const System *to : from.Links())
 		if(IsDrawn(*to) && IsLinked(from, *to))
 			exits.push_back({to});

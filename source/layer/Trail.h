@@ -109,6 +109,8 @@ public:
 	std::size_t Number() const;
 	// The place that the player has gone into, or nothing.
 	const Place *Inside() const;
+	// Whether the player is at an exit that leads to where nobody knows, a wormhole: that has no other system.
+	bool IsAtUnknown() const;
 
 
 private:

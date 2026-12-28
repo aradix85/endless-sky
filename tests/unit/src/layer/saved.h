@@ -30,9 +30,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 
 // A mission that ends on the planet of the system "Here", with what else it asks.
-inline std::string Mission(const std::string &more = {})
+inline std::string Mission(const std::string &more = {}, const std::string &destination = "Home")
 {
-	return "mission Parcel\n\tname Parcel\n\tuuid 8fdba276-5761-4c5c-b2fb-27881ebb9bac\n\tdestination Home\n" + more;
+	return "mission Parcel\n\tname Parcel\n\tuuid 8fdba276-5761-4c5c-b2fb-27881ebb9bac\n\tdestination "
+		+ destination + "\n" + more;
 }
 
 // A job on offer, that leads to that planet.

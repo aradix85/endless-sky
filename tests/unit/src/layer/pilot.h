@@ -297,6 +297,41 @@ planet "Kiosk"
 		recharges all
 		services all
 	outfitter "Rifles"
+system "Rim"
+	pos 2000 0
+	habitable 100
+	government "Republic"
+	object "Gate"
+		sprite "planet/home"
+		distance 1000
+		period 100
+system "Core"
+	pos 3000 0
+	habitable 100
+	government "Republic"
+	object "Gate"
+		sprite "planet/home"
+		distance 1000
+		period 100
+wormhole "Gate"
+	mappable
+	link "Rim" "Core"
+	link "Core" "Rim"
+planet "Gate"
+	wormhole "Gate"
+system "Shut"
+	inaccessible
+	pos 4000 0
+	habitable 100
+	government "Republic"
+	object "Bunker"
+		sprite "planet/home"
+		distance 1000
+		period 100
+planet "Bunker"
+	port
+		recharges all
+		services all
 government "Escort"
 government "Republic"
 government "Pirate"

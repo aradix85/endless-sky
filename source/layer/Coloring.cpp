@@ -230,7 +230,11 @@ Coloring::Shade Coloring::Colored(int mode, const System &system, const Wording:
 	const string &name = NAMES.at(mode);
 	if(!map->player.CanView(system))
 		return {name, Labelled(name, words("layer: unexplored", {}), words)};
-	const size_t height = found.at({mode, &system});
+	const auto it = found.find({mode, &system});
+	// A mission can lead to a system that was closed since the player was there: the map draws it no more.
+	if(it == found.end())
+		return {name, {}};
+	const size_t height = it->second;
 	const string value = words(legends.at(mode)[height].first, {});
 	// What the player is to somebody tells by itself what it is about.
 	return {name, height && mode == MapPanel::SHOW_REPUTATION ? value : Labelled(name, value, words),

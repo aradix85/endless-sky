@@ -294,6 +294,13 @@ const string &Around::NameOf(const Ship &ship)
 
 
 
+bool Around::IsOnMap(const System &system)
+{
+	return system.IsValid() && !system.Inaccessible();
+}
+
+
+
 string Around::NameOf(const System &system, const PlayerInfo &player, const Wording::Words &words)
 {
 	return player.KnowsName(system) ? system.DisplayName() : words("layer: unknown system", {});

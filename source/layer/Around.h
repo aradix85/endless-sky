@@ -43,6 +43,8 @@ public:
 	static const std::string &NameOf(const Ship &ship);
 	// As far as the player knows it.
 	static std::string NameOf(const System &system, const PlayerInfo &player, const Wording::Words &words);
+	// A plugin can name a system that it does not have, and an event can close one: then no map draws it.
+	static bool IsOnMap(const System &system);
 	// Whose the planet is, if it is not the government of its system.
 	static std::string OwnerOf(const Planet &planet, const System &system);
 	// The names of the ships that get the orders to the fleet, or nothing if all of them do.

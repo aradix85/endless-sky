@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Wares.h"
 
+#include "Around.h"
 #include "../CargoHold.h"
 #include "../GameData.h"
 #include "../Outfit.h"
@@ -69,14 +70,14 @@ vector<Trail::Group> Wares::Places() const
 	const bool isOne = article.outfit || article.ship;
 	Trail::Group sold = {isOne ? Kind::FOR_SALE : article.isShip ? Kind::SHIPYARDS : Kind::OUTFITTERS, {}};
 	for(const System &system : GameData::Systems() | views::values)
-		if(system.IsValid() && !system.Inaccessible() && IsSold(system))
+		if(Around::IsOnMap(system) && IsSold(system))
 		{
 			const vector<const Planet *> shops = Shops(system);
 			sold.places.push_back({&system, shops.size() == 1 ? shops.front() : nullptr});
 		}
 	Trail::Group mined = {Kind::MINED, {}};
 	for(const auto &[system, outfit] : player.Harvested())
-		if(outfit == article.outfit && system->IsValid() && !system->Inaccessible())
+		if(outfit == article.outfit && Around::IsOnMap(*system))
 			mined.places.push_back({system});
 	Trail::Group kept = {article.isShip ? Kind::PARKED : Kind::STORED, {}};
 	for(const auto &[system, planet] : Kept() | views::keys)

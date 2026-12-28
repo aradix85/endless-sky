@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: On the map a mission to a system that the game has closed no longer stops the game; some plugins have those. A wormhole of which you do not know where it leads no longer tells prices, for they were those of the system where it is.
 - **game**: A message that names keys can no longer spoil the list of keys when the game makes two of them at the same moment.
 - **mod**: A key right after the one that closed a screen, within the same frame, is for the screen under it. Enter could press a button there that you had chosen on the closed one.
 - **mod**: Beside a ship or an outfit that you compare with, the period goes past all that only the other one has. With two values of the same name there, such as two licenses, it stayed on the first for good.
