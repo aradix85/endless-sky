@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: Two documents for players take the place of the older ones: how to play with a screen reader, and the keys of every screen. The second is made from the data of the game itself, and a commit that leaves it behind is refused.
 - **mod**: That your ship is cloaked is said, and that it no longer is, for without fuel or energy it loses that by itself and no message told so. Of any ship in flight is said now that it is overheated, out of energy, burning and so on, not only of yours and of your target.
 - **mod**: In flight a planet says whose it is if it does not belong to who has the system, and whether it is hostile to you or pays you tribute: "Echo, moon, Quarg, 280 north-west". Its label in space and the radar showed that. On the map "Uninhabited" is no longer said beside "no spaceport".
 - **game**: The question before you delete a pilot names the pilot also if it is locked; there stood nothing between the quotes. And G no longer opens the game rules of a locked pilot, for which there is no button.

@@ -1,4 +1,4 @@
-> **Endless Sky for blind players.** This version of Endless Sky can be played with a screen reader. It began as [hasajaza's accessibility mod](https://github.com/hasajaza/endless-sky) and follows the latest version of the game. The differences are in [what this fork changes](FORK_CHANGES.md).
+> **Endless Sky for blind players.** This version of Endless Sky can be played with a screen reader. It began as [hasajaza's accessibility mod](https://github.com/hasajaza/endless-sky) and follows the latest version of the game. Here is [how to play it](docs/screen-reader.md), with [all keys](docs/keys.md). The differences are in [what this fork changes](FORK_CHANGES.md).
 >
 > **Downloads are on the [releases page](https://github.com/aradix85/endless-sky/releases).** As long as that is empty, play [hasajaza's version](https://github.com/hasajaza/endless-sky/blob/accessibility/accessibility/README.md).
 >
