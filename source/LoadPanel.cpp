@@ -273,7 +273,7 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 	{
 		sound = UI::UISound::NONE;
 		GetUI().Push(DialogPanel::CallFunctionIfOk([this]() { DeletePilot(); },
-			"Are you sure you want to delete the selected pilot, \"" + loadedInfo.Name()
+			"Are you sure you want to delete the selected pilot, \"" + selectedPilot->Identifier()
 				+ "\", and all their saved games?\n\n(This will permanently delete the pilot data.)", 2));
 	}
 	else if(key == 'a' && !player.IsDead() && player.IsLoaded())
@@ -320,7 +320,8 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 				"Are you sure you want to do that?"));
 		}
 	}
-	else if(key == 'g' && selectedPilot && !selectedPilot->GetGamerules().LockGamerules())
+	else if(key == 'g' && selectedPilot && !selectedPilot->IsLocked()
+		&& !selectedPilot->GetGamerules().LockGamerules())
 	{
 		GamerulesPanel *panel = new GamerulesPanel(selectedPilot->GetGamerules(), true);
 		panel->SetCallback(selectedPilot.get(), &PilotProfile::Save);
