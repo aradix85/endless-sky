@@ -41,6 +41,8 @@ interface "layer"
 		10000
 	# From how much on an effect on a ship is told. With 1 of it ions take one unit of energy a frame.
 	value "least effect" 1
+	# How many ships are named one after the other; of more only how many there are is told.
+	value "most names" 3
 
 
 
@@ -352,6 +354,10 @@ message "layer: zoom"
 
 message "layer: orders to"
 	text "Orders to <names>."
+
+# In place of the names of so many ships.
+message "layer: number of ships"
+	text "<number> ships"
 
 message "layer: orders to all"
 	text "Orders to the whole fleet."

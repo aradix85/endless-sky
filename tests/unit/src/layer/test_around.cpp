@@ -76,6 +76,13 @@ TEST_CASE( "A fighter of a mission has no place in the list of the fleet", "[lay
 	CHECK( Along("Merchant", "escort", "Fighter", "There").empty() );
 }
 
+TEST_CASE( "Of many ships is told how many they are, and not all of their names", "[layer][around]" ) {
+	World();
+	CHECK( Around::Ships({}, Words).empty() );
+	CHECK( Around::Ships({"Wing", "Wasp", "Hive"}, Words) == "Wing, Wasp, Hive" );
+	CHECK( Around::Ships({"Wing", "Wasp", "Hive", "Drone"}, Words) == "4 ships" );
+}
+
 TEST_CASE( "What is seen of a ship is told of every ship that is no wreck", "[layer][around]" ) {
 	World();
 	Loaded loaded(Mission(Somebody("accompany", "Here", "Merchant", "timid", "Transport")));

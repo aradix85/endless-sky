@@ -64,8 +64,10 @@ public:
 	static bool IsOnMap(const System &system);
 	// Whose the planet is, if it is not the government of its system.
 	static std::string OwnerOf(const Planet &planet, const System &system);
-	// The names of the ships that get the orders to the fleet, or nothing if all of them do.
-	static std::string Commanded(const PlayerInfo &player);
+	// These ships by their names, or if there are many of them only how many.
+	static std::string Ships(const std::vector<std::string> &names, const Wording::Words &words);
+	// The ships that get the orders to the fleet, or nothing if all of them do.
+	static std::string Commanded(const PlayerInfo &player, const Wording::Words &words);
 	// By the colours of the radar. What flies with the player counts as its own.
 	static Thing::Kind KindOf(const Ship &ship);
 	// Whether the game draws it in its list of the fleet, with the bars that a ship has, wherever it is.

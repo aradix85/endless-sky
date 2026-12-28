@@ -324,13 +324,22 @@ string Around::NameOf(const System &system, const PlayerInfo &player, const Word
 
 
 
-string Around::Commanded(const PlayerInfo &player)
+string Around::Ships(const vector<string> &names, const Wording::Words &words)
+{
+	const double most = GameData::Interfaces().Get("layer")->GetValue("most names");
+	return static_cast<double>(names.size()) <= most ? Wording::Together(names)
+		: words("layer: number of ships", {{"<number>", to_string(names.size())}});
+}
+
+
+
+string Around::Commanded(const PlayerInfo &player, const Wording::Words &words)
 {
 	vector<string> names;
 	for(const weak_ptr<Ship> &escort : player.SelectedEscorts())
 		if(const shared_ptr<const Ship> ship = escort.lock())
 			names.push_back(NameOf(*ship));
-	return Wording::Together(names);
+	return Ships(names, words);
 }
 
 

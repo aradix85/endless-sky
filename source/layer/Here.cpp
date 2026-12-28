@@ -50,7 +50,7 @@ namespace {
 	{
 		vector<string> texts;
 		if(const vector<string> names = Around::Wanted(engine, player); !names.empty())
-			texts.push_back(words("layer: mission ships", {{"<names>", Wording::Together(names)}}));
+			texts.push_back(words("layer: mission ships", {{"<names>", Around::Ships(names, words)}}));
 		vector<Thing> things = Around::Look(engine, player, words);
 		erase_if(things, [](const Thing &thing) { return thing.kind != Thing::Kind::ENEMY; });
 		if(things.empty())
@@ -129,7 +129,7 @@ string Here::Tell(Engine &engine, const PlayerInfo &player, const Wording::Words
 	ranges::copy(Ships(engine, player, words), back_inserter(texts));
 	texts.push_back(Route::Tell(player, words));
 	texts.push_back(Fuel(player, words));
-	if(const string names = Around::Commanded(player); !names.empty())
+	if(const string names = Around::Commanded(player, words); !names.empty())
 		texts.push_back(words("layer: orders to", {{"<names>", names}}));
 	texts.push_back(Way(engine, player, words));
 	return Wording::Sentences(texts);

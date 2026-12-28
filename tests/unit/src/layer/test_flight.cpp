@@ -380,6 +380,14 @@ TEST_CASE( "Enter gives the orders to one ship of the fleet, and once more to al
 	CHECK( fleet.Pressed(Command::WHERE).find("Orders") == std::string::npos );
 }
 
+TEST_CASE( "Of a large group that gets the orders is said how many ships it has", "[layer][flight][fleet]" ) {
+	World();
+	Fleet fleet;
+	for(int i = 0; i < 50; ++i)
+		fleet.player.SelectEscort(fleet.Escort("Drone").get(), true);
+	CHECK( fleet.Frame() == "Orders to 50 ships." );
+}
+
 TEST_CASE( "Who gets the orders is chosen without another target", "[layer][flight][fleet]" ) {
 	World();
 	Fleet fleet;

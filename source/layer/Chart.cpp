@@ -250,7 +250,7 @@ string Chart::Send(const Wording::Words &words)
 	const StellarObject *planet = place.planet ? system.FindStellar(place.planet) : nullptr;
 	if(place.government || !panel->SendFleet(planet ? planet->Position() : Point()))
 		return {};
-	const string names = Around::Commanded(panel->player);
+	const string names = Around::Commanded(panel->player, words);
 	const string goal = Wording::Together({planet ? place.planet->DisplayName() : string(), system.DisplayName()});
 	return Wording::Sentences({words(names.empty() ? "layer: orders to all" : "layer: orders to", {{"<names>", names}}),
 		words("layer: flies to", {{"<place>", goal}})});

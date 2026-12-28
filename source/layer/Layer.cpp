@@ -15,6 +15,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Layer.h"
 
+#include "Around.h"
 #include "../DialogPanel.h"
 #include "../Engine.h"
 #include "../GameData.h"
@@ -502,7 +503,7 @@ void Layer::Answer(const Command &command, const Read &now, const shared_ptr<con
 		const Picture shown = pointer.Explain(*spot, reader.IsBehind(), *panel, capture, ui);
 		Say(Wording::Plain(shown.explanation));
 		if(!shown.lit.empty())
-			Say(Words("layer: works on", {{"<names>", Wording::Together(shown.lit)}}));
+			Say(Words("layer: works on", {{"<names>", Around::Ships(shown.lit, Words)}}));
 	}
 	else
 		Say(Wording::Plain(reader.Explanation(now)));

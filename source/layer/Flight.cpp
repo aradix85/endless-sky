@@ -235,7 +235,7 @@ string Flight::Ordered(const PlayerInfo &player, const Wording::Words &words)
 		now.push_back(ship.lock().get());
 	if(now == exchange(ordered, now))
 		return {};
-	const string names = Around::Commanded(player);
+	const string names = Around::Commanded(player, words);
 	return words(names.empty() ? "layer: orders to all" : "layer: orders to", {{"<names>", names}});
 }
 

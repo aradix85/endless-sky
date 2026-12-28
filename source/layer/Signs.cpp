@@ -189,10 +189,10 @@ namespace {
 		const bool isWaiting = flagship.Commands().Has(Command::WAIT) && flagship.IsReadyToJump(true);
 		for(const auto &[obstacle, names] : Around::Obstacles(engine, player))
 		{
-			const string text = words("layer: kept", {{"<why>", words(obstacle, {})}, {"<names>", Wording::Together(names)}});
+			const string text = words("layer: kept", {{"<why>", words(obstacle, {})}, {"<names>", Around::Ships(names, words)}});
 			// Those get ready one by one, which is no news; but another one that cannot jump is.
 			if(obstacle != "layer: not ready")
-				signs.push_back({text, nullptr, text});
+				signs.push_back({Wording::Together(names), nullptr, text});
 			else if(isWaiting)
 				signs.push_back({obstacle, nullptr, text});
 		}

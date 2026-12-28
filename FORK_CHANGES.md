@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: Of more than three ships you hear how many there are, and not every name: "Orders to 12 ships." So it is with the ships that get your orders, those that cannot jump, those that a mission is about, and those that a button of a shop is for. The names stand in the list of your ships, where each says that it is chosen.
 - **tool**: What the layer keeps of the screen that it told last it keeps once.
 - **game**: If you fly a fighter or a drone, it picks up a box that you send it to. As a ship that belongs in a bay it let go of it each time.
 - **game**: When a route is gone, the planet at its end is no longer where your ship would land.
