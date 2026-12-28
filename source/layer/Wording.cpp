@@ -79,7 +79,8 @@ string Wording::Plain(const string &text)
 	for(const string &line : lines)
 	{
 		const string bare = Bare(line);
-		const bool isParagraph = !plain.empty() && (exchange(isAfterBlank, bare.empty()) || !hasBlank);
+		const bool isParagraph = !plain.empty()
+			&& (exchange(isAfterBlank, bare.empty()) || !hasBlank || line.starts_with('\t'));
 		if(bare.empty())
 			continue;
 		if(islower(static_cast<unsigned char>(line.front())) && !plain.empty())

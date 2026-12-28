@@ -35,7 +35,8 @@ public:
 	// Without the underscores, and with one space between two words.
 	static std::string Bare(const std::string &line);
 	// As it is seen, with each paragraph on a line: an underscore only marks the letter after it. Between paragraphs
-	// stands a blank line, and where there is none every line is one, unless it goes on with a small letter.
+	// stands a blank line, and where there is none every line is one, unless it goes on with a small letter. A line that
+	// begins with a tab is always one, for so the game draws the first line of a paragraph.
 	static std::string Plain(const std::string &text);
 	static std::vector<std::string> Paragraphs(const std::string &plain);
 	// Signs that stand by themselves, or one between quotes, become their name: a screen reader leaves most of them out.

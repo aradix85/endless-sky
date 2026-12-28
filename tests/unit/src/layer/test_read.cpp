@@ -773,6 +773,8 @@ TEST_CASE( "Each line is a paragraph, but where there are blank lines those stan
 		"\tDoes nothing!\n\n";
 	CHECK( Wording::Plain(plugin) == "Version: 1.2. Authors: Ann, Bob. Requires: - Another\nDoes nothing!" );
 	CHECK( Wording::Plain("Sold\n\nand bought") == "Sold and bought" );
+	// So a window with help has them under its title.
+	CHECK( Wording::Plain("Map:\n\nThis is a map.\n\tEnter goes there.\n") == "Map:\nThis is a map.\nEnter goes there." );
 	CHECK( Wording::Plain(" \n\n").empty() );
 	CHECK( Wording::Paragraphs("One.\nTwo.") == std::vector<std::string>{"One.", "Two."} );
 	CHECK( Wording::Paragraphs("").empty() );
