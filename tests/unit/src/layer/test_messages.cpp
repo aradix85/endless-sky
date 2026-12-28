@@ -31,6 +31,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/GameData.h"
 #include "../../../../source/layer/Layer.h"
 #include "../../../../source/Minable.h"
+#include "../../../../source/orders/Orders.h"
+#include "../../../../source/orders/OrderSet.h"
 #include "../../../../source/Outfit.h"
 #include "../../../../source/Personality.h"
 #include "pilot.h"
@@ -117,8 +119,8 @@ bool IsEnding(const Texts &texts, const std::string &end)
 }
 
 // The orders that the game gives to these ships, without the rest of its engine.
-struct Orders {
-	explicit Orders(PlayerInfo &player) : player(player), ai(player, ships, minables, flotsam, collisions) {}
+struct Steering {
+	explicit Steering(PlayerInfo &player) : player(player), ai(player, ships, minables, flotsam, collisions) {}
 
 	// What is said when the player presses the key for it, with a system that was seen ahead.
 	Texts Jump()
@@ -184,7 +186,7 @@ struct Commander : Pilot {
 	}
 
 
-	Orders orders;
+	Steering orders;
 };
 
 // A merchant that is shot at gives up its cargo, with a word to whoever does it: is that heard?
@@ -206,7 +208,7 @@ bool IsHeard(bool isByPlayer, const std::string &traits = "appeasing")
 		foe->SetGovernment(GameData::Governments().Get("Pirate"));
 	foe->SetTargetShip(merchant);
 
-	Orders orders(pilot.player);
+	Steering orders(pilot.player);
 	orders.ships = {merchant, foe};
 	Command none;
 	orders.ai.Step(none);
@@ -305,7 +307,7 @@ TEST_CASE( "Who gives up its cargo to the player is heard, and to another only a
 TEST_CASE( "A jump without a route says so, and one along a route does not", "[layer][messages]" ) {
 	Listen();
 	Pilot pilot;
-	Orders orders(pilot.player);
+	Steering orders(pilot.player);
 	const Texts texts = orders.Jump();
 	REQUIRE( texts.size() == 2 );
 	CHECK( texts[0].starts_with(L"No route, ") );
@@ -339,7 +341,7 @@ TEST_CASE( "A route that leads nowhere any more is said to be gone", "[layer][me
 TEST_CASE( "A ship without fuel hears that, and nothing of a route", "[layer][messages]" ) {
 	Listen();
 	Pilot pilot;
-	Orders orders(pilot.player);
+	Steering orders(pilot.player);
 	Ship &flagship = *pilot.player.Flagship();
 	flagship.TransferFuel(flagship.Attributes().Get("fuel capacity"), nullptr);
 	const Texts texts = orders.Jump();
@@ -400,6 +402,95 @@ TEST_CASE( "The ship of the player stops when its order is taken back, or has an
 			pilot.orders.ai.ClearFlagshipTargetOrders();
 		pilot.orders.Frame(isByKey ? Command::FIGHT : Command());
 		CHECK( pilot.orders.IsStopping() );
+	}
+}
+
+TEST_CASE( "A key of the autopilot that comes to nothing stops only who was on its way", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	// There is nothing to board.
+	CHECK( pilot.orders.Frame(Command::BOARD).empty() );
+	CHECK_FALSE( pilot.orders.IsStopping() );
+	const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	pilot.orders.Frame(Command::FIGHT);
+	CHECK( pilot.orders.Frame(Command::BOARD) == Texts{L"Disengaging autopilot.", L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+}
+
+TEST_CASE( "Who steers takes the ship over without its coming to a stop", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	pilot.orders.Frame(Command::FIGHT);
+	CHECK( pilot.orders.Frame(Command::LEFT) == Texts{L"Disengaging autopilot."} );
+	CHECK( pilot.orders.Frame().empty() );
+	CHECK_FALSE( pilot.orders.IsStopping() );
+}
+
+TEST_CASE( "A ship that holds its fire goes on doing so when another target ends its order", "[layer][messages]" ) {
+	World();
+	Commander pilot("Gunner");
+	// The player knows of the scanners of who comes in.
+	pilot.Escort("Scout", "Gunner");
+	const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	pilot.orders.Frame(Command::HOLD_FIRE);
+	pilot.orders.Frame(Command::SCAN_ORDER);
+	const Ship &flagship = *pilot.player.Flagship();
+	REQUIRE( pilot.orders.ai.OrdersOf(flagship)->Has(Orders::Types::SCAN) );
+	pilot.orders.ai.ClearFlagshipTargetOrders();
+	REQUIRE( pilot.orders.ai.OrdersOf(flagship) );
+	CHECK( pilot.orders.ai.OrdersOf(flagship)->Has(Orders::Types::HOLD_FIRE) );
+	CHECK_FALSE( pilot.orders.ai.OrdersOf(flagship)->Has(Orders::Types::SCAN) );
+}
+
+TEST_CASE( "The order to scan a ship is over once the player targets another", "[layer][messages]" ) {
+	World();
+	Commander pilot("Gunner");
+	pilot.Escort("Scout", "Gunner");
+	const std::shared_ptr<Ship> scanned = pilot.Target("Raider");
+	pilot.orders.Frame(Command::SCAN_ORDER);
+	pilot.orders.Frame();
+	REQUIRE( pilot.orders.ai.OrdersOf(*pilot.player.Flagship()) );
+	const std::shared_ptr<Ship> other = pilot.Target("Raider");
+	CHECK( pilot.orders.Frame() == Texts{L"Coming to a stop."} );
+	CHECK( pilot.orders.IsStopping() );
+	CHECK( pilot.orders.ai.OrdersOf(*pilot.player.Flagship()) == nullptr );
+}
+
+TEST_CASE( "A ship that is sent to another system stops if it has no fuel to get there", "[layer][messages]" ) {
+	World();
+	for(const bool hasFuel : {true, false})
+	{
+		Commander pilot;
+		Ship &flagship = *pilot.player.Flagship();
+		// For one jump, or for none.
+		flagship.TransferFuel(flagship.Attributes().Get("fuel capacity") - (hasFuel ? 100. : 0.), nullptr);
+		// Where nothing is to land on for more.
+		const System &there = *GameData::Systems().Get("There");
+		pilot.player.SetSystem(there);
+		flagship.SetSystem(&there);
+		const System &here = *GameData::Systems().Get("Here");
+		pilot.player.Visit(here);
+		// It is on its way already.
+		pilot.orders.ai.IssueMoveTarget(Point(0., -5000.), &there);
+		pilot.orders.Frame();
+		pilot.orders.ai.IssueMoveTarget(Point(), &here);
+		Said();
+		constexpr int MINUTE = 3600;
+		std::vector<Visual> visuals;
+		Texts texts;
+		for(int frame = 0; frame < MINUTE && texts.empty() && flagship.GetSystem() != &here; ++frame)
+		{
+			texts = pilot.orders.Frame();
+			flagship.Move(visuals, pilot.orders.flotsam);
+		}
+		CHECK( (flagship.GetSystem() == &here) == hasFuel );
+		CHECK( pilot.orders.IsStopping() == !hasFuel );
+		if(!hasFuel)
+			CHECK( texts == Texts{L"You do not have enough fuel to make a hyperspace jump.", L"Coming to a stop."} );
 	}
 }
 
@@ -562,7 +653,7 @@ TEST_CASE( "A formation says what it looks like", "[layer][messages]" ) {
 	Listen();
 	Pilot pilot;
 	pilot.Escort("Wing");
-	Orders orders(pilot.player);
+	Steering orders(pilot.player);
 	// Each time, for it is the answer to a key.
 	for(int i = 0; i < 2; ++i)
 	{

@@ -779,6 +779,7 @@ void AI::ClearOrders()
 {
 	helperList.clear();
 	orders.clear();
+	flagshipIsGuided = false;
 }
 
 
@@ -796,7 +797,7 @@ void AI::ClearFlagshipTargetOrders()
 	const OrderSet &shipOrders = it->second;
 	if(shipOrders.Has(Orders::Types::MINE) || shipOrders.Has(Orders::Types::ATTACK)
 			|| shipOrders.Has(Orders::Types::FINISH_OFF) || shipOrders.Has(Orders::Types::SCAN))
-		orders.erase(it);
+		DisengageAutopilot();
 }
 
 
@@ -867,16 +868,12 @@ void AI::Step(Command &activeCommands)
 			// Player cannot do anything if the flagship is landing.
 			if(!ship.IsLanding())
 			{
-				// Without the order that it followed it would drift on at the speed that it has.
-				const auto order = orders.find(flagship);
-				if(flagshipFollowingOrders
-						&& (order == orders.end() || !order->second.AnyExcept(Orders::Types::HOLD_FIRE)))
-					StopFlagship();
 				MovePlayer(ship, activeCommands, command);
 				// If the player's flagship is being controlled like an escort,
 				// determine if any escort orders have been given to the flagship.
 				if(Preferences::Has(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS) && FollowOrders(ship, command, true))
 					UpdateOrders(ship);
+				StopUnguided(ship, activeCommands);
 				ship.SetCommands(command);
 				ship.SetCommands(firingCommands);
 			}
@@ -1993,7 +1990,15 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 		if((ship.GetTargetSystem() && ship.JumpsRemaining()) || ship.GetTargetStellar())
 			MoveIndependent(ship, command);
 		else
+		{
+			// In a jump the fuel for it is gone already.
+			if(isFlagship && !ship.IsEnteringHyperspace())
+			{
+				Messages::Add(*GameData::Messages().Get(ship.JumpsRemaining() ? "cannot jump" : "no fuel"));
+				DisengageAutopilot(false);
+			}
 			return false;
+		}
 	}
 	else if((shipOrders.Has(Orders::Types::MOVE_TO) || shipOrders.Has(Orders::Types::HOLD_ACTIVE))
 			&& ship.Position().Distance(targetPoint) > 20.)
@@ -2033,7 +2038,7 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 			if(isFlagship && ship.GetTractorFlotsam().empty())
 			{
 				Messages::Add(*GameData::Messages().Get("nothing to pick up"));
-				StopFlagship();
+				DisengageAutopilot(false);
 			}
 			return false;
 		}
@@ -2046,6 +2051,12 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 	}
 	else if(shipOrders.Has(Orders::Types::SCAN))
 	{
+		// Only its target is scanned.
+		if(isFlagship && ship.GetTargetShip() != target)
+		{
+			DisengageAutopilot(false);
+			return false;
+		}
 		if(target->Velocity().Length() > ship.MaxVelocity() * 0.9)
 			CircleAround(ship, command, *target);
 		else
@@ -4693,8 +4704,7 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 	if((ship.IsEnteringHyperspace() && !ship.IsHyperspacing()) || (ship.Zoom() == 0. && !ship.IsLanding()))
 	{
 		// It has landed on a wormhole and is through it, so it is not to land on what is chosen here as well.
-		if(autoPilot.Has(Command::LAND))
-			StopFlagship();
+		autoPilot.Clear(Command::LAND);
 
 		// Check if there's a particular planet there we want to visit.
 		bool isJumping = ship.IsEnteringHyperspace();
@@ -5237,8 +5247,6 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 			autoPilot |= Command::LAND;
 			ship.SetTargetStellar(ship.GetSystem()->FindStellar(planet));
 		}
-		else if(!activeCommands.Has(Command::JUMP | Command::FLEET_JUMP))
-			StopFlagship();
 	}
 
 	// Clear autopilot actions if actions can't be performed.
@@ -5247,12 +5255,7 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 	if(autoPilot.Has(Command::JUMP | Command::FLEET_JUMP) && !(ship.GetTargetSystem() || isWormhole))
 		autoPilot.Clear(Command::JUMP | Command::FLEET_JUMP);
 	if(autoPilot.Has(Command::BOARD) && !(target && CanBoard(ship, *target)))
-	{
 		autoPilot.Clear(Command::BOARD);
-		// A ship that was boarded is no target any more. One that no longer can be has the flagship still on its way.
-		if(target)
-			StopFlagship();
-	}
 
 	if(autoPilot.Has(Command::LAND) || (autoPilot.Has(Command::JUMP | Command::FLEET_JUMP) && isWormhole))
 	{
@@ -5291,9 +5294,6 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 		{
 			Messages::Add(*GameData::Messages().Get("no fuel"));
 			autoPilot.Clear();
-			// On its way along a route it would drift on.
-			if(!activeCommands.Has(Command::JUMP | Command::FLEET_JUMP))
-				StopFlagship();
 			UI::PlaySound(UI::UISound::FAILURE);
 		}
 		else if(ship.IsLanding())
@@ -5375,13 +5375,22 @@ void AI::DisengageAutopilot(bool sendMessage)
 
 
 
-// The flagship has no order to follow any more, or is where its route ends.
-void AI::StopFlagship()
+// A flagship that an order or the autopilot steered until now, and nobody steers any more, would drift on at the speed
+// that it has.
+void AI::StopUnguided(const Ship &flagship, const Command &activeCommands)
 {
+	const OrderSet *order = OrdersOf(flagship);
+	const bool hasOrder = Preferences::Has(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS) && order
+		&& order->AnyExcept(Orders::Types::HOLD_FIRE);
+	const bool wasGuided = exchange(flagshipIsGuided, autoPilot || (flagshipFollowingOrders && hasOrder));
+	if(!wasGuided || flagshipIsGuided)
+		return;
 	DisengageAutopilot(false);
+	if(flagship.Velocity().Length() <= Ship::VELOCITY_ZERO
+			|| ShouldCancelAutopilot(flagship, activeCommands.AndNot(AutopilotCommands())))
+		return;
 	autoPilot |= Command::STOP;
-	if(player.Flagship()->Velocity().Length() > Ship::VELOCITY_ZERO)
-		Messages::Add(*GameData::Messages().Get("coming to a stop"));
+	Messages::Add(*GameData::Messages().Get("coming to a stop"));
 }
 
 

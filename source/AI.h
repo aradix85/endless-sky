@@ -244,7 +244,7 @@ private:
 	void IssueOrder(const OrderSingle &newOrder, const std::string &description);
 	// Convert order types based on fulfillment status.
 	void UpdateOrders(const Ship &ship);
-	void StopFlagship();
+	void StopUnguided(const Ship &flagship, const Command &activeCommands);
 	RoutePlan GetRoutePlan(const Ship &ship, const System *targetSystem);
 
 
@@ -265,6 +265,8 @@ private:
 	Command autoPilot;
 	// If true, the autopilot is currently moving the flagship to follow an order that was issued to it.
 	bool flagshipFollowingOrders = false;
+	// Whether that or the autopilot steered it in the last step.
+	bool flagshipIsGuided = false;
 	// Position of the cursor, for when the player is using mouse turning or manual turret aiming.
 	Point mousePosition;
 	// General firing command for ships. This is a data member to avoid
