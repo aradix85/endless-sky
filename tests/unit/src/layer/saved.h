@@ -17,12 +17,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
-#include "../../../../source/image/ImageBuffer.h"
 #include "../../../../source/PilotProfile.h"
 #include "../../../../source/PlayerInfo.h"
 #include "../../../../source/Ship.h"
-#include "../../../../source/image/Sprite.h"
-#include "../../../../source/image/SpriteSet.h"
 
 #include <filesystem>
 #include <fstream>
@@ -60,10 +57,6 @@ inline std::string Somebody(const std::string &what, const std::string &system,
 struct Loaded {
 	explicit Loaded(const std::string &more = {}) : engine(player)
 	{
-		// Without a picture a ship counts as cloaked.
-		ImageBuffer picture;
-		picture.Allocate(1, 1);
-		SpriteSet::Modify("ship/raider")->LoadDimensions(picture);
 		const std::filesystem::path file = std::filesystem::temp_directory_path()
 			/ ("endless sky saved " + std::to_string(std::random_device()()) + ".txt");
 		std::ofstream(file) << "pilot Ann Test\ndate 16 11 3013\nsystem Here\nplanet Home\n"

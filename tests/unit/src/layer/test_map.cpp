@@ -139,6 +139,7 @@ TEST_CASE( "Inside a system are its missions, its planets and its exits", "[laye
 	// Nothing is inside a mission.
 	CHECK( opened.Into() == "Missions in Here. Parcel, Home" );
 	opened.Next();
+	CHECK( opened.Next() == "Planets in Here. Home, friendly, not yet visited" );
 	CHECK( opened.Next() == "Exits in Here. unexplored system, north" );
 	CHECK( opened.Into() == "Exits in unexplored system. Here, south, missions: 2" );
 }
@@ -170,6 +171,7 @@ TEST_CASE( "On the job board a job is its name, its payment, the jumps and the t
 	CHECK( opened.map.Far(*Named("There")) == "1 jump, north" );
 	// Behind it stands first where the player has to stop, and then the system that it leads to.
 	CHECK( opened.Into() == "Stops. unexplored system, 1 jump, north, fly through" );
+	CHECK( opened.Next() == "Planets in Here. Home, friendly, not yet visited" );
 	CHECK( opened.Next() == "Exits in Here. unexplored system, north, Parcel, fly through" );
 }
 

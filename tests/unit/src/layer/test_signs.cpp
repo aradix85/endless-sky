@@ -148,6 +148,16 @@ TEST_CASE( "What becomes of the ships that the player fights is told, and of its
 	CHECK( sky.Seen() == Texts{"Your ship Quicksilver is disabled."} );
 }
 
+TEST_CASE( "That the ship is cloaked is told, and that it no longer is", "[layer][signs]" ) {
+	World();
+	Sky sky("Twin");
+	sky.player.Flagship()->SetCloaked();
+	const std::vector<Alarm::Sign> signs = Signs::Look(sky.engine, sky.player, Words);
+	REQUIRE( signs.size() == 1 );
+	CHECK( signs[0].text == "Your ship is cloaked." );
+	CHECK( signs[0].over == "Your ship is no longer cloaked." );
+}
+
 TEST_CASE( "A target that cloaks is out of sight", "[layer][signs]" ) {
 	World();
 	Sky sky;

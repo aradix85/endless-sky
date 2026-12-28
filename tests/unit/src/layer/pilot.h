@@ -16,9 +16,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "../../../../source/GameData.h"
+#include "../../../../source/image/ImageBuffer.h"
 #include "../../../../source/PlayerInfo.h"
 #include "../../../../source/Preferences.h"
 #include "../../../../source/Ship.h"
+#include "../../../../source/image/Sprite.h"
+#include "../../../../source/image/SpriteSet.h"
 #include "../../../../source/System.h"
 #include "universe.h"
 
@@ -83,6 +86,7 @@ outfit "Old Launcher"
 		icon "icon/missile"
 		ammo "Missile"
 ship "Test"
+	sprite "ship/raider"
 	attributes
 		category "Transport"
 		mass 100
@@ -108,6 +112,7 @@ ship "Test"
 		"Missile" 3
 	gun 0 -10 "Launcher"
 ship "Twin"
+	sprite "ship/raider"
 	attributes
 		category "Transport"
 		mass 100
@@ -128,6 +133,7 @@ ship "Twin"
 	turret 0 0 "Turret"
 		blindspot -90 90
 ship "Gunner"
+	sprite "ship/raider"
 	attributes
 		category "Interceptor"
 		mass 100
@@ -149,6 +155,7 @@ ship "Gunner"
 	gun 0 0 "Rifle"
 	gun 0 10 "Launcher"
 ship "Raider"
+	sprite "ship/raider"
 	attributes
 		category "Interceptor"
 		mass 100
@@ -167,6 +174,7 @@ ship "Far Raider"
 		"required crew" 1
 	position 0 -900
 ship "Racer"
+	sprite "ship/raider"
 	attributes
 		category "Interceptor"
 		mass 100
@@ -180,6 +188,7 @@ ship "Racer"
 category "bay type"
 	"Fighter"
 ship "Wasp"
+	sprite "ship/raider"
 	attributes
 		category "Fighter"
 		mass 40
@@ -188,6 +197,7 @@ ship "Wasp"
 		bunks 1
 		"required crew" 1
 ship "Hive"
+	sprite "ship/raider"
 	attributes
 		category "Transport"
 		mass 100
@@ -292,7 +302,13 @@ government "Merchant"
 	"friendly disabled hail" "plea"
 	"attitude toward"
 		"Pirate" -1
-)"); });
+)");
+		// A planet without a picture is not there for anybody, and a ship without one counts as cloaked.
+		ImageBuffer picture;
+		picture.Allocate(1, 1);
+		SpriteSet::Modify("planet/home")->LoadDimensions(picture);
+		SpriteSet::Modify("ship/raider")->LoadDimensions(picture);
+	});
 	// Who the government of the player is, and who is an enemy.
 	GameData::FinishLoading();
 	// The settings of a new installation, whatever another test did with them.

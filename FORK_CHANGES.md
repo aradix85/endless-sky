@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: That your ship is cloaked is said, and that it no longer is, for without fuel or energy it loses that by itself and no message told so. Of any ship in flight is said now that it is overheated, out of energy, burning and so on, not only of yours and of your target.
 - **mod**: Every controls profile has the keys that read the game to you, also those of the game and one that you made before. Where one of these keys has another use in your profile it is a second one: with the arrows for steering, End and Home go through the things around you and Page Down and Page Up to another kind. Before, only the profile "Screen reader (WASD)" had them.
 - **game**: In the outfitter the button at U is always called "Uninstall". With an outfit in your hold and none of it on your ship it was called "Unload", and only said that you have none to uninstall.
 - **game**: F1 in the shipyard gives its help again; it did nothing there with one ship.

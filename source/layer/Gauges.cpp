@@ -116,8 +116,7 @@ namespace {
 			Add(values, "display: shields", {{"<value>", Percent(ship.ShieldFraction())}}, words);
 		Add(values, "display: hull", {{"<value>", Percent(ship.HullFraction())}}, words, StateOf(ship, words));
 		Add(values, "display: energy", {{"<value>", Percent(ship.EnergyFraction())}}, words);
-		Add(values, "display: heat", {{"<value>", Percent(ship.HeatFraction())}}, words,
-			ship.IsOverheated() ? words("layer: overheated", {}) : string());
+		Add(values, "display: heat", {{"<value>", Percent(ship.HeatFraction())}}, words);
 		Add(values, "display: fuel", {{"<value>", Percent(ship.FuelFraction())}}, words,
 			words("layer: jumps", {{"<number>", to_string(ship.JumpsRemaining())}}));
 	}

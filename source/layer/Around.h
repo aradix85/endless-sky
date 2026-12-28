@@ -55,7 +55,8 @@ public:
 	static std::vector<Thing> Attackers(const Engine &engine, const PlayerInfo &player, const Wording::Words &words);
 	// The names of the ships that a mission is about; they blink on the radar.
 	static std::vector<std::string> Wanted(const Engine &engine, const PlayerInfo &player);
-	// What the sparks on a ship tell, and that it has no energy left to move with.
+	// What is seen of a ship: what the sparks on it tell, that it is too hot or has no energy left to move with, and that
+	// it is cloaked.
 	static std::vector<std::string> Effects(const Ship &ship, const Wording::Words &words);
 	// What keeps ships of the fleet from the jump that the player has begun, each with their names.
 	static std::map<std::string, std::vector<std::string>> Obstacles(const Engine &engine, const PlayerInfo &player,

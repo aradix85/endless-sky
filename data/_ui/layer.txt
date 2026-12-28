@@ -337,6 +337,9 @@ message "layer: slowed"
 message "layer: powerless"
 	text "out of energy"
 
+message "layer: cloaked"
+	text "cloaked"
+
 # What her ship does with a thing, where the game does not say it, and why it cannot be.
 message "layer: boards"
 	text "Boarding <name>."

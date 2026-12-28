@@ -139,8 +139,10 @@ namespace {
 		vector<string> parts = Names(ship, words);
 		if(IsAttacker(ship))
 			parts.push_back(words("layer: attacks", {}));
-		// Fighters of somebody who flies along have no place in the list of the fleet.
-		if(kind == Thing::Kind::OWN && ship.IsDisabled())
+		// Of a wreck its kind says it. Fighters of somebody who flies along have no place in the list of the fleet.
+		if(!ship.IsDisabled())
+			ranges::copy(Around::Effects(ship, words), back_inserter(parts));
+		else if(kind == Thing::Kind::OWN)
 			parts.push_back(words("layer: disabled", {}));
 		return Make(ship, ship.Radius(), kind, parts, player, words);
 	}
@@ -185,8 +187,6 @@ namespace {
 			parts.push_back(words("layer: in system", {{"<system>", Around::NameOf(there, player, words)}}));
 		if(ship.IsDisabled())
 			parts.push_back(words("layer: disabled", {}));
-		if(ship.IsOverheated())
-			parts.push_back(words("layer: overheated", {}));
 		ranges::copy(Around::Effects(ship, words), back_inserter(parts));
 		if(&ship == &carrier)
 			parts.push_back(Obstacle(ship, player, words));
@@ -368,11 +368,15 @@ vector<string> Around::Effects(const Ship &ship, const Wording::Words &words)
 		{words("layer: slowed", {}), now.slowness}};
 	const double least = GameData::Interfaces().Get("layer")->GetValue("least effect");
 	vector<string> effects;
+	if(ship.IsOverheated())
+		effects.push_back(words("layer: overheated", {}));
 	for(const auto &[effect, level] : levels)
 		if(level >= least)
 			effects.push_back(effect);
 	if(ship.NeedsEnergy())
 		effects.push_back(words("layer: powerless", {}));
+	if(ship.IsCloaked())
+		effects.push_back(words("layer: cloaked", {}));
 	return effects;
 }
 

@@ -62,6 +62,21 @@ TEST_CASE( "A fighter of a mission has no place in the list of the fleet", "[lay
 	CHECK( Along("Merchant", "escort", "Fighter") == "Abaddon, Raider, Merchant, here" );
 	CHECK( Along("Merchant", "escort", "Fighter", "There").empty() );
 }
+
+TEST_CASE( "What is seen of a ship is told of every ship that is no wreck", "[layer][around]" ) {
+	World();
+	Loaded loaded(Mission(Somebody("accompany", "Here", "Merchant", "timid", "Transport")));
+	loaded.Place();
+	const auto Other = [&loaded] {
+		const std::vector<Thing> things = Around::Look(loaded.engine, loaded.player, Words);
+		const auto it = std::ranges::find(things, Thing::Kind::OTHER, &Thing::kind);
+		return it == things.end() ? std::string() : it->text;
+	};
+	REQUIRE( Other() == "Abaddon, Raider, Merchant" );
+	Ship &ship = *loaded.engine.Ships().back();
+	ship.TakeDamage(DamageProfile(ship, *GameData::Outfits().Get("Turret")->GetWeapon(), 1.).CalculateDamage(), nullptr);
+	CHECK( Other() == "Abaddon, Raider, Merchant, ionized" );
+}
 // #endregion unit tests
 
 

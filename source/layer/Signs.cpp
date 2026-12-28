@@ -70,15 +70,21 @@ namespace {
 		AddGauge(signs, "display: hull", {{"<value>", to_string(hull)}}, hull, isHit && !shields, words);
 
 		const string disabled = words("layer: disabled", {});
-		const string overheated = words("layer: overheated", {});
 		if(ship.IsDisabled())
 			signs.push_back({disabled, nullptr, words("layer: is", {{"<state>", disabled}}),
 				words("layer: is no longer", {{"<state>", disabled}})});
-		// That this begins the game says itself.
-		if(ship.IsOverheated())
-			signs.push_back({overheated, nullptr, {}, words("layer: is no longer", {{"<state>", overheated}})});
 		for(const string &effect : Around::Effects(ship, words))
-			signs.push_back({effect, nullptr, words("layer: is", {{"<state>", effect}})});
+		{
+			Alarm::Sign sign = {effect, nullptr, words("layer: is", {{"<state>", effect}})};
+			// Of these two the end is news as well, for then it can fly again or is seen again.
+			const bool isHot = effect == words("layer: overheated", {});
+			if(isHot || effect == words("layer: cloaked", {}))
+				sign.over = words("layer: is no longer", {{"<state>", effect}});
+			// That this begins the game says itself.
+			if(isHot)
+				sign.text.clear();
+			signs.push_back(sign);
+		}
 	}
 
 	// The ship has just come to a standstill, by the autopilot or where it was sent. A ship that holds its position
