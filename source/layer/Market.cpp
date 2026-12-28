@@ -220,7 +220,7 @@ string Market::GoToNearest(bool isAdded, const Wording::Words &words)
 		words("layer: no way to", {{"<names>", Around::NameOf(nearest, panel->player, words)}}), words);
 	Leave();
 	// Where the player is no route leads to.
-	return text.empty() && &nearest == &panel->playerSystem ? where : text;
+	return text.empty() && IsHere(nearest) ? where : text;
 }
 
 

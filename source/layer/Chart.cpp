@@ -96,7 +96,7 @@ optional<string> Chart::Press(SDL_Keycode key, Uint16 mod, const string &refusal
 		return string();
 	// The game goes on from the end of the route only if that is what it has chosen.
 	if(Keys::IsLink(key))
-		Look(plan.empty() ? &panel->playerSystem : plan.front());
+		Look(plan.empty() ? panel->RouteStart() : plan.front());
 	return nullopt;
 }
 
@@ -211,7 +211,7 @@ string Chart::PassAll(const Wording::Words &words)
 		return {};
 	// During a jump the way begins where that goes, a day from now.
 	const bool isJumping = flagship->IsEnteringHyperspace();
-	const Trail::Place start = {isJumping ? flagship->GetTargetSystem() : &panel->playerSystem, player.GetPlanet()};
+	const Trail::Place start = {panel->RouteStart(), player.GetPlanet()};
 	const Date &today = player.GetDate();
 	vector<Tour::Errand> errands;
 	for(const Mission &mission : player.Missions() | views::filter(Job::IsOpen))

@@ -242,7 +242,7 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 		// If a system is selected that is not at the end of the travel plan, then the player selected it
 		// by either using the Find function, or by ctrl+clicking on it. If the player then hits jump while this
 		// other system is selected, it should be added to the travel plan.
-		if(selectedSystem != (plan.empty() ? player.GetSystem() : plan.front()))
+		if(selectedSystem != (plan.empty() ? RouteStart() : plan.front()))
 		{
 			Select(selectedSystem);
 			return true;
@@ -250,15 +250,16 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 		// Toggle to the next link connected to the "source" system. If the
 		// shift key is down, the source is the end of the travel plan; otherwise
 		// it is one step before the end.
-		const System *source = plan.empty() ? player.GetSystem() : plan.front();
+		const System *source = plan.empty() ? RouteStart() : plan.front();
 		const System *next = nullptr;
 		Point previousUnit = Point(0., -1.);
-		if(!plan.empty() && !(mod & KMOD_SHIFT))
+		// Where a jump goes can no longer be changed.
+		if(!plan.empty() && plan.front() != RouteStart() && !(mod & KMOD_SHIFT))
 		{
 			previousUnit = plan.front()->Position();
 			plan.erase(plan.begin());
 			next = source;
-			source = plan.empty() ? player.GetSystem() : plan.front();
+			source = plan.empty() ? RouteStart() : plan.front();
 			previousUnit = (previousUnit - source->Position()).Unit();
 		}
 		Point here = source->Position();
@@ -298,6 +299,8 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 		}
 		if(next)
 		{
+			if(plan.empty() && source != &playerSystem)
+				plan.push_back(source);
 			plan.insert(plan.begin(), next);
 			Select(next);
 		}
@@ -306,7 +309,7 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 	{
 		vector<const System *> &plan = player.TravelPlan();
 		plan.erase(plan.begin());
-		Select(plan.empty() ? player.GetSystem() : plan.front());
+		Select(plan.empty() ? RouteStart() : plan.front());
 	}
 	else if(key == SDLK_DOWN)
 	{

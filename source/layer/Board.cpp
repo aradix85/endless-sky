@@ -194,7 +194,7 @@ string Board::GoFromList(bool isAdded, const string &refusal, const Wording::Wor
 		text = Go(isAdded, refusal, words);
 	}
 	// No route leads to where the player is.
-	else if(const Trail::Place stop = Way().At(); stop.system == &panel->playerSystem && !stop.planet)
+	else if(const Trail::Place stop = Way().At(); IsHere(*stop.system) && !stop.planet)
 		text = Nearest({Kind::STOPS, {stop}}, words);
 	// What the game writes on the map is about the end.
 	else

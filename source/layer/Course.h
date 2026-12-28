@@ -67,6 +67,8 @@ protected:
 	// Whether this key goes through the places. Then the picture went along.
 	bool Walk(SDL_Keycode key, Uint16 mod, const Wording::Words &words);
 	void Look(const System *system) const;
+	// Whether the player is there, and no route leads to it. During a jump one leads back.
+	bool IsHere(const System &system) const;
 	// The route goes to where the player is, or with Shift from its end on to there. Why not, if it does not: the game
 	// writes on the map why no route goes to the system that is chosen there, if that is so.
 	std::string Go(bool isAdded, const std::string &refusal, const Wording::Words &words);

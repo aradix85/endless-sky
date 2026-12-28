@@ -119,6 +119,8 @@ protected:
 	virtual double SystemValue(const System *system) const;
 
 	const System *ClickedSystem(int x, int y) const;
+	// Where a route begins: where the player is, or during a jump where that goes.
+	const System *RouteStart() const;
 	void Select(const System *system, Uint16 mod = SDL_GetModState());
 	void Find(const std::string &name);
 

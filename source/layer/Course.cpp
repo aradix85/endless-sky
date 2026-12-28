@@ -115,6 +115,13 @@ void Course::Look(const System *system) const
 
 
 
+bool Course::IsHere(const System &system) const
+{
+	return &system == &map->playerSystem && &system == map->RouteStart();
+}
+
+
+
 string Course::Go(bool isAdded, const string &refusal, const Wording::Words &words)
 {
 	PlayerInfo &player = map->player;
@@ -122,7 +129,7 @@ string Course::Go(bool isAdded, const string &refusal, const Wording::Words &wor
 	if(trail.At().government)
 		return {};
 	const System &system = *trail.At().system;
-	if(&system != &map->playerSystem && !map->distance.HasRoute(system))
+	if(!IsHere(system) && !map->distance.HasRoute(system))
 	{
 		const System *nearest = Asked(words).Towards(system);
 		if(!nearest)
@@ -139,7 +146,7 @@ string Course::Go(bool isAdded, const string &refusal, const Wording::Words &wor
 	const Planet *landing = Asked(words).Landing(trail);
 	const bool isAfter = isAdded && player.HasTravelPlan();
 	// A planet in the system where the player is needs no route.
-	if(trail.At().planet && &system == &map->playerSystem && !isAfter)
+	if(trail.At().planet && IsHere(system) && !isAfter)
 	{
 		if(!landing || landing == player.GetPlanet())
 			return {};
@@ -177,7 +184,7 @@ Read Course::TellPlace(const Picture &picture, const Wording::Words &words) cons
 		here.kind == Trail::Kind::ROUTE ? Route::Leg(trail.Number(), map->player, words) : string()});
 	now.position = words("layer: position",
 		{{"<number>", to_string(trail.Number() + 1)}, {"<count>", now.count}});
-	if(!trail.At().government && (trail.At().system != &map->playerSystem || trail.At().planet))
+	if(!trail.At().government && (!IsHere(*trail.At().system) || trail.At().planet))
 		now.uses = {words("layer: enter", {{"<use>", words("layer: plan", {})}})};
 	if(ranges::any_of(places.Inside(trail), [](const Trail::Group &group) { return !group.places.empty(); }))
 		now.uses.push_back(words("layer: into", {}));

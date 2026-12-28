@@ -19,22 +19,38 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Chart.h"
 
 // ... and any system includes needed for the test file.
+#include "../../../../source/AI.h"
+#include "../../../../source/Command.h"
+#include "../../../../source/Engine.h"
+#include "../../../../source/Flotsam.h"
 #include "../../../../source/GameData.h"
 #include "../../../../source/layer/Layer.h"
 #include "../../../../source/MapDetailPanel.h"
 #include "pilot.h"
+#include "../../../../source/Planet.h"
 #include "../../../../source/PlayerInfo.h"
 #include "saved.h"
 #include "screens.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/System.h"
+#include "../../../../source/Visual.h"
 
 #include <algorithm>
+#include <list>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace { // test namespace
 
 // #region mock data
+// It lets a test press its keys.
+class Shown : public MapDetailPanel {
+public:
+	using MapDetailPanel::KeyDown;
+	using MapDetailPanel::MapDetailPanel;
+};
+
 // The map of the game, opened in a saved game.
 struct Opened {
 	explicit Opened(PlayerInfo &player)
@@ -57,9 +73,27 @@ struct Opened {
 	}
 
 
-	MapDetailPanel panel;
+	Shown panel;
 	Chart &chart;
 };
+// The ship flies until it begins its jump to the next system.
+void Depart(Loaded &pilot)
+{
+	Ship &flagship = *pilot.player.Flagship();
+	AI &ai = pilot.engine.GetAI();
+	Command jump = Command::JUMP;
+	std::vector<Visual> visuals;
+	std::list<std::shared_ptr<Flotsam>> flotsam;
+	constexpr int MINUTE = 3600;
+	for(int frame = 0; frame < MINUTE && !flagship.IsEnteringHyperspace(); ++frame)
+	{
+		ai.UpdateKeys(pilot.player, jump);
+		ai.Step(jump);
+		flagship.Move(visuals, flotsam);
+		jump = Command();
+	}
+	REQUIRE( flagship.IsEnteringHyperspace() );
+}
 // #endregion mock data
 
 
@@ -89,6 +123,66 @@ TEST_CASE( "What a wormhole leads to is not told, nor a price as if that were kn
 	CHECK_FALSE( map.Value("layer: reputation").empty() );
 	CHECK( map.Pressed(SDLK_RIGHT) == "???, wormhole" );
 	CHECK( map.Value("layer: reputation").empty() );
+}
+
+TEST_CASE( "During a jump a route leads back to a planet in the system that the ship leaves", "[layer][chart]" ) {
+	World();
+	Loaded pilot;
+	PlayerInfo &player = pilot.player;
+	player.Visit(*GameData::Systems().Get("Here"));
+	player.Visit(*GameData::Systems().Get("There"));
+	pilot.Place();
+	Depart(pilot);
+	Opened map(player);
+	CHECK( map.Pressed(SDLK_RIGHT) == "Home, friendly, not yet visited" );
+	CHECK( map.chart.Press(SDLK_RETURN, KMOD_NONE, {}, Words) == "" );
+	REQUIRE( player.HasTravelPlan() );
+	CHECK( player.TravelPlan().front() == GameData::Systems().Get("Here") );
+	CHECK( player.TravelDestination() == GameData::Planets().Get("Home") );
+}
+
+TEST_CASE( "During a jump a route to where that goes ends there, and lands", "[layer][chart]" ) {
+	World();
+	Loaded pilot;
+	PlayerInfo &player = pilot.player;
+	const System &here = *GameData::Systems().Get("Here");
+	const System &there = *GameData::Systems().Get("There");
+	pilot.Place();
+	player.SetSystem(there);
+	player.Flagship()->SetSystem(&there);
+	player.Visit(here);
+	player.Visit(there);
+	Depart(pilot);
+	// The route goes on, and back again.
+	player.TravelPlan() = {&there, &here};
+	Opened map(player);
+	CHECK( map.Pressed(SDLK_RIGHT) == "Home, friendly, not yet visited" );
+	CHECK( map.chart.Press(SDLK_RETURN, KMOD_NONE, {}, Words) == "" );
+	CHECK( player.TravelPlan() == std::vector<const System *>{&here} );
+	CHECK( player.TravelDestination() == GameData::Planets().Get("Home") );
+}
+
+TEST_CASE( "During a jump the keys of the game for the route go on from where that goes", "[layer][chart]" ) {
+	World();
+	Loaded pilot;
+	pilot.Place();
+	PlayerInfo &player = pilot.player;
+	const System &here = *GameData::Systems().Get("Here");
+	const System &there = *GameData::Systems().Get("There");
+	player.SetSystem(there);
+	player.Flagship()->SetSystem(&there);
+	player.Visit(here);
+	Depart(pilot);
+	Opened map(player);
+	map.panel.KeyDown(SDLK_TAB, KMOD_NONE, {}, true);
+	REQUIRE( player.TravelPlan().size() == 2 );
+	CHECK( player.TravelPlan().back() == &here );
+	CHECK( here.Links().contains(player.TravelPlan().front()) );
+	for(int i = 0; i < 2; ++i)
+	{
+		map.panel.KeyDown(SDLK_DELETE, KMOD_NONE, {}, true);
+		CHECK( player.TravelPlan() == std::vector<const System *>{&here} );
+	}
 }
 // #endregion unit tests
 
