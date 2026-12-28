@@ -366,9 +366,14 @@ bool Command::HasUnsavedChanges()
 // with key names (in quotes).
 string Command::ReplaceNamesWithKeys(const string &text)
 {
+	// This is called on more than one thread, so a command without a key may not come in here.
+	const map<Command, string> &names = keyName[inUse];
 	map<string, string> subs;
 	for(const auto &[command, description] : descriptions)
-		subs['<' + description + '>'] = '"' + keyName[inUse][command] + '"';
+	{
+		const auto it = names.find(command);
+		subs['<' + description + '>'] = '"' + (it == names.end() ? string() : it->second) + '"';
+	}
 
 	return Format::Replace(text, subs);
 }
