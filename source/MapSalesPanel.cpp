@@ -45,7 +45,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "UI.h"
 
 #include <algorithm>
-#include <iterator>
 #include <ranges>
 
 using namespace std;
@@ -156,15 +155,12 @@ bool MapSalesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command,
 	if(command.Has(Command::HELP))
 		DoHelp("map advanced shops", true);
 	else if(key == SDLK_PAGEUP || key == SDLK_PAGEDOWN)
-		ChooseCategory(key == SDLK_PAGEDOWN);
-	else if(key == SDLK_HOME || key == SDLK_SPACE)
 	{
-		// Every shop, and what the system of the player has.
-		selectedSystem = &playerSystem;
-		CenterOnSystem(selectedSystem);
-		Select(selected = -1);
-		scroll = 0;
+		scroll += static_cast<double>((Screen::Height() - 100) * ((key == SDLK_PAGEUP) - (key == SDLK_PAGEDOWN)));
+		scroll = min(0., max(-maxScroll, scroll));
 	}
+	else if(key == SDLK_HOME)
+		scroll = 0;
 	else if(key == SDLK_END)
 		scroll = -maxScroll;
 	else if((key == SDLK_DOWN || key == SDLK_UP) && !zones.empty())
@@ -179,15 +175,15 @@ bool MapSalesPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command,
 		Choose(selected);
 	}
 	else if(key == 'v')
-		Layer::Get().OnMap(Market::Use::FILTER);
+		Layer::Get().Do(Market::Use::FILTER);
 	else if(key == 'c' && (isListed || compare >= 0))
 	{
 		Compare(compare = compare < 0 ? selected : -1);
-		Layer::Get().OnMap(Market::Use::COMPARE);
+		Layer::Get().Do(Market::Use::COMPARE);
 	}
 	else if(key == 'f')
 	{
-		Layer::Get().OnMap(Market::Use::FIND);
+		Layer::Get().Do(Market::Use::FIND);
 		GetUI().Push(DialogPanel::RequestString(this, &MapSalesPanel::DoFind, "Search for:"));
 	}
 	else
@@ -551,7 +547,7 @@ void MapSalesPanel::DoFind(const string &text)
 	if(index >= 0 && index < static_cast<int>(zones.size()))
 		Choose(index);
 	else
-		Layer::Get().OnMap(Market::Use::FOUND_NOTHING);
+		Layer::Get().Say(Layer::Words("layer: not in list", {}));
 }
 
 
@@ -560,19 +556,6 @@ void MapSalesPanel::Choose(int index)
 {
 	Select(selected = index);
 	ScrollTo(index);
-}
-
-
-
-void MapSalesPanel::ChooseCategory(bool isNext)
-{
-	// Some have no items.
-	const auto After = [this](int index) { return ranges::upper_bound(headers, index, {}, &Header::first); };
-	const auto next = After(selected);
-	if(isNext && next != headers.end() && next->first < static_cast<int>(zones.size()))
-		Choose(next->first);
-	else if(!isNext && next != headers.begin() && prev(next)->first)
-		Choose(prev(After(prev(next)->first - 1))->first);
 }
 
 

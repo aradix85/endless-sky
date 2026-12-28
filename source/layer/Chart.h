@@ -38,13 +38,12 @@ class System;
 // The keys on the map of the game: they go through its places, and have the game do there what a click would.
 class Chart : public Course {
 public:
-	// What a button of the map asks of us, or what the map has to tell.
+	// What a button of the map asks of us.
 	enum class Use {
 		ORDER,
 		MISSIONS,
 		SEND,
-		CALL_BACK,
-		FOUND_NOTHING
+		CALL_BACK
 	};
 
 

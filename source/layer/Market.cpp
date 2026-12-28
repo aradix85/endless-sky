@@ -25,6 +25,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <iterator>
+#include <utility>
 
 using namespace std;
 
@@ -78,6 +80,15 @@ optional<string> Market::Press(SDL_Keycode key, Uint16 mod, const string &refusa
 		Leave();
 		return string();
 	}
+	const Keys::Leap leap = Keys::LeapOf(key, mod);
+	if(leap != Keys::Leap::NONE)
+	{
+		if(leap == Keys::Leap::HOME)
+			ChooseAll();
+		else
+			ChooseKind(leap == Keys::Leap::NEXT);
+		return string();
+	}
 	if((way != Keys::Way::RIGHT && way != Keys::Way::ENTER) || !HasPlaces())
 		return nullopt;
 	Enter();
@@ -96,13 +107,11 @@ string Market::Do(Use use, const Wording::Words &words)
 	case Use::COMPARE:
 		return panel->compare < 0 ? words("layer: not compared", {})
 			: words("layer: compared", {{"<name>", Wares(panel->player, article).Name()}});
-	case Use::FIND:
+	default:
 		// The game looks in its list, and that is about the system of the place now.
 		if(before)
 			Leave();
 		return {};
-	default:
-		return words("layer: not in list", {});
 	}
 }
 
@@ -170,6 +179,30 @@ void Market::Renew(const Wording::Words &words)
 bool Market::HasPlaces() const
 {
 	return !ranges::all_of(groups, [](const Trail::Group &group) { return group.places.empty(); });
+}
+
+
+
+void Market::ChooseKind(bool isNext)
+{
+	const auto &headers = panel->headers;
+	// Some have no articles.
+	const auto After = [&headers](int index) {
+		return ranges::upper_bound(headers, index, {}, &MapSalesPanel::Header::first); };
+	const auto next = After(panel->selected);
+	if(isNext && next != headers.end() && cmp_less(next->first, panel->zones.size()))
+		panel->Choose(next->first);
+	else if(!isNext && next != headers.begin() && prev(next)->first)
+		panel->Choose(prev(After(prev(next)->first - 1))->first);
+}
+
+
+
+void Market::ChooseAll()
+{
+	Look(&panel->playerSystem);
+	panel->Select(panel->selected = -1);
+	panel->scroll = 0.;
 }
 
 

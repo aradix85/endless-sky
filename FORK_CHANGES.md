@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **tool**: The keys of our own on the maps of the shops stand in the layer, and no longer in the files of the game. With Control or Alt they are other keys there, as on the star map.
 - **game**: During a jump the keys of the map for the route, Tab and Delete, go on from the system where the jump goes, and no longer from the one that you leave; a route that began there was dropped on arrival. Enter on a planet in the system that you leave plans the way back, where it only said "Land on".
 - **mod**: Without a screen reader the mouse works on every screen as in the game. The game was not told where it moved, so that no speech is disturbed; then a click could choose another ship than the one under it, and the wheel did nothing in the logbook. To fold a category on the maps of the shops with the mouse no longer selects another article, and the picture of the star map opens where the list of places begins.
 - **mod**: On the map a mission to a system that the game has closed no longer stops the game; some plugins have those. A wormhole of which you do not know where it leads no longer tells prices, for they were those of the system where it is.

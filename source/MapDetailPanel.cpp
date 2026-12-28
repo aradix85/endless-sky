@@ -387,15 +387,15 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 	}
 	else if(key == 'c')
 	{
-		Layer::Get().OnMap(Chart::Use::CALL_BACK);
+		Layer::Get().Do(Chart::Use::CALL_BACK);
 		player.SetEscortDestination();
 	}
 	else if(key == 'r')
-		Layer::Get().OnMap(Chart::Use::ORDER);
+		Layer::Get().Do(Chart::Use::ORDER);
 	else if(key == 'w' && !(mod & (KMOD_CTRL | KMOD_GUI)))
-		Layer::Get().OnMap(Chart::Use::MISSIONS);
+		Layer::Get().Do(Chart::Use::MISSIONS);
 	else if(key == 'e')
-		Layer::Get().OnMap(Chart::Use::SEND);
+		Layer::Get().Do(Chart::Use::SEND);
 	else
 		return MapPanel::KeyDown(key, mod, command, isNewPress);
 

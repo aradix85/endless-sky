@@ -82,22 +82,6 @@ optional<string> Board::Press(SDL_Keycode key, Uint16 mod, const string &refusal
 
 
 
-string Board::Do(Use use, const string &value, const Wording::Words &words)
-{
-	switch(use)
-	{
-	case Use::ORDER:
-		Reorder(value);
-		return {};
-	case Use::ACCEPT:
-		return words("layer: accepted", {{"<name>", panel->Selected()->DisplayName()}});
-	default:
-		return words("layer: not in list", {});
-	}
-}
-
-
-
 Read Board::Tell(const Picture &picture, const Wording::Words &words) const
 {
 	Read now = TellPlace(picture, words);

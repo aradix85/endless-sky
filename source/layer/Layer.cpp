@@ -371,7 +371,7 @@ bool Layer::OnMap(SDL_Keycode key, Uint16 mod, const Panel &map)
 
 
 
-void Layer::OnMap(Chart::Use use)
+void Layer::Do(Chart::Use use)
 {
 	// Without a value that was said the order is by the one that the map is coloured by, and that stays from then on. A
 	// planet has no such value.
@@ -384,16 +384,16 @@ void Layer::OnMap(Chart::Use use)
 
 
 
-void Layer::OnMap(Market::Use use)
+void Layer::Do(Market::Use use)
 {
 	Say(market.Do(use, Words));
 }
 
 
 
-void Layer::OnMap(Board::Use use)
+void Layer::OrderJobs()
 {
-	Say(board.Do(use, LastValue(), Words));
+	board.Reorder(LastValue());
 }
 
 

@@ -40,12 +40,11 @@ class System;
 // them the way goes to the places where it is, as on the map itself, and back.
 class Market : public Course {
 public:
-	// What a button of the map asks of us, or what the map has to tell.
+	// What a button of the map asks of us.
 	enum class Use {
 		FILTER,
 		COMPARE,
-		FIND,
-		FOUND_NOTHING
+		FIND
 	};
 
 
@@ -70,6 +69,10 @@ private:
 	Wares::Article Chosen() const;
 	void Renew(const Wording::Words &words);
 	bool HasPlaces() const;
+	// To the first article of the next kind, or of the one before.
+	void ChooseKind(bool isNext);
+	// No article: every shop, and what the system of the player has.
+	void ChooseAll();
 	void Enter();
 	void Leave();
 	// The next of these: everything, only what the chosen system sells, only what the player has there. One with nothing

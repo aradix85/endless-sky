@@ -1114,7 +1114,7 @@ void MapPanel::Find(const string &name)
 		}
 	}
 	if(bestIndex == 9999)
-		Layer::Get().OnMap(Chart::Use::FOUND_NOTHING);
+		Layer::Get().Say(Layer::Words("layer: not found", {}));
 }
 
 

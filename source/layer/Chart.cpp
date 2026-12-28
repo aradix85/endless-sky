@@ -113,10 +113,8 @@ string Chart::Do(Use use, const string &value, const Wording::Words &words)
 		return PassAll(words);
 	case Use::SEND:
 		return Send(words);
-	case Use::CALL_BACK:
-		return words(panel->player.HasEscortDestination() ? "layer: called back" : "layer: not sent", {});
 	default:
-		return words("layer: not found", {});
+		return words(panel->player.HasEscortDestination() ? "layer: called back" : "layer: not sent", {});
 	}
 }
 

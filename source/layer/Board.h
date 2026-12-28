@@ -38,15 +38,6 @@ class PlayerInfo;
 // of them the way goes on over the map.
 class Board : public Course {
 public:
-	// What a button of the board asks of us, or what the game has done there.
-	enum class Use {
-		ORDER,
-		ACCEPT,
-		FOUND_NOTHING
-	};
-
-
-public:
 	// It opens at the first of them, or at what the game has selected.
 	void Open(MissionPanel &panel, bool isAtTop);
 	// The game may have selected another one, or have others now.
@@ -54,8 +45,9 @@ public:
 
 	std::optional<std::string> Press(SDL_Keycode key, Uint16 mod, const std::string &refusal,
 		const Wording::Words &words) override;
-	// This is the name of the value that the player heard last. What there is to say besides.
-	std::string Do(Use use, const std::string &value, const Wording::Words &words);
+	// Another order of the jobs, by the value with this name if the game has an order for it, or else by the payment: the
+	// best first, the worst first, and by their names again.
+	void Reorder(const std::string &value);
 	Read Tell(const Picture &picture, const Wording::Words &words) const override;
 	// The jobs on offer, and the missions of the player.
 	static std::vector<Trail::Group> Lists(const PlayerInfo &player);
@@ -65,9 +57,6 @@ public:
 
 private:
 	void Renew(bool isAtTop);
-	// Another order of the jobs, by this value if the game has an order for it, or else by the payment: the best first,
-	// the worst first, and by their names again.
-	void Reorder(const std::string &value);
 	// The route goes to the first stop of what is chosen in the list, or to its end. What there is to say of it.
 	std::string GoFromList(bool isAdded, const std::string &refusal, const Wording::Words &words);
 	void Select();

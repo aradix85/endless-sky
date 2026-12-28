@@ -363,7 +363,7 @@ bool MissionPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, 
 		return true;
 	}
 	else if(key == 'r' && !available.empty())
-		Layer::Get().OnMap(Board::Use::ORDER);
+		Layer::Get().OrderJobs();
 	else if(key == 'v' && !available.empty())
 		SelectLast();
 	else if(key == 'f')
@@ -1101,7 +1101,7 @@ void MissionPanel::Accept(bool force)
 		return;
 	}
 
-	Layer::Get().OnMap(Board::Use::ACCEPT);
+	Layer::Get().Say(Layer::Words("layer: accepted", {{"<name>", toAccept.DisplayName()}}));
 	++availableIt;
 	player.AcceptJob(toAccept, GetUI());
 
@@ -1275,7 +1275,7 @@ void MissionPanel::DoFind(const string &text)
 				Choose(mission);
 				return;
 			}
-	Layer::Get().OnMap(Board::Use::FOUND_NOTHING);
+	Layer::Get().Say(Layer::Words("layer: not in list", {}));
 }
 
 

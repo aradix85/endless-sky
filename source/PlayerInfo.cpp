@@ -2471,7 +2471,7 @@ void PlayerInfo::SortAvailable()
 				// Sorting by "convenience" means you already have a mission to a
 				// planet. Missions at the same planet are sorted higher.
 				// 0 : No convenient mission; 1: same system; 2: same planet (because both system+planet means 1+1 = 2)
-				// Lying along the travel plan counts as much as the same system.
+				// Lying along the travel plan counts as much as the same system, by the rule by which the layer says so.
 				const int lConvenient = destinations.count(lhs.Destination()) + destinations.count(lhs.Destination()->GetSystem())
 					+ Job::IsOnRoute(lhs, *this);
 				const int rConvenient = destinations.count(rhs.Destination()) + destinations.count(rhs.Destination()->GetSystem())

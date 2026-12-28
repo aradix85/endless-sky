@@ -87,8 +87,6 @@ protected:
 	void DoFind(const std::string &text);
 	// Select this item and scroll to it.
 	void Choose(int index);
-	// Select the first item of the next category, or of the one before.
-	void ChooseCategory(bool isNext);
 	void ScrollTo(int index);
 	void ClickCategory(const std::string &name);
 

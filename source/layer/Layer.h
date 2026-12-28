@@ -86,9 +86,10 @@ public:
 	void Follow(const std::shared_ptr<const Panel> &panel, const PlayerInfo &player, bool isWaiting);
 	// A key that the game gives to this map. Whether it was for the layer: then the map does nothing with it.
 	bool OnMap(SDL_Keycode key, Uint16 mod, const Panel &map);
-	void OnMap(Chart::Use use);
-	void OnMap(Market::Use use);
-	void OnMap(Board::Use use);
+	// A button of the map was pressed that is ours.
+	void Do(Chart::Use use);
+	void Do(Market::Use use);
+	void OrderJobs();
 
 	// The name of the value that was said last on this screen, for a key of the game that works on it; or nothing.
 	std::string LastValue() const;
