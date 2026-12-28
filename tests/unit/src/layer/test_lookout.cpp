@@ -75,6 +75,17 @@ TEST_CASE( "Of the kinds only those are there of which there is something", "[la
 	CHECK( Lookout().Go({now.back()}, true, Words) == "Enemies, 1. Scrapper, 95 west" );
 }
 
+TEST_CASE( "When the last thing of a kind is gone the arrows go on to another kind", "[layer][lookout]" ) {
+	Lookout lookout;
+	std::vector<Thing> now = System();
+	lookout.Go(now, true, Words);
+	lookout.Turn(now, true, Words);
+	now.pop_back();
+	CHECK( lookout.Go(now, true, Words) == "Planets, 2. Luna, 940 north-east" );
+	CHECK( lookout.Go(now, true, Words) == "Earth, 1200 south" );
+	CHECK( lookout.Go({}, false, Words).empty() );
+}
+
 TEST_CASE( "No thing changes its place as long as the player stays in its kind", "[layer][lookout]" ) {
 	Lookout lookout;
 	std::vector<Thing> now = System();

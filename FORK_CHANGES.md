@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: When the last enemy, box or whatever you were going through in flight is gone, the arrows go on to what else is there. They stayed silent until you asked for another kind.
 - **mod**: For a system to which no way is known the map leads to the nearest one that you have not been to yet, for only there can you find a way on. It could name one where you had been, or where you were, and then you did not get any farther.
 - **mod**: What the game tells new players about the map, the main menu and the help is said at the first take-off, and no longer at every arrival in the first four days, 70 words each time. The help window that opens there tells the same.
 - **game**: The button to park ships in the shipyard says "Park" as long as one of the chosen ships can be parked, for that is what it then does; it said "Unpark" as soon as one of them was parked.

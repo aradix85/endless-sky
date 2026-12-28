@@ -66,7 +66,7 @@ void Lookout::Open()
 
 string Lookout::Go(const vector<Thing> &now, bool isForward, const Wording::Words &words)
 {
-	if(isNew)
+	if(isNew || ranges::find(now, kind, &Thing::kind) == now.end())
 	{
 		const string text = Come(now, static_cast<int>(kind), 1, words);
 		return text.empty() ? Come(now, 0, 1, words) : text;
