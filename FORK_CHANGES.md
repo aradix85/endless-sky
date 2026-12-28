@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **game**: The game's master of 27 December 2026 (deda87c9) merged in, five commits. The shipyard has a button now to park your ships, and says why parking or selling does nothing. That an installed game had no controls the game has mended itself.
 - **mod**: Two documents for players take the place of the older ones: how to play with a screen reader, and the keys of every screen. The second is made from the data of the game itself, and a commit that leaves it behind is refused.
 - **tool**: The installer, the scripts to build on another computer and the documents about these are gone. The installer looked for the game that it was laid over; this fork is the whole game, so it only has to be unpacked.
 - **mod**: That your ship is cloaked is said, and that it no longer is, for without fuel or energy it loses that by itself and no message told so. Of any ship in flight is said now that it is overheated, out of energy, burning and so on, not only of yours and of your target.

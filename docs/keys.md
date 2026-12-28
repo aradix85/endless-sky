@@ -95,9 +95,10 @@ the preferences have those too. This list is made from the data of the game.
 ## Shipyard
 
 - Buy, B
+- Park, K
 - Sell, S
-- Rewire, R
 - Sell Hull, U
+- Rewire, R
 - Leave, L
 - Find, F
 - View, V
