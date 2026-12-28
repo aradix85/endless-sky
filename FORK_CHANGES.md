@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: A target that lands is "out of sight" wherever that is told; the comma still named it as if it were there. The warnings that your ship is overheated or cloaked, and that a ship cannot jump, no longer depend on their own words, so that no translation can silence one.
 - **tool**: Four names that the program looks for on the screen, such as "legend", no longer stand among the sentences to translate, where another word for them broke the maps.
 - **tool**: The keys of our own on the maps of the shops stand in the layer, and no longer in the files of the game. With Control or Alt they are other keys there, as on the star map.
 - **game**: During a jump the keys of the map for the route, Tab and Delete, go on from the system where the jump goes, and no longer from the one that you leave; a route that began there was dropped on arrival. Enter on a planet in the system that you leave plans the way back, where it only said "Land on".

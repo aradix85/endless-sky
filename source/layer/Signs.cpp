@@ -59,6 +59,14 @@ namespace {
 				signs.push_back({name + to_string(level), nullptr, text});
 	}
 
+	// The ship is in this state, by the name of its sentence, or no longer.
+	Alarm::Sign State(const string &name, const Wording::Words &words)
+	{
+		const string state = words(name, {});
+		return {name, nullptr, words("layer: is", {{"<state>", state}}),
+			words("layer: is no longer", {{"<state>", state}})};
+	}
+
 	// How the ship of the player is.
 	void AddShip(List &signs, const Ship &ship, const Wording::Words &words)
 	{
@@ -69,17 +77,15 @@ namespace {
 			AddGauge(signs, "display: shields", {{"<value>", to_string(shields)}}, shields, isHit && shields, words);
 		AddGauge(signs, "display: hull", {{"<value>", to_string(hull)}}, hull, isHit && !shields, words);
 
-		const string disabled = words("layer: disabled", {});
 		if(ship.IsDisabled())
-			signs.push_back({disabled, nullptr, words("layer: is", {{"<state>", disabled}}),
-				words("layer: is no longer", {{"<state>", disabled}})});
-		for(const string &effect : Around::Effects(ship, words))
+			signs.push_back(State("layer: disabled", words));
+		for(const string &effect : Around::Effects(ship))
 		{
-			Alarm::Sign sign = {effect, nullptr, words("layer: is", {{"<state>", effect}})};
+			Alarm::Sign sign = State(effect, words);
 			// Of these two the end is news as well, for then it can fly again or is seen again.
-			const bool isHot = effect == words("layer: overheated", {});
-			if(isHot || effect == words("layer: cloaked", {}))
-				sign.over = words("layer: is no longer", {{"<state>", effect}});
+			const bool isHot = effect == "layer: overheated";
+			if(!isHot && effect != "layer: cloaked")
+				sign.over.reset();
 			// That this begins the game says itself.
 			if(isHot)
 				sign.text.clear();
@@ -116,7 +122,7 @@ namespace {
 	{
 		const vector<Thing> attackers = Around::Attackers(engine, player, words);
 		for(const Thing &ship : attackers)
-			signs.push_back({"layer: attacks", ship.id, Lookout::Tell(attackers, ship.id, words), {}, true});
+			signs.push_back({"layer: attacks", ship.id, Lookout::Text(ship, words), {}, true});
 
 		const Ship &flagship = *player.Flagship();
 		map<string, vector<const Projectile *>> missiles;
@@ -130,8 +136,8 @@ namespace {
 			});
 			const Point place = nearest->Position() - flagship.Position();
 			const string text = Wording::Together({words(kind, {}), to_string(shots.size())});
-			Alarm::Sign sign = {kind, nullptr, Lookout::Tell({{nearest, Thing::Kind::BODY, text, place.X(), place.Y()}},
-				nearest, words)};
+			Alarm::Sign sign = {kind, nullptr,
+				Lookout::Text({nearest, Thing::Kind::BODY, text, place.X(), place.Y()}, words)};
 			// The siren for a nuclear missile goes on as well.
 			sign.isUrgent = kind != "layer: missiles";
 			signs.push_back(sign);
@@ -161,7 +167,8 @@ namespace {
 		}
 		if(!target || target->IsYours())
 			return;
-		// One that is cloaked, lands or has just jumped goes from the picture, and the display still names it.
+		// One that is cloaked, lands or has just jumped goes from the picture, and the display still names it. That the
+		// player leaves it behind is no news.
 		const bool isHere = target->GetSystem() == flagship.GetSystem();
 		if(target->IsCloaked() || (isHere ? target->IsLanding() : target->IsHyperspacing()))
 			signs.push_back({"layer: out of sight", target.get(), Wording::Together({Around::NameOf(*target),
@@ -180,11 +187,11 @@ namespace {
 			signs.push_back({"layer: no fuel", nullptr, words("layer: no fuel", {})});
 		// The others are not ready as long as they turn, and that only matters once her ship waits for it.
 		const bool isWaiting = flagship.Commands().Has(Command::WAIT) && flagship.IsReadyToJump(true);
-		for(const auto &[obstacle, names] : Around::Obstacles(engine, player, words))
+		for(const auto &[obstacle, names] : Around::Obstacles(engine, player))
 		{
-			const string text = words("layer: kept", {{"<why>", obstacle}, {"<names>", Wording::Together(names)}});
+			const string text = words("layer: kept", {{"<why>", words(obstacle, {})}, {"<names>", Wording::Together(names)}});
 			// Those get ready one by one, which is no news; but another one that cannot jump is.
-			if(obstacle != words("layer: not ready", {}))
+			if(obstacle != "layer: not ready")
 				signs.push_back({text, nullptr, text});
 			else if(isWaiting)
 				signs.push_back({obstacle, nullptr, text});

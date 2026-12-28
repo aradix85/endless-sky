@@ -42,6 +42,8 @@ public:
 	// The one that the player went to last, also if it is of another kind by now: an enemy that is disabled. Nothing if
 	// it is gone, or if the order has to be made anew.
 	const Thing *At(const std::vector<Thing> &now) const;
+	// What is said of a thing, with where it is.
+	static std::string Text(const Thing &thing, const Wording::Words &words);
 	// That of what lies so far to the east and to the south.
 	static std::string Direction(double x, double y, const Wording::Words &words);
 

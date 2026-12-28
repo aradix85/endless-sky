@@ -46,6 +46,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cmath>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
 using namespace std;
@@ -123,17 +124,17 @@ namespace {
 		return Around::KindOf(ship) == Thing::Kind::ENEMY && target && target->IsYours();
 	}
 
-	// What keeps this ship of the fleet from a jump, and from the one that the player has begun, as the colours of the
-	// fleet have it. But a fighter that has a bay goes into it first.
-	string Obstacle(const Ship &ship, const PlayerInfo &player, const Wording::Words &words)
+	// The name of the sentence that tells what keeps this ship of the fleet from a jump, and from the one that the player
+	// has begun, as the colours of the fleet have it; or nothing. But a fighter that has a bay goes into it first.
+	string_view Obstacle(const Ship &ship, const PlayerInfo &player)
 	{
 		const shared_ptr<const Ship> parent = ship.GetParent();
 		if(ship.IsDisabled() || ship.IsHyperspacing() || (parent && parent->CanCarry(ship)))
 			return {};
 		if(!ship.JumpsRemaining())
-			return words("layer: cannot jump", {});
+			return "layer: cannot jump";
 		const bool isJumping = player.Flagship()->Commands().Has(Command::JUMP);
-		return !isJumping || ship.IsReadyToJump(true) ? string() : words("layer: not ready", {});
+		return !isJumping || ship.IsReadyToJump(true) ? "" : "layer: not ready";
 	}
 
 	// Who a ship is.
@@ -141,6 +142,12 @@ namespace {
 	{
 		return {ship.GivenName(), ship.DisplayModelName(), ship.IsYours() ? string() : ship.GetGovernment()->DisplayName(),
 			ship.GetPersonality().IsTarget() ? words("layer: wanted", {}) : string()};
+	}
+
+	void AddEffects(vector<string> &parts, const Ship &ship, const Wording::Words &words)
+	{
+		ranges::transform(Around::Effects(ship), back_inserter(parts), [&words](const string &effect) {
+			return words(effect, {}); });
 	}
 
 	Thing Vessel(const Ship &ship, const PlayerInfo &player, const Wording::Words &words)
@@ -151,7 +158,7 @@ namespace {
 			parts.push_back(words("layer: attacks", {}));
 		// Of a wreck its kind says it. Fighters of somebody who flies along have no place in the list of the fleet.
 		if(!ship.IsDisabled())
-			ranges::copy(Around::Effects(ship, words), back_inserter(parts));
+			AddEffects(parts, ship, words);
 		else if(kind == Thing::Kind::OWN)
 			parts.push_back(words("layer: disabled", {}));
 		return Make(ship, ship.Radius(), kind, parts, player, words);
@@ -197,9 +204,9 @@ namespace {
 			parts.push_back(words("layer: in system", {{"<system>", Around::NameOf(there, player, words)}}));
 		if(ship.IsDisabled())
 			parts.push_back(words("layer: disabled", {}));
-		ranges::copy(Around::Effects(ship, words), back_inserter(parts));
-		if(&ship == &carrier)
-			parts.push_back(Obstacle(ship, player, words));
+		AddEffects(parts, ship, words);
+		if(const string obstacle(&ship == &carrier ? Obstacle(ship, player) : string_view()); !obstacle.empty())
+			parts.push_back(words(obstacle, {}));
 		AddBars(parts, ship, words);
 		// One that is carried keeps its orders until it takes off.
 		if(&ship == &carrier)
@@ -238,7 +245,7 @@ namespace {
 		for(const System *system : navigation.HasJumpDrive() ? here.JumpNeighbors(navigation.JumpRange()) : here.Links())
 			if(player.HasSeen(*system))
 			{
-				const bool isNext = Around::Chosen(player).back() == system;
+				const bool isNext = Around::Chosen(player)[Around::SYSTEM] == system;
 				const string text = Wording::Together({Around::NameOf(*system, player, words),
 					isNext ? words("layer: next jump", {}) : string()});
 				const Point place = system->Position() - here.Position();
@@ -283,6 +290,15 @@ vector<const void *> Around::Chosen(const PlayerInfo &player)
 	const Body *stellar = flagship.GetTargetStellar();
 	// Without a route the key to jump chooses a system by itself.
 	return {ship, asteroid, stellar, player.HasTravelPlan() ? player.TravelPlan().back() : flagship.GetTargetSystem()};
+}
+
+
+
+Around::Sight Around::SightOf(const Ship &target, const PlayerInfo &player)
+{
+	if(target.GetSystem() != player.GetSystem())
+		return Sight::GONE;
+	return target.IsTargetable() ? Sight::HERE : target.IsDestroyed() ? Sight::DESTROYED : Sight::GONE;
 }
 
 
@@ -361,8 +377,7 @@ vector<Thing> Around::Attackers(const Engine &engine, const PlayerInfo &player, 
 	vector<Thing> things;
 	for(const shared_ptr<Ship> &ship : engine.Ships())
 		if(IsThere(*ship, player) && IsAttacker(*ship))
-			// That it is an enemy is told by what it does.
-			things.push_back(Make(*ship, ship->Radius(), Thing::Kind::OTHER, Names(*ship, words), player, words));
+			things.push_back(Make(*ship, ship->Radius(), Thing::Kind::ENEMY, Names(*ship, words), player, words));
 	ranges::sort(things, {}, [](const Thing &thing) { return hypot(thing.x, thing.y); });
 	return things;
 }
@@ -380,42 +395,40 @@ vector<string> Around::Wanted(const Engine &engine, const PlayerInfo &player)
 
 
 
-vector<string> Around::Effects(const Ship &ship, const Wording::Words &words)
+vector<string> Around::Effects(const Ship &ship)
 {
 	const ResourceLevels now = ship.AvailableResources();
 	const double shields = ship.MaxShields() > 0. ? 1. : 0.;
 	const double tank = ship.MaxFuel() > 0. ? 1. : 0.;
 	// As the game has it, what works on shields or fuel does nothing to a ship without them.
-	const vector<pair<string, double>> levels = {{words("layer: burning", {}), now.burning},
-		{words("layer: corroding", {}), now.corrosion}, {words("layer: discharging", {}), now.discharge * shields},
-		{words("layer: disrupted", {}), now.disruption * shields}, {words("layer: ionized", {}), now.ionization},
-		{words("layer: leaking", {}), now.leakage * tank}, {words("layer: scrambled", {}), now.scrambling},
-		{words("layer: slowed", {}), now.slowness}};
+	const vector<pair<string, double>> levels = {{"layer: burning", now.burning}, {"layer: corroding", now.corrosion},
+		{"layer: discharging", now.discharge * shields}, {"layer: disrupted", now.disruption * shields},
+		{"layer: ionized", now.ionization}, {"layer: leaking", now.leakage * tank}, {"layer: scrambled", now.scrambling},
+		{"layer: slowed", now.slowness}};
 	const double least = GameData::Interfaces().Get("layer")->GetValue("least effect");
 	vector<string> effects;
 	if(ship.IsOverheated())
-		effects.push_back(words("layer: overheated", {}));
+		effects.emplace_back("layer: overheated");
 	for(const auto &[effect, level] : levels)
 		if(level >= least)
 			effects.push_back(effect);
 	if(ship.NeedsEnergy())
-		effects.push_back(words("layer: powerless", {}));
+		effects.emplace_back("layer: powerless");
 	if(ship.IsCloaked())
-		effects.push_back(words("layer: cloaked", {}));
+		effects.emplace_back("layer: cloaked");
 	return effects;
 }
 
 
 
-map<string, vector<string>> Around::Obstacles(const Engine &engine, const PlayerInfo &player,
-	const Wording::Words &words)
+map<string, vector<string>> Around::Obstacles(const Engine &engine, const PlayerInfo &player)
 {
 	map<string, vector<string>> obstacles;
 	if(!player.Flagship()->Commands().Has(Command::JUMP))
 		return obstacles;
 	for(const shared_ptr<Ship> &ship : engine.Ships())
 		if(IsThere(*ship, player) && KindOf(*ship) == Thing::Kind::OWN)
-			if(const string obstacle = Obstacle(*ship, player, words); !obstacle.empty())
+			if(const string obstacle(Obstacle(*ship, player)); !obstacle.empty())
 				obstacles[obstacle].push_back(NameOf(*ship));
 	return obstacles;
 }

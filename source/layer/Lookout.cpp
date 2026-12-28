@@ -45,14 +45,6 @@ namespace {
 			fill(next(digits.begin(), 2), digits.end(), '0');
 		return digits;
 	}
-
-	string Text(const Thing &thing, const Wording::Words &words)
-	{
-		const string direction = thing.x != 0. || thing.y != 0. ? Lookout::Direction(thing.x, thing.y, words) : string();
-		const string place = !thing.hasDistance ? direction : Distance(thing) <= thing.radius ? words("layer: here", {})
-			: words("layer: place", {{"<distance>", Rounded(Distance(thing))}, {"<direction>", direction}});
-		return Wording::Together({thing.text, place});
-	}
 }
 
 
@@ -138,6 +130,16 @@ string Lookout::Direction(double x, double y, const Wording::Words &words)
 	const auto count = static_cast<long>(DIRECTIONS.size());
 	const long step = lround(atan2(x, -y) * static_cast<double>(count) / (2. * numbers::pi));
 	return words(DIRECTIONS.at(static_cast<size_t>((step + count) % count)), {});
+}
+
+
+
+string Lookout::Text(const Thing &thing, const Wording::Words &words)
+{
+	const string direction = thing.x != 0. || thing.y != 0. ? Direction(thing.x, thing.y, words) : string();
+	const string place = !thing.hasDistance ? direction : Distance(thing) <= thing.radius ? words("layer: here", {})
+		: words("layer: place", {{"<distance>", Rounded(Distance(thing))}, {"<direction>", direction}});
+	return Wording::Together({thing.text, place});
 }
 
 

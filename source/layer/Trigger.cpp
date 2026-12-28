@@ -35,15 +35,14 @@ using namespace std;
 namespace {
 	using Guns = vector<const Hardpoint *>;
 
-	// The ship keeps a target that explodes, has jumped away, lands or is cloaked. Nothing reaches that.
-	string Gone(const Ship &target, const Ship &flagship, const Wording::Words &words)
+	// That nothing reaches the target, and why.
+	string Gone(const Ship &target, const PlayerInfo &player, const Wording::Words &words)
 	{
-		const bool isHere = target.GetSystem() == flagship.GetSystem();
-		if(isHere && target.IsTargetable())
+		const Around::Sight sight = Around::SightOf(target, player);
+		if(sight == Around::Sight::HERE)
 			return {};
-		if(isHere && target.IsDestroyed())
-			return words("layer: ship destroyed", {{"<name>", Around::NameOf(target)}});
-		return Wording::Together({Around::NameOf(target), words("layer: out of sight", {})});
+		return sight == Around::Sight::DESTROYED ? words("layer: ship destroyed", {{"<name>", Around::NameOf(target)}})
+			: Wording::Together({Around::NameOf(target), words("layer: out of sight", {})});
 	}
 
 	string Unscanned(const PlayerInfo &player, const Wording::Words &words)
@@ -56,7 +55,7 @@ namespace {
 		const shared_ptr<const Ship> target = flagship.GetTargetShip();
 		if(!target)
 			return words("layer: no target", {});
-		string gone = Gone(*target, flagship, words);
+		string gone = Gone(*target, player, words);
 		if(!gone.empty())
 			return gone;
 
@@ -102,11 +101,12 @@ namespace {
 	}
 
 	// Why what these fire hits nothing. Where the ship points is not looked at: on orders it aims by itself.
-	string Short(const Guns &guns, const Ship &flagship, const Wording::Words &words)
+	string Short(const Guns &guns, const PlayerInfo &player, const Wording::Words &words)
 	{
+		const Ship &flagship = *player.Flagship();
 		const shared_ptr<const Ship> ship = flagship.GetTargetShip();
 		const shared_ptr<const Minable> asteroid = flagship.GetTargetAsteroid();
-		string gone = ship ? Gone(*ship, flagship, words) : string();
+		string gone = ship ? Gone(*ship, player, words) : string();
 		if(!gone.empty())
 			return gone;
 		const Body *target = ship ? static_cast<const Body *>(ship.get()) : asteroid.get();
@@ -136,7 +136,7 @@ namespace {
 			return !gun->IsBlind() && flagship.CanFire(gun->GetWeapon()) == Ship::CanFireResult::CAN_FIRE; });
 		if(able.empty())
 			return Empty(guns, flagship, words);
-		string refusal = Short(able, flagship, words);
+		string refusal = Short(able, player, words);
 		// A launcher can take seconds. The main guns load in a moment, while their key is held.
 		const bool isLoading = !isPrimary && ranges::none_of(able, &Hardpoint::IsReady);
 		return refusal.empty() && isLoading ? words("layer: loading", {}) : refusal;

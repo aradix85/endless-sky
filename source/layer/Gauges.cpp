@@ -80,16 +80,18 @@ namespace {
 	// What is seen of a ship itself.
 	string StateOf(const Ship &ship, const Wording::Words &words)
 	{
-		return Wording::Together({ship.IsDisabled() ? words("layer: disabled", {}) : string(),
-			Wording::Together(Around::Effects(ship, words))});
+		vector<string> states = {ship.IsDisabled() ? words("layer: disabled", {}) : string()};
+		for(const string &effect : Around::Effects(ship))
+			states.push_back(words(effect, {}));
+		return Wording::Together(states);
 	}
 
 	// The ship that the display tells of, or nothing. One of the fleet it draws wherever that is.
 	shared_ptr<const Ship> TargetOf(const PlayerInfo &player)
 	{
 		shared_ptr<const Ship> target = player.Flagship()->GetTargetShip();
-		const bool isHere = target && target->GetSystem() == player.GetSystem() && target->IsTargetable();
-		return isHere || (target && Around::IsListed(*target)) ? target : nullptr;
+		return target && (Around::IsListed(*target) || Around::SightOf(*target, player) == Around::Sight::HERE)
+			? target : nullptr;
 	}
 
 	// How far a scan has come is a ring around the target, and it has another colour while that is too far away.
@@ -230,9 +232,8 @@ string Gauges::Target(const Information &display, const PlayerInfo &player, cons
 	for(const char *name : {"display: target name", "display: target type", "display: target government",
 			"display: mission target"})
 		parts.push_back(words(name, {{"<value>", Shown(display, name)}}));
-	// Not one that explodes or lands: that is seen.
 	const shared_ptr<const Ship> target = player.Flagship()->GetTargetShip();
-	if(target && (target->IsCloaked() || target->GetSystem() != player.GetSystem()))
+	if(target && Around::SightOf(*target, player) == Around::Sight::GONE)
 		parts.push_back(words("layer: out of sight", {}));
 	return Wording::Together(parts);
 }

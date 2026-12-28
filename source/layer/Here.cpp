@@ -56,9 +56,8 @@ namespace {
 		if(things.empty())
 			return texts;
 		Thing nearest = *ranges::min_element(things, {}, [](const Thing &thing) { return hypot(thing.x, thing.y); });
-		nearest.kind = Thing::Kind::BODY;
 		nearest.text = Wording::Together({words("layer: enemies", {}), to_string(things.size())});
-		texts.push_back(Lookout::Tell({nearest}, nearest.id, words));
+		texts.push_back(Lookout::Text(nearest, words));
 		return texts;
 	}
 

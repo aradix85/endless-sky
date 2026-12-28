@@ -258,7 +258,7 @@ vector<string> Flight::Chosen(Engine &engine, const PlayerInfo &player, const Wo
 		return {};
 	}
 	const bool wasLost = exchange(isLost, false);
-	if(wasLost && !chosen.front())
+	if(wasLost && !chosen[Around::SHIP])
 		return {words("layer: no target", {})};
 	vector<string> texts;
 	if(isBroken)
@@ -273,7 +273,7 @@ vector<string> Flight::Chosen(Engine &engine, const PlayerInfo &player, const Wo
 		if(chosen[i] && chosen[i] != old[i])
 			texts.push_back(isToFollow ? lookout.Follow(things, chosen[i], words)
 				: Lookout::Tell(things, chosen[i], words));
-	isLost = texts.empty() && !chosen.front() && old.front();
+	isLost = texts.empty() && !chosen[Around::SHIP] && old[Around::SHIP];
 	return texts;
 }
 
@@ -313,7 +313,7 @@ string Flight::Value(const Command &command, const vector<Thing> &things, const 
 {
 	const vector<const void *> targets = Around::Chosen(player);
 	Read now(Picture(), words);
-	now.row = Lookout::Tell(things, targets[0] ? targets[0] : targets[1], words);
+	now.row = Lookout::Tell(things, targets[Around::SHIP] ? targets[Around::SHIP] : targets[Around::ASTEROID], words);
 	// One that is not around her the display still names; or it says "no target".
 	if(now.row.empty())
 		now.row = Gauges::Target(engine.Display(), player, words);
