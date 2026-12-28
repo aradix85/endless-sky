@@ -46,9 +46,8 @@ public:
 
 	// One thing to know: about what is chosen, or what else the screen shows. Each paragraph of its text is a line.
 	struct Value {
-		// The name of its column or its label, if it has one, and how many come before it that have the same.
+		// The name of its column or its label, if it has one.
 		std::string name;
-		std::size_t number = 0;
 		bool isInRow = false;
 		std::string text;
 		Picture::Place place = {};
@@ -64,12 +63,16 @@ public:
 		bool isQuiet = false;
 		// What the game explains of it, where that does not come up under the pointer.
 		std::optional<std::string> explanation = std::nullopt;
+		// How many come before it that have the same name. Insert counts them.
+		std::size_t number = 0;
 	};
 
 
 public:
 	// Under it lie the others: the player sees them as well, and presses their buttons.
 	Read(const Picture &picture, const Wording::Words &words, const std::vector<const Picture *> &under = {});
+	// All values come in by this, in front of that one. What has no text is no value.
+	void Insert(const std::vector<Value>::const_iterator &before, std::vector<Value> added);
 	// Something is so of the chosen row that is not drawn there.
 	void AddToRow(const std::string &text);
 	// Beside the values of what is chosen comes the same one of another, with that name; its values stand here.

@@ -247,12 +247,12 @@ void Market::AddPlaces(Read &now, const string &legend, const Wording::Words &wo
 		// That it is for sale nowhere has to be known.
 		if(i && groups[i].places.empty())
 			continue;
-		values.push_back({NAMES.at(i), 0, false, Nearest(groups[i], words)});
+		values.push_back({NAMES.at(i), false, Nearest(groups[i], words)});
 		values.back().isOfRow = true;
 		values.back().explanation = legend;
 	}
 	now.first = values.front().name;
-	now.values.insert(ranges::find_if_not(now.values, &Read::Value::isInRow), values.begin(), values.end());
+	now.Insert(ranges::find_if_not(now.values, &Read::Value::isInRow), std::move(values));
 	if(HasPlaces())
 		now.uses = {words("layer: enter", {{"<use>", words("layer: plan nearest", {})}}), words("layer: into", {})};
 }

@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cctype>
 #include <cmath>
 #include <iterator>
+#include <map>
 #include <ranges>
 #include <utility>
 
@@ -39,13 +40,10 @@ namespace {
 		return found;
 	}
 
-	void Add(vector<Read::Value> &values, const string &name, bool isInRow, const string &text,
-		const Picture::Place &place)
+	void AddInRow(vector<Read::Value> &values, const string &name, const string &text, const Picture::Place &place)
 	{
-		const auto number = ranges::count_if(values, [&name, isInRow](const Read::Value &value) {
-			return value.name == name && value.isInRow == isInRow; });
 		if(!text.empty())
-			values.push_back({name, static_cast<size_t>(number), isInRow, text, place});
+			values.push_back({name, true, text, place});
 	}
 
 	// What the colour of a text or behind it means, in words. It is said with the first text that has it or stands on it,
@@ -91,7 +89,7 @@ namespace {
 				if(text.IsLabel() && &text != &row.back())
 					label = part;
 				else
-					Add(values, column, true,
+					AddInRow(values, column,
 						Wording::Together({exchange(label, {}), part, Meaning(listing.picture, row, text, words)}), {text.x, text.y});
 			}
 		}
@@ -99,7 +97,7 @@ namespace {
 		for(const Picture::Sprite &sprite : listing.picture.sprites)
 			if(listing.chosen->SpansY(sprite.MiddleY()) && sprite.x <= width.x + width.width
 					&& sprite.x + sprite.width >= width.x)
-				Add(values, {}, true, words("picture: " + sprite.name, {{"<number>", to_string(sprite.number)}}), sprite);
+				AddInRow(values, {}, words("picture: " + sprite.name, {{"<number>", to_string(sprite.number)}}), sprite);
 		return values;
 	}
 
@@ -183,7 +181,7 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 	}
 	AddOthers(picture, words);
 	if(listing.chosen)
-		values = Row(listing, words);
+		Insert(values.end(), Row(listing, words));
 	AddCount(main, words);
 	if(tiles.isTold && !values.empty())
 		tiles.AddIcons(values.front().text, values.front().place, picture, *listing.chosen, words);
@@ -210,10 +208,21 @@ Read::Read(const Picture &picture, const Wording::Words &words, const vector<con
 
 
 
+void Read::Insert(const vector<Value>::const_iterator &before, vector<Value> added)
+{
+	erase_if(added, [](const Value &value) { return value.text.empty(); });
+	values.insert(before, added.begin(), added.end());
+	map<pair<string, bool>, size_t> counts;
+	for(Value &value : values)
+		value.number = counts[{value.name, value.isInRow}]++;
+}
+
+
+
 void Read::AddToRow(const string &text)
 {
 	row = Wording::Together({row, text});
-	values.insert(values.begin(), {text, 0, true, text, place});
+	Insert(values.begin(), {{text, true, text, place}});
 }
 
 
@@ -238,12 +247,12 @@ void Read::Compare(const string &name, const Picture &other, const Wording::Word
 	vector<Value> alone;
 	for(const Loose &loose : theirs)
 	{
-		alone.push_back({name + loose.name, 0, false, words("layer: value", {{"<name>", name}, {"<value>", loose.text}})});
+		// The pointer finds there what the game explains of the same value of another one.
+		alone.push_back({name + loose.name, false, words("layer: value", {{"<name>", name}, {"<value>", loose.text}}),
+			loose.place});
 		alone.back().isOfRow = true;
-		// The pointer would find that of another value there.
-		alone.back().place = loose.place;
 	}
-	values.insert(end, alone.begin(), alone.end());
+	Insert(end, std::move(alone));
 }
 
 
@@ -306,7 +315,7 @@ void Read::AddOthers(const Picture &picture, const Wording::Words &words)
 		else
 		{
 			const string none = words("layer: none", {});
-			aside.push_back({{}, 0, false, Wording::Together({words("list: " + list.name, {}), none})});
+			aside.push_back({{}, false, Wording::Together({words("list: " + list.name, {}), none})});
 			others.back() = Wording::Together({others.back(), none});
 		}
 	}
@@ -334,8 +343,10 @@ void Read::AddCount(const Picture &picture, const Wording::Words &words)
 
 void Read::AddLoose(const Picture &picture, const vector<Picture::Place> &said, const Wording::Words &words)
 {
+	vector<Value> added;
 	for(const Loose &loose : Loose::In(picture, said, words))
-		Add(values, loose.name, false, loose.text, loose.place);
+		added.push_back({loose.name, false, loose.text, loose.place});
+	Insert(values.end(), std::move(added));
 }
 
 
@@ -384,16 +395,12 @@ void Read::AddField(const Picture &picture, const Picture::Area &field, const Wo
 
 void Read::AddShip(const Picture::Sprite &ship, const Wording::Words &words)
 {
-	const size_t count = values.size();
-	Add(values, {}, false, words("layer: picture", {{"<shown>", ship.name}}), ship);
-	if(values.size() == count)
-		return;
 	// It comes after the first of those that stand under it, for with that one the values begin.
-	const auto last = prev(values.end());
-	const auto under = find_if(values.begin(), last, [&ship](const Value &value) {
+	const auto under = ranges::find_if(values, [&ship](const Value &value) {
 		return !value.isInRow && value.place.y > ship.y + ship.height; });
-	if(under != last)
-		rotate(next(under), last, values.end());
+	const Picture::Place &spot = ship;
+	Insert(under == values.end() ? under : next(under),
+		{{{}, false, words("layer: picture", {{"<shown>", ship.name}}), spot}});
 }
 
 
@@ -421,12 +428,13 @@ void Read::MarkAbout(const Picture::Area *chosen)
 
 void Read::AddThings(const Picture &picture, const Wording::Words &words)
 {
+	vector<Value> added;
 	for(const Picture::Bar &bar : picture.bars)
 	{
 		bars.push_back(Bar(picture, bar, words));
 		// Beside a list of the game the arrows do not come there.
 		if(isList)
-			Add(values, bar.name, false, bars.back().text, bar);
+			added.push_back({bar.name, false, bars.back().text, bars.back().place});
 	}
 	for(const Picture::Button &it : picture.buttons)
 	{
@@ -446,11 +454,12 @@ void Read::AddThings(const Picture &picture, const Wording::Words &words)
 		}
 		if(isList && it.key)
 		{
-			Add(values, buttons.back().name, false, buttons.back().text, it);
+			added.push_back({buttons.back().name, false, buttons.back().text, buttons.back().place});
 			// A checkbox tells something by itself.
-			values.back().isButton = StateOf(picture, it, words).empty();
+			added.back().isButton = StateOf(picture, it, words).empty();
 		}
 	}
+	Insert(values.end(), std::move(added));
 	isText = !isList && bars.empty() && buttons.empty();
 }
 

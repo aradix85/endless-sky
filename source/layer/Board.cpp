@@ -30,7 +30,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cstddef>
 #include <iterator>
 #include <ranges>
-#include <utility>
 
 using namespace std;
 
@@ -83,12 +82,12 @@ optional<string> Board::Press(SDL_Keycode key, Uint16 mod, const string &refusal
 
 
 
-string Board::Do(Use use, size_t value, const Wording::Words &words)
+string Board::Do(Use use, const string &value, const Wording::Words &words)
 {
 	switch(use)
 	{
 	case Use::ORDER:
-		Reorder(static_cast<Told>(value));
+		Reorder(value);
 		return {};
 	case Use::ACCEPT:
 		return words("layer: accepted", {{"<name>", panel->Selected()->DisplayName()}});
@@ -102,8 +101,7 @@ string Board::Do(Use use, size_t value, const Wording::Words &words)
 Read Board::Tell(const Picture &picture, const Wording::Words &words) const
 {
 	Read now = TellPlace(picture, words);
-	const vector<Read::Value> room = Room(picture, words);
-	now.values.insert(ranges::find_if(now.values, &Read::Value::isButton), room.begin(), room.end());
+	now.Insert(ranges::find_if(now.values, &Read::Value::isButton), Room(picture, words));
 	if(Way().IsEmpty() || Way().Inside())
 		return now;
 	now.explanation = Legend(picture, words);
@@ -131,7 +129,7 @@ vector<Read::Value> Board::Room(const Picture &picture, const Wording::Words &wo
 		return text.list == name; });
 	vector<Read::Value> room;
 	for(const Loose &loose : Loose::In(beside, {}, words))
-		room.push_back({loose.name, 0, false, loose.text});
+		room.push_back({loose.name, false, loose.text});
 	return room;
 }
 
@@ -164,11 +162,11 @@ void Board::Renew(bool isAtTop)
 
 
 
-void Board::Reorder(Told value)
+void Board::Reorder(const string &value)
 {
 	PlayerInfo &player = panel->player;
-	const auto by = value == Told::DISTANCE ? PlayerInfo::SPEED
-		: value == Told::ALONG ? PlayerInfo::CONVENIENT : PlayerInfo::PAY;
+	const auto it = ranges::find(BEST, value);
+	const auto by = it == BEST.end() ? PlayerInfo::PAY : static_cast<PlayerInfo::SortType>(it - BEST.begin());
 	// The game calls it ascending if the least comes first, but by name if A does.
 	const bool isSame = player.GetAvailableSortType() == by;
 	const auto type = isSame && player.ShouldSortAscending() ? PlayerInfo::ABC : by;
@@ -235,17 +233,14 @@ void Board::AddValues(Read &now, const Wording::Words &words) const
 	const Map map = Asked(words);
 	vector<Trail::Place> stops = Job::Stops(*place.mission);
 	map.Sort(stops);
-	const array told = {pair(Told::PAYMENT, job.Payment()), pair(Told::DISTANCE, map.Far(*place.system)),
-		pair(Told::LOAD, job.Load()), pair(Told::TIME, job.Deadline()), pair(Told::ALONG, job.Along()),
-		pair(Told::STOPS, stops.empty() ? string() : Nearest({Kind::STOPS, stops}, words))};
-	vector<Read::Value> values;
-	for(const auto &[number, text] : told)
-		if(!text.empty())
-			values.push_back({{}, static_cast<size_t>(number), false, text});
-	// What the game writes of it comes first.
-	const bool hasText = !place.mission->Description().empty();
-	now.values.insert(now.values.begin() + hasText, values.begin(), values.end());
-	for(Read::Value &value : now.values | views::take(values.size() + hasText))
+	// What the game writes of it comes first, and what is not about the job begins with the route. None has a label, so
+	// each has the name of a sentence about the same: where the jobs can stand in order by it, that of the order.
+	now.Insert(ranges::find(now.values, ROUTE, &Read::Value::name),
+		{{BEST.at(PlayerInfo::PAY), false, job.Payment()}, {BEST.at(PlayerInfo::SPEED), false, map.Far(*place.system)},
+		{"layer: no space", false, job.Load()}, {"layer: too late", false, job.Deadline()},
+		{BEST.at(PlayerInfo::CONVENIENT), false, job.Along()},
+		{"layer: stops", false, stops.empty() ? string() : Nearest({Kind::STOPS, stops}, words)}});
+	for(Read::Value &value : now.values | views::take_while([](const Read::Value &it) { return it.name != ROUTE; }))
 	{
 		value.isOfRow = true;
 		// What a key changes there it says itself.

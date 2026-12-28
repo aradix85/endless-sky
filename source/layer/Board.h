@@ -24,7 +24,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../SDL.h"
 
-#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
@@ -55,8 +54,8 @@ public:
 
 	std::optional<std::string> Press(SDL_Keycode key, Uint16 mod, const std::string &refusal,
 		const Wording::Words &words) override;
-	// This is the number of the value of a job that the player heard last. What there is to say besides.
-	std::string Do(Use use, std::size_t value, const Wording::Words &words);
+	// This is the name of the value that the player heard last. What there is to say besides.
+	std::string Do(Use use, const std::string &value, const Wording::Words &words);
 	Read Tell(const Picture &picture, const Wording::Words &words) const override;
 	// The jobs on offer, and the missions of the player.
 	static std::vector<Trail::Group> Lists(const PlayerInfo &player);
@@ -65,23 +64,10 @@ public:
 
 
 private:
-	// What is told of a job, one by one. None of it has a label, so each is known by its number.
-	enum class Told : std::size_t {
-		TEXT,
-		PAYMENT,
-		DISTANCE,
-		LOAD,
-		TIME,
-		ALONG,
-		STOPS
-	};
-
-
-private:
 	void Renew(bool isAtTop);
 	// Another order of the jobs, by this value if the game has an order for it, or else by the payment: the best first,
 	// the worst first, and by their names again.
-	void Reorder(Told value);
+	void Reorder(const std::string &value);
 	// The route goes to the first stop of what is chosen in the list, or to its end. What there is to say of it.
 	std::string GoFromList(bool isAdded, const std::string &refusal, const Wording::Words &words);
 	void Select();

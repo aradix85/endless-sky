@@ -317,7 +317,7 @@ string Flight::Value(const Command &command, const vector<Thing> &things, const 
 	// One that is not around her the display still names; or it says "no target".
 	if(now.row.empty())
 		now.row = Gauges::Target(engine.Display(), player, words);
-	now.values = Gauges::Look(engine.Display(), engine.Weapons(), player, words);
+	now.Insert(now.values.end(), Gauges::Look(engine.Display(), engine.Weapons(), player, words));
 	if(command.Has(Command::EXPLAIN))
 		return Wording::Plain(reader.Explanation(now));
 	const bool isForward = command.Has(Command::NEXT_VALUE);

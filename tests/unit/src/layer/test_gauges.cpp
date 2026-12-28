@@ -197,11 +197,12 @@ TEST_CASE( "What works on a ship stands behind its hull", "[layer][gauges]" ) {
 
 TEST_CASE( "Two weapons with the same name are told apart by their number", "[layer][gauges]" ) {
 	World();
-	std::vector<Read::Value> values = Board("Twin").Values();
-	std::erase_if(values, [](const Read::Value &value) { return value.name != "Launcher"; });
-	REQUIRE( values.size() == 2 );
-	CHECK( values.front().number == 0 );
-	CHECK( values.back().number == 1 );
+	Read now({}, Words);
+	now.Insert(now.values.end(), Board("Twin").Values());
+	std::erase_if(now.values, [](const Read::Value &value) { return value.name != "Launcher"; });
+	REQUIRE( now.values.size() == 2 );
+	CHECK( now.values.front().number == 0 );
+	CHECK( now.values.back().number == 1 );
 }
 
 TEST_CASE( "On a planet where that is comes first, and nothing of flying", "[layer][gauges]" ) {

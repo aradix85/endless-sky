@@ -184,8 +184,7 @@ Read Course::TellPlace(const Picture &picture, const Wording::Words &words) cons
 	if(trail.Inside())
 		now.uses.push_back(words("layer: out", {}));
 	AddRoute(now, words);
-	if(const string description = Wording::Plain(Map::Description(trail, map->player)); !description.empty())
-		now.values.insert(now.values.begin(), {{}, 0, false, description});
+	now.Insert(now.values.begin(), {{{}, false, Wording::Plain(Map::Description(trail, map->player))}});
 	return now;
 }
 
@@ -211,10 +210,10 @@ void Course::AddRoute(Read &now, const Wording::Words &words) const
 {
 	const string plan = Route::Tell(map->player, words);
 	const string route = plan.empty() ? words("layer: no plan", {}) : plan;
-	Read::Value value = {"layer: route group", 0, false, route};
+	Read::Value value = {ROUTE, false, route};
 	// It stands nowhere on the map, so the pointer would find something else.
 	value.explanation = string();
-	now.values.insert(ranges::find_if(now.values, &Read::Value::isButton), value);
+	now.Insert(ranges::find_if(now.values, &Read::Value::isButton), {value});
 	now.others = {words("layer: you are in", {{"<system>", map->playerSystem.DisplayName()}}), route};
 }
 

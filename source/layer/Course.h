@@ -81,6 +81,11 @@ protected:
 	static std::string Legend(const Picture &picture, const Wording::Words &words);
 
 
+protected:
+	// The name of the value that tells the route.
+	static constexpr const char *ROUTE = "layer: route group";
+
+
 private:
 	MapPanel *map = nullptr;
 	Trail trail;

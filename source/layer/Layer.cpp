@@ -376,7 +376,7 @@ void Layer::OnMap(Chart::Use use)
 	const optional<Read> now = Now(screen.lock().get());
 	if(use == Chart::Use::ORDER && !reader.Staying() && now)
 		reader.Value(*now, true);
-	Say(chart.Do(use, reader.Staying() ? reader.Staying()->name : string(), Words));
+	Say(chart.Do(use, LastValue(), Words));
 }
 
 
@@ -390,9 +390,7 @@ void Layer::OnMap(Market::Use use)
 
 void Layer::OnMap(Board::Use use)
 {
-	// Those of a job are the ones without a name.
-	const optional<Read::Value> &value = readers[screen].Staying();
-	Say(board.Do(use, value && value->name.empty() ? value->number : 0, Words));
+	Say(board.Do(use, LastValue(), Words));
 }
 
 
@@ -478,7 +476,7 @@ optional<Read> Layer::Now(const Panel *panel)
 	const bool hasDisplay = erase(under, capture.Of(space));
 	optional<Read> now(in_place, *picture, Words, under);
 	if(hasDisplay)
-		ranges::copy(gauges, back_inserter(now->values));
+		now->Insert(now->values.end(), gauges);
 	return now;
 }
 

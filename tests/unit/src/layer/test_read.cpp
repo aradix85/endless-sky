@@ -22,6 +22,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "screens.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <iterator>
 #include <set>
 #include <string>
 #include <tuple>
@@ -654,6 +656,15 @@ TEST_CASE( "No two values have the same name and number", "[layer][read]" ) {
 		for(const Read::Value &value : Read(Kept(screen, "down"), Words).values)
 			CHECK( names.emplace(value.name, value.number, value.isInRow).second );
 	}
+}
+
+TEST_CASE( "Values that come in later are counted with the others, and one without a text is none", "[layer][read]" ) {
+	Read now({}, Words);
+	now.Insert(now.values.end(), {{"license", false, "Pilot"}, {"license", false, "City-Ship"}});
+	now.Insert(now.values.begin(), {{"license", false, "Militia"}, {"license", true, "none"}, {"license", false, ""}});
+	std::vector<std::size_t> numbers;
+	std::ranges::transform(now.values, std::back_inserter(numbers), &Read::Value::number);
+	CHECK( numbers == std::vector<std::size_t>{0, 0, 1, 2} );
 }
 
 TEST_CASE( "A table that the arrows do not go through is no list", "[layer][read]" ) {

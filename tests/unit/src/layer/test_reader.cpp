@@ -785,7 +785,7 @@ TEST_CASE( "What changes under a screen by itself is told in another way", "[lay
 
 TEST_CASE( "Coming back to a screen, what is only for who asks is not told as news", "[layer][reader]" ) {
 	Read before(Goods("Food", "307", "1"), Words);
-	before.values = {{"credits", 0, false, "900 credits"}, {"display: fuel", 0, false, "fuel 100%"}};
+	before.values = {{"credits", false, "900 credits"}, {"display: fuel", false, "fuel 100%"}};
 	before.values.back().isQuiet = true;
 	Read after = before;
 	after.values.front().text = "700 credits";
@@ -797,9 +797,19 @@ TEST_CASE( "Coming back to a screen, what is only for who asks is not told as ne
 	CHECK( Shown(reader, after).ends_with("700 credits") );
 }
 
+TEST_CASE( "Of what only another article has the period says two with the same name both", "[layer][reader]" ) {
+	Picture other;
+	other.texts = {{0., 0., 1., "license:"}, {60., 0., 1., "Pilot"}, {0., 20., 1., "license:"}, {60., 20., 1., "Militia"}};
+	Read now({}, Words);
+	now.Compare("Shuttle", other, Words);
+	Reader reader;
+	const std::vector<std::string> said = {reader.Value(now, true), reader.Value(now, true), reader.Value(now, true)};
+	CHECK( said == std::vector<std::string>{"Shuttle: license: Pilot", "Shuttle: license: Militia", ""} );
+}
+
 TEST_CASE( "A value under a screen tells itself what the game explains of it", "[layer][reader]" ) {
 	Read now(Goods("Food", "307", "1"), Words);
-	now.values = {{"display: fuel", 0, false, "fuel 100%"}, {"display: heat", 0, false, "heat 17%"}};
+	now.values = {{"display: fuel", false, "fuel 100%"}, {"display: heat", false, "heat 17%"}};
 	for(Read::Value &value : now.values)
 		value.isUnder = true;
 	now.values.front().explanation = "An ordinary jump consumes 100 fuel.";

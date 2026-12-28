@@ -347,7 +347,7 @@ TEST_CASE( "On a planet what the display tells comes last, in place of what is d
 	const auto screen = std::make_shared<Kept>();
 	const Kept space;
 	layer.space = &space;
-	layer.gauges = {{"display: fuel", 0, false, "fuel 100%"}};
+	layer.gauges = {{"display: fuel", false, "fuel 100%"}};
 	for(const Panel *panel : {static_cast<const Panel *>(&space), static_cast<const Panel *>(screen.get())})
 	{
 		layer.capture.On(panel);

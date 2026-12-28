@@ -56,13 +56,7 @@ namespace {
 
 	void Add(Values &values, const string &name, const string &text, const string &explanation)
 	{
-		// A plugin can leave out one of our texts.
-		if(text.empty())
-			return;
-		Read::Value value;
-		value.name = name;
-		value.number = static_cast<size_t>(ranges::count(values, name, &Read::Value::name));
-		value.text = text;
+		Read::Value value = {name, false, text};
 		value.isUnder = true;
 		value.explanation = explanation;
 		values.push_back(std::move(value));
