@@ -438,9 +438,7 @@ vector<Place> Map::Exits(const System &from) const
 
 string Map::Card(const Planet &planet, const System &system) const
 {
-	const string &government = planet.GetGovernment()->DisplayName();
-	return Wording::Together({planet.DisplayName(),
-		government == system.GetGovernment()->DisplayName() ? string() : government,
+	return Wording::Together({planet.DisplayName(), planet.IsInhabited() ? Around::OwnerOf(planet, system) : string(),
 		words(planet.HasServices() ? STANDINGS.at(static_cast<size_t>(planet.GetFriendliness())) : "layer: no port", {}),
 		planet.HasShipyard() ? words("layer: shipyard", {}) : string(),
 		planet.HasOutfitter() ? words("layer: outfitter", {}) : string(),

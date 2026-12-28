@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 class Body;
 class Engine;
+class Planet;
 class PlayerInfo;
 class Ship;
 class System;
@@ -42,6 +43,8 @@ public:
 	static const std::string &NameOf(const Ship &ship);
 	// As far as the player knows it.
 	static std::string NameOf(const System &system, const PlayerInfo &player, const Wording::Words &words);
+	// Whose the planet is, if it is not the government of its system.
+	static std::string OwnerOf(const Planet &planet, const System &system);
 	// The names of the ships that get the orders to the fleet, or nothing if all of them do.
 	static std::string Commanded(const PlayerInfo &player);
 	// By the colours of the radar. What flies with the player counts as its own.

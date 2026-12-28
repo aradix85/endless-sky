@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../PlayerInfo.h"
 #include "../Point.h"
 #include "../Preferences.h"
+#include "../Radar.h"
 #include "../ship/ResourceLevels.h"
 #include "../ScanType.h"
 #include "../Screen.h"
@@ -86,6 +87,15 @@ namespace {
 		return words("layer: leads to", {{"<system>", system.DisplayName()}});
 	}
 
+	// What the colour of a planet on the radar tells, and the barbs around it in space.
+	string Standing(const StellarObject &object, const Ship &flagship, const Wording::Words &words)
+	{
+		const int color = object.RadarType(&flagship);
+		return Wording::Together({object.GetPlanet()->CanLand(flagship) ? string() : words("layer: refused", {}),
+			color == Radar::HOSTILE ? words("layer: hostile", {}) : string(),
+			color == Radar::PLAYER ? words("layer: dominated", {}) : string()});
+	}
+
 	// The star and the planets. Only where the player can land there is a name.
 	Thing Stellar(const StellarObject &object, const PlayerInfo &player, const Wording::Words &words)
 	{
@@ -98,7 +108,7 @@ namespace {
 			return Make(object, object.Radius(), Thing::Kind::EXIT, {planet.DisplayName(), planet.Noun(),
 				Destination(planet, player, words)}, player, words);
 		return Make(object, object.Radius(), Thing::Kind::PLANET, {planet.DisplayName(), planet.Noun(),
-			planet.CanLand(flagship) ? string() : words("layer: refused", {})}, player, words);
+			Around::OwnerOf(planet, *player.GetSystem()), Standing(object, flagship, words)}, player, words);
 	}
 
 	bool IsThere(const Ship &ship, const PlayerInfo &player)
@@ -327,6 +337,14 @@ bool Around::IsCommanded(const Body &body, const PlayerInfo &player)
 	return ranges::any_of(player.SelectedEscorts(), [&body](const weak_ptr<Ship> &ship) {
 		const Body *chosen = ship.lock().get();
 		return chosen == &body; });
+}
+
+
+
+string Around::OwnerOf(const Planet &planet, const System &system)
+{
+	const string &government = planet.GetGovernment()->DisplayName();
+	return government == system.GetGovernment()->DisplayName() ? string() : government;
 }
 
 

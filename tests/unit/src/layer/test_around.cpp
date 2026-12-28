@@ -19,7 +19,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Around.h"
 
 // ... and any system includes needed for the test file.
+#include "datanode-factory.h"
 #include "pilot.h"
+#include "../../../../source/Politics.h"
 #include "saved.h"
 #include "screens.h"
 
@@ -40,6 +42,17 @@ std::string Along(const std::string &government, const std::string &personality,
 	const std::vector<Thing> things = Around::Look(loaded.engine, loaded.player, Words);
 	const auto it = std::ranges::find(things, Thing::Kind::OWN, &Thing::kind);
 	return it == things.end() ? std::string() : it->text + (it->hasDistance ? ", here" : ", elsewhere");
+}
+
+// What is said of the planet here after this change to it, and if it pays the player tribute.
+std::string Home(const std::string &change, bool isDominated = false)
+{
+	Loaded loaded;
+	GameData::Change(AsDataNode("planet Home\n\t" + change), loaded.player);
+	GameData::GetPolitics().DominatePlanet(GameData::Planets().Get("Home"), isDominated);
+	const std::vector<Thing> things = Around::Look(loaded.engine, loaded.player, Words);
+	const auto it = std::ranges::find(things, Thing::Kind::PLANET, &Thing::kind);
+	return it == things.end() ? std::string() : it->text;
 }
 // #endregion mock data
 
@@ -76,6 +89,16 @@ TEST_CASE( "What is seen of a ship is told of every ship that is no wreck", "[la
 	Ship &ship = *loaded.engine.Ships().back();
 	ship.TakeDamage(DamageProfile(ship, *GameData::Outfits().Get("Turret")->GetWeapon(), 1.).CalculateDamage(), nullptr);
 	CHECK( Other() == "Abaddon, Raider, Merchant, ionized" );
+}
+
+TEST_CASE( "A planet tells whose it is if not of who has the system, and what it thinks of you", "[layer][around]" ) {
+	World();
+	CHECK( Home("government Merchant") == "Home, planet, Merchant" );
+	CHECK( Home("government Pirate") == "Home, planet, Pirate, landing refused, hostile" );
+	CHECK( Home("government Republic") == "Home, planet" );
+	CHECK( Home("\"required reputation\" 5") == "Home, planet, landing refused" );
+	CHECK( Home("\"required reputation\" 0", true) == "Home, planet, dominated" );
+	CHECK( Home("\"required reputation\" 0") == "Home, planet" );
 }
 // #endregion unit tests
 
