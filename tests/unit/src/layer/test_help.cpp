@@ -40,10 +40,11 @@ using Texts = std::vector<std::string>;
 // The data file of the keys as the game loads it, and the controls of ours. This player has so many ships.
 PlayerInfo &Owner(int ships)
 {
-	static PlayerInfo player;
 	static UniverseObjects universe;
-	static const bool isLoaded = [] { Load(universe, {}, player); return true; }();
+	// A player that is made looks in it already.
 	GameData::SetUniverse(universe);
+	static PlayerInfo player;
+	static const bool isLoaded = [] { Load(universe, {}, player); return true; }();
 	LoadControls(SCREEN_READER);
 	player.Conditions().Set("total ships", isLoaded ? ships : 0);
 	return player;
