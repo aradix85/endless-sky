@@ -61,7 +61,9 @@ void Chart::Open(MapDetailPanel &panel, const System *at, const Wording::Words &
 	Way().Open(Places(words));
 	if(at)
 		Way().To(at, Trail::Kind::MISSIONS);
-	panel.selectedSystem = Way().At().system;
+	// The picture is at the system that the panel began with.
+	if(panel.selectedSystem != Way().At().system)
+		Look(Way().At().system);
 }
 
 

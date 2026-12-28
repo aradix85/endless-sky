@@ -65,6 +65,14 @@ void Voice::Open(const filesystem::path &config)
 void Voice::Through(const optional<Nvda> &client)
 {
 	nvda = client;
+	isHeard = false;
+}
+
+
+
+bool Voice::IsHeard() const
+{
+	return isHeard;
 }
 
 
@@ -167,8 +175,7 @@ void Voice::Speak(const vector<string> &texts)
 	for(const string &text : texts)
 	{
 		Write("said", text);
-		if(nvda)
-			nvda->speakText(Wide(text).c_str());
+		isHeard = nvda && !nvda->speakText(Wide(text).c_str());
 		shown += (shown.empty() ? "" : " ") + text;
 	}
 	if(nvda)

@@ -149,10 +149,10 @@ bool Layer::Handle(const SDL_Event &event, UI &ui)
 	const bool isInSpace = panel == space.lock();
 	if(event.type == SDL_MOUSEBUTTONDOWN)
 		pressedOn = panel;
-	// The real mouse does nothing on a screen unless it drags, for there it would light up another row, or have a key
-	// work on it. In flight it does nothing of the kind.
+	// For who listens the real mouse does nothing on a screen unless it drags, for there it would light up another row, or
+	// have a key work on it. In flight it does nothing of the kind.
 	if(event.type == SDL_MOUSEMOTION)
-		return !isInSpace && !(event.motion.state & SDL_BUTTON(1));
+		return voice.IsHeard() && !isInSpace && !(event.motion.state & SDL_BUTTON(1));
 	if(event.type != SDL_KEYDOWN)
 		return false;
 

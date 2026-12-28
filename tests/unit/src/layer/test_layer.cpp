@@ -808,7 +808,7 @@ TEST_CASE( "What the game does not explain is silent, and held down quote asks o
 	CHECK( screen->Hovered().size() == 2 );
 }
 
-TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drags", "[layer]" ) {
+TEST_CASE( "The real mouse does nothing on a screen for who listens, unless it drags", "[layer]" ) {
 	static UniverseObjects universe;
 	GameData::SetUniverse(universe);
 	Load(universe, NAMES);
@@ -816,6 +816,9 @@ TEST_CASE( "The real mouse does nothing on a screen that is read, unless it drag
 	const auto screen = std::make_shared<Kept>();
 	ui.Push(screen);
 	Layer layer;
+	// Without a screen reader it is for the game.
+	CHECK_FALSE( layer.Handle(Moved(0), ui) );
+	Begin(layer);
 	CHECK( layer.Handle(Moved(0), ui) );
 	CHECK( layer.Handle(Moved(SDL_BUTTON(3)), ui) );
 	CHECK_FALSE( layer.Handle(Moved(SDL_BUTTON(1)), ui) );

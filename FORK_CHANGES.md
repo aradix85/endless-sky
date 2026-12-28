@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **mod**: Without a screen reader the mouse works on every screen as in the game. The game was not told where it moved, so that no speech is disturbed; then a click could choose another ship than the one under it, and the wheel did nothing in the logbook. To fold a category on the maps of the shops with the mouse no longer selects another article, and the picture of the star map opens where the list of places begins.
 - **mod**: On the map a mission to a system that the game has closed no longer stops the game; some plugins have those. A wormhole of which you do not know where it leads no longer tells prices, for they were those of the system where it is.
 - **game**: A message that names keys can no longer spoil the list of keys when the game makes two of them at the same moment.
 - **mod**: A key right after the one that closed a screen, within the same frame, is for the screen under it. Enter could press a button there that you had chosen on the closed one.
@@ -66,7 +67,7 @@ the help of an AI assistant.
 - **mod**: On those maps V lists only what the chosen system sells or what you keep there, C says each value beside that of the article where you pressed it, and Home chooses no article, for the places of every shop. Only the mouse could; and the arrows no longer end a comparison.
 - **game**: With many plugins the maps of shipyards and outfitters answer quickly: for every article and every system the stock of each shop was put together anew, each frame, and with 349 plugins a click on a system with outfitters took seconds.
 - **game**: The maps of shipyards and outfitters explain the attributes of the selected article under the mouse, as the shops do.
-- **game**: On the maps of shipyards and outfitters the arrows go on from the selected article after a click in the legend or on a category made the list longer or shorter; they went on from another one. If it is gone from the list, the nearest one is selected.
+- **game**: On the maps of shipyards and outfitters the arrows go on from the selected article after a click in the legend made the list longer or shorter; they went on from another one. If it is gone from the list, the nearest one is selected.
 - **game**: The map of outfitters counts all units that you have in storage in a system; it left out those on a planet that comes after one where the outfit is for sale.
 - **mod**: Going through the places of the star map is a part of its own now, for the other maps to use. Nothing changes for a player.
 - **mod**: The star map is a tree to walk through: Up and Down go through the places, first those where your missions lead, then your route, every system, where jobs lead and the governments, and Page Down goes to the next of these. Right goes into a system, to its planets and its exits, and Left out again. The arrows only look; Enter

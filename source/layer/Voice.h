@@ -50,6 +50,8 @@ public:
 	void Open(const std::filesystem::path &config);
 	// Speak through this from now on. Without it there is only the log.
 	void Through(const std::optional<Nvda> &client);
+	// Whether NVDA took the last text: then somebody listens.
+	bool IsHeard() const;
 
 	// This may be called while the engine calculates, on its thread. The rest is for the main thread. Nothing to say is
 	// silence.
@@ -75,6 +77,7 @@ private:
 
 private:
 	std::optional<Nvda> nvda;
+	bool isHeard = false;
 
 	const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 	std::ofstream log;
