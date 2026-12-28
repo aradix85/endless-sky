@@ -446,6 +446,55 @@ TEST_CASE( "A ship that holds its fire goes on doing so when another target ends
 	CHECK_FALSE( pilot.orders.ai.OrdersOf(flagship)->Has(Orders::Types::SCAN) );
 }
 
+TEST_CASE( "A ship that attacks goes on firing while the player looks at a friend", "[layer][messages]" ) {
+	World();
+	Commander pilot("Gunner");
+	const std::shared_ptr<Ship> enemy = pilot.Target("Raider");
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	Ship &flagship = *pilot.player.Flagship();
+	flagship.Place(enemy->Position() + Point(0., 200.));
+	flagship.SetTargetShip(enemy);
+	pilot.orders.ships.push_back(enemy);
+	const auto IsFiring = [&flagship] { return flagship.FiringCommands().HasFire(0); };
+	pilot.orders.Frame(Command::FIGHT);
+	REQUIRE( IsFiring() );
+	pilot.orders.ships.push_back(pilot.Target("Raider"));
+	pilot.orders.Frame();
+	CHECK( IsFiring() );
+}
+
+TEST_CASE( "A ship that finishes off another goes on firing while the player looks at a friend", "[layer][messages]" ) {
+	World();
+	Commander pilot("Gunner");
+	const std::shared_ptr<Ship> wreck = pilot.Target("Raider");
+	wreck->SetGovernment(GameData::Governments().Get("Pirate"));
+	wreck->Disable();
+	Ship &flagship = *pilot.player.Flagship();
+	flagship.Place(wreck->Position() + Point(0., 200.));
+	flagship.SetTargetShip(wreck);
+	pilot.orders.ships.push_back(wreck);
+	const auto IsFiring = [&flagship] { return flagship.FiringCommands().HasFire(0); };
+	pilot.orders.Frame();
+	REQUIRE_FALSE( IsFiring() );
+	pilot.orders.Frame(Command::FIGHT);
+	REQUIRE( IsFiring() );
+	pilot.orders.ships.push_back(pilot.Target("Raider"));
+	pilot.orders.Frame();
+	CHECK( IsFiring() );
+}
+
+TEST_CASE( "A ship that mines leaves the player the ship that is targeted", "[layer][messages]" ) {
+	World();
+	Commander pilot;
+	const auto asteroid = std::make_shared<Minable>();
+	pilot.orders.ai.IssueAsteroidTarget(asteroid);
+	const std::shared_ptr<Ship> merchant = pilot.Target("Raider");
+	pilot.orders.Frame();
+	CHECK( pilot.player.Flagship()->GetTargetShip() == merchant );
+	REQUIRE( pilot.orders.ai.OrdersOf(*pilot.player.Flagship()) );
+	CHECK( pilot.orders.ai.OrdersOf(*pilot.player.Flagship())->Has(Orders::Types::MINE) );
+}
+
 TEST_CASE( "The order to scan a ship is over once the player targets another", "[layer][messages]" ) {
 	World();
 	Commander pilot("Gunner");

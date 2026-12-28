@@ -9,6 +9,7 @@ the help of an AI assistant.
 ## 28 December 2026
 
 - **mod**: When the last enemy, box or whatever you were going through in flight is gone, the arrows go on to what else is there. They stayed silent until you asked for another kind.
+- **game**: Your own ship fires at whom you ordered it to attack, also if that is no enemy, and goes on firing at an enemy if you target a friend meanwhile. Enter on a friend no longer ends the attack, nor the mining of an asteroid.
 - **game**: Your own ship goes on holding its fire when a click of the mouse ends the order that it follows.
 - **game**: Whenever an order or the autopilot no longer steers your ship and you do not either, it comes to a stop. It still drifted on after a key that came to nothing, such as B without a ship to board or J without the fuel, after boarding, and where it had no fuel to fly on to the system that you sent it to. A scan is over when you target another ship; it never ended.
 - **mod**: For a system to which no way is known the map leads to the nearest one that you have not been to yet, for only there can you find a way on. It could name one where you had been, or where you were, and then you did not get any farther.

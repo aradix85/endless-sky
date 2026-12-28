@@ -17,6 +17,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../../../../source/GameData.h"
 #include "../../../../source/image/ImageBuffer.h"
+#include "../../../../source/image/Mask.h"
+#include "../../../../source/image/MaskManager.h"
 #include "../../../../source/PlayerInfo.h"
 #include "../../../../source/Preferences.h"
 #include "../../../../source/Ship.h"
@@ -25,9 +27,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/System.h"
 #include "universe.h"
 
+#include <algorithm>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
+#include <vector>
 
 
 
@@ -308,6 +313,14 @@ government "Merchant"
 		picture.Allocate(1, 1);
 		SpriteSet::Modify("planet/home")->LoadDimensions(picture);
 		SpriteSet::Modify("ship/raider")->LoadDimensions(picture);
+		// What has no outline cannot be hit.
+		constexpr int SIDE = 40;
+		ImageBuffer square;
+		square.Allocate(SIDE, SIDE);
+		std::fill_n(square.Pixels(), SIDE * SIDE, 0xFFFFFFFF);
+		std::vector<Mask> outline(1);
+		outline.front().Create(square, 0, "ship/raider");
+		GameData::GetMaskManager().SetMasks(SpriteSet::Get("ship/raider"), std::move(outline));
 	});
 	// Who the government of the player is, and who is an enemy.
 	GameData::FinishLoading();

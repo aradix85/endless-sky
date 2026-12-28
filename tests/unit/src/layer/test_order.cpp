@@ -19,10 +19,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../../../../source/layer/Order.h"
 
 // ... and any system includes needed for the test file.
+#include "../../../../source/AI.h"
 #include "../../../../source/layer/Around.h"
 #include "../../../../source/Command.h"
 #include "../../../../source/Engine.h"
 #include "../../../../source/GameData.h"
+#include "../../../../source/orders/OrderSet.h"
 #include "pilot.h"
 #include "../../../../source/PlayerInfo.h"
 #include "saved.h"
@@ -79,6 +81,30 @@ TEST_CASE( "Of who flies along but is in another system nothing is asked", "[lay
 	CHECK_FALSE( elsewhere.IsAnswered() );
 	elsewhere.Disable();
 	CHECK_FALSE( elsewhere.IsAnswered() );
+}
+
+TEST_CASE( "Enter on a friend hails it, and leaves the order to attack as it is", "[layer][order]" ) {
+	World();
+	Loaded pilot(Mission(Somebody("accompany", "Here", "Merchant", "escort")));
+	pilot.Place();
+	const Ship &flagship = *pilot.player.Flagship();
+	const auto enemy = std::make_shared<Ship>(*GameData::Ships().Get("Raider"));
+	enemy->SetGovernment(GameData::Governments().Get("Pirate"));
+	enemy->SetSystem(flagship.GetSystem());
+	const AI &ai = pilot.engine.GetAI();
+	pilot.engine.GetAI().IssueShipTarget(enemy);
+	REQUIRE( ai.OrdersOf(flagship) );
+
+	const std::vector<Thing> things = Around::Look(pilot.engine, pilot.player, Words);
+	const auto thing = std::ranges::find(things, Thing::Kind::OWN, &Thing::kind);
+	REQUIRE( thing != things.end() );
+	Command show;
+	Order::Give(*thing, false, pilot.engine, pilot.player, show, Words);
+	CHECK( show.Has(Command::HAIL) );
+	const Body *target = flagship.GetTargetShip().get();
+	CHECK( target == thing->id );
+	REQUIRE( ai.OrdersOf(flagship) );
+	CHECK( ai.OrdersOf(flagship)->GetTargetShip() == enemy );
 }
 // #endregion unit tests
 

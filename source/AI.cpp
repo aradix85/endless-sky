@@ -2016,8 +2016,9 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 	}
 	else if(shipOrders.Has(Orders::Types::MINE) && targetAsteroid)
 	{
-		// The flagship can be sent to an asteroid out of scanner range. Targeting it would show what it is.
-		if(!isFlagship || player.CanScan(targetAsteroid) & ScanType::ASTEROID)
+		// The flagship can be sent to an asteroid out of scanner range. Targeting it would show what it is. And it would
+		// take away the ship that the player targets meanwhile.
+		if(!isFlagship || (player.CanScan(targetAsteroid) & ScanType::ASTEROID && !ship.GetTargetShip()))
 			ship.SetTargetAsteroid(targetAsteroid);
 		// Escorts should chase the player-targeted asteroid.
 		MoveToAttack(ship, command, *targetAsteroid, firingCommands);
@@ -4296,6 +4297,8 @@ void AI::AutoFire(const Ship &ship, FireCommand &command, bool secondary, bool i
 	const Government *gov = ship.GetGovernment();
 	bool friendlyOverride = false;
 	bool disabledOverride = false;
+	// The flagship can have another target than the ship that it was ordered to finish off.
+	shared_ptr<Ship> toFinishOff;
 	if(isYours)
 	{
 		auto it = orders.find(&ship);
@@ -4303,6 +4306,8 @@ void AI::AutoFire(const Ship &ship, FireCommand &command, bool secondary, bool i
 		{
 			if(it->second.Has(Orders::Types::HOLD_FIRE))
 				return;
+			if(it->second.Has(Orders::Types::FINISH_OFF))
+				toFinishOff = it->second.GetTargetShip();
 			if(it->second.GetTargetShip() == currentTarget)
 			{
 				disabledOverride = it->second.Has(Orders::Types::FINISH_OFF);
@@ -4459,7 +4464,8 @@ void AI::AutoFire(const Ship &ship, FireCommand &command, bool secondary, bool i
 		{
 			// NPCs shoot ships that they just plundered.
 			bool hasBoarded = !isYours && Has(ship, target->weak_from_this(), ShipEvent::BOARD);
-			if(target->IsDisabled() && (disables || (plunders && !hasBoarded)) && !disabledOverride)
+			if(target->IsDisabled() && (disables || (plunders && !hasBoarded)) && !disabledOverride
+					&& target != toFinishOff.get())
 				continue;
 			// Merciful ships let fleeing ships go.
 			if(target->IsFleeing() && person.IsMerciful())
@@ -5147,9 +5153,12 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands, Command &command)
 	auto targetOverride = Preferences::Has(Preferences::MOUSE_CONTROL_TURRETS)
 		^ activeCommands.Has(Command::AIM_TURRET_HOLD) ? optional(mousePosition) : std::nullopt;
 	AimTurrets(ship, firingCommands, !Preferences::Has(Preferences::TURRETS_FOCUS_FIRE), targetOverride);
+	const OrderSet *shipOrders = OrdersOf(ship);
+	const bool isAttacking = shipOrders
+		&& (shipOrders->Has(Orders::Types::ATTACK) || shipOrders->Has(Orders::Types::FINISH_OFF));
 	if(Preferences::GetAutoFire() != Preferences::AutoFire::OFF && !ship.IsBoarding()
 			&& !(autoPilot | activeCommands).Has(Command::LAND | Command::JUMP | Command::FLEET_JUMP | Command::BOARD)
-			&& (!target || target->GetGovernment()->IsEnemy()))
+			&& (!target || target->GetGovernment()->IsEnemy() || isAttacking))
 		AutoFire(ship, firingCommands, Preferences::Has(Preferences::CONTROL_FLAGSHIP_WITH_ORDERS), true,
 			&player.SelectedSecondaryWeapons());
 

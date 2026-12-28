@@ -245,8 +245,6 @@ namespace {
 			Steer(Command::BOARD, engine);
 			return;
 		}
-		// An order to attack would put its own target back.
-		engine.GetAI().ClearFlagshipTargetOrders();
 		show = Command::HAIL;
 	}
 }
