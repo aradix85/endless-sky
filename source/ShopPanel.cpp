@@ -491,6 +491,8 @@ bool ShopPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 			DoHelp("cargo management", true);
 			DoHelp("outfitter", true);
 		}
+		else
+			DoHelp("shipyard", true);
 	}
 	else if(command.Has(Command::MAP))
 	{
