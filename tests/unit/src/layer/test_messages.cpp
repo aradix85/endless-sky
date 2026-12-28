@@ -38,12 +38,14 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "pilot.h"
 #include "../../../../source/Point.h"
 #include "../../../../source/Preferences.h"
+#include "saved.h"
 #include "../../../../source/Ship.h"
 #include "../../../../source/UniverseObjects.h"
 #include "../../../../source/Visual.h"
 #include "../../../../source/Weapon.h"
 
 #include <algorithm>
+#include <iterator>
 #include <list>
 #include <memory>
 #include <string>
@@ -541,6 +543,27 @@ TEST_CASE( "A ship that is sent to another system stops if it has no fuel to get
 		if(!hasFuel)
 			CHECK( texts == Texts{L"You do not have enough fuel to make a hyperspace jump.", L"Coming to a stop."} );
 	}
+}
+
+TEST_CASE( "A jump of the fleet that fails does so once, however long its keys are held", "[layer][messages]" ) {
+	World();
+	Loaded pilot;
+	pilot.Place();
+	Ship &flagship = *pilot.player.Flagship();
+	flagship.TransferFuel(flagship.Attributes().Get("fuel capacity"), nullptr);
+	pilot.player.Visit(*GameData::Systems().Get("There"));
+	Listen();
+	Texts texts;
+	for(int i = 0; i < 5; ++i)
+	{
+		pilot.engine.QueueCommand(Command::SHIFT | Command::JUMP);
+		pilot.engine.Go();
+		pilot.engine.Wait();
+		pilot.engine.Step(true);
+		std::ranges::copy(Said(), std::back_inserter(texts));
+	}
+	const auto IsNoFuel = [](const std::wstring &text) { return text.starts_with(L"You do not have enough fuel "); };
+	CHECK( std::ranges::count_if(texts, IsNoFuel) == 1 );
 }
 
 TEST_CASE( "The ship of the player stops when the other can be boarded no longer", "[layer][messages]" ) {

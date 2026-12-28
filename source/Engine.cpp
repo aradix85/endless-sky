@@ -2393,7 +2393,8 @@ void Engine::HandleKeyboardInputs()
 			activeCommands |= Command::STOP;
 			activeCommands.Clear(Command::BACK);
 		}
-		else if(keyHeld.Has(Command::JUMP))
+		// Once, and not as long as they are held, or a jump that fails would do so again each time.
+		else if(activeCommands.Has(Command::JUMP) || (keyHeld.Has(Command::JUMP) && keyDown.Has(Command::SHIFT)))
 			activeCommands |= Command::FLEET_JUMP;
 	}
 	else if(keyHeld.Has(Command::BACK) && flagship->Commands().Has(Command::STOP)
