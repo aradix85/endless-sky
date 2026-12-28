@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "DataFile.h"
 #include "DataNode.h"
 #include "DataWriter.h"
+#include "Files.h"
 #include "text/Format.h"
 
 #include "SDL.h"
@@ -194,6 +195,29 @@ void Command::LoadSettings(const filesystem::path &path, const string &name, boo
 	{
 		commandForScancode[inUse][scancode] |= command;
 		++scancodeCount[inUse][scancode];
+	}
+	FillGaps(Files::Resources() / "controls" / "Screen reader (WASD).txt");
+}
+
+
+
+// A profile leaves out what was no command yet when it was made. One that the player took the key from is in it with 0,
+// so it stays without.
+void Command::FillGaps(const filesystem::path &path)
+{
+	for(const DataNode &node : DataFile(path))
+	{
+		auto it = commandForDescription.find(node.Token(0));
+		for(int i = 1; it != commandForDescription.end() && i < node.Size(); ++i)
+		{
+			const SDL_Scancode scancode = static_cast<SDL_Scancode>(node.Value(i));
+			if(scancodeForCommand[inUse].contains(it->second) || scancodeCount[inUse].contains(scancode))
+				continue;
+			scancodeForCommand[inUse][it->second] = scancode;
+			keyName[inUse][it->second] = KeyNameFromScancode(scancode);
+			commandForScancode[inUse][scancode] = it->second;
+			scancodeCount[inUse][scancode] = 1;
+		}
 	}
 }
 

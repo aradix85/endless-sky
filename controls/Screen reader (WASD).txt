@@ -40,8 +40,8 @@ Pause 19
 "Explain what was said" 52
 "Repeat what was said" 47
 "Repeat what came after" 48
-"Next thing around you" 81
-"Previous thing around you" 82
-"Next kind of things" 79
-"Previous kind of things" 80
+"Next thing around you" 81 77
+"Previous thing around you" 82 74
+"Next kind of things" 79 78
+"Previous kind of things" 80 75
 "Go there" 40

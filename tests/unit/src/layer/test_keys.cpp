@@ -32,15 +32,36 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 namespace { // test namespace
 
 // #region mock data
-// Every command of a controls profile, with the number of its key.
+// Every command of a controls profile, with the numbers of its keys. A second one is for a profile that has
+// the first itself.
 std::map<std::string, std::string> Profile(const std::string &name)
 {
 	std::map<std::string, std::string> profile;
 	std::ifstream file("../controls/" + name + ".txt");
 	for(std::string line; std::getline(file, line); )
-		if(const std::size_t end = line.rfind(' '); end != std::string::npos)
+		if(const std::size_t end = line.find(' ', line.rfind('"') + 1); end != std::string::npos)
 			profile[line.substr(0, end)] = line.substr(end + 1);
 	return profile;
+}
+
+// A profile of the game, with what it leaves out.
+void LoadWithOurs(const std::string &name)
+{
+	LoadControls(name);
+	Command::FillGaps("../controls/" + SCREEN_READER + ".txt");
+}
+
+// To go through what is around the ship, and to go there.
+const std::string LOOK = "Next thing around you\nPrevious thing around you\nNext kind of things\n"
+	"Previous kind of things\nGo there\n";
+
+// What these keys do for our layer in flight, each on a line.
+std::string InFlight(const std::vector<SDL_Keycode> &keys)
+{
+	std::string names;
+	for(const SDL_Keycode key : keys)
+		names += Keys::Ours(key, KMOD_NONE, true).Description() + '\n';
+	return names;
 }
 // #endregion mock data
 
@@ -129,6 +150,26 @@ TEST_CASE( "The game keeps its keys, and all of them in a profile without ours",
 	LoadControls("Modern (WASD)");
 	CHECK( !Keys::Ours('[', KMOD_NONE, false) );
 	CHECK( !Keys::AreAllSet() );
+}
+
+TEST_CASE( "A profile without ours gets our keys, and keeps what it has itself", "[layer][keys]" ) {
+	LoadWithOurs("Modern (WASD)");
+	CHECK( Keys::AreAllSet() );
+	CHECK( InFlight({SDLK_DOWN, SDLK_UP, SDLK_RIGHT, SDLK_LEFT, SDLK_RETURN}) == LOOK );
+	CHECK( InFlight({SDLK_PERIOD}) == "Say the next value\n" );
+	CHECK( Command::FASTFORWARD.KeyName() == "CapsLock" );
+	// It has this one without a key.
+	CHECK( !Command::SCAN_ORDER.HasBinding() );
+}
+
+TEST_CASE( "Where the arrows steer our keys for them are others", "[layer][keys]" ) {
+	LoadWithOurs("Classic (Arrow Keys)");
+	CHECK( Keys::AreAllSet() );
+	CHECK( Command(SDLK_DOWN).Description() == "Reverse" );
+	const std::vector<SDL_Keycode> keys = {SDLK_END, SDLK_HOME, SDLK_PAGEDOWN, SDLK_PAGEUP, SDLK_RETURN, SDLK_DOWN};
+	CHECK( InFlight(keys) == LOOK + "\n" );
+	CHECK( Command::SCAN_ORDER.KeyName() == "O" );
+	CHECK( std::ranges::none_of(keys, [](SDL_Keycode key) { return Command(key).HasConflict(); }) );
 }
 
 TEST_CASE( "A key that is held with another, or changes the volume, does nothing by itself", "[layer][keys]" ) {

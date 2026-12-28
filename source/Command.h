@@ -111,6 +111,8 @@ public:
 
 	// Load or save the keyboard preferences.
 	static void LoadSettings(const std::filesystem::path &path, const std::string &name, bool useScancodes = true);
+	// Give what the current profile leaves out the first key that this one has for it and that nothing else has.
+	static void FillGaps(const std::filesystem::path &path);
 	static void SaveSettings(const std::filesystem::path &path);
 	static void SetKey(Command command, int keycode);
 	static void MakeWorkingCopy();
