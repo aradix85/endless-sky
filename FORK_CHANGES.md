@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **game**: In the outfitter the button at U is always called "Uninstall". With an outfit in your hold and none of it on your ship it was called "Unload", and only said that you have none to uninstall.
 - **game**: F1 in the shipyard gives its help again; it did nothing there with one ship.
 - **game**: The Enter key is called "Enter" everywhere, as in the texts of the game itself; where the game fills in the key of a command it was "Return".
 - **mod**: The period and the comma go through a help window of the game one paragraph at a time; under its title all of it was one text.
