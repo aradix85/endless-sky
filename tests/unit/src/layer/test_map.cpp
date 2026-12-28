@@ -158,6 +158,16 @@ TEST_CASE( "Nothing is said that the map does not draw", "[layer][map]" ) {
 	CHECK( offered.Here() == "Systems. unexplored system, no known route, south, a mission on offer" );
 }
 
+TEST_CASE( "To where no way is known the map first leads to where the player has not been", "[layer][map]" ) {
+	World();
+	Opened opened;
+	// The system where the player is lies nearer to that one, but there is nothing more to find.
+	CHECK( opened.map.Towards(*Named("Far")) == Named("There") );
+	opened.player.Visit(*Named("There"));
+	opened.Again();
+	CHECK_FALSE( opened.map.Towards(*Named("Far")) );
+}
+
 TEST_CASE( "On the job board a job is its name, its payment, the jumps and the time", "[layer][map]" ) {
 	World();
 	Opened opened(Mission("\t\"apparent payment\" 42400\n\twaypoint There\n\tdeadline 20 11 3013\n")

@@ -52,6 +52,10 @@ public:
 	// but the landing is left; or nothing.
 	const Planet *Landing(const Trail &trail) const;
 
+	// Where to go first for a system that no way is known to: the nearest to it that the player can reach and has not been
+	// to, for only there lies something new. Nothing if there is none.
+	const System *Towards(const System &system) const;
+
 	// What these places are called together, and what stands over those where the player is.
 	static std::string Called(Trail::Kind kind, const Wording::Words &words);
 	std::string Title(const Trail &trail) const;

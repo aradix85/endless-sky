@@ -606,7 +606,7 @@ message "layer: legend"
 	text "legend"
 
 message "layer: nearest"
-	text "This is the nearest to it that you can reach."
+	text "This is the nearest to it that you can reach and have not been to."
 
 message "layer: you are in"
 	text "You are in <system>"

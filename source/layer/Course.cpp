@@ -21,7 +21,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../MapPanel.h"
 #include "../Planet.h"
 #include "../PlayerInfo.h"
-#include "../Point.h"
 #include "Route.h"
 #include "../System.h"
 
@@ -125,19 +124,16 @@ string Course::Go(bool isAdded, const string &refusal, const Wording::Words &wor
 	const System &system = *trail.At().system;
 	if(&system != &map->playerSystem && !map->distance.HasRoute(system))
 	{
-		// The nearest to it that is known.
-		const auto known = map->distance.Systems();
-		const auto nearest = ranges::min_element(known, {}, [&system](const System *it) {
-			return it->Position().Distance(system.Position()); });
-		if(nearest == known.end())
+		const System *nearest = Asked(words).Towards(system);
+		if(!nearest)
 			return refusal;
 		Trail there = trail;
-		there.To(*nearest, Trail::Kind::SYSTEMS);
+		there.To(nearest, Trail::Kind::SYSTEMS);
 		// The maps of the shops have only the places where something is.
 		if(there.Here().kind != Trail::Kind::SYSTEMS)
 			return refusal;
 		trail = std::move(there);
-		Look(*nearest);
+		Look(nearest);
 		return Wording::Sentences({refusal, words("layer: nearest", {})});
 	}
 	const Planet *landing = Asked(words).Landing(trail);

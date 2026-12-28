@@ -178,6 +178,18 @@ const Planet *Map::Landing(const Trail &trail) const
 
 
 
+const System *Map::Towards(const System &system) const
+{
+	const System *nearest = nullptr;
+	const auto Gap = [&system](const System &from) { return from.Position().Distance(system.Position()); };
+	for(const System *it : distance.Systems())
+		if(!player.HasVisited(*it) && (!nearest || Gap(*it) < Gap(*nearest)))
+			nearest = it;
+	return nearest;
+}
+
+
+
 string Map::Called(Kind kind, const Wording::Words &words)
 {
 	return words(KINDS.at(static_cast<size_t>(kind)), {});
