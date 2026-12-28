@@ -8,6 +8,7 @@ the help of an AI assistant.
 
 ## 28 December 2026
 
+- **game**: If you fly a fighter or a drone, it picks up a box that you send it to. As a ship that belongs in a bay it let go of it each time.
 - **game**: When a route is gone, the planet at its end is no longer where your ship would land.
 - **mod**: A target that lands is "out of sight" wherever that is told; the comma still named it as if it were there. The warnings that your ship is overheated or cloaked, and that a ship cannot jump, no longer depend on their own words, so that no translation can silence one.
 - **tool**: Four names that the program looks for on the screen, such as "legend", no longer stand among the sentences to translate, where another word for them broke the maps.

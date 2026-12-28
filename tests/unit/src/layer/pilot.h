@@ -196,6 +196,8 @@ ship "Wasp"
 	sprite "ship/raider"
 	attributes
 		category "Fighter"
+		thrust 10
+		turn 100
 		mass 40
 		drag 1
 		hull 100

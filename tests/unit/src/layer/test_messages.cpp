@@ -382,6 +382,19 @@ TEST_CASE( "The ship of the player stops when there is nothing left to pick up",
 	CHECK( pilot.orders.Frame().empty() );
 }
 
+TEST_CASE( "A ship of the player that fits in a bay goes for a box as any other", "[layer][messages]" ) {
+	World();
+	Commander pilot("Wasp");
+	pilot.player.Flagship()->Cargo().SetSize(5);
+	pilot.orders.flotsam = {std::make_shared<Flotsam>("Food", 1)};
+	pilot.orders.ai.IssueHarvest();
+	for(int i = 0; i < 3; ++i)
+	{
+		pilot.orders.Frame();
+		CHECK( pilot.player.Flagship()->GetTargetFlotsam() );
+	}
+}
+
 TEST_CASE( "The fleet is told to pick up no longer, also when the ship of the player is done", "[layer][messages]" ) {
 	World();
 	Commander pilot;

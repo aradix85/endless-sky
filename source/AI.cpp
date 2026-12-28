@@ -1969,7 +1969,8 @@ bool AI::FollowOrders(Ship &ship, Command &command, bool isFlagship)
 	}
 	// Do not keep chasing flotsam because another order was given.
 	if(ship.GetTargetFlotsam()
-		&& (!shipOrders.Has(Orders::Types::HARVEST) || (ship.CanBeCarried() && !ship.HasDeployOrder())))
+		&& (!shipOrders.Has(Orders::Types::HARVEST)
+			|| (!isFlagship && ship.CanBeCarried() && !ship.HasDeployOrder())))
 	{
 		ship.SetTargetFlotsam(nullptr);
 		return false;
