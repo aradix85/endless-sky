@@ -222,7 +222,10 @@ void ShipyardPanel::DrawButtons()
 	const Ship *flagship = player.Flagship();
 	bool anyEscortParked = ranges::any_of(playerShips,
 		[&](const Ship *ship){ return ship != flagship && ship->IsParked(); });
-	DrawButton(anyEscortParked ? "Un__par_k" : "__Par_k",
+	// As long as one can be parked the key does that, also if others are parked already.
+	bool anyEscortUnparked = ranges::any_of(playerShips,
+		[&](const Ship *ship){ return ship != flagship && !ship->IsParked() && !ship->IsDisabled(); });
+	DrawButton(anyEscortParked && !anyEscortUnparked ? "Un__par_k" : "__Par_k",
 		Rectangle(Point(buttonCenterX + buttonOffsetX * 0, rowBaseY + rowOffsetY * 0), buttonSize),
 		playerShips.size() > 1 || (playerShip && playerShip != flagship), hoverButton == 'k', 'k');
 	// Row 2:
