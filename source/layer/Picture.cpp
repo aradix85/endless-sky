@@ -89,6 +89,15 @@ vector<vector<Picture::Text>> Picture::RowsOf(const function<bool(const Text &)>
 
 
 
+vector<Picture::Text> Picture::TextsIn(const string &name) const
+{
+	vector<Text> found;
+	ranges::copy_if(texts, back_inserter(found), [&name](const Text &text) { return text.list == name; });
+	return found;
+}
+
+
+
 const Picture::List *Picture::ChosenList() const
 {
 	const auto it = ranges::find(lists, true, &List::isChosen);

@@ -88,7 +88,7 @@ Read Board::Tell(const Picture &picture, const Wording::Words &words) const
 	now.Insert(ranges::find_if(now.values, &Read::Value::isButton), Room(picture, words));
 	if(Way().IsEmpty() || Way().Inside())
 		return now;
-	now.explanation = Legend(picture, words);
+	now.explanation = Legend(picture);
 	if(Way().Here().kind == Kind::OFFERED)
 		now.title = Wording::Together({now.title, Order(words)});
 	AddValues(now, words);
@@ -108,9 +108,7 @@ vector<Read::Value> Board::Room(const Picture &picture, const Wording::Words &wo
 	// The map goes by behind it, with pictures of its own.
 	Picture beside;
 	beside.buttons = picture.buttons;
-	const string name = words("layer: beside jobs", {});
-	ranges::copy_if(picture.texts, back_inserter(beside.texts), [&name](const Picture::Text &text) {
-		return text.list == name; });
+	beside.texts = picture.TextsIn("room");
 	vector<Read::Value> room;
 	for(const Loose &loose : Loose::In(beside, {}, words))
 		room.push_back({loose.name, false, loose.text});

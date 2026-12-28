@@ -500,10 +500,6 @@ message "layer: failed"
 message "layer: accepted"
 	text "Accepted: <name>."
 
-# The name of the texts that tell on that map how much room there is for more; not to be translated.
-message "layer: beside jobs"
-	text "room"
-
 message "layer: several places"
 	text "<number> places, the nearest <place>"
 
@@ -560,10 +556,6 @@ message "layer: not compared"
 message "layer: beside"
 	text "<value>. <name>: <other>"
 
-# The name of the attributes of the other one on the screen; not to be translated.
-message "layer: compared list"
-	text "compared"
-
 # The systems in another order.
 message "layer: highest first"
 	text "<group>, highest <value> first"
@@ -596,14 +588,6 @@ message "layer: no plan"
 
 message "layer: plan"
 	text "plan the route there"
-
-# In which colour the game writes over the map why no route goes to the chosen system; not to be translated.
-message "layer: route error"
-	text "map route error text"
-
-# The name of what the game draws beside a map to tell its colours; not to be translated.
-message "layer: legend"
-	text "legend"
 
 message "layer: nearest"
 	text "This is the nearest to it that you can reach and have not been to."

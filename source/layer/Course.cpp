@@ -226,12 +226,10 @@ void Course::AddRoute(Read &now, const Wording::Words &words) const
 
 
 
-string Course::Legend(const Picture &picture, const Wording::Words &words)
+string Course::Legend(const Picture &picture)
 {
-	const string name = words("layer: legend", {});
 	vector<string> legend;
-	for(const Picture::Text &text : picture.texts)
-		if(text.list == name)
-			legend.push_back(Wording::Bare(text.text));
+	for(const Picture::Text &text : picture.TextsIn("legend"))
+		legend.push_back(Wording::Bare(text.text));
 	return Wording::Together(legend);
 }

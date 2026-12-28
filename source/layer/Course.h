@@ -80,7 +80,7 @@ protected:
 	// The same for every place: where the player is, and the route.
 	void AddRoute(Read &now, const Wording::Words &words) const;
 	// The colours of the map in words, as the game draws them beside it.
-	static std::string Legend(const Picture &picture, const Wording::Words &words);
+	static std::string Legend(const Picture &picture);
 
 
 protected:

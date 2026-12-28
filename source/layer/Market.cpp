@@ -141,13 +141,11 @@ Read Market::Tell(const Picture &picture, const Wording::Words &words) const
 		: Wares::Article{true, nullptr, ships->compare};
 	if(panel->compare >= 0 && !(other == article))
 	{
-		const string list = words("layer: compared list", {});
 		Picture compared;
-		ranges::copy_if(picture.texts, back_inserter(compared.texts), [&list](const Picture::Text &text) {
-			return text.list == list; });
+		compared.texts = picture.TextsIn("compared");
 		now.Compare(Wares(player, other).Name(), compared, words);
 	}
-	AddPlaces(now, Legend(picture, words), words);
+	AddPlaces(now, Legend(picture), words);
 	// What a key changes there it says itself.
 	for(Read::Value &value : now.values)
 		value.isQuiet = value.isOfRow;

@@ -141,7 +141,7 @@ Read Chart::Tell(const Picture &picture, const Wording::Words &words) const
 		// What a key changes there it says itself.
 		values.back().isQuiet = true;
 		if(shade.name == now.first)
-			values.back().explanation = Legend(picture, words);
+			values.back().explanation = Legend(picture);
 	}
 	now.Insert(now.values.begin(), std::move(values));
 	return now;

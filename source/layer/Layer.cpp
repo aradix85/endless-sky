@@ -360,7 +360,7 @@ bool Layer::OnMap(SDL_Keycode key, Uint16 mod, const Panel &map)
 	// Why no route goes to the chosen system the game writes over the map. A key can come before it is drawn.
 	const Picture *picture = capture.Of(&map);
 	const vector<Picture::Text> texts = picture ? picture->texts : vector<Picture::Text>();
-	const auto refusal = ranges::find(texts, optional(Words("layer: route error", {})), &Picture::Text::color);
+	const auto refusal = ranges::find(texts, optional<string>("map route error text"), &Picture::Text::color);
 	const string why = refusal == texts.end() ? string() : refusal->text;
 	// Two keys can come in one frame, and with the first the player may have come back to a map that was under another.
 	Course *course = MapOf(&map);

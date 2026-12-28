@@ -116,6 +116,8 @@ struct Picture {
 	static std::vector<std::vector<Text>> Rows(std::vector<Text> texts);
 	// The rows of those texts for which this is so, without the empty ones.
 	std::vector<std::vector<Text>> RowsOf(const std::function<bool(const Text &)> &is) const;
+	// What stands in the list with this name, or in what the game draws beside its lists under a name of ours.
+	std::vector<Text> TextsIn(const std::string &name) const;
 	// The list that the arrows go through, or nothing where the game does not say so.
 	const List *ChosenList() const;
 
